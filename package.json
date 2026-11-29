@@ -1,9 +1,11 @@
 {
   "name": "arch-storyboard",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "description": "Build-time ELK layout + vanilla WAAPI runtime for offline animated architecture storyboards",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/bassemZohdy/arch-storyboard.git" },
+  "homepage": "https://github.com/bassemZohdy/arch-storyboard#readme",
   "keywords": ["pi-package", "architecture", "diagram", "storyboard", "skill"],
   "files": [
     "SKILL.md",

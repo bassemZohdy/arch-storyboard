@@ -1,0 +1,15 @@
+{
+  "name": "arch-storyboard",
+  "description": "Animated current-to-target architecture storyboards as one offline HTML file",
+  "owner": {
+    "name": "Bassem Reda Zohdy",
+    "url": "https://github.com/bassemZohdy"
+  },
+  "plugins": [
+    {
+      "name": "arch-storyboard",
+      "source": "./marketplace/plugins/arch-storyboard",
+      "description": "Build an offline animated architecture storyboard from a data-only spec, with step controls, request/response packets and CHANGED/UNCHANGED states."
+    }
+  ]
+}

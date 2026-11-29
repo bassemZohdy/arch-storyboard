@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture storyboard</title>
+<style>/*THEME*/ /*CSS*/</style></head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <nav id="dots" aria-label="Storyboard steps"></nav>
+  <div id="ctl" role="group" aria-label="Playback controls">
+    <button id="back" type="button" title="Back (Left arrow)" aria-label="Previous step">&#9664; Back</button>
+    <button id="pp" type="button" title="Play or pause (Space)" aria-label="Play or pause">Pause</button>
+    <button id="next" type="button" title="Next (Right arrow)" aria-label="Next step">Next &#9654;</button>
+    <button id="loop" type="button" title="Loop through all steps" aria-label="Toggle loop" aria-pressed="true">Loop: on</button>
+    <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
+  </div>
+</header>
+<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated architecture diagram">
+  <defs id="defs"><!--ICONS--></defs>
+  <g id="L-groups"></g><g id="L-edges"></g><g id="L-nodes"></g><g id="L-trail"></g><g id="L-packets"></g><g id="L-chips"></g><g id="L-badges"></g>
+  <rect id="clock" width="1" height="1" opacity="0"/>
+</svg></main>
+<footer>
+  <section id="cap"><div id="capmeta"></div><h2 id="captitle"></h2><p id="captext"></p>
+    <div id="scrub"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub within the step"><span id="clk">0.0 s</span></div></section>
+  <section id="adds"><h3>What we add</h3><ul id="addlist"></ul></section>
+  <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
+</footer>
+<script>
+/*DATA*/
+/*JS*/
+</script>
+</body></html>

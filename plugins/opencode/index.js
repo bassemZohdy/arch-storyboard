@@ -3,8 +3,8 @@ import { Plugin } from '@opencode/plugin';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// In-repo plugin: ../../SKILL.md. Packaged plugin: ./SKILL.md.
-const candidates = ['../../SKILL.md', './SKILL.md'].map((p) => fileURLToPath(new URL(p, import.meta.url)));
+// In-repo: ../../SKILL.md. npm package: ./skill/SKILL.md. Materialised dist: ./SKILL.md.
+const candidates = ['../../SKILL.md', './skill/SKILL.md', './SKILL.md'].map((p) => fileURLToPath(new URL(p, import.meta.url)));
 const skill = candidates.find((p) => existsSync(p)) || candidates[0];
 const instruction = (text) => `Use the arch-storyboard skill. Read ${skill} and its referenced docs first, then follow its workflow: gather the story, write a data-only spec, validate, build, verify, deliver the HTML. Request:\n\n${text}`;
 

@@ -1,0 +1,39 @@
+# Visual language (all data-driven)
+
+No colour or shape lives in the runtime source. `style.css` is structural; everything semantic comes from the spec and is baked into `DATA`.
+
+## Traffic kinds (`traffic`)
+
+```json
+"request":       {"color":"#38bdf8","shape":"circle","filled":true,"trail":4.5},
+"response":      {"color":"#4ade80","shape":"circle","filled":false,"trail":4.5},
+"agent-request": {"color":"#fb923c","shape":"square","filled":true,"icon":"robot","trail":5}
+```
+
+- `shape`: `circle | square | diamond | triangle`.
+- `filled: true` draws a solid packet; `filled: false` draws a ring (background fill, coloured stroke). Request vs response **must** differ by shape or fill, not only colour; the validator enforces this.
+- `icon` optionally places an icon inside the packet (robot for agent traffic).
+- `trail` is the stroke width of the fading path behind the packet.
+- A packet kind is attached to a journey by `kind`, `reply`, `via` and `replyVia`. Adding a new kind needs only spec entries — no runtime or CSS edit.
+
+Icon names available in `assets/icons.svg`: `robot`, `phone`, `globe`, `chat`, `check`, `bolt`, `shield`, `clock`, `key`, `lock`, `eye`. Use them for node `icon`, kind `icon` or packet `icon`; add an icon to the asset file if none fits.
+
+## Edges, nodes, badges, chips
+- `edgeKinds`: `{color, dash, width}`; markers are generated per kind from the same colour.
+- `kinds`: `{color, icon}` for cards. A node's `icon` overrides its kind's icon.
+- Badges: `new` (orange), `changed` (yellow outline + yellow badge), `unchanged` (muted), `ghost` (NOT YET, dashed). They sit above the right edge of a card and never cover its title.
+- Chips: short status pills below a card; overlapping times stack in 21 px slots. `tone: def|ok|warn|idle`.
+- Groups: dashed rounded boxes; `spanLayers` groups keep their title at the top, ELK compounds put it at the bottom.
+- Legend: `legend` lists traffic or edge kind keys; `{kind, label}` overrides the generated label. The 88 px footer fits **at most 6 entries (3 rows × 2)**; the build fails if there are more. Prefer traffic kinds, then at most two edge kinds.
+
+## State and motion
+- `from`, `ghost`, `newAt`, `badges` and step `badges` define what appears, fades in, ghosts or highlights at each step.
+- A journey becomes a sequence of hop animations along baked ELK geometry. Duration per hop = `max(minHop, pathLength / speed)`; the reverse path is the reply.
+- All motion uses `element.animate` with `endDelay`, `fill: 'forwards'`. A hidden master animation's `finish` event advances the step or loops.
+- Pause sets `currentTime` on every animation and pauses `document.getAnimations()`; seek uses the same `currentTime`. No CSS transitions carry motion.
+
+## Accessibility and repetition
+- Buttons have aria labels; step dots expose `aria-current="step"`; the SVG has a role/label; checklist items are clickable buttons in disguise (`li` with pointer cursor).
+- Keyboard: Space toggles play/pause; ← and → navigate steps. Focus rings are visible.
+- `prefers-reduced-motion` starts paused; the user can still play explicitly.
+- `?step=N` and `?step=N&paused&t=<seconds>` make screenshots and tests repeatable.

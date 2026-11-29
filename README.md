@@ -30,11 +30,19 @@ This repository is the single source of truth. The provider wrappers live in `pl
 
 Install/check commands are in `plugins/README.md`. No provider manifest installs anything globally by itself.
 
+## Submission artifacts
+
+- Public repo: `https://github.com/bassemZohdy/arch-storyboard`.
+- Claude Code marketplace manifest: `.claude-plugin/marketplace.json`, with a self-contained plugin at `marketplace/plugins/arch-storyboard/`.
+- OpenCode npm plugin: `plugins/opencode/` with its own generated `skill/` copy.
+- Pi package: root `package.json` with `pi.skills: ["./"]` and the `pi-package` keyword.
+- Regenerate all committed artifacts with `node scripts/package-plugins.mjs` after editing the root skill.
+
 ## Licensing and dependencies
 
+- MIT (`LICENSE`), author Bassem Reda Zohdy.
 - `elkjs@0.12.0` is EPL-2.0 and is a build-time dependency; it is **not** in the generated HTML.
 - No D3, GSAP, CDN, framework or runtime layout library.
-- No project licence is asserted here; choose one before publishing.
 
 ## Scope
 

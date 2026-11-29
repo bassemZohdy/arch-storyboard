@@ -1,9 +1,12 @@
 {
   "name": "opencode-arch-storyboard",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
-  "description": "Local OpenCode plugin exposing the arch-storyboard skill as /arch-storyboard",
+  "description": "OpenCode plugin exposing the arch-storyboard skill as /arch-storyboard",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/bassemZohdy/arch-storyboard.git", "directory": "plugins/opencode" },
+  "keywords": ["opencode-plugin", "architecture", "storyboard"],
+  "files": ["index.js", "skill"],
   "exports": { ".": "./index.js" },
   "peerDependencies": {
     "@opencode/plugin": "^2.4.2"

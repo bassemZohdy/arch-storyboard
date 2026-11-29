@@ -1,0 +1,238 @@
+// Vanilla Web Animations player. All content and all visual semantics come from DATA; no libraries.
+(() => {
+const NS = 'http://www.w3.org/2000/svg', N = DATA.steps.length, V = DATA.view;
+const P = { speed: 330, minHop: .34, dwell: .5, tail: 1.2, ...DATA.pacing };
+const $ = (s) => document.querySelector(s), layer = (n) => $('#L-' + n);
+const el = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const html = (tag, a, parent, text) => { const e = document.createElement(tag); Object.assign(e, a); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const rnd = (v) => Math.round(v * 10) / 10, sec = (v) => Math.round(v * 1000);
+const cap = (s) => s.replace(/(^|-)(\w)/g, (_, a, c) => a + c.toUpperCase());
+$('#title').textContent = DATA.title;
+$('#svg').setAttribute('viewBox', V.join(' '));
+
+// Edge markers and packet shapes are drawn from spec data, so new kinds need no code.
+for (const [k, v] of Object.entries(DATA.edgeKinds)) {
+  const m = el('marker', { id: 'm-' + k, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, $('#defs'));
+  el('path', { d: 'M0 1l9 4-9 4z', fill: v.color }, m);
+}
+function shape(parent, kind, scale = 1) {
+  const t = DATA.traffic[kind], r = 6.5 * scale, fill = t.filled ? t.color : 'var(--bg)', a = { fill, stroke: t.color, 'stroke-width': 2 };
+  let e;
+  if (t.shape === 'circle') e = el('circle', { ...a, r }, parent);
+  else if (t.shape === 'square') e = el('rect', { ...a, x: -1.4 * r, y: -1.4 * r, width: 2.8 * r, height: 2.8 * r, rx: 3 * scale }, parent);
+  else if (t.shape === 'diamond') e = el('path', { ...a, d: `M0 ${-1.5 * r}L${1.5 * r} 0 0 ${1.5 * r} ${-1.5 * r} 0Z` }, parent);
+  else e = el('path', { ...a, d: `M0 ${-1.5 * r}L${1.4 * r} ${1.1 * r}H${-1.4 * r}Z` }, parent);
+  if (t.icon) el('use', { href: '#i-' + t.icon, x: -r, y: -r, width: 2 * r, height: 2 * r }, parent);
+  return e;
+}
+const color = (kind) => DATA.traffic[kind].color;
+const rounded = (pts, r = 8) => {
+  let d = 'M' + pts[0].join(' ');
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p, q, s] = [pts[i - 1], pts[i], pts[i + 1]];
+    const l1 = Math.hypot(q[0] - p[0], q[1] - p[1]), l2 = Math.hypot(s[0] - q[0], s[1] - q[1]), k = Math.min(r, l1 / 2, l2 / 2);
+    d += ` L${q[0] - (q[0] - p[0]) / l1 * k} ${q[1] - (q[1] - p[1]) / l1 * k} Q${q[0]} ${q[1]} ${q[0] + (s[0] - q[0]) / l2 * k} ${q[1] + (s[1] - q[1]) / l2 * k}`;
+  }
+  return d + ' L' + pts[pts.length - 1].join(' ');
+};
+const nodeById = {}, edgeById = {}, groupById = {};
+DATA.groups.forEach((g) => {
+  const e = el('g', { class: 'group', 'data-group': g.id }, layer('groups'));
+  el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+  let x = g.x + 12;
+  if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, e); x += 20; }
+  el('text', { x, y: g.spanLayers ? g.y + 18 : g.y + g.h - 6 }, e, g.title);
+  groupById[g.id] = e;
+});
+DATA.edges.forEach((ed) => {
+  const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
+  const d = rounded(ed.pts);
+  el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', 'marker-end': `url(#m-${ed.kind})` }, e);
+  edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
+});
+DATA.nodes.forEach((n) => {
+  const g = el('g', { class: 'node', 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, layer('nodes'));
+  g.style.setProperty('--c', n.color);
+  const glow = el('rect', { class: 'glow', x: -3, y: -3, width: n.w + 6, height: n.h + 6, rx: 11 }, g);
+  el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g);
+  el('rect', { class: 'bar', x: 0, y: 8, width: 4, height: n.h - 16, rx: 2 }, g);
+  if (n.icon) el('use', { href: '#i-' + n.icon, x: 11, y: n.h / 2 - 9, width: 18, height: 18 }, g);
+  n.lines.forEach((l) => el('text', { class: l.cls, x: l.x, y: l.y }, g, l.text));
+  const b = el('g', { class: 'bdg', opacity: 0 }, layer('badges'));
+  el('rect', { height: 16, rx: 8, y: -12 }, b); el('text', { y: 0 }, b);
+  nodeById[n.id] = { ...n, e: g, glow, b, cx: n.cx };
+});
+
+const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
+const badgeOf = (n, step) => n.newAt === step ? 'new' : stateOf(n, step) === 'ghost' ? 'ghost'
+  : DATA.steps[step - 1]?.badges?.[n.id] || n.badges[step]
+  || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || '';
+const edgeState = (ed, step) => {
+  const s = [stateOf(ed, step), stateOf(nodeById[ed.a], step), stateOf(nodeById[ed.b], step)];
+  return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
+};
+let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [];
+const S = { playing: true, loop: true, rate: 1 };
+const resolve = (ref, off, T) => {
+  let t = 0;
+  if (typeof ref === 'number') t = ref;
+  else if (typeof ref === 'string') { const [id, k] = ref.split('.'); t = (T[id] || {})[k] || 0; }
+  return t + (off || 0);
+};
+function buildTimeline(step) {
+  const st = DATA.steps[step], tasks = [], T = {};
+  ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
+  const now = { nodes: {}, edges: {} };
+  DATA.nodes.forEach((n) => { now.nodes[n.id] = [stateOf(n, step + 1), badgeOf(n, step + 1)]; });
+  DATA.edges.forEach((e) => { now.edges[e.id] = edgeState(e, step + 1); });
+  DATA.nodes.forEach((n) => {
+    const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
+    o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed');
+    if (s !== 'off' && (!p || p[0] === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 });
+    if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? '#fb923c' : '#facc15' })), delay: 200, dur: 1800 });
+    o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
+    if (b) {
+      const w = DATA.badgeW[b], tx = o.b.lastChild;
+      tx.textContent = DATA.badgeLabels[b]; tx.setAttribute('x', w / 2);
+      o.b.firstChild.setAttribute('width', w);
+      o.b.setAttribute('transform', `translate(${rnd(o.x + o.w - w - 6)} ${o.y})`);
+      if (!p || p[1] !== b) tasks.push({ el: o.b, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 600 });
+    }
+  });
+  DATA.edges.forEach((e) => {
+    const o = edgeById[e.id], s = now.edges[e.id], p = shown?.edges[e.id];
+    o.e.dataset.state = s;
+    if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
+  });
+  DATA.groups.forEach((g) => {
+    const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
+    if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
+    e.dataset.state = s;
+  });
+  shown = now;
+  let end = 0;
+  const hop = (h, kind, fizzle, t) => {
+    const ed = edgeById[h[0]], d = ed.d[h[1] === 1 ? 0 : 1];
+    const hd = Math.max(P.minHop, (fizzle ? ed.len * .72 : ed.len) / P.speed);
+    const pk = el('g', { class: 'pk' }, layer('packets'));
+    pk.style.offsetPath = `path("${d}")`;
+    shape(pk, kind);
+    tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: 1, offset: 0 },
+      { offsetDistance: fizzle ? '72%' : '100%', opacity: 1, offset: .93 },
+      { offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
+    const tr = el('path', { class: 'trail', d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
+    tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
+    const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
+    if (dest && !fizzle) tasks.push({ el: dest.glow, kf: [{ opacity: 0, stroke: color(kind) }, { opacity: .9, stroke: color(kind) }, { opacity: 0, stroke: color(kind) }], delay: Math.max(0, sec(t + hd) - 100), dur: 700 });
+    return t + hd + .03;
+  };
+  (st.journeys || []).forEach((j) => {
+    const t0 = resolve(j.at, j.offset, T);
+    let t = t0;
+    j.hops.forEach((h) => { t = hop(h, j.via?.[edgeById[h[0]].kind] || j.kind, j.fizzle, t); });
+    T[j.id] = { start: t0, turn: t, end: t };
+    if (j.roundTrip) {
+      t += P.dwell;
+      [...j.hops].reverse().forEach((h) => { t = hop([h[0], -h[1]], j.replyVia?.[edgeById[h[0]].kind] || j.reply || j.kind, false, t); });
+      T[j.id].end = t;
+    }
+    end = Math.max(end, t);
+  });
+  const placed = [];
+  (st.chips || []).forEach((c) => {
+    const at = resolve(c.at, c.offset, T), n = nodeById[c.node], w = DATA.chipW[c.text];
+    const slot = placed.filter((p) => p.node === c.node && at < p.to && p.from < at + c.dur).length;
+    placed.push({ node: c.node, from: at, to: at + c.dur });
+    const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
+    const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
+    el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
+    tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
+    end = Math.max(end, at + c.dur);
+  });
+  dur = sec(end + P.tail);
+  stepDurations[step] = dur;
+  tasks.forEach((k) => anims.push(k.el.animate(k.kf, { delay: k.delay, duration: k.dur,
+    endDelay: Math.max(0, dur - k.delay - k.dur), fill: 'forwards', easing: 'linear' })));
+  master = $('#clock').animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
+  anims.push(master);
+  master.onfinish = () => {
+    if (!S.playing) return;
+    if (cur < N - 1) go(cur + 1);
+    else if (S.loop) go(0);
+    else { S.playing = false; syncUI(); }
+  };
+}
+const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
+function setPlaying(p) {
+  S.playing = p;
+  if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
+  else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
+  syncUI();
+}
+function go(i) {
+  cur = Math.max(0, Math.min(N - 1, i));
+  anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
+  buildTimeline(cur);
+  anims.forEach((a) => { a.pause(); a.currentTime = 0; });
+  setPlaying(S.playing);
+  drawChrome();
+}
+const dots = $('#dots'), addlist = $('#addlist');
+DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title: `Step ${i + 1}: ${s.title}`, 'aria-label': `Go to step ${i + 1}` }, dots, i + 1); b.onclick = () => go(i); });
+DATA.checklist.forEach((a) => {
+  const li = html('li', {}, addlist);
+  li.onclick = () => go(a.step - 1);
+  const bx = html('span', { className: 'box' }, li);
+  bx.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-check"/></svg>';
+  html('span', {}, li, a.label);
+  a.li = li;
+});
+function drawChrome() {
+  [...dots.children].forEach((b, i) => { b.className = i < cur ? 'done' : ''; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
+  $('#captitle').textContent = DATA.steps[cur].title;
+  $('#captext').textContent = DATA.steps[cur].caption;
+  DATA.checklist.forEach((a) => { a.li.classList.toggle('on', cur + 1 >= a.step); a.li.classList.toggle('cur', cur + 1 === a.step); });
+  syncUI();
+}
+function syncUI() {
+  $('#pp').textContent = S.playing ? 'Pause' : 'Play';
+  $('#loop').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
+  $('#loop').setAttribute('aria-pressed', S.loop);
+}
+const rate = (r) => { S.rate = r; anims.forEach((a) => a.updatePlaybackRate(r)); };
+$('#back').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);
+$('#pp').onclick = () => setPlaying(!S.playing);
+$('#loop').onclick = () => { S.loop = !S.loop; syncUI(); };
+$('#rate').onchange = (e) => rate(+e.target.value);
+$('#seek').oninput = (e) => { if (S.playing) setPlaying(false); seek(e.target.value / 1000 * (dur - 1)); };
+addEventListener('keydown', (e) => {
+  if (e.target.matches('input,select')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  else if (e.key === 'ArrowLeft') go(cur - 1);
+  else if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); }
+});
+DATA.legend.forEach((item) => {
+  const k = typeof item === 'string' ? item : item.kind, label = typeof item === 'string' ? cap(k) : item.label;
+  const d = html('div', {}, $('#legbody'));
+  html('span', {}, d, label);
+  const g = el('svg', { viewBox: '0 0 26 16' }, d, null);
+  if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
+  else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '' }, g); }
+});
+(function tick() {
+  const t = (master && master.currentTime) || 0;
+  $('#seek').value = Math.round(t / Math.max(1, dur - 1) * 1000);
+  $('#clk').textContent = (t / 1000).toFixed(1) + ' s';
+  requestAnimationFrame(tick);
+})();
+window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
+  go, setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
+  animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };
+const q = new URLSearchParams(location.search);
+S.loop = q.get('loop') !== '0';
+S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+go((parseInt(q.get('step'), 10) || 1) - 1);
+if (q.has('paused')) { setPlaying(false); seek((parseFloat(q.get('t')) || 0) * 1000); }
+})();

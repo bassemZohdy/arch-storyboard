@@ -1,6 +1,6 @@
 # Provider wrappers
 
-The authored skill stays at the repository root. Development wrappers are thin and reference it; do not copy skill instructions into these files. `node scripts/package-plugins.mjs` materialises self-contained installable copies under `dist/` (gitignored), which is what you validate or publish.
+The authored skill stays at the repository root. Development wrappers are thin and reference it; do not copy skill instructions into these files. `node scripts/package-plugins.mjs` materialises self-contained installable copies: `marketplace/plugins/arch-storyboard` (committed, for Claude marketplace), `plugins/opencode/skill/` (committed, for npm), and `dist/` (gitignored, for local validation). Regenerate those after any root skill edit.
 
 ## Pi
 
@@ -37,7 +37,7 @@ node scripts/package-plugins.mjs
 claude plugin validate ./dist/claude-plugin
 ```
 
-The validator still warns about a missing SPDX `license` until you choose one and add it to `plugin.json` or a root `LICENSE`.
+The repository is public and MIT-licensed. Validate the marketplace from the repo root with `claude plugin validate .`; install with `/plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard`.
 
 ## OpenCode
 
@@ -49,8 +49,8 @@ node --check plugins/opencode/index.js
 opencode                                     # project config loads ./plugins/opencode
 ```
 
-Use `/reload` after editing plugin code. OpenCode's own skill discovery is separate: the installed skill lives in `~/.config/opencode/skills/arch-storyboard`.
+Use `/reload` after editing plugin code. OpenCode's own skill discovery is separate: the installed skill lives in `~/.config/opencode/skills/arch-storyboard`. For npm publication, `npm pack --dry-run` from `plugins/opencode` checks the self-contained package.
 
 ## Adding another provider
 
-Keep the same pattern: a manifest plus symlinks/snippets, never a second copy of `SKILL.md`. Ask before adding plugin manifests for providers not listed here.
+Keep the same pattern: a manifest plus generated self-contained artifact, never a hand-maintained second copy of `SKILL.md`. Ask before adding plugin manifests for providers not listed here.
