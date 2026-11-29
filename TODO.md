@@ -10,3 +10,4 @@
 - [ ] **TASK-009** · P2 · low · RESULT.md no longer calls SVG and PNG export or plugin manifests out of scope
   - Done when: RESULT.md says per-step SVG and PNG export and the provider plugins now exist and names tests/export.test.mjs, while GIF export stays out of scope; `node --test tests/skill-docs.test.mjs`
   - Links: From: FEAT-004
+  - State: branch todo/TASK-009-result-md-no-longer from main; next: start TASK-009
