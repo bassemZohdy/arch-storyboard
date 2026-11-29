@@ -20,8 +20,8 @@ A rule is added only when a fixture can break it, as decided in `docs/plans/PROJ
 | Edge kinds used by links exist | schema | `$.links[].kind` | enforced | `unknown edge kind` | - |
 | Badge rules name existing node kinds | schema | `$.badgeRules[].kinds` | enforced | `unknown node kind` | - |
 | A checklist item points at a real step | schema | `$.checklist[].step` | enforced | `step out of range` | - |
-| A node's group is declared | unknown-catalog-ref | `$.nodes[].group` | missing | - | add: TASK-006.2.1, a node naming an undeclared group silently draws no box |
-| Group ids are unique | duplicate-boundary-id | `$.groups[].id` | missing | - | add: TASK-006.2.1, a repeated group id merges two boxes in the page |
+| A node's group is declared | unknown-catalog-ref | `$.nodes[].group` | enforced | `unknown group "${n.group}"` | - |
+| Group ids are unique | duplicate-boundary-id | `$.groups[].id` | enforced | `duplicate group id "${g.id}"` | - |
 | The same link is not declared twice | duplicate-wire | `$.links[]` | missing | - | add: TASK-006.2.2, two identical links draw one edge over the other |
 | A journey, chip or badge uses a node that exists at that step | step-set-unknown-node | `$.steps[].journeys[].route[]`, `chips[].node`, `badges` | missing | - | add: TASK-006.2.3, a node counts as present when from is at most the step or the step is in its ghost list |
 | A node's kind is declared in kinds | schema | `$.nodes[].kind` | missing | - | add: TASK-006.2.4, the current check is vacuous, so a typo gives a grey card with no error |

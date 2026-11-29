@@ -40,8 +40,10 @@ export function validate(s) {
   });
 
   const ids = new Set();
+  const groupIds = new Set((s.groups || []).map((g) => g.id));
   s.nodes.forEach((n, i) => {
     const p = `$.nodes[${i}]`;
+    ok(n.group === undefined || groupIds.has(n.group), `${p}.group`, `unknown group "${n.group}"`, 'declare it in groups or remove group from the node');
     ok(typeof n.id === 'string' && !ids.has(n.id), `${p}.id`, 'missing or duplicate node id', 'use a unique string id');
     ids.add(n.id);
     for (const bad of ['x', 'y', 'cx', 'cy', 'pos', 'position']) ok(!(bad in n), `${p}.${bad}`, 'specs contain no coordinates', 'delete it; ELK decides geometry from layer/order/ports');
@@ -70,9 +72,12 @@ export function validate(s) {
     ok(edgeKinds[l.kind], `${p}.kind`, 'unknown edge kind', `add it to edgeKinds or use ${Object.keys(edgeKinds).join(', ')}`);
     pairs.add([portOf(l.from), portOf(l.to)].sort().join('~'));
   });
+  const seenGroups = new Set();
   (s.groups || []).forEach((g, i) => {
     const p = `$.groups[${i}]`;
     ok(typeof g.id === 'string', `${p}.id`, 'must be a string', 'add a unique group id');
+    ok(!seenGroups.has(g.id), `${p}.id`, `duplicate group id "${g.id}"`, 'give each group its own id');
+    seenGroups.add(g.id);
     ok(!g.spanLayers || g.layer === undefined, `${p}.layer`, 'a layer-spanning group needs no layer', 'remove layer or set spanLayers false');
     ok(g.gapNode === undefined || (typeof g.gapNode === 'number' && g.gapNode > 0), `${p}.gapNode`, 'must be a positive number', 'use a positive row gap or omit it');
     ok(g.padBottom === undefined || (typeof g.padBottom === 'number' && g.padBottom >= 0), `${p}.padBottom`, 'must be a non-negative number', 'use a padding number or omit it');

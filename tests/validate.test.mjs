@@ -53,3 +53,32 @@ test('TASK-006.1 the archnime-only diagram features are named as out of scope', 
     assert.match(text, new RegExp(family, 'i'), `the not-applicable list does not mention ${family}`);
   }
 });
+
+// TASK-006.2: the rules the table marks "add", each with a failing spec made from a fixture.
+import { validate } from '../scripts/validate.mjs';
+const fixture = (name) => JSON.parse(readFileSync(join(root, `tests/${name}/spec.json`), 'utf8'));
+const invalidAt = (spec, path) => assert.throws(() => validate(spec), (e) => {
+  assert.ok(e.message.startsWith(`Invalid spec at ${path}`), `expected a failure at ${path}, got: ${e.message}`);
+  assert.match(e.message, /Fix: .{8,}/, 'the message must say how to fix it');
+  return true;
+});
+
+for (const name of ['fixture-a', 'fixture-b']) {
+  test(`TASK-006.2 ${name} still validates with every added rule`, () => {
+    assert.doesNotThrow(() => validate(fixture(name)));
+  });
+}
+
+test('TASK-006.2.1 a node naming an undeclared group fails at the node', () => {
+  const spec = fixture('fixture-a');
+  const i = spec.nodes.findIndex((n) => n.group);
+  spec.nodes[i].group = 'no_such_group';
+  invalidAt(spec, `$.nodes[${i}].group`);
+});
+
+test('TASK-006.2.1 a repeated group id fails at the repeat', () => {
+  const spec = fixture('fixture-a');
+  const at = spec.groups.length;
+  spec.groups.push({ ...spec.groups[0] });
+  invalidAt(spec, `$.groups[${at}].id`);
+});
