@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **TASK-009** (docs): RESULT.md no longer calls SVG and PNG export or plugin manifests out of scope. Validated: `node --test tests/skill-docs.test.mjs`. From: FEAT-004.
 - **TASK-008** (docs): Document the export command in both SKILL.md files. Validated: `node --test tests/skill-docs.test.mjs`. From: FEAT-004. Docs: updated SKILL.md.
 - **TASK-007** (task): Inline presentation attributes on exported node, group and badge shapes. Validated: `node --test tests/export.test.mjs`. From: FEAT-004.
 - **TASK-006** (task): Semantic validation, by evidence only. Ref: docs/plans/PROJECT.md. Validated: `node --test tests/validate.test.mjs`. Includes: TASK-006.1, TASK-006.2, TASK-006.2.1, TASK-006.2.2, TASK-006.2.3, TASK-006.2.4.
