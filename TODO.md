@@ -14,9 +14,8 @@
     - Done when: only .md, .json, .png or .txt files, no shebang line, plugin.json valid, marketplace source is ./skills/arch-storyboard; `node --test tests/plugin-folder.test.mjs`
   - [x] **FEAT-002.2** · mid · SKILL.md with pinned npx and ask-before-download
     - Done when: frontmatter has name, description and compatibility, it pins arch-storyboard at the package.json version, asks before downloading and names no scripts/ path; `node --test tests/plugin-folder.test.mjs`
-  - [/] **FEAT-002.3** · mid · package-plugins generates references and drops the stale marketplace copy
+  - [x] **FEAT-002.3** · mid · package-plugins generates references and drops the stale marketplace copy
     - Done when: plugin references equal the root references and marketplace/plugins is gone; `node scripts/package-plugins.mjs && node --test tests/plugin-folder.test.mjs`
-    - State: attempts 0/3; baseline 21 passing; branch todo/FEAT-002.3-package-plugins-generates-references from todo/FEAT-002-markdown-only-claude-plugin; next: build
 - [ ] **TASK-003** · P2 · low · README and plugins/README for the npx flow
   - Done when: both READMEs name npx arch-storyboard at the pinned version, the plugin path and the Node requirement; `node --test tests/plugin-folder.test.mjs`
   - Links: Depends: FEAT-002

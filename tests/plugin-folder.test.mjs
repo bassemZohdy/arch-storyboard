@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pluginDir = join(root, 'skills/arch-storyboard');
@@ -90,4 +90,40 @@ test('FEAT-002.2 it asks before downloading and says what and from where', () =>
 
 test('FEAT-002.2 it names no scripts/ path the plugin does not ship', () => {
   assert.doesNotMatch(skillText(), /scripts\//);
+});
+
+// FEAT-002.3: references are generated from the root skill, never hand-copied, so the plugin cannot drift.
+const refsDir = join(pluginDir, 'skills/arch-storyboard/references');
+const rootRefs = existsSync(join(root, 'references')) ? readdirSync(join(root, 'references')).filter((f) => f.endsWith('.md')) : [];
+const toPluginDoc = async (text) => (await import(pathToFileURL(join(root, 'scripts/plugin-docs.mjs')).href)).toPluginDoc(text, pkg.version);
+
+test('FEAT-002.3 every root reference is generated into the plugin', async () => {
+  assert.ok(rootRefs.length >= 4, 'expected the four root references');
+  for (const f of rootRefs) {
+    const have = readFileSync(join(refsDir, f), 'utf8');
+    assert.equal(have, await toPluginDoc(readFileSync(join(root, 'references', f), 'utf8')), `${f} drifted from the root`);
+  }
+});
+
+test('FEAT-002.3 the plugin references name no scripts/ path and run through the pinned npx', () => {
+  const all = rootRefs.map((f) => readFileSync(join(refsDir, f), 'utf8')).join('\n');
+  assert.doesNotMatch(all, /scripts\//);
+  assert.doesNotMatch(all, /python3 verify/);
+  assert.ok(all.includes(`npx arch-storyboard@${pkg.version} build`), 'pinned build command missing');
+});
+
+test('FEAT-002.3 assets/icons.txt is copied for the icon names the references cite', () => {
+  const copy = join(pluginDir, 'skills/arch-storyboard/assets/icons.txt');
+  assert.equal(readFileSync(copy, 'utf8'), readFileSync(join(root, 'assets/icons.txt'), 'utf8'));
+});
+
+test('FEAT-002.3 every file SKILL.md points at exists', () => {
+  const text = readFileSync(join(pluginDir, 'skills/arch-storyboard/SKILL.md'), 'utf8');
+  const refs = [...text.matchAll(/`(references\/[\w.-]+\.md)`/g)].map((m) => m[1]);
+  assert.ok(refs.length >= 4, 'SKILL.md should list the four references');
+  for (const ref of refs) assert.ok(existsSync(join(pluginDir, 'skills/arch-storyboard', ref)), `${ref} missing`);
+});
+
+test('FEAT-002.3 the stale marketplace/plugins copy is gone', () => {
+  assert.equal(existsSync(join(root, 'marketplace/plugins')), false);
 });
