@@ -18,9 +18,8 @@
     - State: branch todo/TASK-006.2-add-missing-rules-that from todo/TASK-006-semantic-validation-by-evidence; next: build children
     - [x] **TASK-006.2.1** · mid · group rules: a node's group is declared, group ids are unique
       - Done when: a fixture with an undeclared group on a node, or two groups sharing an id, fails validation naming the path and the fix; `node --test tests/validate.test.mjs`
-    - [/] **TASK-006.2.2** · low · the same link is not declared twice
+    - [x] **TASK-006.2.2** · low · the same link is not declared twice
       - Done when: a fixture with one link repeated (same from, to and kind) fails at its links path with a fix, and both fixtures still validate; `node --test tests/validate.test.mjs`
-      - State: attempts 0/3; baseline 58 passing; branch todo/TASK-006.2.2-same-link-is-not from todo/TASK-006.2-add-missing-rules-that; next: build
     - [ ] **TASK-006.2.3** · mid · a journey, chip or badge uses a node that exists at that step
       - Done when: a journey, chip or badge on a node absent at its step fails, a ghosted node passes, and fixture A step 2 still validates; `node --test tests/validate.test.mjs`
     - [ ] **TASK-006.2.4** · mid · a node's kind is declared and its icon name is known

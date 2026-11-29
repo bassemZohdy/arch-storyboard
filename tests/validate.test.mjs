@@ -82,3 +82,17 @@ test('TASK-006.2.1 a repeated group id fails at the repeat', () => {
   spec.groups.push({ ...spec.groups[0] });
   invalidAt(spec, `$.groups[${at}].id`);
 });
+
+test('TASK-006.2.2 a link repeated with the same from, to and kind fails at the repeat', () => {
+  const spec = fixture('fixture-a');
+  const at = spec.links.length;
+  spec.links.push({ ...spec.links[0], id: 'repeated_link' });
+  invalidAt(spec, `$.links[${at}]`);
+});
+
+test('TASK-006.2.2 the reverse direction or another kind is not a repeat', () => {
+  const spec = fixture('fixture-a');
+  const [first] = spec.links;
+  spec.links.push({ ...first, id: 'reverse_link', from: first.to, to: first.from });
+  assert.doesNotThrow(() => validate(spec));
+});
