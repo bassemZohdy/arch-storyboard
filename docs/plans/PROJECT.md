@@ -18,7 +18,9 @@ Search, zoom, perspectives and disclosure; Dagre and force layouts; GIF export; 
 
 ## Open questions
 
-None yet.
+- TASK-005's original check, a cold-start run of the five-line brief in `RESULT.md` recording fewer story guesses than 17, cannot be a test command. Run it by hand when TASK-005 is done and record the count here.
+- TASK-006.1 needs archnime's validator source, which is not in this repo: where is it?
+- FEAT-004.3's `--png` needs Python and Chrome, like `verify`.
 
 ## Revisions
 
