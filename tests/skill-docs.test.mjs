@@ -38,3 +38,26 @@ test('TASK-005 the Claude plugin skill links it too, and the generated copy exis
   assert.ok(step1.includes('references/interview.md'), 'plugin SKILL.md step 1 does not link the interview');
   assert.ok(existsSync(join(root, 'skills/arch-storyboard/skills/arch-storyboard/references/interview.md')));
 });
+
+// TASK-008: both SKILL.md files document the export command.
+const pkg = JSON.parse(read('package.json'));
+
+test('TASK-008 root SKILL.md documents export and stays within 150 lines', () => {
+  const skill = read('SKILL.md');
+  assert.match(skill, /scripts\/export\.mjs/, 'root SKILL.md does not name scripts/export.mjs');
+  assert.match(skill, /step-N\.svg|one standalone SVG per step/i, 'root SKILL.md does not say what export writes');
+  assert.match(skill, /--png/, 'root SKILL.md does not mention --png');
+  assert.ok(skill.split(/\r?\n/).length <= 150, 'SKILL.md is over the 150-line limit');
+});
+
+test('TASK-008 the plugin SKILL.md documents export through the pinned npx call', () => {
+  const skill = read('skills/arch-storyboard/skills/arch-storyboard/SKILL.md');
+  assert.ok(skill.includes(`arch-storyboard@${pkg.version} export`), 'pinned export command missing');
+  assert.match(skill, /--png/, 'plugin SKILL.md does not mention --png');
+  assert.doesNotMatch(skill, /scripts\//, 'plugin SKILL.md names a scripts/ path it does not ship');
+  assert.match(skill, /ask before installing/i, 'plugin SKILL.md must keep asking before installing Python or Chrome');
+});
+
+test('TASK-008 the opencode copy of the skill matches the root', () => {
+  assert.equal(read('plugins/opencode/skill/SKILL.md'), read('SKILL.md'));
+});

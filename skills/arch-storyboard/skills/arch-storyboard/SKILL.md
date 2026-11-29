@@ -35,6 +35,9 @@ Every command runs the package through npx (Node 20 or later), found where it al
 5. **Verify** (optional): `npx --yes --loglevel=error arch-storyboard@1.0.1 verify spec.json out/ --shots shots/` — headless Chrome at 1280 px; see `references/quality-gates.md`. It needs Python 3 with Pillow, numpy and playwright, and Chrome. Ask before installing any of them, and skip the step when the user declines; report that the build passed its own geometry and text checks but was not verified in a browser.
 6. **Deliver** `out/index.html` (copy it to the caller's requested path) plus the spec. Never patch generated HTML to hide a defect: fix the spec, a hint or the runtime, then rebuild.
 
+## Export (optional)
+`npx --yes --loglevel=error arch-storyboard@1.0.1 export spec.json svg/` writes one standalone SVG per step (`step-1.svg`, `step-2.svg`, ...) for documents and slides; the files carry their own styling and make no external request. Add `--png` for a PNG per step: it needs Python 3 with playwright and Chrome, so ask before installing either, and deliver the SVGs when the user declines.
+
 ## Authoring rules
 - Nodes carry `size`, `layer`, `order`, `port sides`, `kind` and optional group membership. ELK decides positions and routes. A group that spans layers uses `"spanLayers": true`; its box is computed from its member cards at build time.
 - Text must fit at build time: short single-line titles/sub-lines; no runtime wrapping or measurement.
