@@ -1,0 +1,651 @@
+{
+  "version": 1,
+  "title": "Building access: entry, policy loop and incident replay",
+  "pacing": {
+    "speed": 220,
+    "minHop": 0.5,
+    "dwell": 0.7,
+    "tail": 1.2
+  },
+  "kinds": {
+    "client": {
+      "color": "#38bdf8",
+      "icon": "phone"
+    },
+    "gateway": {
+      "color": "#a5b4fc",
+      "icon": "shield"
+    },
+    "identity": {
+      "color": "#818cf8",
+      "icon": "key"
+    },
+    "access": {
+      "color": "#2dd4bf",
+      "icon": "lock"
+    },
+    "policy": {
+      "color": "#fb923c",
+      "icon": "robot"
+    },
+    "audit": {
+      "color": "#facc15",
+      "icon": "eye"
+    },
+    "device": {
+      "color": "#94a3b8"
+    }
+  },
+  "edgeKinds": {
+    "front": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "loop": {
+      "color": "#fb923c",
+      "dash": "5 4",
+      "width": 2
+    },
+    "signal": {
+      "color": "#facc15",
+      "dash": "2 3",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    },
+    "policy-check": {
+      "color": "#fb923c",
+      "shape": "diamond",
+      "filled": true,
+      "icon": "robot"
+    },
+    "alarm": {
+      "color": "#f472b6",
+      "shape": "triangle",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Entry request"
+    },
+    {
+      "kind": "response",
+      "label": "Response"
+    },
+    {
+      "kind": "policy-check",
+      "label": "Policy check"
+    },
+    {
+      "kind": "alarm",
+      "label": "Incident alarm"
+    }
+  ],
+  "groups": [
+    {
+      "id": "loop",
+      "title": "Control loop",
+      "icon": "robot",
+      "from": 2,
+      "spanLayers": true
+    }
+  ],
+  "badgeRules": [
+    {
+      "from": 2,
+      "kinds": [
+        "identity",
+        "device"
+      ],
+      "badge": "unchanged"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "resident",
+      "kind": "client",
+      "title": "Resident app",
+      "sub": [
+        "phone + card"
+      ],
+      "size": [
+        136,
+        48
+      ],
+      "layer": 0,
+      "order": 1,
+      "ports": [
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "visitor",
+      "kind": "client",
+      "icon": "globe",
+      "title": "Visitor kiosk",
+      "sub": [
+        "temporary pass"
+      ],
+      "size": [
+        136,
+        48
+      ],
+      "layer": 0,
+      "order": 3,
+      "gap": 40,
+      "ports": [
+        "E:out"
+      ],
+      "from": 3
+    },
+    {
+      "id": "gateway",
+      "kind": "gateway",
+      "title": "API gateway",
+      "sub": [
+        "one front door"
+      ],
+      "size": [
+        146,
+        54
+      ],
+      "layer": 1,
+      "ports": [
+        "W:in_r",
+        "W:in_v",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "identity",
+      "kind": "identity",
+      "title": "Identity service",
+      "sub": [
+        "token + role"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 2,
+      "order": 1,
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "access",
+      "kind": "access",
+      "title": "Access service",
+      "sub": [
+        "decides admission"
+      ],
+      "size": [
+        160,
+        60
+      ],
+      "layer": 3,
+      "ports": [
+        "W:in",
+        "W:policy_in",
+        "E:broker",
+        "E:policy",
+        "S:audit"
+      ],
+      "from": 1,
+      "group": "loop"
+    },
+    {
+      "id": "policy",
+      "kind": "policy",
+      "title": "Policy engine",
+      "sub": [
+        "rules + window"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "layer": 2,
+      "order": 3,
+      "group": "loop",
+      "gap": 90,
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 2
+    },
+    {
+      "id": "audit",
+      "kind": "audit",
+      "title": "Audit trail",
+      "sub": [
+        "append-only log"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "layer": 4,
+      "order": 3,
+      "group": "loop",
+      "gap": 90,
+      "ports": [
+        "W:in",
+        "W:out"
+      ],
+      "from": 2
+    },
+    {
+      "id": "broker",
+      "kind": "device",
+      "title": "Device broker",
+      "sub": [
+        "MQTT + retries"
+      ],
+      "size": [
+        144,
+        54
+      ],
+      "layer": 4,
+      "order": 1,
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "door",
+      "kind": "device",
+      "title": "Door controller",
+      "sub": [
+        "relay + sensor"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 5,
+      "order": 1,
+      "ports": [
+        "W:in"
+      ],
+      "from": 1
+    }
+  ],
+  "links": [
+    {
+      "id": "r_g",
+      "from": "resident.out",
+      "to": "gateway.in_r",
+      "kind": "front"
+    },
+    {
+      "id": "v_g",
+      "from": "visitor.out",
+      "to": "gateway.in_v",
+      "kind": "front"
+    },
+    {
+      "id": "g_i",
+      "from": "gateway.out",
+      "to": "identity.in",
+      "kind": "front"
+    },
+    {
+      "id": "i_a",
+      "from": "identity.out",
+      "to": "access.in",
+      "kind": "front"
+    },
+    {
+      "id": "a_p",
+      "from": "access.policy",
+      "to": "policy.in",
+      "kind": "loop",
+      "from_step": 2
+    },
+    {
+      "id": "p_a",
+      "from": "policy.out",
+      "to": "access.policy_in",
+      "kind": "loop",
+      "from_step": 2
+    },
+    {
+      "id": "a_audit",
+      "from": "access.audit",
+      "to": "audit.in",
+      "kind": "signal",
+      "from_step": 2
+    },
+    {
+      "id": "audit_p",
+      "from": "audit.out",
+      "to": "policy.in",
+      "kind": "loop",
+      "from_step": 4
+    },
+    {
+      "id": "a_b",
+      "from": "access.broker",
+      "to": "broker.in",
+      "kind": "front"
+    },
+    {
+      "id": "b_d",
+      "from": "broker.out",
+      "to": "door.in",
+      "kind": "front"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Normal entry",
+      "caption": "A resident taps the app. Identity and access decide, the broker opens the door, and the response returns along the same path.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": 0.4,
+          "route": [
+            "resident",
+            "gateway",
+            "identity",
+            "access",
+            "broker",
+            "door"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": "a.start",
+          "offset": 2.4,
+          "route": [
+            "resident",
+            "gateway",
+            "identity",
+            "access",
+            "broker",
+            "door"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "resident",
+          "text": "tap to enter",
+          "at": "a.start",
+          "dur": 1.8
+        },
+        {
+          "node": "door",
+          "text": "door opens",
+          "at": "a.turn",
+          "dur": 1.8,
+          "tone": "ok"
+        },
+        {
+          "node": "identity",
+          "text": "token valid",
+          "at": "b.turn",
+          "dur": 1.6,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Policy control loop",
+      "caption": "The access service asks the policy engine, gets a scoped answer, and writes the decision to the audit trail. Identity and devices are unchanged.",
+      "badges": {
+        "access": "changed",
+        "policy": "changed"
+      },
+      "journeys": [
+        {
+          "id": "e",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": 0.3,
+          "route": [
+            "resident",
+            "gateway",
+            "identity",
+            "access",
+            "broker",
+            "door"
+          ]
+        },
+        {
+          "id": "p1",
+          "kind": "policy-check",
+          "roundTrip": true,
+          "at": "e.turn",
+          "offset": 0.2,
+          "route": [
+            "access",
+            "policy"
+          ]
+        },
+        {
+          "id": "p2",
+          "kind": "policy-check",
+          "roundTrip": true,
+          "at": "p1.end",
+          "offset": 0.9,
+          "route": [
+            "access",
+            "policy"
+          ]
+        },
+        {
+          "id": "log",
+          "kind": "alarm",
+          "at": "p2.end",
+          "offset": 0.3,
+          "route": [
+            "access",
+            "audit"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "policy",
+          "text": "rule 12 allows",
+          "at": "p1.turn",
+          "dur": 1.8,
+          "tone": "ok"
+        },
+        {
+          "node": "policy",
+          "text": "window 07-19",
+          "at": "p2.turn",
+          "dur": 1.8
+        },
+        {
+          "node": "audit",
+          "text": "decision logged",
+          "at": "log.end",
+          "dur": 2
+        }
+      ]
+    },
+    {
+      "title": "Visitor exception",
+      "caption": "A visitor has no resident token. The kiosk request reaches the same access service; policy allows a short, escorted pass.",
+      "journeys": [
+        {
+          "id": "v",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": 0.4,
+          "route": [
+            "visitor",
+            "gateway",
+            "identity",
+            "access",
+            "broker",
+            "door"
+          ]
+        },
+        {
+          "id": "p",
+          "kind": "policy-check",
+          "roundTrip": true,
+          "at": "v.turn",
+          "offset": 0.3,
+          "route": [
+            "access",
+            "policy"
+          ]
+        },
+        {
+          "id": "log",
+          "kind": "alarm",
+          "at": "p.end",
+          "offset": 0.2,
+          "route": [
+            "access",
+            "audit"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "visitor",
+          "text": "temporary pass",
+          "at": "v.start",
+          "dur": 2
+        },
+        {
+          "node": "policy",
+          "text": "escort required",
+          "at": "p.turn",
+          "dur": 1.8,
+          "tone": "warn"
+        },
+        {
+          "node": "door",
+          "text": "pass for 2h",
+          "at": "v.end",
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Incident replay",
+      "caption": "An incident is replayed from the audit trail through policy and access. The same loop explains what happened without touching the door.",
+      "journeys": [
+        {
+          "id": "r1",
+          "kind": "alarm",
+          "at": 0.3,
+          "route": [
+            "audit",
+            "policy"
+          ]
+        },
+        {
+          "id": "r2",
+          "kind": "policy-check",
+          "roundTrip": true,
+          "at": "r1.end",
+          "offset": 0.3,
+          "route": [
+            "policy",
+            "access"
+          ]
+        },
+        {
+          "id": "r3",
+          "kind": "alarm",
+          "at": "r2.end",
+          "offset": 0.4,
+          "route": [
+            "access",
+            "audit"
+          ]
+        },
+        {
+          "id": "r4",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": "r3.end",
+          "offset": 0.5,
+          "route": [
+            "resident",
+            "gateway",
+            "identity",
+            "access",
+            "broker",
+            "door"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "audit",
+          "text": "replay event 42",
+          "at": "r1.start",
+          "dur": 2,
+          "tone": "warn"
+        },
+        {
+          "node": "policy",
+          "text": "same rule, old data",
+          "at": "r1.end",
+          "dur": 2
+        },
+        {
+          "node": "access",
+          "text": "decision explained",
+          "at": "r2.turn",
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Policy control loop",
+      "step": 2
+    },
+    {
+      "label": "Visitor exception",
+      "step": 3
+    },
+    {
+      "label": "Incident replay",
+      "step": 4
+    }
+  ]
+}

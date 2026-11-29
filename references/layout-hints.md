@@ -1,0 +1,40 @@
+# Layout hints and ELK behaviour
+
+The build translates the spec to one ELK layered graph, calls ELK **once**, and flattens the result. No hand-typed positions or routes exist anywhere in the spec or the runtime.
+
+## Hints that work
+
+| Hint | Effect |
+|---|---|
+| `layer` | `partitioning.partition` — one column per integer, left to right in `direction: RIGHT` |
+| `order` | model order inside a layer; `forceNodeModelOrder=true` and `considerModelOrder.strategy=NODES_AND_EDGES` keep it |
+| `ports: ["E:name", "W:name"]` | `portConstraints: FIXED_ORDER` with explicit `port.side`; side indexes are reversed for W and N because ELK orders ports clockwise |
+| `spread: true` | `portAlignment.default: DISTRIBUTED` on a tall node; size its height to the neighbour pitch (for 5 rows at 42 px + 42 px gaps, height = 5 × 84) so ports align with the rows |
+| `gap` | per-node `spacing.individual` (`nodeNode`: value); used to clear a crowded neighbour |
+| group `gapNode` | compound row gap (default 42); raise for chip/badge clearance, lower to fit more rows |
+| group `padBottom` | compound bottom padding (default 28); room for the group title |
+| `group` | ELK compound for a single-layer group; `spanLayers` group is computed from member cards in the build |
+| `size: [w,h]` | node dimensions; also the text-fit check's budget |
+
+Root settings: `layered` / `RIGHT` / `ORTHOGONAL`, partition activation, `edgeNodeBetweenLayers=16`, node spacing 26, layer spacing 34, padding 10, `json.shapeCoords=ROOT`, `json.edgeCoords=ROOT`. Compound groups use padding `[top=26,left=10,bottom=padBottom,right=10]` (default 28) and node spacing `gapNode` (default 42), so status chips and badges clear the next row and the group title sits below the last card. Stage height budget is 588 px at 1280×720.
+
+## Lessons paid for (do not re-discover)
+
+- A compound node spanning several layers **breaks layering**. ELK ignores the root partitions for its children and invents extra layers. Compute that group's box from its member cards, padded, in the build.
+- **Do not put nodes that must sit below a layer-spanning group into a separate ELK compound.** They stay at the top of their partition and the computed group box will overlap them. Leave them as root nodes and use `order` + `gap` instead.
+- `spacing.portPort` and generic `margins` were ignored. Use `DISTRIBUTED` alignment plus a height sized to the neighbour pitch.
+- Port coordinates were double-counted once when converting ELK output. With `json.shapeCoords: ROOT` and `json.edgeCoords: ROOT`, take `sections[0].startPoint/bendPoints/endPoint` verbatim.
+- Use `offset-rotate: 0deg` on packets; use `endDelay` on **every** WAAPI effect so all effects in a step finish together and pause/seek is exact.
+
+## Build checks (throw; never move things silently)
+1. no card overlaps another card;
+2. no group box overlaps a foreign card;
+3. no edge segment crosses a foreign card;
+4. no badge or stacked chip box touches a foreign card or a foreign badge;
+5. text fits at 13/12 px with the fixed metrics table;
+6. effective text at 1280×720 is at least 12 px (no fit-to-viewport shrink).
+
+Each failure names the ids and says which hint to change: `layer`, `order`, port sides, `gap`, `size`, group membership or text length.
+
+## Free-form graphs
+Layered ELK handles cycles and non-uniform node sizes; fixture B has 9 nodes, a cycle and a layer-spanning group with mixed port sides. It is **not** a proof for arbitrary free-form graphs. If a new graph cannot pass the checks, report that rather than moving cards by hand.

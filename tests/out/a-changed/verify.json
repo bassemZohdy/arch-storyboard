@@ -1,0 +1,74 @@
+{
+  "label": "fixture-a-changed",
+  "spec": "/Users/bassem/.pi/agent/skills/arch-storyboard/tests/out/a-changed/spec.json",
+  "html_kb": 45.4,
+  "steps": 7,
+  "console_errors": [],
+  "external_requests": [],
+  "controls_playing": {
+    "next": true,
+    "back": true,
+    "jump2": true,
+    "jump7": true,
+    "while_playing": true
+  },
+  "pause": {
+    "frozen": true,
+    "paused_diff": 0.0,
+    "running_while_paused": 0,
+    "resume_diff": 0.03403
+  },
+  "durations": [
+    11.9,
+    6.975,
+    7.24,
+    8.843,
+    13.443,
+    19.177,
+    14.548
+  ],
+  "loop": {
+    "sum_1x_s": 82.1,
+    "measured_8x_to_1x_s": 83.4,
+    "in_45_90": true,
+    "per_step_s": [
+      11.9,
+      7.0,
+      7.2,
+      8.8,
+      13.4,
+      19.2,
+      14.5
+    ]
+  },
+  "text": {
+    "after_11s_step": 7,
+    "after_11s_playing": true,
+    "at_1280": {
+      "chars": 1192,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 91
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 1192,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 91
+    }
+  },
+  "console_errors_end": [],
+  "external_requests_end": [],
+  "offline_ok": true,
+  "determinism": {
+    "original": "36322176286f",
+    "rebuilds": [
+      "36322176286f",
+      "36322176286f"
+    ],
+    "identical": true
+  }
+}

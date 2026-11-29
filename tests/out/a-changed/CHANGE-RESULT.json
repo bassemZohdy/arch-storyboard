@@ -1,0 +1,19 @@
+{
+  "started_utc": "2026-11-29T05:05:41+00:00",
+  "minutes": 0.8,
+  "spec_lines_added": 236,
+  "spec_lines_removed": 12,
+  "spec_lines_changed": 248,
+  "code_files_changed": 0,
+  "build_output": "/Users/bassem/.pi/agent/skills/arch-storyboard/tests/out/a-changed/spec.json -> /Users/bassem/.pi/agent/skills/arch-storyboard/tests/out/a-changed/index.html: 45.4 KB, view 1234x584, scale 1.01, 351 ms",
+  "verify_output_tail": "\n    },\n    \"scroll_px_at_1280x720\": 0,\n    \"at_1920\": {\n      \"chars\": 1192,\n      \"small\": 0,\n      \"min_px\": 12,\n      \"pct_under_12\": 0,\n      \"elements\": 91\n    }\n  },\n  \"console_errors_end\": [],\n  \"external_requests_end\": [],\n  \"offline_ok\": true,\n  \"determinism\": {\n    \"original\": \"36322176286f\",\n    \"rebuilds\": [\n      \"36322176286f\",\n      \"36322176286f\"\n    ],\n    \"identical\": true\n  }\n}",
+  "checks": {
+    "offline_ok": true,
+    "controls": true,
+    "pause_frozen": true,
+    "loop_45_90": true,
+    "text_ok": true,
+    "deterministic": true
+  },
+  "failures": []
+}

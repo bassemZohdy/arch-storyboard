@@ -1,0 +1,7 @@
+{
+  "name": "arch-storyboard",
+  "description": "Build a self-contained animated architecture diagram from a data-only spec: current-to-target steps, request/response packets, CHANGED/UNCHANGED badges and offline playback controls.",
+  "version": "1.0.0",
+  "author": { "name": "Bassem Reda Zohdy" },
+  "license": "MIT"
+}

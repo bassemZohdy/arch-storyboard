@@ -1,0 +1,130 @@
+// spec -> validate -> ELK once -> bake geometry -> one offline HTML file. ELK is never shipped.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { validate, BADGES } from './validate.mjs';
+import { textWidth } from './metrics.mjs';
+import { layout } from './layout.mjs';
+
+const dir = dirname(fileURLToPath(import.meta.url));
+const root = join(dir, '..');
+const specPath = process.argv[2] || join(root, 'tests/fixture-a/spec.json');
+const outDir = process.argv[3] || join(root, 'tests/out/a');
+const t0 = performance.now();
+const spec = JSON.parse(readFileSync(specPath, 'utf8'));
+validate(spec);
+if ((spec.legend || []).length > 6) die(`legend has ${spec.legend.length} entries but the 88 px footer fits 6 (3 rows x 2)`, 'keep at most 6 legend keys, preferring traffic kinds over edge kinds');
+const geo = await layout(spec);
+const rnd = (v) => Math.round(v * 10) / 10;
+const hit = (a, b, m = 1) => a.x < b.x + b.w - m && b.x < a.x + a.w - m && a.y < b.y + b.h - m && b.y < a.y + a.h - m;
+const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); };
+
+// ELK cannot keep a compound node that spans partitions in the right layer: compute those boxes from members.
+for (const g of (spec.groups || []).filter((x) => x.spanLayers)) {
+  const m = spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id]);
+  if (!m.length) die(`group ${g.id} has no members`, 'set group on some nodes');
+  geo.groups[g.id] = { x: Math.min(...m.map((r) => r.x)) - 12, y: Math.min(...m.map((r) => r.y)) - 26,
+    w: Math.max(...m.map((r) => r.x + r.w)) + 12 - Math.min(...m.map((r) => r.x)) + 12,
+    h: Math.max(...m.map((r) => r.y + r.h)) + 12 - Math.min(...m.map((r) => r.y)) + 26 };
+}
+const nodeOfs = (ref) => { const id = ref.split('.')[0], n = spec.nodes.find((x) => x.id === id); return n && [id, geo.nodes[id]]; };
+for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link ${e.id}`, 'check the port sides and indexes');
+const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOfs(e.from)[0], b: nodeOfs(e.to)[0],
+  from_step: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]) }));
+// Resolve each ordered node route to baked [linkId, direction] hops; the runtime never searches routes.
+const pair = new Map(edges.map((e) => [[e.a, e.b].sort().join('~'), e]));
+for (const st of spec.steps) for (const j of st.journeys || []) {
+  j.hops = j.route.slice(1).map((b, i) => {
+    const a = j.route[i], e = pair.get([a, b].sort().join('~'));
+    if (!e) die(`journey ${j.id} has no link ${a}-${b}`, 'add the link or fix the route');
+    return [e.id, e.a === a ? 1 : -1];
+  });
+}
+
+// Layout sanity: never move things silently; throw on a bad layout.
+const ids = spec.nodes.map((n) => n.id);
+for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++)
+  if (hit(geo.nodes[ids[i]], geo.nodes[ids[j]], .5)) die(`cards overlap: ${ids[i]} ${ids[j]}`, 'change layer/order hints, sizes or group padding in the spec');
+for (const g of Object.entries(geo.groups)) for (const id of ids)
+  if (spec.nodes.find((n) => n.id === id).group !== g[0] && hit(g[1], geo.nodes[id], 1)) die(`group ${g[0]} overlaps card ${id}`, 'change group membership or spacing hints');
+for (const e of edges) for (const id of ids) {
+  if (id === e.a || id === e.b) continue;
+  const r = geo.nodes[id];
+  for (let k = 1; k < e.pts.length; k++) {
+    const [p, q] = [e.pts[k - 1], e.pts[k]];
+    if (hit({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(p[0] - q[0]), h: Math.abs(p[1] - q[1]) }, r, 1))
+      die(`link ${e.id} crosses card ${id}`, 'change port sides, layer hints or node order in the spec');
+  }
+}
+const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, textWidth(v, 12) + 14]));
+const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
+const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));
+const badgesFor = (n) => {
+  const out = new Set();
+  if (n.newAt) out.add('new');
+  if (n.ghost?.length) out.add('ghost');
+  (spec.badgeRules || []).filter((r) => r.kinds.includes(n.kind)).forEach((r) => out.add(r.badge));
+  Object.values(n.badges || {}).forEach((b) => out.add(b));
+  spec.steps.forEach((s) => { if (s.badges?.[n.id]) out.add(s.badges[n.id]); });
+  return out;
+};
+const badgesOn = (n) => badgesFor(n).size > 0;
+// Chips stack only when their time windows overlap; group by timing reference and count concurrent windows.
+const chipSlots = (id) => Math.max(0, ...spec.steps.map((st) => {
+  const groups = {};
+  (st.chips || []).filter((c) => c.node === id).forEach((c) => {
+    const key = typeof c.at === 'string' ? c.at : 'num';
+    (groups[key] ||= []).push([c.offset || 0, (c.offset || 0) + c.dur]);
+  });
+  return Math.max(0, ...Object.values(groups).map((ws) => ws.sort((a, b) => a[0] - b[0]).reduce((n, w, i) => Math.max(n, 1 + ws.slice(0, i).filter((p) => p[1] > w[0]).length), 0)));
+}));
+for (const n of spec.nodes) {
+  const r = geo.nodes[n.id], w = r.w;
+  for (const b of badgesFor(n)) {
+    const bw = badgeW[b];
+    const box = { x: r.x + w - bw - 6, y: r.y - 12, w: bw, h: 16 };
+    for (const id of ids) if (id !== n.id && hit(box, geo.nodes[id], 1)) die(`badge ${b} on ${n.id} touches ${id}`, 'increase the row gap or shorten the badge text');
+  }
+  const count = chipSlots(n.id);
+  if (count) for (const [t, cw] of Object.entries(chipW)) {
+    const box = { x: r.x + w / 2 - cw / 2, y: r.y + r.h + 2, w: cw, h: count * 21 + 2 };
+    for (const id of ids) if (id !== n.id && hit(box, geo.nodes[id], 1)) die(`chip "${t}" on ${n.id} touches ${id}`, 'increase the row gap or shorten chip text');
+    for (const other of spec.nodes.filter((x) => x.id !== n.id)) { const q = geo.nodes[other.id];
+      for (const b of badgesFor(other)) { const bw = badgeW[b], bb = { x: q.x + q.w - bw - 6, y: q.y - 12, w: bw, h: 16 };
+        if (hit(box, bb, 1)) die(`chip "${t}" on ${n.id} touches badge ${b} on ${other.id}`, 'increase the row gap or shorten the chip text');
+      }
+    }
+  }
+}
+const boxes = [...Object.values(geo.nodes), ...Object.values(geo.groups)];
+const view = [rnd(Math.min(...boxes.map((b) => b.x)) - 8), rnd(Math.min(...boxes.map((b) => b.y)) - 8),
+  rnd(Math.max(...boxes.map((b) => b.x + b.w)) + 16 - (Math.min(...boxes.map((b) => b.x)) - 8)),
+  rnd(Math.max(...boxes.map((b) => b.y + b.h)) + 24 - (Math.min(...boxes.map((b) => b.y)) - 8))];
+const scale = Math.min(1272 / view[2], 588 / view[3]);
+if (scale < 1) die(`effective 12 px text would render at ${(12 * scale).toFixed(1)} px at 1280x720 (drawing ${view[2]}x${view[3]})`, 
+  'reflow: reduce tall boxes/gaps or group padding, or split into more columns; never lower font size');
+const kinds = spec.kinds || {}, theme = { bg: '#0a0f1d', panel: '#111827', card: '#131c31', ink: '#e5e9f2', muted: '#9aa6bd', ...(spec.theme || {}) };
+const data = {
+  title: spec.title, theme, kinds, edgeKinds: spec.edgeKinds, traffic: spec.traffic, legend: spec.legend || [], badgeRules: spec.badgeRules || [],
+  pacing: spec.pacing || {}, steps: spec.steps, checklist: spec.checklist || [], view,
+  badgeW, chipW, badgeLabels: BADGES,
+  groups: (spec.groups || []).map((g) => ({ id: g.id, title: g.title, icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, ...Object.fromEntries(Object.entries(geo.groups[g.id]).map(([k, v]) => [k, rnd(v)])) })),
+  nodes: spec.nodes.map((n) => {
+    const icon = n.icon || kinds[n.kind]?.icon, left = 14 + (icon ? 20 : 0);
+    const lines = [{ text: n.title, cls: 't', h: 16 }, ...n.sub.map((t) => ({ text: t, cls: 's', h: 15 }))];
+    let y = (n.size[1] - lines.reduce((a, l) => a + l.h, 0)) / 2;
+    lines.forEach((l) => { y += l.h; l.y = rnd(y - 4); l.x = left; });
+    return { id: n.id, kind: n.kind, icon, title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0,
+      badges: n.badges || {}, lines, color: kinds[n.kind]?.color || '#94a3b8',
+      cx: rnd(geo.nodes[n.id].x + geo.nodes[n.id].w / 2), ...Object.fromEntries(Object.entries(geo.nodes[n.id]).map(([k, v]) => [k, rnd(v)])) };
+  }),
+  edges,
+};
+const read = (f) => readFileSync(join(dir, f), 'utf8');
+const themeCss = `:root{--bg:${theme.bg};--panel:${theme.panel};--card:${theme.card};--ink:${theme.ink};--mute:${theme.muted}}`;
+const html = read('template.html').replace('/*THEME*/', themeCss).replace('/*CSS*/', () => read('style.css'))
+  .replace('<!--ICONS-->', () => read('../assets/icons.svg')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data) + ';')
+  .replace('/*JS*/', () => read('runtime.js'));
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, 'index.html'), html);
+console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, ${(performance.now() - t0).toFixed(0)} ms`);

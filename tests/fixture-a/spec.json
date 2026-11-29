@@ -1,0 +1,1399 @@
+{
+  "version": 1,
+  "title": "Adding autonomy to the super app",
+  "pacing": {
+    "speed": 330,
+    "minHop": 0.34,
+    "dwell": 0.5,
+    "tail": 1.2
+  },
+  "theme": {},
+  "kinds": {
+    "user": {
+      "color": "#38bdf8",
+      "icon": "phone"
+    },
+    "bff": {
+      "color": "#a5b4fc"
+    },
+    "gw": {
+      "color": "#e2e8f0",
+      "icon": "shield"
+    },
+    "proxy": {
+      "color": "#2dd4bf"
+    },
+    "ipaas": {
+      "color": "#818cf8"
+    },
+    "entity": {
+      "color": "#94a3b8"
+    },
+    "agent": {
+      "color": "#fb923c",
+      "icon": "robot"
+    }
+  },
+  "edgeKinds": {
+    "front": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "proxy": {
+      "color": "#2dd4bf",
+      "dash": "7 4",
+      "width": 2
+    },
+    "ipaas": {
+      "color": "#818cf8",
+      "dash": "2 4",
+      "width": 2.4
+    },
+    "agent": {
+      "color": "#fb923c",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true,
+      "trail": 4.5
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false,
+      "trail": 4.5
+    },
+    "agent-request": {
+      "color": "#fb923c",
+      "shape": "square",
+      "filled": true,
+      "icon": "robot",
+      "trail": 5
+    },
+    "agent-response": {
+      "color": "#c084fc",
+      "shape": "square",
+      "filled": false,
+      "icon": "robot",
+      "trail": 5
+    },
+    "proxy": {
+      "color": "#2dd4bf",
+      "shape": "circle",
+      "filled": true,
+      "trail": 4
+    },
+    "ipaas": {
+      "color": "#818cf8",
+      "shape": "diamond",
+      "filled": true,
+      "trail": 4
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "User request"
+    },
+    {
+      "kind": "response",
+      "label": "Response"
+    },
+    {
+      "kind": "agent-request",
+      "label": "Agent request"
+    },
+    {
+      "kind": "agent-response",
+      "label": "Agent response"
+    },
+    {
+      "kind": "proxy",
+      "label": "Proxy traffic"
+    },
+    {
+      "kind": "ipaas",
+      "label": "iPaaS traffic"
+    }
+  ],
+  "groups": [
+    {
+      "id": "proxies",
+      "title": "Entity proxies",
+      "from": 1,
+      "layer": 3
+    },
+    {
+      "id": "entities",
+      "title": "External entities",
+      "from": 1,
+      "layer": 5
+    },
+    {
+      "id": "agentlayer",
+      "title": "Agent layer",
+      "icon": "robot",
+      "from": 2,
+      "spanLayers": true
+    }
+  ],
+  "badgeRules": [
+    {
+      "from": 3,
+      "kinds": [
+        "proxy",
+        "ipaas",
+        "entity"
+      ],
+      "badge": "unchanged"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mobile",
+      "kind": "user",
+      "title": "Mobile app",
+      "sub": [
+        "iOS + Android"
+      ],
+      "size": [
+        140,
+        48
+      ],
+      "layer": 0,
+      "order": 1,
+      "ports": [
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "web",
+      "kind": "user",
+      "icon": "globe",
+      "title": "Web portal",
+      "sub": [
+        "any browser"
+      ],
+      "size": [
+        140,
+        48
+      ],
+      "layer": 0,
+      "order": 2,
+      "ports": [
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "ai",
+      "kind": "user",
+      "icon": "chat",
+      "title": "AI assistant",
+      "sub": [
+        "chat + voice"
+      ],
+      "size": [
+        140,
+        48
+      ],
+      "layer": 0,
+      "order": 3,
+      "ports": [
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "bff",
+      "kind": "bff",
+      "title": "BFF",
+      "sub": [
+        "backend for UI"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "layer": 1,
+      "ports": [
+        "W:in_m",
+        "W:in_w",
+        "W:in_a",
+        "E:out"
+      ],
+      "from": 1,
+      "badges": {
+        "3": "unchanged",
+        "4": "unchanged",
+        "5": "changed",
+        "6": "changed"
+      }
+    },
+    {
+      "id": "gw",
+      "kind": "gw",
+      "title": "Integration gateway",
+      "sub": [
+        "verify identity",
+        "check consent",
+        "route + rate limit",
+        "audit every call"
+      ],
+      "size": [
+        180,
+        118
+      ],
+      "layer": 2,
+      "ports": [
+        "W:in_bff",
+        "W:in_agent",
+        "E:p1",
+        "E:p2",
+        "E:p3",
+        "E:p4",
+        "E:p5"
+      ],
+      "from": 1,
+      "badges": {
+        "3": "unchanged",
+        "4": "changed",
+        "5": "changed",
+        "6": "changed"
+      }
+    },
+    {
+      "id": "p_health",
+      "kind": "proxy",
+      "title": "Health proxy",
+      "sub": [
+        "domain API"
+      ],
+      "size": [
+        136,
+        42
+      ],
+      "layer": 3,
+      "order": 1,
+      "group": "proxies",
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "p_trans",
+      "kind": "proxy",
+      "title": "Transport proxy",
+      "sub": [
+        "domain API"
+      ],
+      "size": [
+        136,
+        42
+      ],
+      "layer": 3,
+      "order": 2,
+      "group": "proxies",
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "p_util",
+      "kind": "proxy",
+      "title": "Utilities proxy",
+      "sub": [
+        "domain API"
+      ],
+      "size": [
+        136,
+        42
+      ],
+      "layer": 3,
+      "order": 3,
+      "group": "proxies",
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "p_pay",
+      "kind": "proxy",
+      "title": "Payments proxy",
+      "sub": [
+        "domain API"
+      ],
+      "size": [
+        136,
+        42
+      ],
+      "layer": 3,
+      "order": 4,
+      "group": "proxies",
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "p_city",
+      "kind": "proxy",
+      "title": "City proxy",
+      "sub": [
+        "domain API"
+      ],
+      "size": [
+        136,
+        42
+      ],
+      "layer": 3,
+      "order": 5,
+      "group": "proxies",
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "ipaas",
+      "kind": "ipaas",
+      "title": "iPaaS",
+      "sub": [
+        "connectors",
+        "protocol mediation",
+        "transformation",
+        "entity credentials"
+      ],
+      "size": [
+        150,
+        320
+      ],
+      "layer": 4,
+      "spread": true,
+      "ports": [
+        "W:i1",
+        "W:i2",
+        "W:i3",
+        "W:i4",
+        "W:i5",
+        "E:o1",
+        "E:o2",
+        "E:o3",
+        "E:o4",
+        "E:o5"
+      ],
+      "from": 1
+    },
+    {
+      "id": "e_health",
+      "kind": "entity",
+      "title": "Health authority",
+      "sub": [
+        "REST · FHIR"
+      ],
+      "size": [
+        156,
+        42
+      ],
+      "layer": 5,
+      "order": 1,
+      "group": "entities",
+      "ports": [
+        "W:in"
+      ],
+      "from": 1
+    },
+    {
+      "id": "e_trans",
+      "kind": "entity",
+      "title": "Transport authority",
+      "sub": [
+        "REST · JSON"
+      ],
+      "size": [
+        156,
+        42
+      ],
+      "layer": 5,
+      "order": 2,
+      "group": "entities",
+      "ports": [
+        "W:in"
+      ],
+      "from": 1
+    },
+    {
+      "id": "e_util",
+      "kind": "entity",
+      "title": "Utilities provider",
+      "sub": [
+        "SOAP · XML"
+      ],
+      "size": [
+        156,
+        42
+      ],
+      "layer": 5,
+      "order": 3,
+      "group": "entities",
+      "ports": [
+        "W:in"
+      ],
+      "from": 1
+    },
+    {
+      "id": "e_pay",
+      "kind": "entity",
+      "title": "Bank and payments",
+      "sub": [
+        "ISO 20022 · MQ"
+      ],
+      "size": [
+        156,
+        42
+      ],
+      "layer": 5,
+      "order": 4,
+      "group": "entities",
+      "ports": [
+        "W:in"
+      ],
+      "from": 1
+    },
+    {
+      "id": "e_city",
+      "kind": "entity",
+      "title": "City services",
+      "sub": [
+        "SFTP batch files"
+      ],
+      "size": [
+        156,
+        42
+      ],
+      "layer": 5,
+      "order": 5,
+      "group": "entities",
+      "ports": [
+        "W:in"
+      ],
+      "from": 1
+    },
+    {
+      "id": "deadline",
+      "kind": "agent",
+      "title": "Deadline",
+      "sub": [
+        "expires in 7d"
+      ],
+      "size": [
+        140,
+        48
+      ],
+      "layer": 0,
+      "group": "agentlayer",
+      "gap": 40,
+      "ports": [
+        "E:out"
+      ],
+      "from": 2,
+      "newAt": 2,
+      "order": 99
+    },
+    {
+      "id": "agent",
+      "kind": "agent",
+      "title": "Autonomous agent",
+      "sub": [
+        "plans and calls",
+        "acts in consent"
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "layer": 1,
+      "group": "agentlayer",
+      "gap": 50,
+      "ports": [
+        "W:in",
+        "E:out_gw",
+        "E:out_dc"
+      ],
+      "from": 3,
+      "ghost": [
+        2
+      ],
+      "newAt": 3,
+      "order": 99
+    },
+    {
+      "id": "deleg",
+      "kind": "agent",
+      "title": "Delegation and consent",
+      "sub": [
+        "scope, limits, approvals"
+      ],
+      "size": [
+        206,
+        60
+      ],
+      "layer": 2,
+      "group": "agentlayer",
+      "gap": 90,
+      "ports": [
+        "W:in"
+      ],
+      "from": 4,
+      "ghost": [
+        3
+      ],
+      "newAt": 4,
+      "order": 99
+    }
+  ],
+  "links": [
+    {
+      "id": "m_b",
+      "from": "mobile.out",
+      "to": "bff.in_m",
+      "kind": "front"
+    },
+    {
+      "id": "w_b",
+      "from": "web.out",
+      "to": "bff.in_w",
+      "kind": "front"
+    },
+    {
+      "id": "a_b",
+      "from": "ai.out",
+      "to": "bff.in_a",
+      "kind": "front"
+    },
+    {
+      "id": "b_g",
+      "from": "bff.out",
+      "to": "gw.in_bff",
+      "kind": "front"
+    },
+    {
+      "id": "g_p_health",
+      "from": "gw.p1",
+      "to": "p_health.in",
+      "kind": "proxy"
+    },
+    {
+      "id": "p_i_health",
+      "from": "p_health.out",
+      "to": "ipaas.i1",
+      "kind": "proxy"
+    },
+    {
+      "id": "i_e_health",
+      "from": "ipaas.o1",
+      "to": "e_health.in",
+      "kind": "ipaas"
+    },
+    {
+      "id": "g_p_trans",
+      "from": "gw.p2",
+      "to": "p_trans.in",
+      "kind": "proxy"
+    },
+    {
+      "id": "p_i_trans",
+      "from": "p_trans.out",
+      "to": "ipaas.i2",
+      "kind": "proxy"
+    },
+    {
+      "id": "i_e_trans",
+      "from": "ipaas.o2",
+      "to": "e_trans.in",
+      "kind": "ipaas"
+    },
+    {
+      "id": "g_p_util",
+      "from": "gw.p3",
+      "to": "p_util.in",
+      "kind": "proxy"
+    },
+    {
+      "id": "p_i_util",
+      "from": "p_util.out",
+      "to": "ipaas.i3",
+      "kind": "proxy"
+    },
+    {
+      "id": "i_e_util",
+      "from": "ipaas.o3",
+      "to": "e_util.in",
+      "kind": "ipaas"
+    },
+    {
+      "id": "g_p_pay",
+      "from": "gw.p4",
+      "to": "p_pay.in",
+      "kind": "proxy"
+    },
+    {
+      "id": "p_i_pay",
+      "from": "p_pay.out",
+      "to": "ipaas.i4",
+      "kind": "proxy"
+    },
+    {
+      "id": "i_e_pay",
+      "from": "ipaas.o4",
+      "to": "e_pay.in",
+      "kind": "ipaas"
+    },
+    {
+      "id": "g_p_city",
+      "from": "gw.p5",
+      "to": "p_city.in",
+      "kind": "proxy"
+    },
+    {
+      "id": "p_i_city",
+      "from": "p_city.out",
+      "to": "ipaas.i5",
+      "kind": "proxy"
+    },
+    {
+      "id": "i_e_city",
+      "from": "ipaas.o5",
+      "to": "e_city.in",
+      "kind": "ipaas"
+    },
+    {
+      "id": "d_a",
+      "from": "deadline.out",
+      "to": "agent.in",
+      "kind": "agent",
+      "from_step": 2,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "a_g",
+      "from": "agent.out_gw",
+      "to": "gw.in_agent",
+      "kind": "agent",
+      "from_step": 3
+    },
+    {
+      "id": "a_d",
+      "from": "agent.out_dc",
+      "to": "deleg.in",
+      "kind": "agent",
+      "from_step": 4,
+      "ghost": [
+        3
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Traditional setup",
+      "caption": "Every action starts with a user tap. The BFF, gateway, proxy and iPaaS carry it to the entity. Nothing runs while the user is away.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": 0.4,
+          "route": [
+            "mobile",
+            "bff",
+            "gw",
+            "p_health",
+            "ipaas",
+            "e_health"
+          ],
+          "via": {
+            "front": "request",
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          },
+          "replyVia": {
+            "front": "response",
+            "proxy": "response",
+            "ipaas": "response"
+          }
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": "a.start",
+          "offset": 1.2,
+          "route": [
+            "web",
+            "bff",
+            "gw",
+            "p_util",
+            "ipaas",
+            "e_util"
+          ],
+          "via": {
+            "front": "request",
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          },
+          "replyVia": {
+            "front": "response",
+            "proxy": "response",
+            "ipaas": "response"
+          }
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": "b.start",
+          "offset": 1.2,
+          "route": [
+            "ai",
+            "bff",
+            "gw",
+            "p_pay",
+            "ipaas",
+            "e_pay"
+          ],
+          "via": {
+            "front": "request",
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          },
+          "replyVia": {
+            "front": "response",
+            "proxy": "response",
+            "ipaas": "response"
+          }
+        },
+        {
+          "id": "d",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": "c.start",
+          "offset": 1.2,
+          "route": [
+            "mobile",
+            "bff",
+            "gw",
+            "p_city",
+            "ipaas",
+            "e_city"
+          ],
+          "via": {
+            "front": "request",
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          },
+          "replyVia": {
+            "front": "response",
+            "proxy": "response",
+            "ipaas": "response"
+          }
+        }
+      ],
+      "chips": [
+        {
+          "node": "mobile",
+          "text": "user taps",
+          "at": "a.start",
+          "dur": 1.4
+        },
+        {
+          "node": "web",
+          "text": "user taps",
+          "at": "b.start",
+          "dur": 1.4
+        },
+        {
+          "node": "ai",
+          "text": "user asks",
+          "at": "c.start",
+          "dur": 1.4
+        },
+        {
+          "node": "gw",
+          "text": "user away: nothing runs",
+          "at": "d.end",
+          "offset": 0.3,
+          "dur": 2.2,
+          "tone": "idle"
+        }
+      ]
+    },
+    {
+      "title": "Add a trigger source",
+      "caption": "Deadline events and schedules feed the platform. Nobody consumes them yet, so nothing acts on them.",
+      "journeys": [
+        {
+          "id": "u",
+          "kind": "request",
+          "reply": "response",
+          "roundTrip": true,
+          "at": 0.3,
+          "route": [
+            "web",
+            "bff",
+            "gw",
+            "p_health",
+            "ipaas",
+            "e_health"
+          ],
+          "via": {
+            "front": "request",
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          },
+          "replyVia": {
+            "front": "response",
+            "proxy": "response",
+            "ipaas": "response"
+          }
+        },
+        {
+          "id": "w1",
+          "kind": "agent-request",
+          "fizzle": true,
+          "at": 1.2,
+          "route": [
+            "deadline",
+            "agent"
+          ]
+        },
+        {
+          "id": "w2",
+          "kind": "agent-request",
+          "fizzle": true,
+          "at": "w1.end",
+          "offset": 1.4,
+          "route": [
+            "deadline",
+            "agent"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "deadline",
+          "text": "expires in 7d",
+          "at": "w1.start",
+          "offset": -0.2,
+          "dur": 1.6
+        },
+        {
+          "node": "agent",
+          "text": "no consumer yet",
+          "at": "w1.end",
+          "dur": 1.6,
+          "tone": "idle"
+        },
+        {
+          "node": "deadline",
+          "text": "schedule fires",
+          "at": "w2.start",
+          "offset": -0.2,
+          "dur": 1.6
+        },
+        {
+          "node": "agent",
+          "text": "nothing acts on it",
+          "at": "w2.end",
+          "dur": 2,
+          "tone": "idle"
+        }
+      ]
+    },
+    {
+      "title": "Add the agent runtime",
+      "caption": "The agent enters through the gateway and calls the existing proxies as tools. Proxies, iPaaS and entities stay unchanged.",
+      "journeys": [
+        {
+          "id": "w",
+          "kind": "agent-request",
+          "at": 0.3,
+          "route": [
+            "deadline",
+            "agent"
+          ]
+        },
+        {
+          "id": "a",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "w.end",
+          "offset": 0.2,
+          "route": [
+            "agent",
+            "gw",
+            "p_trans",
+            "ipaas",
+            "e_trans"
+          ],
+          "via": {
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          }
+        },
+        {
+          "id": "b",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "a.start",
+          "offset": 0.9,
+          "route": [
+            "agent",
+            "gw",
+            "p_pay",
+            "ipaas",
+            "e_pay"
+          ],
+          "via": {
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          }
+        }
+      ],
+      "chips": [
+        {
+          "node": "agent",
+          "text": "woken by the event",
+          "at": "w.end",
+          "dur": 1.2
+        },
+        {
+          "node": "gw",
+          "text": "same door, same proxies",
+          "at": "a.start",
+          "offset": 0.6,
+          "dur": 2.6
+        },
+        {
+          "node": "e_trans",
+          "text": "tool call: register",
+          "at": "a.turn",
+          "dur": 1.4
+        },
+        {
+          "node": "e_pay",
+          "text": "tool call: balance",
+          "at": "b.turn",
+          "dur": 1.4
+        }
+      ]
+    },
+    {
+      "title": "Delegated identity and consent",
+      "caption": "The agent gets a scoped, time-limited identity. The integration gateway checks consent before each agent call.",
+      "journeys": [
+        {
+          "id": "w",
+          "kind": "agent-request",
+          "at": 0.3,
+          "route": [
+            "deadline",
+            "agent"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "w.end",
+          "offset": 0.2,
+          "route": [
+            "agent",
+            "deleg"
+          ]
+        },
+        {
+          "id": "a",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "c.end",
+          "offset": 0.5,
+          "route": [
+            "agent",
+            "gw",
+            "p_trans",
+            "ipaas",
+            "e_trans"
+          ],
+          "via": {
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          }
+        }
+      ],
+      "chips": [
+        {
+          "node": "deleg",
+          "text": "scope + limit + 24h ok",
+          "at": "c.turn",
+          "dur": 1.8,
+          "tone": "ok"
+        },
+        {
+          "node": "gw",
+          "text": "identity: agent for user",
+          "at": "a.start",
+          "offset": 0.3,
+          "dur": 1.4
+        },
+        {
+          "node": "gw",
+          "text": "consent verified",
+          "at": "a.start",
+          "offset": 1.8,
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Add approval and audit",
+      "caption": "Risky actions pause for approval. The BFF delivers the prompt to the mobile app; the gateway logs every call as the agent acting for the user.",
+      "journeys": [
+        {
+          "id": "w",
+          "kind": "agent-request",
+          "at": 0.3,
+          "route": [
+            "deadline",
+            "agent"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "w.end",
+          "offset": 0.1,
+          "route": [
+            "agent",
+            "deleg"
+          ]
+        },
+        {
+          "id": "q",
+          "kind": "agent-request",
+          "at": "c.end",
+          "offset": 0.4,
+          "route": [
+            "agent",
+            "gw",
+            "bff",
+            "mobile"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "agent-response",
+          "at": "q.end",
+          "offset": 1.6,
+          "route": [
+            "mobile",
+            "bff",
+            "gw",
+            "agent"
+          ]
+        },
+        {
+          "id": "a",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "r.end",
+          "offset": 0.3,
+          "route": [
+            "agent",
+            "gw",
+            "p_trans",
+            "ipaas",
+            "e_trans"
+          ],
+          "via": {
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          }
+        }
+      ],
+      "chips": [
+        {
+          "node": "gw",
+          "text": "risky: hold for approval",
+          "at": "q.start",
+          "offset": 0.2,
+          "dur": 1.6,
+          "tone": "warn"
+        },
+        {
+          "node": "bff",
+          "text": "approval request",
+          "at": "q.start",
+          "offset": 0.9,
+          "dur": 1.4
+        },
+        {
+          "node": "mobile",
+          "text": "Approve renewal?",
+          "at": "q.end",
+          "dur": 1.5,
+          "tone": "warn"
+        },
+        {
+          "node": "mobile",
+          "text": "user approves",
+          "at": "r.start",
+          "dur": 1.2,
+          "tone": "ok"
+        },
+        {
+          "node": "gw",
+          "text": "approved: release call",
+          "at": "r.end",
+          "offset": 0.1,
+          "dur": 1.2,
+          "tone": "ok"
+        },
+        {
+          "node": "gw",
+          "text": "logged: agent for user",
+          "at": "a.start",
+          "offset": 0.3,
+          "dur": 2.2
+        }
+      ]
+    },
+    {
+      "title": "The result",
+      "caption": "A deadline event wakes the agent. It checks consent and two entities, asks for approval, then pays and renews through the proxies.",
+      "journeys": [
+        {
+          "id": "w",
+          "kind": "agent-request",
+          "at": 0.3,
+          "route": [
+            "deadline",
+            "agent"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "w.end",
+          "offset": 0.1,
+          "route": [
+            "agent",
+            "deleg"
+          ]
+        },
+        {
+          "id": "x",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "c.end",
+          "offset": 0.2,
+          "route": [
+            "agent",
+            "gw",
+            "p_trans",
+            "ipaas",
+            "e_trans"
+          ],
+          "via": {
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          }
+        },
+        {
+          "id": "y",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "x.start",
+          "offset": 0.7,
+          "route": [
+            "agent",
+            "gw",
+            "p_pay",
+            "ipaas",
+            "e_pay"
+          ],
+          "via": {
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          }
+        },
+        {
+          "id": "q",
+          "kind": "agent-request",
+          "at": "x.end",
+          "offset": 0.6,
+          "route": [
+            "agent",
+            "gw",
+            "bff",
+            "mobile"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "agent-response",
+          "at": "q.end",
+          "offset": 1.2,
+          "route": [
+            "mobile",
+            "bff",
+            "gw",
+            "agent"
+          ]
+        },
+        {
+          "id": "p",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "r.end",
+          "offset": 0.3,
+          "route": [
+            "agent",
+            "gw",
+            "p_pay",
+            "ipaas",
+            "e_pay"
+          ],
+          "via": {
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          }
+        },
+        {
+          "id": "n",
+          "kind": "agent-request",
+          "reply": "agent-response",
+          "roundTrip": true,
+          "at": "p.start",
+          "offset": 0.7,
+          "route": [
+            "agent",
+            "gw",
+            "p_trans",
+            "ipaas",
+            "e_trans"
+          ],
+          "via": {
+            "proxy": "proxy",
+            "ipaas": "ipaas"
+          }
+        }
+      ],
+      "chips": [
+        {
+          "node": "deadline",
+          "text": "1 expires in 7d",
+          "at": "w.start",
+          "offset": -0.2,
+          "dur": 1.4
+        },
+        {
+          "node": "deleg",
+          "text": "2 consent ok",
+          "at": "c.turn",
+          "dur": 1.4,
+          "tone": "ok"
+        },
+        {
+          "node": "e_trans",
+          "text": "3 registration due",
+          "at": "x.turn",
+          "dur": 1.6
+        },
+        {
+          "node": "e_pay",
+          "text": "3 balance ok",
+          "at": "y.turn",
+          "dur": 1.6
+        },
+        {
+          "node": "mobile",
+          "text": "4 Approve renewal?",
+          "at": "q.end",
+          "dur": 1.4,
+          "tone": "warn"
+        },
+        {
+          "node": "agent",
+          "text": "5 approved",
+          "at": "r.end",
+          "dur": 1,
+          "tone": "ok"
+        },
+        {
+          "node": "e_pay",
+          "text": "5 pays",
+          "at": "p.turn",
+          "dur": 1.6,
+          "tone": "ok"
+        },
+        {
+          "node": "e_trans",
+          "text": "5 renews",
+          "at": "n.turn",
+          "dur": 1.6,
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Trigger source",
+      "step": 2
+    },
+    {
+      "label": "Agent runtime",
+      "step": 3
+    },
+    {
+      "label": "Delegated identity and consent",
+      "step": 4
+    },
+    {
+      "label": "Approval and audit",
+      "step": 5
+    }
+  ]
+}
