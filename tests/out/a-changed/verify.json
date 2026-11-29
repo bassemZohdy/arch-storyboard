@@ -1,6 +1,6 @@
 {
   "label": "fixture-a-changed",
-  "spec": "/Users/bassem/.pi/agent/skills/arch-storyboard/tests/out/a-changed/spec.json",
+  "spec": "tests/out/a-changed/spec.json",
   "html_kb": 45.4,
   "steps": 7,
   "console_errors": [],

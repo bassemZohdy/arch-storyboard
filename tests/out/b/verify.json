@@ -1,6 +1,6 @@
 {
   "label": "fixture-b",
-  "spec": "/Users/bassem/.pi/agent/skills/arch-storyboard/tests/fixture-b/spec.json",
+  "spec": "tests/fixture-b/spec.json",
   "html_kb": 31.8,
   "steps": 4,
   "console_errors": [],
@@ -57,7 +57,7 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/Users/bassem/.pi/agent/skills/arch-storyboard/tests/screenshots/b",
+  "shots": "tests/screenshots/b",
   "determinism": {
     "original": "6b3ea381f10d",
     "rebuilds": [
