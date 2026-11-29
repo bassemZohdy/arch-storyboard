@@ -61,3 +61,23 @@ test('TASK-008 the plugin SKILL.md documents export through the pinned npx call'
 test('TASK-008 the opencode copy of the skill matches the root', () => {
   assert.equal(read('plugins/opencode/skill/SKILL.md'), read('SKILL.md'));
 });
+
+// TASK-009: RESULT.md keeps its measurements but no longer calls export and the plugin wrappers out of scope.
+test('TASK-009 RESULT.md no longer lists SVG/PNG export and plugin manifests as out of scope', () => {
+  const text = read('RESULT.md');
+  assert.doesNotMatch(text, /SVG\/PNG\/GIF export, editor UI, multiple diagram types, plugin manifests — all out of scope and not added/);
+  const row = text.split(/\r?\n/).find((l) => l.startsWith('| 18 |')) || '';
+  assert.match(row, /after this run|since this run/i, 'row 18 must say the later additions came after the measured run');
+});
+
+test('TASK-009 RESULT.md says SVG and PNG export and the provider plugins exist and names their tests', () => {
+  const text = read('RESULT.md');
+  assert.match(text, /per-step SVG and PNG export/i);
+  assert.match(text, /provider plugin/i);
+  assert.ok(text.includes('tests/export.test.mjs'), 'does not name tests/export.test.mjs');
+  assert.ok(text.includes('tests/plugin-folder.test.mjs'), 'does not name tests/plugin-folder.test.mjs');
+});
+
+test('TASK-009 GIF export, the editor UI and other diagram types stay out of scope', () => {
+  assert.match(read('RESULT.md'), /GIF export, editor UI, multiple diagram types[^\n]*out of scope/);
+});
