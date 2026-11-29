@@ -1,0 +1,14 @@
+{
+  "name": "arch-storyboard",
+  "displayName": "arch-storyboard",
+  "version": "1.0.1",
+  "description": "Builds a self-contained animated architecture storyboard from a data-only spec: current-to-target steps, request/response packets, CHANGED/UNCHANGED badges and offline playback controls, as one HTML file.",
+  "author": {
+    "name": "Bassem Reda Zohdy",
+    "url": "https://github.com/bassemZohdy"
+  },
+  "homepage": "https://github.com/bassemZohdy/arch-storyboard#readme",
+  "repository": "https://github.com/bassemZohdy/arch-storyboard",
+  "license": "MIT",
+  "keywords": ["architecture", "diagram", "storyboard", "animation", "documentation"]
+}
