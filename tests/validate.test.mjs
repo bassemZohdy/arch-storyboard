@@ -53,3 +53,111 @@ test('TASK-006.1 the archnime-only diagram features are named as out of scope', 
     assert.match(text, new RegExp(family, 'i'), `the not-applicable list does not mention ${family}`);
   }
 });
+
+// TASK-006.2: the rules the table marks "add", each with a failing spec made from a fixture.
+import { validate } from '../scripts/validate.mjs';
+const fixture = (name) => JSON.parse(readFileSync(join(root, `tests/${name}/spec.json`), 'utf8'));
+const invalidAt = (spec, path) => assert.throws(() => validate(spec), (e) => {
+  assert.ok(e.message.startsWith(`Invalid spec at ${path}`), `expected a failure at ${path}, got: ${e.message}`);
+  assert.match(e.message, /Fix: .{8,}/, 'the message must say how to fix it');
+  return true;
+});
+
+for (const name of ['fixture-a', 'fixture-b']) {
+  test(`TASK-006.2 ${name} still validates with every added rule`, () => {
+    assert.doesNotThrow(() => validate(fixture(name)));
+  });
+}
+
+test('TASK-006.2.1 a node naming an undeclared group fails at the node', () => {
+  const spec = fixture('fixture-a');
+  const i = spec.nodes.findIndex((n) => n.group);
+  spec.nodes[i].group = 'no_such_group';
+  invalidAt(spec, `$.nodes[${i}].group`);
+});
+
+test('TASK-006.2.1 a repeated group id fails at the repeat', () => {
+  const spec = fixture('fixture-a');
+  const at = spec.groups.length;
+  spec.groups.push({ ...spec.groups[0] });
+  invalidAt(spec, `$.groups[${at}].id`);
+});
+
+test('TASK-006.2.2 a link repeated with the same from, to and kind fails at the repeat', () => {
+  const spec = fixture('fixture-a');
+  const at = spec.links.length;
+  spec.links.push({ ...spec.links[0], id: 'repeated_link' });
+  invalidAt(spec, `$.links[${at}]`);
+});
+
+test('TASK-006.2.2 the reverse direction or another kind is not a repeat', () => {
+  const spec = fixture('fixture-a');
+  const [first] = spec.links;
+  spec.links.push({ ...first, id: 'reverse_link', from: first.to, to: first.from });
+  assert.doesNotThrow(() => validate(spec));
+});
+
+// TASK-006.2.3: a node must exist at the step that uses it; a ghosted node counts as present.
+test('TASK-006.2.3 a journey through a node that is not there yet fails at the route entry', () => {
+  const spec = fixture('fixture-a');
+  spec.nodes.find((n) => n.id === 'agent').ghost = []; // agent appears at step 3, step 2 routes through it
+  const stepIndex = spec.steps.findIndex((st) => (st.journeys || []).some((j) => j.route.includes('agent')));
+  assert.equal(stepIndex, 1, 'fixture A step 2 is the first step to route through agent');
+  const journeyIndex = spec.steps[stepIndex].journeys.findIndex((j) => j.route.includes('agent'));
+  const routeIndex = spec.steps[stepIndex].journeys[journeyIndex].route.indexOf('agent');
+  invalidAt(spec, `$.steps[${stepIndex}].journeys[${journeyIndex}].route[${routeIndex}]`);
+});
+
+test('TASK-006.2.3 a chip on a node that is not there yet fails at the chip', () => {
+  const spec = fixture('fixture-a');
+  spec.steps[0].chips = [...(spec.steps[0].chips || []), { node: 'deleg', text: 'too early', at: 0, dur: 1 }];
+  invalidAt(spec, `$.steps[0].chips[${spec.steps[0].chips.length - 1}].node`);
+});
+
+test('TASK-006.2.3 a badge on a node that is not there yet fails at the badge', () => {
+  const spec = fixture('fixture-a');
+  spec.steps[0].badges = { ...(spec.steps[0].badges || {}), deleg: 'new' };
+  invalidAt(spec, '$.steps[0].badges.deleg');
+});
+
+test('TASK-006.2.3 a ghosted node may be used, which is how fixture A shows what comes next', () => {
+  const spec = fixture('fixture-a');
+  spec.steps[1].chips = [...(spec.steps[1].chips || []), { node: 'agent', text: 'preview', at: 0, dur: 1 }];
+  assert.doesNotThrow(() => validate(spec));
+});
+
+// TASK-006.2.4: a node's kind is declared, and icon names are known ones.
+test('TASK-006.2.4 a typo in a node kind fails at the node, once the spec declares kinds', () => {
+  const spec = fixture('fixture-a');
+  spec.nodes[0].kind = `${spec.nodes[0].kind}_typo`;
+  invalidAt(spec, '$.nodes[0].kind');
+});
+
+test('TASK-006.2.4 a spec that declares no kinds at all is still accepted', () => {
+  const spec = fixture('fixture-b');
+  delete spec.kinds;
+  delete spec.badgeRules; // badge rules name kinds, so they go with them
+  for (const n of spec.nodes) delete n.icon;
+  assert.doesNotThrow(() => validate(spec));
+});
+
+test('TASK-006.2.4 an unknown node icon fails at the node', () => {
+  const spec = fixture('fixture-a');
+  const i = spec.nodes.findIndex((n) => n.icon);
+  spec.nodes[i].icon = 'no-such-icon';
+  invalidAt(spec, `$.nodes[${i}].icon`);
+});
+
+test('TASK-006.2.4 an unknown icon on a kind fails at the kind', () => {
+  const spec = fixture('fixture-a');
+  const kind = Object.keys(spec.kinds).find((k) => spec.kinds[k].icon);
+  spec.kinds[kind].icon = 'no-such-icon';
+  invalidAt(spec, `$.kinds.${kind}.icon`);
+});
+
+test('TASK-006.2.4 an unknown icon on a group fails at the group', () => {
+  const spec = fixture('fixture-a');
+  const i = spec.groups.findIndex((g) => g.icon);
+  spec.groups[i].icon = 'no-such-icon';
+  invalidAt(spec, `$.groups[${i}].icon`);
+});

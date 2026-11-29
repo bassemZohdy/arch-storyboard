@@ -7,6 +7,8 @@ const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
 export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET' };
+// Icon names the page can draw: the symbols in assets/icons.txt.
+const ICONS = new Set([...readFileSync(new URL('../assets/icons.txt', import.meta.url), 'utf8').matchAll(/<symbol id="i-([^"]+)"/g)].map((m) => m[1]));
 
 export function validate(s) {
   const fail = (p, m, f) => { throw new Error(`Invalid spec at ${p}: ${m}. Fix: ${f}`); };
@@ -17,13 +19,15 @@ export function validate(s) {
   for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && s[key].length, `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
   const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {};
-  for (const [k, v] of Object.entries(kinds)) ok(hex(v.color), `$.kinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
+  const checkIcon = (path, name) => ok(name === undefined || ICONS.has(name), path, `unknown icon "${name}"`, `use one of ${[...ICONS].join(', ')}`);
+  for (const [k, v] of Object.entries(kinds)) { ok(hex(v.color), `$.kinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour'); checkIcon(`$.kinds.${k}.icon`, v.icon); }
   for (const [k, v] of Object.entries(edgeKinds)) {
     ok(hex(v.color), `$.edgeKinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
     ok(v.dash === undefined || typeof v.dash === 'string', `$.edgeKinds.${k}.dash`, 'must be a string', 'use a CSS dash array like "7 4" or omit it');
     ok(v.width === undefined || typeof v.width === 'number', `$.edgeKinds.${k}.width`, 'must be a number', 'use a stroke width number or omit it');
   }
   for (const [k, v] of Object.entries(traffic)) {
+    checkIcon(`$.traffic.${k}.icon`, v.icon);
     ok(hex(v.color), `$.traffic.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
     ok(SHAPES.includes(v.shape), `$.traffic.${k}.shape`, `must be one of ${SHAPES.join(', ')}`, 'choose a listed shape');
     ok(typeof v.filled === 'boolean', `$.traffic.${k}.filled`, 'must be a boolean', 'set filled true or false');
@@ -40,12 +44,17 @@ export function validate(s) {
   });
 
   const ids = new Set();
+  const groupIds = new Set((s.groups || []).map((g) => g.id));
   s.nodes.forEach((n, i) => {
     const p = `$.nodes[${i}]`;
+    ok(n.group === undefined || groupIds.has(n.group), `${p}.group`, `unknown group "${n.group}"`, 'declare it in groups or remove group from the node');
     ok(typeof n.id === 'string' && !ids.has(n.id), `${p}.id`, 'missing or duplicate node id', 'use a unique string id');
     ids.add(n.id);
     for (const bad of ['x', 'y', 'cx', 'cy', 'pos', 'position']) ok(!(bad in n), `${p}.${bad}`, 'specs contain no coordinates', 'delete it; ELK decides geometry from layer/order/ports');
     ok(typeof n.kind === 'string' && (kinds[n.kind] || n.kind), `${p}.kind`, 'must be a string', 'name a key from kinds or add one');
+    // Kinds are optional, but once a spec declares some, a node's kind must be one of them.
+    ok(!Object.keys(kinds).length || kinds[n.kind], `${p}.kind`, `unknown node kind "${n.kind}"`, `use one of ${Object.keys(kinds).join(', ')} or add it to kinds`);
+    checkIcon(`${p}.icon`, n.icon);
     ok(typeof n.title === 'string' && n.title.length, `${p}.title`, 'must be a non-empty string', 'add a short title');
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
     ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0), `${p}.size`, 'must be [width, height]', 'give a positive [w,h] size hint');
@@ -61,6 +70,7 @@ export function validate(s) {
   const portOf = (ref) => { const [id, pn] = String(ref).split('.'); const n = s.nodes.find((x) => x.id === id); return n && n.ports.some((p) => p === pn || p.endsWith(':' + pn)) ? id : null; };
   const pairs = new Set();
   const linkIds = new Set();
+  const linkKeys = new Set();
   s.links.forEach((l, i) => {
     const p = `$.links[${i}]`;
     ok(typeof l.id === 'string' && !linkIds.has(l.id), `${p}.id`, 'missing or duplicate link id', 'use a unique string id');
@@ -68,11 +78,18 @@ export function validate(s) {
     ok(portOf(l.from), `${p}.from`, `unknown port "${l.from}"`, 'use an existing node.port from nodes[].ports');
     ok(portOf(l.to), `${p}.to`, `unknown port "${l.to}"`, 'use an existing node.port from nodes[].ports');
     ok(edgeKinds[l.kind], `${p}.kind`, 'unknown edge kind', `add it to edgeKinds or use ${Object.keys(edgeKinds).join(', ')}`);
+    const declared = `${l.from}>${l.to}>${l.kind}`;
+    ok(!linkKeys.has(declared), p, `link ${l.from} -> ${l.to} (${l.kind}) is declared more than once`, 'delete the repeat, or give it another kind if it means something else');
+    linkKeys.add(declared);
     pairs.add([portOf(l.from), portOf(l.to)].sort().join('~'));
   });
+  const seenGroups = new Set();
   (s.groups || []).forEach((g, i) => {
     const p = `$.groups[${i}]`;
     ok(typeof g.id === 'string', `${p}.id`, 'must be a string', 'add a unique group id');
+    checkIcon(`${p}.icon`, g.icon);
+    ok(!seenGroups.has(g.id), `${p}.id`, `duplicate group id "${g.id}"`, 'give each group its own id');
+    seenGroups.add(g.id);
     ok(!g.spanLayers || g.layer === undefined, `${p}.layer`, 'a layer-spanning group needs no layer', 'remove layer or set spanLayers false');
     ok(g.gapNode === undefined || (typeof g.gapNode === 'number' && g.gapNode > 0), `${p}.gapNode`, 'must be a positive number', 'use a positive row gap or omit it');
     ok(g.padBottom === undefined || (typeof g.padBottom === 'number' && g.padBottom >= 0), `${p}.padBottom`, 'must be a non-negative number', 'use a padding number or omit it');
@@ -80,8 +97,12 @@ export function validate(s) {
     const members = s.nodes.filter((n) => n.group === g.id);
     ok(members.length, `${p}.id`, 'no nodes belong to this group', 'set group on at least one node or delete the group');
   });
+  const nodeById = new Map(s.nodes.map((n) => [n.id, n]));
   s.steps.forEach((st, i) => {
     const p = `$.steps[${i}]`;
+    // A node exists at a step from its first step on, or while it is ghosted (shown as "not yet").
+    const present = (id) => { const n = nodeById.get(id); return !n || (n.from || 1) <= i + 1 || (n.ghost || []).includes(i + 1); };
+    const absent = (id) => [`node "${id}" does not exist at step ${i + 1}`, `set its from to ${i + 1} or earlier, or add ${i + 1} to its ghost list`];
     ok(typeof st.title === 'string' && typeof st.caption === 'string', `${p}`, 'title and caption are required strings', 'add both');
     const jids = new Set();
     (st.journeys || []).forEach((j, k) => {
@@ -95,6 +116,7 @@ export function validate(s) {
       }
       ok(Array.isArray(j.route) && j.route.length >= 2, `${q}.route`, 'needs at least two node ids', 'list ordered node ids for the hops');
       j.route.forEach((id, h) => ok(ids.has(id), `${q}.route[${h}]`, `unknown node "${id}"`, 'use an id from nodes[]'));
+      j.route.forEach((id, h) => ok(present(id), `${q}.route[${h}]`, ...absent(id)));
       j.route.slice(1).forEach((b, h) => ok(pairs.has([j.route[h], b].sort().join('~')), `${q}.route[${h + 1}]`, `no link between ${j.route[h]} and ${b}`, 'add the link or fix the route order'));
       const ref = (x, where) => {
         if (typeof x === 'number') return;
@@ -106,6 +128,7 @@ export function validate(s) {
     (st.chips || []).forEach((c, k) => {
       const q = `${p}.chips[${k}]`;
       ok(ids.has(c.node), `${q}.node`, 'unknown node', 'use an id from nodes[]');
+      ok(present(c.node), `${q}.node`, ...absent(c.node));
       ok(typeof c.text === 'string' && textWidth(c.text, 12) <= 240, `${q}.text`, 'chip text is too long for a status pill', 'shorten it to at most about 30 characters');
       ok(typeof c.dur === 'number' && c.dur > 0, `${q}.dur`, 'must be a positive number', 'set a duration in seconds');
       const m = typeof c.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(c.at);
@@ -114,6 +137,7 @@ export function validate(s) {
     for (const key of ['appear', 'ghost']) (st[key] || []).forEach((id, k) => ok(ids.has(id), `${p}.${key}[${k}]`, 'unknown node', 'use an id from nodes[]'));
     for (const [id, b] of Object.entries(st.badges || {})) {
       ok(ids.has(id), `${p}.badges.${id}`, 'unknown node', 'use an id from nodes[]');
+      ok(present(id), `${p}.badges.${id}`, ...absent(id));
       ok(BADGES[b], `${p}.badges.${id}`, `unknown badge "${b}"`, `use ${Object.keys(BADGES).join(', ')}`);
     }
   });
