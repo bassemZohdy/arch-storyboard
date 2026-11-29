@@ -23,7 +23,7 @@ Built at `~/.pi/agent/skills/arch-storyboard/` (the working directory is a symli
 | 15 | Effective text ≥12 px at 1280 and 1920, no scroll | Yes | Fixed metrics + scale gate; last-step-after-11 s probe: min 12 px, 0 % under 12 px, scroll 0 px for A/B/changed. |
 | 16 | Loop 45–90 s at 1× | Yes | A 61.5 s, B 45.6 s, changed 82.1 s (observed 8× equivalents 62.3 / 47.5 / 83.4 s). |
 | 17 | Lean hard limits | Yes | SKILL.md 43 lines; build+layout+runtime+CSS+template+icons+metrics+validator 661 lines; largest HTML 45.4 KB; builds 264–351 ms. |
-| 18 | Out of scope respected | Yes | No editor, export, sequence/UML, plugin manifest, framework, D3, GSAP or runtime layout library; archnime not modified. |
+| 18 | Out of scope respected | Yes | At this run: no editor, export, sequence/UML, plugin manifest, framework, D3, GSAP or runtime layout library; archnime not modified. Per-step SVG/PNG export and the provider plugin wrappers were added after this run, on purpose (`docs/plans/PROJECT.md`); the rest is still out of scope. |
 | 19 | Fixture A from evidence, generic names | Yes | `tests/fixture-a/spec.json`: 19 nodes, 22 links, 6 steps; authority/bank/city names only, no organisation names. |
 | 20 | Fixture B different domain, ≥8 nodes, cycle, group, not lane-aligned | Yes (claim limited) | `tests/fixture-b/spec.json`: 9 nodes, 10 links, cycle access↔policy + audit→policy, layer-spanning group, mixed port sides and sizes, no lane hints. Generality beyond this fixture is **not** claimed. |
 | 21 | verify script ported from `evidence/measure` | Yes | `scripts/verify.py`: console/network, pixel-diff pause, controls while playing, last-step text after 11 s, scroll, loop, determinism, screenshots. |
@@ -87,5 +87,5 @@ Same five-line clinic-reminders brief, fresh `worker` agents with no conversatio
 ## Not tested / not claimed
 - Firefox, Safari, viewports below 1280 px, real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).
 - Arbitrary free-form graphs beyond fixture B; fixture B is evidence for a cycle/group/mixed ports, not proof for every graph.
-- SVG/PNG/GIF export, editor UI, multiple diagram types, plugin manifests — all out of scope and not added.
+- GIF export, editor UI, multiple diagram types — out of scope and not added. Per-step SVG and PNG export and the provider plugin wrappers came after this run and are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
 - The source report had one run per option and a more prescriptive hybrid brief; its ranking is treated as a direction, not proof.
