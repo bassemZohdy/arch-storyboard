@@ -16,7 +16,7 @@ No colour or shape lives in the runtime source. `style.css` is structural; every
 - `trail` is the stroke width of the fading path behind the packet.
 - A packet kind is attached to a journey by `kind`, `reply`, `via` and `replyVia`. Adding a new kind needs only spec entries — no runtime or CSS edit.
 
-Icon names available in `assets/icons.svg`: `robot`, `phone`, `globe`, `chat`, `check`, `bolt`, `shield`, `clock`, `key`, `lock`, `eye`. Use them for node `icon`, kind `icon` or packet `icon`; add an icon to the asset file if none fits.
+Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `check`, `bolt`, `shield`, `clock`, `key`, `lock`, `eye`. Use them for node `icon`, kind `icon` or packet `icon`; add an icon to the asset file if none fits.
 
 ## Edges, nodes, badges, chips
 - `edgeKinds`: `{color, dash, width}`; markers are generated per kind from the same colour.

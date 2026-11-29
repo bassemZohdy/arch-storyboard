@@ -123,7 +123,7 @@ const data = {
 const read = (f) => readFileSync(join(dir, f), 'utf8');
 const themeCss = `:root{--bg:${theme.bg};--panel:${theme.panel};--card:${theme.card};--ink:${theme.ink};--mute:${theme.muted}}`;
 const html = read('template.html').replace('/*THEME*/', themeCss).replace('/*CSS*/', () => read('style.css'))
-  .replace('<!--ICONS-->', () => read('../assets/icons.svg')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data) + ';')
+  .replace('<!--ICONS-->', () => read('../assets/icons.txt')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data) + ';')
   .replace('/*JS*/', () => read('runtime.js'));
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'index.html'), html);
