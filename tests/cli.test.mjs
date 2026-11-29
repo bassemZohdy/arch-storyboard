@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -75,4 +75,44 @@ test('FEAT-001.2 verify without python exits non-zero and says what to install',
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /python3/i);
   assert.match(r.stderr, /Pillow|playwright/i);
+});
+
+// FEAT-004.3: the export subcommand writes one SVG per step, and --png adds PNGs through Python and Chrome.
+const fixtureB = join(root, 'tests/fixture-b/spec.json');
+const svgs = (dir) => readdirSync(dir).filter((f) => f.endsWith('.svg')).sort();
+const pngs = (dir) => readdirSync(dir).filter((f) => f.endsWith('.png')).sort();
+
+test('FEAT-004.3 --help lists export', () => {
+  assert.match(run(['--help']).stdout, /export/);
+});
+
+test('FEAT-004.3 export writes one SVG per step', () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'svg');
+  const r = run(['export', fixtureB, out]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(svgs(out), ['step-1.svg', 'step-2.svg', 'step-3.svg', 'step-4.svg']);
+});
+
+test('FEAT-004.3 export without arguments exits non-zero with usage', () => {
+  const r = run(['export']);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /Usage: arch-storyboard/);
+});
+
+test('FEAT-004.3 export --png without python exits non-zero naming what to install, keeping the SVGs', () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'svg');
+  const empty = mkdtempSync(join(tmpdir(), 'as-nopy-'));
+  const r = run(['export', fixtureB, out, '--png'], { env: { PATH: empty, Path: empty, SystemRoot: process.env.SystemRoot } });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /python3/i);
+  assert.match(r.stderr, /playwright/i);
+  assert.equal(svgs(out).length, 4, 'the SVGs are written before the PNG step');
+});
+
+test('FEAT-004.3 export --png writes one PNG per step', { skip: !pythonHasDeps() && 'python deps missing' }, (t) => {
+  const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'svg');
+  const r = run(['export', fixtureB, out, '--png']);
+  if (r.status === 3) return t.skip('no Chrome available');
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(pngs(out), ['step-1.png', 'step-2.png', 'step-3.png', 'step-4.png']);
 });
