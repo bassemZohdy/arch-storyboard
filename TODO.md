@@ -11,9 +11,8 @@
   - Done when: every step of fixtures A and B exports to one standalone SVG whose node and edge bounds match the baked geometry; `node --test tests/export.test.mjs`
   - Links: Ref: docs/plans/PROJECT.md · Lane: carry-over
   - State: branch todo/FEAT-004-static-export-step-standalone from main; next: build children
-  - [/] **FEAT-004.1** · mid · scripts/export.mjs writes one SVG per step from the baked geometry
+  - [x] **FEAT-004.1** · mid · scripts/export.mjs writes one SVG per step from the baked geometry
     - Done when: fixture A gives 6 SVGs and fixture B gives 4, each parses as XML with no external href or url(http) and no script element; `node --test tests/export.test.mjs`
-    - State: attempts 0/3; baseline 29 passing; branch todo/FEAT-004.1-scripts-export-mjs-writes from todo/FEAT-004-static-export-step-standalone; next: read docs
   - [ ] **FEAT-004.2** · mid · exported text renders without the page CSS and the bounds match
     - Done when: every text element carries its own fill and font-size, and each node and edge box equals the baked geometry within 1 px; `node --test tests/export.test.mjs`
   - [ ] **FEAT-004.3** · mid · export subcommand in the CLI, with --png through the verify Python and Chrome path
