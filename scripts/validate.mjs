@@ -63,6 +63,7 @@ export function validate(s) {
   const portOf = (ref) => { const [id, pn] = String(ref).split('.'); const n = s.nodes.find((x) => x.id === id); return n && n.ports.some((p) => p === pn || p.endsWith(':' + pn)) ? id : null; };
   const pairs = new Set();
   const linkIds = new Set();
+  const linkKeys = new Set();
   s.links.forEach((l, i) => {
     const p = `$.links[${i}]`;
     ok(typeof l.id === 'string' && !linkIds.has(l.id), `${p}.id`, 'missing or duplicate link id', 'use a unique string id');
@@ -70,6 +71,9 @@ export function validate(s) {
     ok(portOf(l.from), `${p}.from`, `unknown port "${l.from}"`, 'use an existing node.port from nodes[].ports');
     ok(portOf(l.to), `${p}.to`, `unknown port "${l.to}"`, 'use an existing node.port from nodes[].ports');
     ok(edgeKinds[l.kind], `${p}.kind`, 'unknown edge kind', `add it to edgeKinds or use ${Object.keys(edgeKinds).join(', ')}`);
+    const declared = `${l.from}>${l.to}>${l.kind}`;
+    ok(!linkKeys.has(declared), p, `link ${l.from} -> ${l.to} (${l.kind}) is declared more than once`, 'delete the repeat, or give it another kind if it means something else');
+    linkKeys.add(declared);
     pairs.add([portOf(l.from), portOf(l.to)].sort().join('~'));
   });
   const seenGroups = new Set();
