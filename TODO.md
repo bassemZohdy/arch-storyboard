@@ -22,5 +22,5 @@
       - Done when: a fixture with one link repeated (same from, to and kind) fails at its links path with a fix, and both fixtures still validate; `node --test tests/validate.test.mjs`
     - [x] **TASK-006.2.3** · mid · a journey, chip or badge uses a node that exists at that step
       - Done when: a journey, chip or badge on a node absent at its step fails, a ghosted node passes, and fixture A step 2 still validates; `node --test tests/validate.test.mjs`
-    - [ ] **TASK-006.2.4** · mid · a node's kind is declared and its icon name is known
+    - [x] **TASK-006.2.4** · mid · a node's kind is declared and its icon name is known
       - Done when: a typo in a node kind or an icon name fails naming the path and the fix, and both fixtures still validate; `node --test tests/validate.test.mjs`
