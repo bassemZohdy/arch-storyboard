@@ -125,3 +125,39 @@ test('TASK-006.2.3 a ghosted node may be used, which is how fixture A shows what
   spec.steps[1].chips = [...(spec.steps[1].chips || []), { node: 'agent', text: 'preview', at: 0, dur: 1 }];
   assert.doesNotThrow(() => validate(spec));
 });
+
+// TASK-006.2.4: a node's kind is declared, and icon names are known ones.
+test('TASK-006.2.4 a typo in a node kind fails at the node, once the spec declares kinds', () => {
+  const spec = fixture('fixture-a');
+  spec.nodes[0].kind = `${spec.nodes[0].kind}_typo`;
+  invalidAt(spec, '$.nodes[0].kind');
+});
+
+test('TASK-006.2.4 a spec that declares no kinds at all is still accepted', () => {
+  const spec = fixture('fixture-b');
+  delete spec.kinds;
+  delete spec.badgeRules; // badge rules name kinds, so they go with them
+  for (const n of spec.nodes) delete n.icon;
+  assert.doesNotThrow(() => validate(spec));
+});
+
+test('TASK-006.2.4 an unknown node icon fails at the node', () => {
+  const spec = fixture('fixture-a');
+  const i = spec.nodes.findIndex((n) => n.icon);
+  spec.nodes[i].icon = 'no-such-icon';
+  invalidAt(spec, `$.nodes[${i}].icon`);
+});
+
+test('TASK-006.2.4 an unknown icon on a kind fails at the kind', () => {
+  const spec = fixture('fixture-a');
+  const kind = Object.keys(spec.kinds).find((k) => spec.kinds[k].icon);
+  spec.kinds[kind].icon = 'no-such-icon';
+  invalidAt(spec, `$.kinds.${kind}.icon`);
+});
+
+test('TASK-006.2.4 an unknown icon on a group fails at the group', () => {
+  const spec = fixture('fixture-a');
+  const i = spec.groups.findIndex((g) => g.icon);
+  spec.groups[i].icon = 'no-such-icon';
+  invalidAt(spec, `$.groups[${i}].icon`);
+});

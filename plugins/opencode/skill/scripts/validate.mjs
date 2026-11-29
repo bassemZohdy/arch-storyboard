@@ -7,6 +7,8 @@ const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
 export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET' };
+// Icon names the page can draw: the symbols in assets/icons.txt.
+const ICONS = new Set([...readFileSync(new URL('../assets/icons.txt', import.meta.url), 'utf8').matchAll(/<symbol id="i-([^"]+)"/g)].map((m) => m[1]));
 
 export function validate(s) {
   const fail = (p, m, f) => { throw new Error(`Invalid spec at ${p}: ${m}. Fix: ${f}`); };
@@ -17,13 +19,15 @@ export function validate(s) {
   for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && s[key].length, `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
   const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {};
-  for (const [k, v] of Object.entries(kinds)) ok(hex(v.color), `$.kinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
+  const checkIcon = (path, name) => ok(name === undefined || ICONS.has(name), path, `unknown icon "${name}"`, `use one of ${[...ICONS].join(', ')}`);
+  for (const [k, v] of Object.entries(kinds)) { ok(hex(v.color), `$.kinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour'); checkIcon(`$.kinds.${k}.icon`, v.icon); }
   for (const [k, v] of Object.entries(edgeKinds)) {
     ok(hex(v.color), `$.edgeKinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
     ok(v.dash === undefined || typeof v.dash === 'string', `$.edgeKinds.${k}.dash`, 'must be a string', 'use a CSS dash array like "7 4" or omit it');
     ok(v.width === undefined || typeof v.width === 'number', `$.edgeKinds.${k}.width`, 'must be a number', 'use a stroke width number or omit it');
   }
   for (const [k, v] of Object.entries(traffic)) {
+    checkIcon(`$.traffic.${k}.icon`, v.icon);
     ok(hex(v.color), `$.traffic.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
     ok(SHAPES.includes(v.shape), `$.traffic.${k}.shape`, `must be one of ${SHAPES.join(', ')}`, 'choose a listed shape');
     ok(typeof v.filled === 'boolean', `$.traffic.${k}.filled`, 'must be a boolean', 'set filled true or false');
@@ -48,6 +52,9 @@ export function validate(s) {
     ids.add(n.id);
     for (const bad of ['x', 'y', 'cx', 'cy', 'pos', 'position']) ok(!(bad in n), `${p}.${bad}`, 'specs contain no coordinates', 'delete it; ELK decides geometry from layer/order/ports');
     ok(typeof n.kind === 'string' && (kinds[n.kind] || n.kind), `${p}.kind`, 'must be a string', 'name a key from kinds or add one');
+    // Kinds are optional, but once a spec declares some, a node's kind must be one of them.
+    ok(!Object.keys(kinds).length || kinds[n.kind], `${p}.kind`, `unknown node kind "${n.kind}"`, `use one of ${Object.keys(kinds).join(', ')} or add it to kinds`);
+    checkIcon(`${p}.icon`, n.icon);
     ok(typeof n.title === 'string' && n.title.length, `${p}.title`, 'must be a non-empty string', 'add a short title');
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
     ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0), `${p}.size`, 'must be [width, height]', 'give a positive [w,h] size hint');
@@ -80,6 +87,7 @@ export function validate(s) {
   (s.groups || []).forEach((g, i) => {
     const p = `$.groups[${i}]`;
     ok(typeof g.id === 'string', `${p}.id`, 'must be a string', 'add a unique group id');
+    checkIcon(`${p}.icon`, g.icon);
     ok(!seenGroups.has(g.id), `${p}.id`, `duplicate group id "${g.id}"`, 'give each group its own id');
     seenGroups.add(g.id);
     ok(!g.spanLayers || g.layer === undefined, `${p}.layer`, 'a layer-spanning group needs no layer', 'remove layer or set spanLayers false');
