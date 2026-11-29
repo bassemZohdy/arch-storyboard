@@ -135,3 +135,50 @@ for (const name of ['fixture-a', 'fixture-b']) {
     });
   });
 }
+
+// TASK-007: shapes carry their own presentation attributes, so the SVG survives tools that ignore <style>.
+const tags = (svg, re) => [...withoutCss(svg).matchAll(re)].map((m) => m[0]);
+
+for (const name of ['fixture-a', 'fixture-b']) {
+  test(`TASK-007 ${name} cards, bars, groups and badges carry their own fill and stroke`, () => {
+    const { files, read } = exportFixture(name);
+    let cards = 0, groups = 0, badges = 0;
+    for (const f of files) {
+      const svg = read(f);
+      for (const tag of tags(svg, /<rect class="card"[^>]*>/g)) { cards++; assert.ok(attr(tag, 'fill') && attr(tag, 'stroke') && attr(tag, 'stroke-width'), `${f}: ${tag}`); }
+      for (const tag of tags(svg, /<rect class="bar"[^>]*>/g)) assert.ok(attr(tag, 'fill'), `${f}: ${tag}`);
+      for (const [, body] of withoutCss(svg).matchAll(/<g class="group"[^>]*>(<rect[^>]*>)/g)) { groups++; assert.ok(attr(body, 'fill') && attr(body, 'stroke') && attr(body, 'stroke-dasharray'), `${f}: group ${body}`); }
+      for (const [, body] of withoutCss(svg).matchAll(/<g class="bdg [^"]*"[^>]*>(<rect[^>]*>)/g)) { badges++; assert.ok(attr(body, 'fill'), `${f}: badge ${body}`); }
+      for (const tag of tags(svg, /<path d="[^"]*" stroke="[^"]*"[^>]*>/g)) assert.equal(attr(tag, 'fill'), 'none', `${f}: edge path must not be filled`);
+    }
+    assert.ok(cards > 0 && badges > 0, 'expected cards and badges to check');
+    if (name === 'fixture-a') assert.ok(groups > 0, 'expected groups to check');
+  });
+}
+
+test('TASK-007 colours come from the page: the card stroke is the node colour, a changed node is yellow', () => {
+  const data = bakedFor('fixture-a');
+  const { files, read } = exportFixture('fixture-a');
+  const svg = read(files.at(-1));
+  const first = data.nodes.find((n) => svg.includes(`data-id="${n.id}"`) && !svg.includes(`class="node changed" data-id="${n.id}"`));
+  const m = svg.match(new RegExp(`data-id="${first.id}"[^>]*>(<rect class="card"[^>]*>)`));
+  assert.equal(attr(m[1], 'stroke').toLowerCase(), first.color.toLowerCase());
+  const changed = svg.match(/<g class="node changed"[^>]*>(<rect class="card"[^>]*>)/);
+  assert.ok(changed, 'fixture A last step has a changed node');
+  assert.equal(attr(changed[1], 'stroke'), '#facc15');
+  assert.equal(attr(changed[1], 'stroke-width'), '2.5');
+});
+
+test('TASK-007 a ghost node is dashed and dimmed by attributes too', () => {
+  const { files, read } = exportFixture('fixture-a');
+  const svg = withoutCss(read(files[1])); // step 2 shows agent as a ghost
+  const ghost = svg.match(/<g class="node" data-id="agent" data-state="ghost"([^>]*)>(<rect class="card"[^>]*>)/);
+  assert.ok(ghost, 'agent is a ghost at step 2');
+  assert.equal(attr(ghost[1], 'opacity'), '.42');
+  assert.ok(attr(ghost[2], 'stroke-dasharray'), 'ghost card is dashed');
+});
+
+test('TASK-007 the page styling stays: the style block is still in the file', () => {
+  const { files, read } = exportFixture('fixture-b');
+  assert.match(read(files[0]), /<style>[\s\S]*\.node \.card/);
+});
