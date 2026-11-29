@@ -96,3 +96,32 @@ test('TASK-006.2.2 the reverse direction or another kind is not a repeat', () =>
   spec.links.push({ ...first, id: 'reverse_link', from: first.to, to: first.from });
   assert.doesNotThrow(() => validate(spec));
 });
+
+// TASK-006.2.3: a node must exist at the step that uses it; a ghosted node counts as present.
+test('TASK-006.2.3 a journey through a node that is not there yet fails at the route entry', () => {
+  const spec = fixture('fixture-a');
+  spec.nodes.find((n) => n.id === 'agent').ghost = []; // agent appears at step 3, step 2 routes through it
+  const stepIndex = spec.steps.findIndex((st) => (st.journeys || []).some((j) => j.route.includes('agent')));
+  assert.equal(stepIndex, 1, 'fixture A step 2 is the first step to route through agent');
+  const journeyIndex = spec.steps[stepIndex].journeys.findIndex((j) => j.route.includes('agent'));
+  const routeIndex = spec.steps[stepIndex].journeys[journeyIndex].route.indexOf('agent');
+  invalidAt(spec, `$.steps[${stepIndex}].journeys[${journeyIndex}].route[${routeIndex}]`);
+});
+
+test('TASK-006.2.3 a chip on a node that is not there yet fails at the chip', () => {
+  const spec = fixture('fixture-a');
+  spec.steps[0].chips = [...(spec.steps[0].chips || []), { node: 'deleg', text: 'too early', at: 0, dur: 1 }];
+  invalidAt(spec, `$.steps[0].chips[${spec.steps[0].chips.length - 1}].node`);
+});
+
+test('TASK-006.2.3 a badge on a node that is not there yet fails at the badge', () => {
+  const spec = fixture('fixture-a');
+  spec.steps[0].badges = { ...(spec.steps[0].badges || {}), deleg: 'new' };
+  invalidAt(spec, '$.steps[0].badges.deleg');
+});
+
+test('TASK-006.2.3 a ghosted node may be used, which is how fixture A shows what comes next', () => {
+  const spec = fixture('fixture-a');
+  spec.steps[1].chips = [...(spec.steps[1].chips || []), { node: 'agent', text: 'preview', at: 0, dur: 1 }];
+  assert.doesNotThrow(() => validate(spec));
+});
