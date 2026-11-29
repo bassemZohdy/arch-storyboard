@@ -1,7 +1,8 @@
 // Materialise provider artifacts from the canonical root skill. dist/ and marketplace/ are generated, not authored.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toPluginDoc } from './plugin-docs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const skillFiles = ['SKILL.md', 'references', 'scripts', 'assets'];
@@ -9,15 +10,20 @@ const copySkill = (to) => skillFiles.forEach((f) => cpSync(join(root, f), join(t
 const clean = (p) => rmSync(p, { recursive: true, force: true });
 const icon = join(root, 'assets/icon.png');
 
-// Committed Claude marketplace artifact: self-contained, no out-of-folder symlinks.
-const market = join(root, 'marketplace/plugins/arch-storyboard');
-clean(market);
-mkdirSync(join(market, '.claude-plugin'), { recursive: true });
-cpSync(join(root, 'plugins/claude/.claude-plugin/plugin.json'), join(market, '.claude-plugin/plugin.json'));
-cpSync(join(root, 'plugins/claude/README.md'), join(market, 'README.md'));
-cpSync(icon, join(market, '.claude-plugin/icon.png'));
-copySkill(market);
-if (existsSync(join(root, 'LICENSE'))) cpSync(join(root, 'LICENSE'), join(market, 'LICENSE'));
+// Committed Claude plugin: Markdown only, so the directory accepts it from any organization. The builder
+// ships on npm (bin/arch-storyboard.mjs); the plugin's SKILL.md is authored, its references are generated.
+const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+const plugin = join(root, 'skills/arch-storyboard');
+const pluginSkill = join(plugin, 'skills/arch-storyboard');
+clean(join(root, 'marketplace/plugins')); // retired: the marketplace now points at skills/arch-storyboard
+clean(join(pluginSkill, 'references'));
+clean(join(pluginSkill, 'assets'));
+mkdirSync(join(pluginSkill, 'references'), { recursive: true });
+mkdirSync(join(pluginSkill, 'assets'), { recursive: true });
+for (const f of readdirSync(join(root, 'references')).filter((n) => n.endsWith('.md'))) {
+  writeFileSync(join(pluginSkill, 'references', f), toPluginDoc(readFileSync(join(root, 'references', f), 'utf8'), version));
+}
+cpSync(join(root, 'assets/icons.txt'), join(pluginSkill, 'assets/icons.txt'));
 
 // Published npm plugin needs its own skill copy.
 const ocSkill = join(root, 'plugins/opencode/skill');
@@ -28,12 +34,7 @@ copySkill(ocSkill);
 const dist = join(root, 'dist');
 for (const name of ['claude-plugin', 'opencode-plugin']) clean(join(dist, name));
 const claude = join(dist, 'claude-plugin');
-mkdirSync(join(claude, '.claude-plugin'), { recursive: true });
-cpSync(join(market, '.claude-plugin/plugin.json'), join(claude, '.claude-plugin/plugin.json'));
-cpSync(join(market, '.claude-plugin/icon.png'), join(claude, '.claude-plugin/icon.png'));
-cpSync(join(market, 'README.md'), join(claude, 'README.md'));
-mkdirSync(join(claude, 'skills/arch-storyboard'), { recursive: true });
-copySkill(join(claude, 'skills/arch-storyboard'));
+cpSync(plugin, claude, { recursive: true });
 
 const oc = join(dist, 'opencode-plugin');
 mkdirSync(oc, { recursive: true });
@@ -41,4 +42,4 @@ cpSync(join(root, 'plugins/opencode/package.json'), join(oc, 'package.json'));
 cpSync(join(root, 'plugins/opencode/index.js'), join(oc, 'index.js'));
 copySkill(oc);
 
-console.log(`packaged: ${market}\npackaged: ${ocSkill}\npackaged: ${claude}\npackaged: ${oc}`);
+console.log(`packaged: ${plugin}\npackaged: ${ocSkill}\npackaged: ${claude}\npackaged: ${oc}`);

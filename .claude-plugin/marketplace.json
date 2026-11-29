@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "arch-storyboard",
-      "source": "./marketplace/plugins/arch-storyboard",
+      "source": "./skills/arch-storyboard",
       "description": "Build an offline animated architecture storyboard from a data-only spec, with step controls, request/response packets and CHANGED/UNCHANGED states."
     }
   ]

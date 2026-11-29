@@ -1,6 +1,6 @@
 # Spec schema (arch-storyboard/1)
 
-The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. It is JSON; `scripts/validate.mjs` is a small hand-written validator that reports `Invalid spec at $.path: problem. Fix: …`.
+The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. It is JSON; the packaged validator is a small hand-written validator that reports `Invalid spec at $.path: problem. Fix: …`.
 
 ## Top level
 

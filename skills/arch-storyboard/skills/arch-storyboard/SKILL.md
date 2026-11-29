@@ -1,22 +1,38 @@
 ---
 name: arch-storyboard
 description: Build a self-contained animated architecture diagram as one offline HTML file that plays a current-to-target story step by step. Use when asked to animate the transition, compare current vs target, walk through an architecture step by step, show request/response or agent flows, or mark CHANGED/UNCHANGED parts. Do not use for static diagrams, UML or sequence charts, or user stories.
+license: MIT
+compatibility: Requires Node 20 or later, with npx. The optional verify step also needs Python 3 with Pillow, numpy and playwright, and Chrome.
 ---
 
 # arch-storyboard
 
-One HTML file, no network, no runtime libraries. ELK runs once at build time; a vanilla Web Animations player reads the baked geometry and the spec data.
+One HTML file, no network, no runtime libraries. The `arch-storyboard` npm package runs ELK once at build time; the file it writes holds a vanilla Web Animations player that reads the baked geometry and the spec data.
 
 ## When to use / not use
 - Use: an architecture that changes over time; current → target; step-by-step walkthrough; request/response and agent flows; CHANGED/UNCHANGED parts.
 - Do not use: static diagrams, UML or sequence diagrams, user stories, editable diagrams.
 
+## Find arch-storyboard
+
+Every command runs the package through npx (Node 20 or later), found where it already is, once, before the first command. Read the project's root `package.json` first.
+
+- **The project's own.** When `package.json` lists arch-storyboard, run that one: write each command with `arch-storyboard` for `arch-storyboard@1.0.1`, and `--no --offline` for `--yes`. When it is older than `1.0.1`, say so, with the project's own command to upgrade (`npm install --save-dev arch-storyboard@1.0.1`), and stop. If npx says it is missing, ask the user to install the project's dependencies, and stop.
+- **This version, already on the machine:**
+
+  ```bash
+  npx --no --offline --loglevel=error arch-storyboard@1.0.1 --version
+  ```
+
+  It uses no network. When it prints `1.0.1`, run the commands as written.
+- **Not there: ask before downloading.** Say what and from where: the npm package `arch-storyboard@1.0.1` and its one dependency `elkjs` (the layout engine, used only at build time), about 8 MB unpacked, from the npm registry. Offer to install it into the project (`npm install --save-dev arch-storyboard@1.0.1`) or to let npx fetch it once, and run neither until the user picks one.
+
 ## Workflow
 1. **Gather** the nodes, connections and story from the user, or from the code/docs they point to. Decide layout *intent* yourself: `layer`, `order`, `ports`, `group`, `size`, `spread`, `gap`.
 2. **Write** `spec.json` (data only — never coordinates or routes as x/y). See `references/spec-schema.md`.
-3. **Validate**: `node scripts/validate.mjs spec.json` — names the failing JSON path and the fix.
-4. **Build**: `node scripts/build.mjs spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`.
-5. **Verify**: `python3 scripts/verify.py spec.json out/ --shots shots/` — headless Chrome at 1280 px; see `references/quality-gates.md`.
+3. **Validate**: `npx --yes --loglevel=error arch-storyboard@1.0.1 validate spec.json` — names the failing JSON path and the fix.
+4. **Build**: `npx --yes --loglevel=error arch-storyboard@1.0.1 build spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`.
+5. **Verify** (optional): `npx --yes --loglevel=error arch-storyboard@1.0.1 verify spec.json out/ --shots shots/` — headless Chrome at 1280 px; see `references/quality-gates.md`. It needs Python 3 with Pillow, numpy and playwright, and Chrome. Ask before installing any of them, and skip the step when the user declines; report that the build passed its own geometry and text checks but was not verified in a browser.
 6. **Deliver** `out/index.html` (copy it to the caller's requested path) plus the spec. Never patch generated HTML to hide a defect: fix the spec, a hint or the runtime, then rebuild.
 
 ## Authoring rules
@@ -27,7 +43,7 @@ One HTML file, no network, no runtime libraries. ELK runs once at build time; a 
 - Steps hold captions, appearance/ghost state, badges and status chips. Journeys are ordered node `route`s; the build resolves them to baked hops. Timing can be seconds or `"journeyId.start|turn|end"` with `offset`.
 
 ## Critique loop (optional, at most 3 rounds)
-Screenshot every step (`verify.py --shots`), look at the images, then fix only spec hints (order, gaps, port sides, sizes, text) and rebuild. Stop after 3 rounds; report anything still imperfect.
+Screenshot every step (`verify --shots`), look at the images, then fix only spec hints (order, gaps, port sides, sizes, text) and rebuild. Stop after 3 rounds; report anything still imperfect.
 
 ## References
 - `references/spec-schema.md` — every field, short example, validator errors and fixes.
@@ -39,5 +55,5 @@ Screenshot every step (`verify.py --shots`), look at the images, then fix only s
 - Output: one HTML file, typically 30–60 KB; build well under 3 s.
 - Loop target: 45–90 s at 1×; durations come from path length and `pacing.speed`.
 - URLs: `?step=N` starts at step N; `?step=N&paused&t=3.2` freezes a repeatable frame for screenshots/tests. Keyboard: Space, ←, →. `prefers-reduced-motion` starts paused.
-- Dependency: `elkjs` (EPL-2.0) is a **build-time devDependency only** and is not in the HTML. Document this to users; no runtime licences are shipped.
+- Dependency: `elkjs` (EPL-2.0) is a **build-time dependency only** and is not in the HTML. Document this to users; no runtime licences are shipped.
 - Claim only what the second, non-lane-aligned fixture and the verifier actually demonstrate. Headless Chrome at 1280/1920 px is the tested browser/viewport; other browsers and smaller viewports are not tested.
