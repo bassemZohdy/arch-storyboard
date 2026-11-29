@@ -28,7 +28,7 @@ Every command runs the package through npx (Node 20 or later), found where it al
 - **Not there: ask before downloading.** Say what and from where: the npm package `arch-storyboard@1.0.1` and its one dependency `elkjs` (the layout engine, used only at build time), about 8 MB unpacked, from the npm registry. Offer to install it into the project (`npm install --save-dev arch-storyboard@1.0.1`) or to let npx fetch it once, and run neither until the user picks one.
 
 ## Workflow
-1. **Gather** the nodes, connections and story from the user, or from the code/docs they point to. Decide layout *intent* yourself: `layer`, `order`, `ports`, `group`, `size`, `spread`, `gap`.
+1. **Gather** the nodes, connections and story from the user, or from the code/docs they point to. Settle the open story questions first with `references/interview.md`. Decide layout *intent* yourself: `layer`, `order`, `ports`, `group`, `size`, `spread`, `gap`.
 2. **Write** `spec.json` (data only — never coordinates or routes as x/y). See `references/spec-schema.md`.
 3. **Validate**: `npx --yes --loglevel=error arch-storyboard@1.0.1 validate spec.json` — names the failing JSON path and the fix.
 4. **Build**: `npx --yes --loglevel=error arch-storyboard@1.0.1 build spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`.
@@ -46,6 +46,7 @@ Every command runs the package through npx (Node 20 or later), found where it al
 Screenshot every step (`verify --shots`), look at the images, then fix only spec hints (order, gaps, port sides, sizes, text) and rebuild. Stop after 3 rounds; report anything still imperfect.
 
 ## References
+- `references/interview.md` — the questions to settle before writing a spec.
 - `references/spec-schema.md` — every field, short example, validator errors and fixes.
 - `references/layout-hints.md` — what works in ELK, what is ignored, and the build's geometry checks.
 - `references/visual-language.md` — data-driven packets/edges/badges/chips/legend and accessibility.
