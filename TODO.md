@@ -15,4 +15,11 @@
     - Done when: docs/plans/TASK-006-semantic-rules.md lists every rule with a status of enforced or missing; `node --test tests/validate.test.mjs`
   - [ ] **TASK-006.2** · mid · add the missing rules that a fixture can break
     - Done when: one failing spec per added rule now passes with a path-and-fix message; `node --test tests/validate.test.mjs`
-    - State: attempts 0/3; next: decompose
+    - [ ] **TASK-006.2.1** · mid · group rules: a node's group is declared, group ids are unique
+      - Done when: a fixture with an undeclared group on a node, or two groups sharing an id, fails validation naming the path and the fix; `node --test tests/validate.test.mjs`
+    - [ ] **TASK-006.2.2** · low · the same link is not declared twice
+      - Done when: a fixture with one link repeated (same from, to and kind) fails at its links path with a fix, and both fixtures still validate; `node --test tests/validate.test.mjs`
+    - [ ] **TASK-006.2.3** · mid · a journey, chip or badge uses a node that exists at that step
+      - Done when: a journey, chip or badge on a node absent at its step fails, a ghosted node passes, and fixture A step 2 still validates; `node --test tests/validate.test.mjs`
+    - [ ] **TASK-006.2.4** · mid · a node's kind is declared and its icon name is known
+      - Done when: a typo in a node kind or an icon name fails naming the path and the fix, and both fixtures still validate; `node --test tests/validate.test.mjs`
