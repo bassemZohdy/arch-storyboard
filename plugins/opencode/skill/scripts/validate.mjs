@@ -89,8 +89,12 @@ export function validate(s) {
     const members = s.nodes.filter((n) => n.group === g.id);
     ok(members.length, `${p}.id`, 'no nodes belong to this group', 'set group on at least one node or delete the group');
   });
+  const nodeById = new Map(s.nodes.map((n) => [n.id, n]));
   s.steps.forEach((st, i) => {
     const p = `$.steps[${i}]`;
+    // A node exists at a step from its first step on, or while it is ghosted (shown as "not yet").
+    const present = (id) => { const n = nodeById.get(id); return !n || (n.from || 1) <= i + 1 || (n.ghost || []).includes(i + 1); };
+    const absent = (id) => [`node "${id}" does not exist at step ${i + 1}`, `set its from to ${i + 1} or earlier, or add ${i + 1} to its ghost list`];
     ok(typeof st.title === 'string' && typeof st.caption === 'string', `${p}`, 'title and caption are required strings', 'add both');
     const jids = new Set();
     (st.journeys || []).forEach((j, k) => {
@@ -104,6 +108,7 @@ export function validate(s) {
       }
       ok(Array.isArray(j.route) && j.route.length >= 2, `${q}.route`, 'needs at least two node ids', 'list ordered node ids for the hops');
       j.route.forEach((id, h) => ok(ids.has(id), `${q}.route[${h}]`, `unknown node "${id}"`, 'use an id from nodes[]'));
+      j.route.forEach((id, h) => ok(present(id), `${q}.route[${h}]`, ...absent(id)));
       j.route.slice(1).forEach((b, h) => ok(pairs.has([j.route[h], b].sort().join('~')), `${q}.route[${h + 1}]`, `no link between ${j.route[h]} and ${b}`, 'add the link or fix the route order'));
       const ref = (x, where) => {
         if (typeof x === 'number') return;
@@ -115,6 +120,7 @@ export function validate(s) {
     (st.chips || []).forEach((c, k) => {
       const q = `${p}.chips[${k}]`;
       ok(ids.has(c.node), `${q}.node`, 'unknown node', 'use an id from nodes[]');
+      ok(present(c.node), `${q}.node`, ...absent(c.node));
       ok(typeof c.text === 'string' && textWidth(c.text, 12) <= 240, `${q}.text`, 'chip text is too long for a status pill', 'shorten it to at most about 30 characters');
       ok(typeof c.dur === 'number' && c.dur > 0, `${q}.dur`, 'must be a positive number', 'set a duration in seconds');
       const m = typeof c.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(c.at);
@@ -123,6 +129,7 @@ export function validate(s) {
     for (const key of ['appear', 'ghost']) (st[key] || []).forEach((id, k) => ok(ids.has(id), `${p}.${key}[${k}]`, 'unknown node', 'use an id from nodes[]'));
     for (const [id, b] of Object.entries(st.badges || {})) {
       ok(ids.has(id), `${p}.badges.${id}`, 'unknown node', 'use an id from nodes[]');
+      ok(present(id), `${p}.badges.${id}`, ...absent(id));
       ok(BADGES[b], `${p}.badges.${id}`, `unknown badge "${b}"`, `use ${Object.keys(BADGES).join(', ')}`);
     }
   });

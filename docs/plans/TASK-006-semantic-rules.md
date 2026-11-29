@@ -23,7 +23,7 @@ A rule is added only when a fixture can break it, as decided in `docs/plans/PROJ
 | A node's group is declared | unknown-catalog-ref | `$.nodes[].group` | enforced | `unknown group "${n.group}"` | - |
 | Group ids are unique | duplicate-boundary-id | `$.groups[].id` | enforced | `duplicate group id "${g.id}"` | - |
 | The same link is not declared twice | duplicate-wire | `$.links[]` | enforced | `is declared more than once` | - |
-| A journey, chip or badge uses a node that exists at that step | step-set-unknown-node | `$.steps[].journeys[].route[]`, `chips[].node`, `badges` | missing | - | add: TASK-006.2.3, a node counts as present when from is at most the step or the step is in its ghost list |
+| A journey, chip or badge uses a node that exists at that step | step-set-unknown-node | `$.steps[].journeys[].route[]`, `chips[].node`, `badges` | enforced | `does not exist at step ${i + 1}` | - |
 | A node's kind is declared in kinds | schema | `$.nodes[].kind` | missing | - | add: TASK-006.2.4, the current check is vacuous, so a typo gives a grey card with no error |
 | A node or kind icon is a known icon name | schema | `$.nodes[].icon`, `$.kinds.*.icon` | missing | - | add: TASK-006.2.4, an unknown icon name draws nothing and reports nothing |
 | Theme colours have enough contrast | theme-contrast | `$.theme` | missing | - | skip: the theme is optional and no fixture sets one, so there is no evidence of a broken spec yet |
