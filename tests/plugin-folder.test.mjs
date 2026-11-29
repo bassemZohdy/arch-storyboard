@@ -55,3 +55,39 @@ test('FEAT-002.1 the marketplace points at skills/arch-storyboard', () => {
   assert.equal(market.plugins[0].name, 'arch-storyboard');
   assert.equal(market.plugins[0].source, './skills/arch-storyboard');
 });
+
+// FEAT-002.2: the skill runs the tool through a pinned npx and asks before downloading.
+const skillPath = join(pluginDir, 'skills/arch-storyboard/SKILL.md');
+const skillText = () => readFileSync(skillPath, 'utf8');
+const frontmatter = (text) => {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  assert.ok(m, 'SKILL.md has no frontmatter');
+  return Object.fromEntries(m[1].split(/\r?\n/).map((l) => l.match(/^([\w-]+):\s*(.*)$/)).filter(Boolean).map((m2) => [m2[1], m2[2]]));
+};
+
+test('FEAT-002.2 SKILL.md frontmatter has name, description and compatibility', () => {
+  const fm = frontmatter(skillText());
+  assert.equal(fm.name, 'arch-storyboard');
+  assert.ok(fm.description && fm.description.length > 40 && fm.description.length <= 1024, 'description length');
+  assert.match(fm.compatibility, /Node 20/);
+  assert.match(fm.compatibility, /npx/);
+});
+
+test('FEAT-002.2 every npx call pins the package.json version', () => {
+  const text = skillText();
+  const pins = [...text.matchAll(/arch-storyboard@([0-9][\w.+-]*)/g)].map((m) => m[1]);
+  assert.ok(pins.length >= 3, `expected pinned npx calls, found ${pins.length}`);
+  assert.deepEqual([...new Set(pins)], [pkg.version]);
+  assert.doesNotMatch(text, /npx\s+(?:--?[\w-]+\s+)*arch-storyboard(?!@)/, 'an npx call is not pinned');
+});
+
+test('FEAT-002.2 it asks before downloading and says what and from where', () => {
+  const text = skillText();
+  assert.match(text, /ask before downloading/i);
+  assert.match(text, /npm registry/i);
+  assert.match(text, /--no --offline/);
+});
+
+test('FEAT-002.2 it names no scripts/ path the plugin does not ship', () => {
+  assert.doesNotMatch(skillText(), /scripts\//);
+});
