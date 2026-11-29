@@ -9,6 +9,8 @@
   },
   "homepage": "https://github.com/bassemZohdy/arch-storyboard#readme",
   "repository": "https://github.com/bassemZohdy/arch-storyboard",
+  "privacyPolicyUrl": "https://github.com/bassemZohdy/arch-storyboard/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/bassemZohdy/arch-storyboard/issues",
   "license": "MIT",
   "keywords": ["architecture", "diagram", "storyboard", "animation", "documentation"]
 }
