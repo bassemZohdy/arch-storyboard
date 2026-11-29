@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-004** (feat): Static export of each step as a standalone SVG (PNG on request). Ref: docs/plans/PROJECT.md. Validated: `node --test tests/export.test.mjs`. Docs: updated README.md. Includes: FEAT-004.1, FEAT-004.2, FEAT-004.3.
 - **FEAT-002** (feat): Markdown-only Claude plugin folder skills/arch-storyboard. Ref: docs/plans/FEAT-002-directory-plugin.md. Validated: `node scripts/package-plugins.mjs && node --test tests/plugin-folder.test.mjs && claude plugin validate .`. Includes: FEAT-002.1, FEAT-002.2, FEAT-002.3.
 - **FEAT-001** (feat): Ship an arch-storyboard bin CLI in the npm package as 1.0.1. Validated: `node --test tests/cli.test.mjs tests/pack.test.mjs`. Includes: FEAT-001.1, FEAT-001.2, FEAT-001.3.
 
