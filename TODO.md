@@ -7,10 +7,10 @@
 
 ## 🌳 Task Tree
 
-- [ ] **FEAT-004** · P1 · mid · Static export of each step as a standalone SVG (PNG on request)
+- [/] **FEAT-004** · P1 · mid · Static export of each step as a standalone SVG (PNG on request)
   - Done when: every step of fixtures A and B exports to one standalone SVG whose node and edge bounds match the baked geometry; `node --test tests/export.test.mjs`
   - Links: Ref: docs/plans/PROJECT.md · Lane: carry-over
-  - State: branch todo/FEAT-004-static-export-step-standalone from main; next: build children
+  - State: attempts 0/3; baseline 45 passing; branch todo/FEAT-004-static-export-step-standalone from main; next: drain
   - [x] **FEAT-004.1** · mid · scripts/export.mjs writes one SVG per step from the baked geometry
     - Done when: fixture A gives 6 SVGs and fixture B gives 4, each parses as XML with no external href or url(http) and no script element; `node --test tests/export.test.mjs`
   - [x] **FEAT-004.2** · mid · exported text renders without the page CSS and the bounds match
