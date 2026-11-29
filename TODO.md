@@ -15,9 +15,8 @@
     - Done when: fixture A gives 6 SVGs and fixture B gives 4, each parses as XML with no external href or url(http) and no script element; `node --test tests/export.test.mjs`
   - [x] **FEAT-004.2** · mid · exported text renders without the page CSS and the bounds match
     - Done when: every text element carries its own fill and font-size, and each node and edge box equals the baked geometry within 1 px; `node --test tests/export.test.mjs`
-  - [/] **FEAT-004.3** · mid · export subcommand in the CLI, with --png through the verify Python and Chrome path
+  - [x] **FEAT-004.3** · mid · export subcommand in the CLI, with --png through the verify Python and Chrome path
     - Done when: export writes one SVG per step, and --png without Python exits non-zero naming what to install; `node --test tests/cli.test.mjs`
-    - State: attempts 0/3; baseline 40 passing; branch todo/FEAT-004.3-export-subcommand-cli-png from todo/FEAT-004-static-export-step-standalone; next: build
 - [ ] **TASK-005** · P2 · low · Interview reference doc linked from SKILL.md step 1
   - Done when: references/interview.md covers entities, current and target state, steps, traffic kinds, badges and chip wording, SKILL.md step 1 links it and stays within 150 lines; `node --test tests/skill-docs.test.mjs`
   - Links: Ref: docs/plans/PROJECT.md · Lane: carry-over

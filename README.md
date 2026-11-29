@@ -28,6 +28,7 @@ The npm package ships a CLI, so no clone is needed (Node 20 or later):
 npx arch-storyboard@1.0.1 validate spec.json
 npx arch-storyboard@1.0.1 build spec.json out/
 npx arch-storyboard@1.0.1 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome
+npx arch-storyboard@1.0.1 export spec.json svg/ [--png]            # one standalone SVG per step; --png needs Python 3 with playwright and Chrome
 ```
 
 ## Install the Claude Code plugin
@@ -66,4 +67,4 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 
 ## Scope
 
-Static diagrams, UML/sequence charts, user stories, editor UIs and export formats are out of scope. Free-form graphs beyond fixture B are not claimed as verified.
+Static diagrams, UML/sequence charts, user stories, editor UIs and video or GIF export are out of scope. Per-step SVG and PNG export is supported (`arch-storyboard export`). Free-form graphs beyond fixture B are not claimed as verified.

@@ -8,38 +8,59 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 
-// command -> script, interpreter candidates and the arguments it needs
+// A script and the interpreters to try for it, in order.
 const python = () => {
   if (process.env.ARCH_STORYBOARD_PYTHON) return [[process.env.ARCH_STORYBOARD_PYTHON]];
   return [['python3'], ['python'], ...(process.platform === 'win32' ? [['py', '-3']] : [])];
 };
+const node = () => [[process.execPath]];
+const pythonNeeds = 'python3 with playwright and a Chrome install (pip install playwright). Set ARCH_STORYBOARD_PYTHON to use a specific interpreter.';
+
 const commands = {
-  validate: { script: 'scripts/validate.mjs', min: 1, args: '<spec.json>', interpreters: () => [[process.execPath]] },
-  build: { script: 'scripts/build.mjs', min: 2, args: '<spec.json> <out-dir>', interpreters: () => [[process.execPath]] },
+  validate: { script: 'scripts/validate.mjs', min: 1, args: '<spec.json>', interpreters: node },
+  build: { script: 'scripts/build.mjs', min: 2, args: '<spec.json> <out-dir>', interpreters: node },
+  export: {
+    script: 'scripts/export.mjs', min: 2, args: '<spec.json> <out-dir> [--png]', interpreters: node,
+    // --png renders the SVGs the export just wrote; the SVGs are kept when that step fails.
+    flag: '--png',
+    then: { script: 'scripts/export_png.py', interpreters: python, pass: (a) => [a[1]], missing: `arch-storyboard export --png needs ${pythonNeeds}` },
+  },
   verify: {
     script: 'scripts/verify.py', min: 2, args: '<spec.json> <out-dir> [--shots DIR] [--label NAME] [--no-determinism]',
     interpreters: python,
-    missing: 'arch-storyboard verify needs python3 with Pillow, numpy and playwright and a Chrome install '
-      + '(pip install pillow numpy playwright). Set ARCH_STORYBOARD_PYTHON to use a specific interpreter.',
+    missing: `arch-storyboard verify needs python3 with Pillow, numpy and playwright and a Chrome install (pip install pillow numpy playwright). Set ARCH_STORYBOARD_PYTHON to use a specific interpreter.`,
   },
 };
 
 const usage = () => `Usage: arch-storyboard <command> [args]\n\n${Object.entries(commands)
   .map(([name, c]) => `  ${name} ${c.args}`).join('\n')}\n\n  --help, --version\n`;
-const fail = (message) => { process.stderr.write(`${message}\n`); process.exit(2); };
+const fail = (message, code = 2) => { process.stderr.write(`${message}\n`); process.exit(code); };
 
-const [name, ...args] = process.argv.slice(2);
+// Runs a script with the first interpreter that exists; returns its exit status, or null when none exists.
+const runScript = (step, args) => {
+  for (const [exe, ...pre] of step.interpreters()) {
+    const run = spawnSync(exe, [...pre, join(root, step.script), ...args], { stdio: 'inherit' });
+    if (run.error?.code === 'ENOENT') continue; // interpreter not found: try the next one
+    if (run.error) fail(`arch-storyboard could not run ${step.script}: ${run.error.message}`);
+    return run.status ?? 1;
+  }
+  return null;
+};
+
+const [name, ...rawArgs] = process.argv.slice(2);
 if (name === '--version' || name === '-v') { process.stdout.write(`${version}\n`); process.exit(0); }
 if (name === '--help' || name === '-h') { process.stdout.write(usage()); process.exit(0); }
 const command = commands[name];
 if (!command) fail(`${name ? `Unknown command: ${name}\n` : ''}${usage()}`);
+const flagged = command.flag && rawArgs.includes(command.flag);
+const args = command.flag ? rawArgs.filter((a) => a !== command.flag) : rawArgs;
 // `verify --help` goes to the script's own parser; the others need their positional arguments.
 if (args.length < command.min && !(name === 'verify' && args.includes('--help'))) fail(`Missing arguments for ${name}.\n${usage()}`);
 
-for (const [exe, ...pre] of command.interpreters()) {
-  const run = spawnSync(exe, [...pre, join(root, command.script), ...args], { stdio: 'inherit' });
-  if (run.error?.code === 'ENOENT') continue; // interpreter not found: try the next one
-  if (run.error) fail(`arch-storyboard could not run ${command.script}: ${run.error.message}`);
-  process.exit(run.status ?? 1);
-}
-fail(command.missing || `arch-storyboard could not find an interpreter for ${command.script}`);
+const status = runScript(command, args);
+if (status === null) fail(command.missing || `arch-storyboard could not find an interpreter for ${command.script}`);
+if (status !== 0 || !flagged) process.exit(status);
+
+const after = runScript(command.then, command.then.pass(args));
+if (after === null) fail(command.then.missing);
+process.exit(after);
