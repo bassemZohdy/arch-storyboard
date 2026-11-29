@@ -127,3 +127,24 @@ test('FEAT-002.3 every file SKILL.md points at exists', () => {
 test('FEAT-002.3 the stale marketplace/plugins copy is gone', () => {
   assert.equal(existsSync(join(root, 'marketplace/plugins')), false);
 });
+
+// TASK-003: the READMEs describe the npx flow, not the retired marketplace copy.
+const docs = ['README.md', 'plugins/README.md', 'plugins/claude/README.md'];
+const doc = (p) => readFileSync(join(root, p), 'utf8');
+
+test('TASK-003 README and plugins/README name the pinned npx, the plugin path and Node 20', () => {
+  for (const p of ['README.md', 'plugins/README.md']) {
+    const text = doc(p);
+    assert.ok(text.includes(`npx arch-storyboard@${pkg.version}`), `${p}: pinned npx call missing`);
+    assert.ok(text.includes('skills/arch-storyboard'), `${p}: plugin path missing`);
+    assert.match(text, /Node 20/, `${p}: Node requirement missing`);
+  }
+});
+
+test('TASK-003 README has the marketplace install line', () => {
+  assert.ok(doc('README.md').includes('/plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard'));
+});
+
+test('TASK-003 no README still points at the retired marketplace/plugins copy', () => {
+  for (const p of docs) assert.ok(!doc(p).includes('marketplace/plugins'), `${p} still mentions marketplace/plugins`);
+});
