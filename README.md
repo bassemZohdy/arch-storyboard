@@ -7,6 +7,8 @@ A lean Agent Skill that turns a data-only spec into **one self-contained, offlin
 - Evidence and measured results: [`RESULT.md`](RESULT.md)
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 
+Tests: `node --test tests/*.test.mjs`
+
 ## Quick start
 
 ```bash
