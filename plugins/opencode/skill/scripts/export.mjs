@@ -50,8 +50,28 @@ const FONT = 'Arial,Helvetica,sans-serif';
 const badgeFill = (badge, fallback) => (pageCss().match(new RegExp(String.raw`\.bdg\.${badge} text\{fill:(#[0-9a-fA-F]{3,8})\}`)) || [])[1] || fallback;
 const text = (a, content) => `<text${Object.entries({ ...a, 'font-family': FONT }).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${esc(content)}</text>`;
 
+// A shape's presentation attributes, read from the page's own CSS rules (in file order, later rules win),
+// so the export cannot drift from the page. var(--x) is resolved against the theme and the node colour.
+const cssRules = () => [...pageCss().matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({
+  sels: sel.split(',').map((s) => s.trim()),
+  decls: body.split(';').map((d) => d.trim()).filter(Boolean).map((d) => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]),
+}));
+const PRESENTATION = new Set(['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'color']);
+const cssAttrs = (selectors, vars = {}) => {
+  const out = {};
+  for (const rule of cssRules()) {
+    if (!rule.sels.some((s) => selectors.includes(s))) continue;
+    for (const [k, v] of rule.decls) if (PRESENTATION.has(k)) out[k] = v.replace(/var\((--[\w-]+)\)/g, (_, name) => vars[name] ?? '');
+  }
+  const rgba = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(out.fill || '');
+  if (rgba) { out.fill = '#' + rgba.slice(1, 4).map((c) => Number(c).toString(16).padStart(2, '0')).join(''); out['fill-opacity'] = rgba[4]; }
+  return out;
+};
+const asAttrs = (o) => Object.entries(o).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
+
 export function renderStep(data, step, icons = symbols()) {
   const [x, y, w, h] = data.view, t = data.theme;
+  const themeVars = { '--bg': t.bg, '--panel': t.panel, '--card': t.card, '--ink': t.ink, '--mute': t.muted };
   const used = new Set();
   const useIcon = (name, attrs) => { if (!name || !icons[`i-${name}`]) return ''; used.add(`i-${name}`); return `<use href="#i-${esc(name)}" ${attrs}/>`; };
   const nodes = new Map(data.nodes.map((n) => [n.id, n]));
@@ -62,24 +82,28 @@ export function renderStep(data, step, icons = symbols()) {
 
   const groups = data.groups.filter((g) => step >= (g.from || 1)).map((g) => {
     let tx = g.x + 12, icon = '';
-    if (g.icon) { icon = useIcon(g.icon, `x="${tx}" y="${rnd(g.y + 5)}" width="15" height="15"`); tx += 20; }
-    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"/>${icon}${text({ x: tx, y: rnd(g.spanLayers ? g.y + 18 : g.y + g.h - 6), 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, g.title.toUpperCase())}</g>`;
+    if (g.icon) { icon = useIcon(g.icon, `x="${tx}" y="${rnd(g.y + 5)}" width="15" height="15"${asAttrs(cssAttrs(['.group use'], themeVars))}`); tx += 20; }
+    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(cssAttrs(['.group rect'], themeVars))}/>${icon}${text({ x: tx, y: rnd(g.spanLayers ? g.y + 18 : g.y + g.h - 6), 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, g.title.toUpperCase())}</g>`;
   });
   const edges = data.edges.map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
-    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"><path d="${rounded(ed.pts)}" stroke="${k.color}" stroke-width="${k.width || 2}"${dash} marker-end="url(#m-${esc(ed.kind)})"/></g>`;
+    const ghost = s === 'ghost' ? asAttrs(cssAttrs(['.edge[data-state=ghost]'], themeVars)) : '';
+    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}><path d="${rounded(ed.pts)}" stroke="${k.color}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} marker-end="url(#m-${esc(ed.kind)})"/></g>`;
   });
   const shown = data.nodes.filter((n) => stateOf(n, step) !== 'off');
   const nodeSvg = shown.map((n) => {
-    const badge = badgeOf(data, n, step);
-    const icon = n.icon ? useIcon(n.icon, `x="11" y="${rnd(n.h / 2 - 9)}" width="18" height="18"`) : '';
+    const badge = badgeOf(data, n, step), state = stateOf(n, step), vars = { ...themeVars, '--c': n.color };
+    const ghost = state === 'ghost', changed = badge === 'changed';
+    const card = cssAttrs(['.node .card', ...(changed ? ['.node.changed .card'] : []), ...(ghost ? ['.node[data-state=ghost] .card'] : [])], vars);
+    const bar = cssAttrs(['.node .bar', ...(changed ? ['.node.changed .bar'] : [])], vars);
+    const icon = n.icon ? useIcon(n.icon, `x="11" y="${rnd(n.h / 2 - 9)}" width="18" height="18"${asAttrs(cssAttrs(['.node use'], vars))}`) : '';
     const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
-    return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${stateOf(n, step)}" transform="translate(${n.x} ${n.y})" style="--c:${n.color}">`
-      + `<rect class="card" width="${n.w}" height="${n.h}" rx="8"/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"/>${icon}${lines}</g>`;
+    return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${stateOf(n, step)}" transform="translate(${n.x} ${n.y})" style="--c:${n.color}"${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
+      + `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>${icon}${lines}</g>`;
   });
   const badges = shown.map((n) => [n, badgeOf(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {
     const bw = data.badgeW[b];
-    return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"/>${text({ x: rnd(bw / 2), y: 0, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink) }, data.badgeLabels[b])}</g>`;
+    return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"${asAttrs(cssAttrs(['.bdg rect', `.bdg.${b} rect`], themeVars))}/>${text({ x: rnd(bw / 2), y: 0, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink) }, data.badgeLabels[b])}</g>`;
   });
   const markers = Object.entries(data.edgeKinds).map(([k, v]) =>
     `<marker id="m-${esc(k)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1l9 4-9 4z" fill="${v.color}"/></marker>`).join('');
