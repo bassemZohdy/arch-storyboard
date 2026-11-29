@@ -6,6 +6,7 @@ import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bakedData } from '../scripts/export.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const exporter = join(root, 'scripts/export.mjs');
@@ -83,3 +84,54 @@ test('FEAT-004.1 badges carry the page styling: centred text on a filled pill', 
   assert.match(css, /\.bdg text[^{]*\{[^}]*text-anchor:middle/, 'badge text is not centred');
   assert.match(css, /\.bdg\.changed rect\{[^}]*fill:#facc15/, 'changed badge has no fill');
 });
+
+// FEAT-004.2: text renders without the page CSS, and the geometry equals the page's.
+const bakedFor = (name) => {
+  const tmp = mkdtempSync(join(tmpdir(), 'as-baked-'));
+  const r = spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), join(root, `tests/${name}/spec.json`), tmp], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  return bakedData(readFileSync(join(tmp, 'index.html'), 'utf8'));
+};
+const attr = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1];
+const withoutCss = (svg) => svg.replace(/<style>[\s\S]*?<\/style>/, '');
+
+for (const name of ['fixture-a', 'fixture-b']) {
+  test(`FEAT-004.2 ${name} every text element carries its own fill, font-size and font-family`, () => {
+    const { files, read } = exportFixture(name);
+    let texts = 0;
+    for (const f of files) {
+      for (const [tag] of withoutCss(read(f)).matchAll(/<text [^>]*>/g)) {
+        texts++;
+        for (const a of ['fill', 'font-size', 'font-family']) assert.ok(attr(tag, a), `${f}: ${tag} has no ${a}`);
+        assert.match(attr(tag, 'font-size'), /^\d+(\.\d+)?$/);
+      }
+    }
+    assert.ok(texts > 10, 'expected text elements to check');
+  });
+
+  test(`FEAT-004.2 ${name} node and edge geometry equals the page's within 1 px`, () => {
+    const data = bakedFor(name);
+    const { files, read } = exportFixture(name);
+    files.forEach((f, i) => {
+      const svg = read(f), step = i + 1;
+      let nodesChecked = 0, edgesChecked = 0;
+      for (const [, id, x, y, body] of svg.matchAll(/<g class="node[^"]*" data-id="([^"]+)"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"[^>]*>([\s\S]*?)<\/g>/g)) {
+        const n = data.nodes.find((q) => q.id === id), card = body.match(/<rect class="card" width="([\d.]+)" height="([\d.]+)"/);
+        assert.ok(Math.abs(x - n.x) <= 1 && Math.abs(y - n.y) <= 1, `${f}: node ${id} position`);
+        assert.ok(Math.abs(card[1] - n.w) <= 1 && Math.abs(card[2] - n.h) <= 1, `${f}: node ${id} size`);
+        nodesChecked++;
+      }
+      for (const [, id, d] of svg.matchAll(/<g class="edge" data-id="([^"]+)"[^>]*><path d="([^"]+)"/g)) {
+        const e = data.edges.find((q) => q.id === id), nums = d.match(/-?\d+(\.\d+)?/g).map(Number);
+        const [first, last] = [e.pts[0], e.pts.at(-1)];
+        assert.ok(Math.abs(nums[0] - first[0]) <= 1 && Math.abs(nums[1] - first[1]) <= 1, `${f}: edge ${id} start`);
+        assert.ok(Math.abs(nums.at(-2) - last[0]) <= 1 && Math.abs(nums.at(-1) - last[1]) <= 1, `${f}: edge ${id} end`);
+        edgesChecked++;
+      }
+      // Every node and edge the SVG draws must have been compared, so the loops cannot pass on zero matches.
+      assert.equal(nodesChecked, (svg.match(/<g class="node[ "]/g) || []).length, `${f}: nodes compared`);
+      assert.equal(edgesChecked, (svg.match(/<g class="edge"/g) || []).length, `${f}: edges compared`);
+      assert.ok(nodesChecked > 0 && step === i + 1, `${f}: no nodes`);
+    });
+  });
+}

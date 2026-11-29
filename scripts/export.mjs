@@ -44,6 +44,12 @@ const symbols = () => Object.fromEntries([...read('../assets/icons.txt').matchAl
 // The page's own rules for what a step shows; motion-only rules (trail, packets, chips) are left out.
 const pageCss = () => read('style.css').split('\n').filter((l) => /^(text\{|\.group|\.node|\.edge)|\.bdg/.test(l)).join('\n');
 
+// Text must not depend on the page's CSS (slides and document tools often ignore <style>), so each
+// <text> carries its own presentation attributes. Badge text colours are read from the page's rules.
+const FONT = 'Arial,Helvetica,sans-serif';
+const badgeFill = (badge, fallback) => (pageCss().match(new RegExp(String.raw`\.bdg\.${badge} text\{fill:(#[0-9a-fA-F]{3,8})\}`)) || [])[1] || fallback;
+const text = (a, content) => `<text${Object.entries({ ...a, 'font-family': FONT }).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${esc(content)}</text>`;
+
 export function renderStep(data, step, icons = symbols()) {
   const [x, y, w, h] = data.view, t = data.theme;
   const used = new Set();
@@ -57,7 +63,7 @@ export function renderStep(data, step, icons = symbols()) {
   const groups = data.groups.filter((g) => step >= (g.from || 1)).map((g) => {
     let tx = g.x + 12, icon = '';
     if (g.icon) { icon = useIcon(g.icon, `x="${tx}" y="${rnd(g.y + 5)}" width="15" height="15"`); tx += 20; }
-    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"/>${icon}<text x="${tx}" y="${rnd(g.spanLayers ? g.y + 18 : g.y + g.h - 6)}">${esc(g.title)}</text></g>`;
+    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"/>${icon}${text({ x: tx, y: rnd(g.spanLayers ? g.y + 18 : g.y + g.h - 6), 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, g.title.toUpperCase())}</g>`;
   });
   const edges = data.edges.map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
@@ -67,13 +73,13 @@ export function renderStep(data, step, icons = symbols()) {
   const nodeSvg = shown.map((n) => {
     const badge = badgeOf(data, n, step);
     const icon = n.icon ? useIcon(n.icon, `x="11" y="${rnd(n.h / 2 - 9)}" width="18" height="18"`) : '';
-    const lines = n.lines.map((l) => `<text class="${l.cls}" x="${l.x}" y="${l.y}">${esc(l.text)}</text>`).join('');
+    const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
     return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${stateOf(n, step)}" transform="translate(${n.x} ${n.y})" style="--c:${n.color}">`
       + `<rect class="card" width="${n.w}" height="${n.h}" rx="8"/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"/>${icon}${lines}</g>`;
   });
   const badges = shown.map((n) => [n, badgeOf(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {
     const bw = data.badgeW[b];
-    return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"/><text x="${rnd(bw / 2)}" y="0">${esc(data.badgeLabels[b])}</text></g>`;
+    return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"/>${text({ x: rnd(bw / 2), y: 0, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink) }, data.badgeLabels[b])}</g>`;
   });
   const markers = Object.entries(data.edgeKinds).map(([k, v]) =>
     `<marker id="m-${esc(k)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1l9 4-9 4z" fill="${v.color}"/></marker>`).join('');

@@ -13,9 +13,8 @@
   - State: branch todo/FEAT-004-static-export-step-standalone from main; next: build children
   - [x] **FEAT-004.1** · mid · scripts/export.mjs writes one SVG per step from the baked geometry
     - Done when: fixture A gives 6 SVGs and fixture B gives 4, each parses as XML with no external href or url(http) and no script element; `node --test tests/export.test.mjs`
-  - [/] **FEAT-004.2** · mid · exported text renders without the page CSS and the bounds match
+  - [x] **FEAT-004.2** · mid · exported text renders without the page CSS and the bounds match
     - Done when: every text element carries its own fill and font-size, and each node and edge box equals the baked geometry within 1 px; `node --test tests/export.test.mjs`
-    - State: attempts 0/3; baseline 36 passing; branch todo/FEAT-004.2-exported-text-renders-without from todo/FEAT-004-static-export-step-standalone; next: build
   - [ ] **FEAT-004.3** · mid · export subcommand in the CLI, with --png through the verify Python and Chrome path
     - Done when: export writes one SVG per step, and --png without Python exits non-zero naming what to install; `node --test tests/cli.test.mjs`
 - [ ] **TASK-005** · P2 · low · Interview reference doc linked from SKILL.md step 1
