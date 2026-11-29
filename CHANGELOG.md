@@ -15,4 +15,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **TASK-005** (docs): Interview reference doc linked from SKILL.md step 1. Ref: docs/plans/PROJECT.md. Validated: `node --test tests/skill-docs.test.mjs`. Docs: updated SKILL.md.
 - **TASK-003** (docs): README and plugins/README for the npx flow. Validated: `node --test tests/plugin-folder.test.mjs`. Docs: updated README.md, plugins/README.md, plugins/claude/README.md.

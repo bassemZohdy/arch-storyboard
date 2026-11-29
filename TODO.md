@@ -7,10 +7,6 @@
 
 ## 🌳 Task Tree
 
-- [/] **TASK-005** · P2 · low · Interview reference doc linked from SKILL.md step 1
-  - Done when: references/interview.md covers entities, current and target state, steps, traffic kinds, badges and chip wording, SKILL.md step 1 links it and stays within 150 lines; `node --test tests/skill-docs.test.mjs`
-  - Links: Ref: docs/plans/PROJECT.md · Lane: carry-over
-  - State: attempts 0/3; baseline 45 passing; branch todo/TASK-005-interview-reference-doc-linked from main; next: build
 - [ ] **TASK-006** · P2 · mid · Semantic validation, by evidence only
   - Done when: each added rule has a failing spec in tests/ and the validator names the path and the fix; `node --test tests/validate.test.mjs`
   - Links: Ref: docs/plans/PROJECT.md · Lane: carry-over
