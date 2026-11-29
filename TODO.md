@@ -13,7 +13,7 @@
     - Done when: validate prints OK for fixture A, build writes out/index.html, and a bad spec or an unknown subcommand exits non-zero; `node --test tests/cli.test.mjs`
   - [x] **FEAT-001.2** · mid · verify subcommand, --help and --version
     - Done when: verify passes its arguments to scripts/verify.py and exits non-zero with a clear message when python3 is missing; `node --test tests/cli.test.mjs`
-  - [ ] **FEAT-001.3** · low · version 1.0.1 and bin field in package.json
+  - [x] **FEAT-001.3** · low · version 1.0.1 and bin field in package.json
     - Done when: version is 1.0.1, bin points at bin/arch-storyboard.mjs and npm pack lists it; `node --test tests/pack.test.mjs`
 - [ ] **FEAT-002** · P1 · low · Markdown-only Claude plugin folder skills/arch-storyboard
   - Done when: the folder passes the directory file-type rules and the marketplace validates; `node scripts/package-plugins.mjs && node --test tests/plugin-folder.test.mjs && claude plugin validate .`
