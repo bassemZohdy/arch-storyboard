@@ -7,35 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Added
 
 - **FEAT-022** (feat): Sequence diagrams (`"diagram": "sequence"`): participants with lifelines, messages in order, self-messages; a story adds messages step by step. Its layout needs no ELK. No activation bars or alt/loop frames. Example `07-checkout-sequence`. Validated: `python3 scripts/verify.py`, `node --test tests/examples.test.mjs tests/export.test.mjs`. Docs: updated SKILL.md, README.md, references/spec-schema.md.
 - **FEAT-021** (feat): Process flows and state machines on the existing engine: `label` on a link, `"direction": "DOWN"`, and journeys by link id (`links`) for two links between the same pair. Examples `05-refund-process-flow` and `06-order-state-machine`. Validated: `python3 scripts/verify.py`, `node --test tests/examples.test.mjs`. Docs: updated SKILL.md, references/spec-schema.md, references/layout-hints.md.
 - **FEAT-020** (feat): Node shapes — `database`, `queue`, `device`, `document`, `cloud`, `decision`, `terminal` — set on a kind or a node and drawn inside the card's box, in the page and in the SVG export. Examples 01 to 03 use them. Validated: `node --test tests/examples.test.mjs tests/export.test.mjs`. Docs: updated SKILL.md, references/spec-schema.md.
-
 - **FEAT-017** (feat): Light and dark themes. The page follows the system setting and opens light when there is none, a Dark/Light button switches, and `?theme=light|dark` fixes it. Spec colours stay as written for dark; the build derives light variants with 3:1 contrast (`light` on a kind overrides, `lightTheme` sets the light surface colours). `export` takes `--theme light|dark` (default dark). The verifier checks both themes and writes screenshots for both. Validated: `python3 scripts/verify.py` on all four examples, `python3 tests/change-test.py`, `node --test tests/*.test.mjs`. Docs: updated README.md, SKILL.md, references/.
-
 - **FEAT-012** (feat): Two worked examples under `examples/` with spec, built page and step screenshots: `monolith-split` (the basic one, used in the README quick start and the schema reference) and `batch-to-streaming`. Validated: `python3 scripts/verify.py` on both, `node --test tests/examples.test.mjs`. Docs: updated README.md, references/spec-schema.md.
-
-- **FEAT-004** (feat): Static export of each step as a standalone SVG (PNG on request). Ref: docs/plans/PROJECT.md. Validated: `node --test tests/export.test.mjs`. Docs: updated README.md. Includes: FEAT-004.1, FEAT-004.2, FEAT-004.3.
-- **FEAT-002** (feat): Markdown-only Claude plugin folder skills/arch-storyboard. Ref: docs/plans/FEAT-002-directory-plugin.md. Validated: `node scripts/package-plugins.mjs && node --test tests/plugin-folder.test.mjs && claude plugin validate .`. Includes: FEAT-002.1, FEAT-002.2, FEAT-002.3.
-- **FEAT-001** (feat): Ship an arch-storyboard bin CLI in the npm package as 1.0.1. Validated: `node --test tests/cli.test.mjs tests/pack.test.mjs`. Includes: FEAT-001.1, FEAT-001.2, FEAT-001.3.
 
 ### Fixed
 
 - **FIX-024** (fix): A badge on the top card was cut off when the drawing filled the height; the view now includes it. The change test's added card lost a sub-line to keep six rows inside the stage. Validated: `python3 tests/change-test.py`.
 - **FIX-023** (fix): Ports on the south side were placed right to left and ports on the north side reversed; both now follow the listed order, left to right. No example had two ports on either side before. Validated: `python3 scripts/verify.py examples/06-order-state-machine/spec.json examples/06-order-state-machine`. Docs: updated references/layout-hints.md.
-
 - **FIX-013** (fix): A link's `from_step` now hides it until that step; it was baked under a key the runtime did not read, so the link showed as soon as both its nodes existed. Validated: `node --test tests/examples.test.mjs`.
 
 ### Changed
 
+- **TASK-028** (docs): Documentation refresh for 1.1.0. The README is reorganised around what the skill draws; the interview, visual-language and plan documents cover themes, shapes and the new diagram types; `docs/RESULT.md` is one current-state section plus history; the package, marketplace and plugin descriptions name all four diagram types; the pinned `npx` version is 1.1.0. Validated: `node --test tests/*.test.mjs`. Docs: updated README.md, references/, docs/, plugins/.
 - **TASK-025** (task): The build and runtime line limit is 2000, raised from 1000 for shapes, flows and sequence diagrams (764 lines now). The skill description now covers process flows, state machines and sequence diagrams. The 60 KB page limit is unchanged; the largest example is 48.7 KB. Docs: updated SKILL.md, references/quality-gates.md, docs/plans/PROJECT.md.
 - **TASK-018** (task): The build and runtime line limit is 1000, raised from 700 to make room for themes (701 lines now). The 60 KB page limit is unchanged; the largest example is 46.7 KB. Docs: updated references/quality-gates.md, docs/plans/PROJECT.md.
 - **TASK-016** (task): One `examples/` folder, ordered from simplest to fullest: `01-monolith-to-services`, `02-batch-to-streaming`, `03-building-access-policy` (was fixture B) and `04-smart-city-agent` (was fixture A). `tests/` holds only test code and `change-test-output/`. The builder default and the documented commands use the first example. Validated: `node --test tests/*.test.mjs`, `python3 tests/change-test.py`, `npm pack --dry-run`. Docs: updated README.md, tests/README.md, docs/RESULT.md, references/.
 - **TASK-015** (task): Tidy the layout. Each fixture folder now holds its built page, verifier result and screenshots (`tests/out/` and `tests/screenshots/` are gone), `RESULT.md` moves to `docs/`, four unreferenced screenshots are deleted, and the npm package ships fixture and example specs only. Validated: `node --test tests/*.test.mjs`, `python3 tests/change-test.py`, `npm pack --dry-run`. Docs: updated README.md, tests/README.md, references/quality-gates.md.
 - **TASK-011** (task): Fixture A is a generic smart city app with plain names (app backend, integration hub, services) and fixture B drops its one protocol name. Validated: `python3 scripts/verify.py` on both fixtures, `python3 tests/change-test.py`. Docs: updated RESULT.md, tests/README.md, references/spec-schema.md.
 - **TASK-010** (task): Fixture A uses a neutral marketplace domain instead of its original wording; structure, sizes and timings are unchanged, and the change test adds a `Returns` partner. Validated: `python3 scripts/verify.py tests/fixture-a/spec.json tests/out/a`, `python3 tests/change-test.py`, `node --test tests/*.test.mjs`. Docs: updated RESULT.md, tests/README.md, references/spec-schema.md.
+
+## [1.0.1] - 2026-11-29
+
+Includes 1.0.0, published the same day.
+
+### Added
+
+- **FEAT-004** (feat): Static export of each step as a standalone SVG (PNG on request). Ref: docs/plans/PROJECT.md. Validated: `node --test tests/export.test.mjs`. Docs: updated README.md. Includes: FEAT-004.1, FEAT-004.2, FEAT-004.3.
+- **FEAT-002** (feat): Markdown-only Claude plugin folder skills/arch-storyboard. Ref: docs/plans/FEAT-002-directory-plugin.md. Validated: `node scripts/package-plugins.mjs && node --test tests/plugin-folder.test.mjs && claude plugin validate .`. Includes: FEAT-002.1, FEAT-002.2, FEAT-002.3.
+- **FEAT-001** (feat): Ship an arch-storyboard bin CLI in the npm package as 1.0.1. Validated: `node --test tests/cli.test.mjs tests/pack.test.mjs`. Includes: FEAT-001.1, FEAT-001.2, FEAT-001.3.
+
+### Changed
+
 - **TASK-009** (docs): RESULT.md no longer calls SVG and PNG export or plugin manifests out of scope. Validated: `node --test tests/skill-docs.test.mjs`. From: FEAT-004.
 - **TASK-008** (docs): Document the export command in both SKILL.md files. Validated: `node --test tests/skill-docs.test.mjs`. From: FEAT-004. Docs: updated SKILL.md.
 - **TASK-007** (task): Inline presentation attributes on exported node, group and badge shapes. Validated: `node --test tests/export.test.mjs`. From: FEAT-004.

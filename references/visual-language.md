@@ -20,7 +20,10 @@ Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `
 
 ## Edges, nodes, badges, chips
 - `edgeKinds`: `{color, dash, width}`; markers are generated per kind from the same colour.
-- `kinds`: `{color, icon}` for cards. A node's `icon` overrides its kind's icon.
+- `kinds`: `{color, icon, shape}`. A node's `icon` and `shape` override its kind's.
+- Shapes: `database` (cylinder), `queue` (pipe), `device` (screen on a stand), `document` (wavy bottom edge), `cloud` (external system), `decision` (diamond), `terminal` (pill: start, end or state). Each is drawn inside the card's box and keeps the kind's colour. A card has a coloured bar on its left edge; a shape does not. `cloud`, `decision` and `terminal` centre their text and show no icon.
+- Link labels: 12 px text on a background patch, placed on the link by the layout; the build fails if a label touches a card.
+- Sequence diagrams: a participant is a card (or a shape) with a dashed lifeline below it; a message is a horizontal link with its label above it; a self-message is a small loop with its label beside it.
 - Badges: `new` (orange), `changed` (yellow outline + yellow badge), `unchanged` (muted), `ghost` (NOT YET, dashed). They sit above the right edge of a card and never cover its title.
 - Chips: short status pills below a card; overlapping times stack in 21 px slots. `tone: def|ok|warn|idle`.
 - Groups: dashed rounded boxes; `spanLayers` groups keep their title at the top, ELK compounds put it at the bottom.
