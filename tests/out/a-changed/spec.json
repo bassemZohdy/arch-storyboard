@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "title": "Adding autonomy to the super app",
+  "title": "Adding autonomy to a marketplace app",
   "pacing": {
     "speed": 330,
     "minHop": 0.34,
@@ -26,7 +26,7 @@
     "ipaas": {
       "color": "#818cf8"
     },
-    "entity": {
+    "partner": {
       "color": "#94a3b8"
     },
     "agent": {
@@ -134,15 +134,15 @@
   "groups": [
     {
       "id": "proxies",
-      "title": "Entity proxies",
+      "title": "Partner proxies",
       "from": 1,
       "layer": 3,
       "gapNode": 36,
       "padBottom": 12
     },
     {
-      "id": "entities",
-      "title": "External entities",
+      "id": "partners",
+      "title": "External partners",
       "from": 1,
       "layer": 5,
       "gapNode": 36,
@@ -162,7 +162,7 @@
       "kinds": [
         "proxy",
         "ipaas",
-        "entity"
+        "partner"
       ],
       "badge": "unchanged"
     }
@@ -190,7 +190,7 @@
       "id": "web",
       "kind": "user",
       "icon": "globe",
-      "title": "Web portal",
+      "title": "Web store",
       "sub": [
         "any browser"
       ],
@@ -285,9 +285,9 @@
       }
     },
     {
-      "id": "p_health",
+      "id": "p_cat",
       "kind": "proxy",
-      "title": "Health proxy",
+      "title": "Catalog proxy",
       "sub": [
         "domain API"
       ],
@@ -305,9 +305,9 @@
       "from": 1
     },
     {
-      "id": "p_trans",
+      "id": "p_ship",
       "kind": "proxy",
-      "title": "Transport proxy",
+      "title": "Shipping proxy",
       "sub": [
         "domain API"
       ],
@@ -325,9 +325,9 @@
       "from": 1
     },
     {
-      "id": "p_util",
+      "id": "p_tax",
       "kind": "proxy",
-      "title": "Utilities proxy",
+      "title": "Tax proxy",
       "sub": [
         "domain API"
       ],
@@ -365,9 +365,9 @@
       "from": 1
     },
     {
-      "id": "p_city",
+      "id": "p_wh",
       "kind": "proxy",
-      "title": "City proxy",
+      "title": "Warehouse proxy",
       "sub": [
         "domain API"
       ],
@@ -392,7 +392,7 @@
         "connectors",
         "protocol mediation",
         "transformation",
-        "entity credentials"
+        "partner credentials"
       ],
       "size": [
         150,
@@ -417,11 +417,11 @@
       "from": 1
     },
     {
-      "id": "e_health",
-      "kind": "entity",
-      "title": "Health authority",
+      "id": "e_cat",
+      "kind": "partner",
+      "title": "Supplier catalog",
       "sub": [
-        "REST · FHIR"
+        "GraphQL API"
       ],
       "size": [
         156,
@@ -429,16 +429,16 @@
       ],
       "layer": 5,
       "order": 1,
-      "group": "entities",
+      "group": "partners",
       "ports": [
         "W:in"
       ],
       "from": 1
     },
     {
-      "id": "e_trans",
-      "kind": "entity",
-      "title": "Transport authority",
+      "id": "e_ship",
+      "kind": "partner",
+      "title": "Shipping carrier",
       "sub": [
         "REST · JSON"
       ],
@@ -448,16 +448,16 @@
       ],
       "layer": 5,
       "order": 2,
-      "group": "entities",
+      "group": "partners",
       "ports": [
         "W:in"
       ],
       "from": 1
     },
     {
-      "id": "e_util",
-      "kind": "entity",
-      "title": "Utilities provider",
+      "id": "e_tax",
+      "kind": "partner",
+      "title": "Tax service",
       "sub": [
         "SOAP · XML"
       ],
@@ -467,7 +467,7 @@
       ],
       "layer": 5,
       "order": 3,
-      "group": "entities",
+      "group": "partners",
       "ports": [
         "W:in"
       ],
@@ -475,8 +475,8 @@
     },
     {
       "id": "e_pay",
-      "kind": "entity",
-      "title": "Bank and payments",
+      "kind": "partner",
+      "title": "Payment provider",
       "sub": [
         "ISO 20022 · MQ"
       ],
@@ -486,16 +486,16 @@
       ],
       "layer": 5,
       "order": 4,
-      "group": "entities",
+      "group": "partners",
       "ports": [
         "W:in"
       ],
       "from": 1
     },
     {
-      "id": "e_city",
-      "kind": "entity",
-      "title": "City services",
+      "id": "e_wh",
+      "kind": "partner",
+      "title": "Warehouse system",
       "sub": [
         "SFTP batch files"
       ],
@@ -505,7 +505,7 @@
       ],
       "layer": 5,
       "order": 5,
-      "group": "entities",
+      "group": "partners",
       "ports": [
         "W:in"
       ],
@@ -584,9 +584,9 @@
       "order": -1
     },
     {
-      "id": "p_edu",
+      "id": "p_ret",
       "kind": "proxy",
-      "title": "Education proxy",
+      "title": "Returns proxy",
       "sub": [
         "domain API"
       ],
@@ -604,9 +604,9 @@
       "from": 1
     },
     {
-      "id": "e_edu",
-      "kind": "entity",
-      "title": "Education authority",
+      "id": "e_ret",
+      "kind": "partner",
+      "title": "Returns service",
       "sub": [
         "REST · JSON"
       ],
@@ -616,7 +616,7 @@
       ],
       "layer": 5,
       "order": 6,
-      "group": "entities",
+      "group": "partners",
       "ports": [
         "W:in"
       ],
@@ -669,57 +669,57 @@
       "kind": "front"
     },
     {
-      "id": "g_p_health",
+      "id": "g_p_cat",
       "from": "gw.p1",
-      "to": "p_health.in",
+      "to": "p_cat.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_health",
-      "from": "p_health.out",
+      "id": "p_i_cat",
+      "from": "p_cat.out",
       "to": "ipaas.i1",
       "kind": "proxy"
     },
     {
-      "id": "i_e_health",
+      "id": "i_e_cat",
       "from": "ipaas.o1",
-      "to": "e_health.in",
+      "to": "e_cat.in",
       "kind": "ipaas"
     },
     {
-      "id": "g_p_trans",
+      "id": "g_p_ship",
       "from": "gw.p2",
-      "to": "p_trans.in",
+      "to": "p_ship.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_trans",
-      "from": "p_trans.out",
+      "id": "p_i_ship",
+      "from": "p_ship.out",
       "to": "ipaas.i2",
       "kind": "proxy"
     },
     {
-      "id": "i_e_trans",
+      "id": "i_e_ship",
       "from": "ipaas.o2",
-      "to": "e_trans.in",
+      "to": "e_ship.in",
       "kind": "ipaas"
     },
     {
-      "id": "g_p_util",
+      "id": "g_p_tax",
       "from": "gw.p3",
-      "to": "p_util.in",
+      "to": "p_tax.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_util",
-      "from": "p_util.out",
+      "id": "p_i_tax",
+      "from": "p_tax.out",
       "to": "ipaas.i3",
       "kind": "proxy"
     },
     {
-      "id": "i_e_util",
+      "id": "i_e_tax",
       "from": "ipaas.o3",
-      "to": "e_util.in",
+      "to": "e_tax.in",
       "kind": "ipaas"
     },
     {
@@ -741,21 +741,21 @@
       "kind": "ipaas"
     },
     {
-      "id": "g_p_city",
+      "id": "g_p_wh",
       "from": "gw.p5",
-      "to": "p_city.in",
+      "to": "p_wh.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_city",
-      "from": "p_city.out",
+      "id": "p_i_wh",
+      "from": "p_wh.out",
       "to": "ipaas.i5",
       "kind": "proxy"
     },
     {
-      "id": "i_e_city",
+      "id": "i_e_wh",
       "from": "ipaas.o5",
-      "to": "e_city.in",
+      "to": "e_wh.in",
       "kind": "ipaas"
     },
     {
@@ -786,21 +786,21 @@
       ]
     },
     {
-      "id": "g_p_edu",
+      "id": "g_p_ret",
       "from": "gw.p6",
-      "to": "p_edu.in",
+      "to": "p_ret.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_edu",
-      "from": "p_edu.out",
+      "id": "p_i_ret",
+      "from": "p_ret.out",
       "to": "ipaas.i6",
       "kind": "proxy"
     },
     {
-      "id": "i_e_edu",
+      "id": "i_e_ret",
       "from": "ipaas.o6",
-      "to": "e_edu.in",
+      "to": "e_ret.in",
       "kind": "ipaas"
     },
     {
@@ -814,7 +814,7 @@
   "steps": [
     {
       "title": "Traditional setup",
-      "caption": "Every action starts with a user tap. The BFF, gateway, proxy and iPaaS carry it to the entity. Nothing runs while the user is away.",
+      "caption": "Every action starts with a user tap. The BFF, gateway, proxy and iPaaS carry it to the partner. Nothing runs while the user is away.",
       "journeys": [
         {
           "id": "a",
@@ -826,9 +826,9 @@
             "mobile",
             "bff",
             "gw",
-            "p_health",
+            "p_cat",
             "ipaas",
-            "e_health"
+            "e_cat"
           ],
           "via": {
             "front": "request",
@@ -852,9 +852,9 @@
             "web",
             "bff",
             "gw",
-            "p_util",
+            "p_tax",
             "ipaas",
-            "e_util"
+            "e_tax"
           ],
           "via": {
             "front": "request",
@@ -904,9 +904,9 @@
             "mobile",
             "bff",
             "gw",
-            "p_city",
+            "p_wh",
             "ipaas",
-            "e_city"
+            "e_wh"
           ],
           "via": {
             "front": "request",
@@ -963,9 +963,9 @@
             "web",
             "bff",
             "gw",
-            "p_health",
+            "p_cat",
             "ipaas",
-            "e_health"
+            "e_cat"
           ],
           "via": {
             "front": "request",
@@ -1033,7 +1033,7 @@
     },
     {
       "title": "Add the agent runtime",
-      "caption": "The agent enters through the gateway and calls the existing proxies as tools. Proxies, iPaaS and entities stay unchanged.",
+      "caption": "The agent enters through the gateway and calls the existing proxies as tools. Proxies, iPaaS and partners stay unchanged.",
       "journeys": [
         {
           "id": "w",
@@ -1054,9 +1054,9 @@
           "route": [
             "agent",
             "gw",
-            "p_trans",
+            "p_ship",
             "ipaas",
-            "e_trans"
+            "e_ship"
           ],
           "via": {
             "proxy": "proxy",
@@ -1098,8 +1098,8 @@
           "dur": 2.6
         },
         {
-          "node": "e_trans",
-          "text": "tool call: register",
+          "node": "e_ship",
+          "text": "tool call: quote",
           "at": "a.turn",
           "dur": 1.4
         },
@@ -1146,9 +1146,9 @@
           "route": [
             "agent",
             "gw",
-            "p_trans",
+            "p_ship",
             "ipaas",
-            "e_trans"
+            "e_ship"
           ],
           "via": {
             "proxy": "proxy",
@@ -1240,9 +1240,9 @@
           "route": [
             "agent",
             "gw",
-            "p_trans",
+            "p_ship",
             "ipaas",
-            "e_trans"
+            "e_ship"
           ],
           "via": {
             "proxy": "proxy",
@@ -1299,7 +1299,7 @@
     },
     {
       "title": "The result",
-      "caption": "A deadline event wakes the agent. It checks consent and two entities, asks for approval, then pays and renews through the proxies.",
+      "caption": "A deadline event wakes the agent. It checks consent and two partners, asks for approval, then pays and ships through the proxies.",
       "journeys": [
         {
           "id": "w",
@@ -1332,9 +1332,9 @@
           "route": [
             "agent",
             "gw",
-            "p_trans",
+            "p_ship",
             "ipaas",
-            "e_trans"
+            "e_ship"
           ],
           "via": {
             "proxy": "proxy",
@@ -1413,9 +1413,9 @@
           "route": [
             "agent",
             "gw",
-            "p_trans",
+            "p_ship",
             "ipaas",
-            "e_trans"
+            "e_ship"
           ],
           "via": {
             "proxy": "proxy",
@@ -1439,8 +1439,8 @@
           "tone": "ok"
         },
         {
-          "node": "e_trans",
-          "text": "3 registration due",
+          "node": "e_ship",
+          "text": "3 delivery quoted",
           "at": "x.turn",
           "dur": 1.6
         },
@@ -1472,8 +1472,8 @@
           "tone": "ok"
         },
         {
-          "node": "e_trans",
-          "text": "5 renews",
+          "node": "e_ship",
+          "text": "5 ships",
           "at": "n.turn",
           "dur": 1.6,
           "tone": "ok"
@@ -1493,9 +1493,9 @@
           "route": [
             "agent",
             "gw",
-            "p_trans",
+            "p_ship",
             "ipaas",
-            "e_trans"
+            "e_ship"
           ],
           "via": {
             "proxy": "proxy",
@@ -1543,9 +1543,9 @@
             "web",
             "bff",
             "gw",
-            "p_health",
+            "p_cat",
             "ipaas",
-            "e_health"
+            "e_cat"
           ],
           "via": {
             "front": "request",

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **TASK-010** (task): Fixture A uses a neutral marketplace domain instead of the super-app wording; structure, sizes and timings are unchanged, and the change test adds a `Returns` partner. Validated: `python3 scripts/verify.py tests/fixture-a/spec.json tests/out/a`, `python3 tests/change-test.py`, `node --test tests/*.test.mjs`. Docs: updated RESULT.md, tests/README.md, references/spec-schema.md.
 - **TASK-009** (docs): RESULT.md no longer calls SVG and PNG export or plugin manifests out of scope. Validated: `node --test tests/skill-docs.test.mjs`. From: FEAT-004.
 - **TASK-008** (docs): Document the export command in both SKILL.md files. Validated: `node --test tests/skill-docs.test.mjs`. From: FEAT-004. Docs: updated SKILL.md.
 - **TASK-007** (task): Inline presentation attributes on exported node, group and badge shapes. Validated: `node --test tests/export.test.mjs`. From: FEAT-004.

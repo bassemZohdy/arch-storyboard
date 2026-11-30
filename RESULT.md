@@ -24,10 +24,10 @@ Built at `~/.pi/agent/skills/arch-storyboard/` (the working directory is a symli
 | 16 | Loop 45–90 s at 1× | Yes | A 61.5 s, B 45.6 s, changed 82.1 s (observed 8× equivalents 62.3 / 47.5 / 83.4 s). |
 | 17 | Lean hard limits | Yes | SKILL.md 43 lines; build+layout+runtime+CSS+template+icons+metrics+validator 661 lines; largest HTML 45.4 KB; builds 264–351 ms. |
 | 18 | Out of scope respected | Yes | At this run: no editor, export, sequence/UML, plugin manifest, framework, D3, GSAP or runtime layout library; archnime not modified. Per-step SVG/PNG export and the provider plugin wrappers were added after this run, on purpose (`docs/plans/PROJECT.md`); the rest is still out of scope. |
-| 19 | Fixture A from evidence, generic names | Yes | `tests/fixture-a/spec.json`: 19 nodes, 22 links, 6 steps; authority/bank/city names only, no organisation names. |
+| 19 | Fixture A from evidence, generic names | Yes | `tests/fixture-a/spec.json`: 19 nodes, 22 links, 6 steps; generic marketplace partner names, no organisation names. Re-skinned on 2026-11-30 from the evidence brief's wording; same nodes, links and steps (see "Fixture A re-skin"). |
 | 20 | Fixture B different domain, ≥8 nodes, cycle, group, not lane-aligned | Yes (claim limited) | `tests/fixture-b/spec.json`: 9 nodes, 10 links, cycle access↔policy + audit→policy, layer-spanning group, mixed port sides and sizes, no lane hints. Generality beyond this fixture is **not** claimed. |
 | 21 | verify script ported from `evidence/measure` | Yes | `scripts/verify.py`: console/network, pixel-diff pause, controls while playing, last-step text after 11 s, scroll, loop, determinism, screenshots. |
-| 22 | Change test passes same checks | Yes | `tests/change-test.py`: sixth entity/proxy + seventh Observability step; all six check groups true; 0.8 min. |
+| 22 | Change test passes same checks | Yes | `tests/change-test.py`: sixth partner/proxy + seventh Observability step; all six check groups true; 0.8 min. |
 | 23 | Cold-start test: two fresh-agent runs with a fix between | Yes (partial) | Both runs completed; remaining guesses are story interpretation from a five-line brief, listed below. |
 | 24 | Screenshots of every step, looked at; RESULT.md | Yes | `tests/screenshots/a/step-1..6.png`, `b/step-1..4.png`, contact sheets, `a-changed-step7.png`; contact sheets and full-size A-3/A-5/B-2 inspected. |
 | 25 | ELK EPL-2.0 documented as build-only | Yes | `package.json` devDependency; `SKILL.md` and `references/quality-gates.md` state it is not shipped. |
@@ -53,10 +53,10 @@ Sources: `tests/out/{a,b,a-changed}/verify.json`, `tests/out/a-changed/CHANGE-RE
 
 ## Change test
 
-- Patch: `tests/change-test.py` applies only to `spec.json` — 6th proxy/entity (`Education`), matching gateway/iPaaS ports, a `trace` traffic+edge kind, a new `Observability` node/link, a 7th step, checklist item, and reflow hints (`gapNode`, `padBottom`, iPaaS height, agent order above). **0 code files changed**.
+- Patch: `tests/change-test.py` applies only to `spec.json` — 6th proxy/partner (`Returns`), matching gateway/iPaaS ports, a `trace` traffic+edge kind, a new `Observability` node/link, a 7th step, checklist item, and reflow hints (`gapNode`, `padBottom`, iPaaS height, agent order above). **0 code files changed**.
 - Lines changed in spec (diff, added + removed): **248** (238 added, 10 removed) because the JSON is pretty-printed one field per line.
 - Time: **0.8 min**. Final HTML 45.4 KB, loop 82.1 s, min text 12 px, 0 scroll, pause frozen, controls and determinism all pass.
-- I looked at `tests/screenshots/a-changed-step7.png`: six rows, the new Education row, Observability card with NEW badge and pink trace packets.
+- I looked at `tests/screenshots/a-changed-step7.png`: six rows, the new Returns row, Observability card with NEW badge and pink trace packets.
 
 ## Cold-start runs
 
@@ -83,6 +83,24 @@ Same five-line clinic-reminders brief, fresh `worker` agents with no conversatio
 - Step-level badges ignored by the runtime → fixed after cold-start run 1.
 - Change test initially failed on a missing `gw.tr` port, chip/badge overlap, and fit-to-viewport shrink → fixed with spec hints/reflow only.
 - Parallel `verify.py` invocations timed out from Chrome contention → rerun sequentially, passed.
+
+## Fixture A re-skin (2026-11-30)
+
+Fixture A's wording was moved from the evidence brief's original scenario to a neutral marketplace domain (catalog, shipping, tax, payment and warehouse partners). Titles, sub-lines, captions, chips, ids and the `partner` kind changed; the 19 nodes, 22 links, 6 steps, sizes, ports and timings did not. `tests/change-test.py` now adds a `Returns` partner. No code file changed.
+
+The numbers above are the original measured run. Rerun after the re-skin, on a different machine, so build times are not comparable:
+
+| Metric | Fixture A | Changed |
+|---|---|---|
+| HTML | 42.3 KB | 45.2 KB |
+| Loop at 1× (observed at 8×) | 61.5 s (62.1 s) | 82.1 s (84.1 s) |
+| Smallest text at 1280 / 1920 | 12 px / 12 px | 12 px / 12 px |
+| Scroll at 1280×720 | 0 px | 0 px |
+| Pause pixel diff, running animations | 0.0, 0 | pass |
+| Controls, console errors, external requests | pass, 0, 0 | pass, 0, 0 |
+| Rebuild determinism | 3/3 identical | 3/3 identical |
+
+I looked at the regenerated contact sheet for fixture A. Fixture B and the cold-start runs were not rerun; they do not use fixture A's wording.
 
 ## Not tested / not claimed
 - Firefox, Safari, viewports below 1280 px, real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).

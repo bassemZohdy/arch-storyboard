@@ -1,7 +1,7 @@
 {
-  "label": "fixture-a",
+  "label": "fixture",
   "spec": "tests/fixture-a/spec.json",
-  "html_kb": 42.4,
+  "html_kb": 42.3,
   "steps": 6,
   "console_errors": [],
   "external_requests": [],
@@ -16,7 +16,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.03235
+    "resume_diff": 0.03088
   },
   "durations": [
     12.336,
@@ -28,7 +28,7 @@
   ],
   "loop": {
     "sum_1x_s": 61.5,
-    "measured_8x_to_1x_s": 62.3,
+    "measured_8x_to_1x_s": 62.1,
     "in_45_90": true,
     "per_step_s": [
       12.3,
@@ -43,7 +43,7 @@
     "after_11s_step": 6,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 1150,
+      "chars": 1145,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
@@ -51,7 +51,7 @@
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 1140,
+      "chars": 1135,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
@@ -63,10 +63,10 @@
   "offline_ok": true,
   "shots": "tests/screenshots/a",
   "determinism": {
-    "original": "ea509a839e94",
+    "original": "c672f065475a",
     "rebuilds": [
-      "ea509a839e94",
-      "ea509a839e94"
+      "c672f065475a",
+      "c672f065475a"
     ],
     "identical": true
   }
