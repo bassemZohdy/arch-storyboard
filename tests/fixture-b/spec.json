@@ -258,7 +258,7 @@
       "kind": "device",
       "title": "Device broker",
       "sub": [
-        "MQTT + retries"
+        "queue + retries"
       ],
       "size": [
         144,

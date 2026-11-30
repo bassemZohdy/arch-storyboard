@@ -1,0 +1,622 @@
+{
+  "version": 1,
+  "title": "From a nightly batch to a live stream",
+  "pacing": {
+    "speed": 118,
+    "minHop": 0.8,
+    "dwell": 1.0,
+    "tail": 2.0
+  },
+  "kinds": {
+    "source": {
+      "color": "#38bdf8"
+    },
+    "batch": {
+      "color": "#94a3b8",
+      "icon": "clock"
+    },
+    "stream": {
+      "color": "#fb923c",
+      "icon": "bolt"
+    },
+    "store": {
+      "color": "#818cf8"
+    },
+    "view": {
+      "color": "#2dd4bf",
+      "icon": "eye"
+    }
+  },
+  "edgeKinds": {
+    "batch": {
+      "color": "#94a3b8",
+      "dash": "5 4",
+      "width": 2
+    },
+    "event": {
+      "color": "#fb923c",
+      "width": 2
+    },
+    "read": {
+      "color": "#64748b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "batch": {
+      "color": "#94a3b8",
+      "shape": "square",
+      "filled": true,
+      "trail": 3
+    },
+    "event": {
+      "color": "#fb923c",
+      "shape": "circle",
+      "filled": true
+    },
+    "query": {
+      "color": "#38bdf8",
+      "shape": "diamond",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "batch",
+      "label": "Nightly file"
+    },
+    {
+      "kind": "event",
+      "label": "Event"
+    },
+    {
+      "kind": "query",
+      "label": "Report data"
+    }
+  ],
+  "badgeRules": [
+    {
+      "from": 2,
+      "kinds": [
+        "source"
+      ],
+      "badge": "unchanged"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sales",
+      "kind": "source",
+      "title": "Sales system",
+      "sub": [
+        "orders + refunds"
+      ],
+      "size": [
+        146,
+        48
+      ],
+      "layer": 0,
+      "order": 1,
+      "gap": 50,
+      "ports": [
+        "E:batch",
+        "E:ev"
+      ],
+      "from": 1
+    },
+    {
+      "id": "stock",
+      "kind": "source",
+      "title": "Stock system",
+      "sub": [
+        "items on hand"
+      ],
+      "size": [
+        146,
+        48
+      ],
+      "layer": 0,
+      "order": 2,
+      "gap": 50,
+      "ports": [
+        "E:batch",
+        "E:ev"
+      ],
+      "from": 1
+    },
+    {
+      "id": "export",
+      "kind": "batch",
+      "title": "Nightly export",
+      "sub": [
+        "runs at 02:00"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 1,
+      "order": 1,
+      "gap": 60,
+      "ports": [
+        "W:in1",
+        "W:in2",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "stream",
+      "kind": "stream",
+      "title": "Event stream",
+      "sub": [
+        "ordered, replayable"
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "layer": 1,
+      "order": 2,
+      "gap": 60,
+      "ports": [
+        "W:in1",
+        "W:in2",
+        "E:out"
+      ],
+      "from": 2,
+      "newAt": 2
+    },
+    {
+      "id": "proc",
+      "kind": "stream",
+      "title": "Stream processor",
+      "sub": [
+        "joins + totals"
+      ],
+      "size": [
+        160,
+        54
+      ],
+      "layer": 2,
+      "order": 2,
+      "ports": [
+        "W:in",
+        "E:live",
+        "E:wh"
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "wh",
+      "kind": "store",
+      "title": "Data warehouse",
+      "sub": [
+        "history + reports"
+      ],
+      "size": [
+        160,
+        54
+      ],
+      "layer": 3,
+      "order": 1,
+      "gap": 60,
+      "ports": [
+        "W:batch",
+        "W:live",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "report",
+      "kind": "view",
+      "title": "Daily report",
+      "sub": [
+        "read each morning"
+      ],
+      "size": [
+        156,
+        54
+      ],
+      "layer": 4,
+      "order": 1,
+      "gap": 60,
+      "ports": [
+        "W:in"
+      ],
+      "from": 1
+    },
+    {
+      "id": "live",
+      "kind": "view",
+      "title": "Live view",
+      "sub": [
+        "seconds behind"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 4,
+      "order": 2,
+      "gap": 60,
+      "ports": [
+        "W:in"
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "s_x",
+      "from": "sales.batch",
+      "to": "export.in1",
+      "kind": "batch",
+      "ghost": [
+        4
+      ]
+    },
+    {
+      "id": "k_x",
+      "from": "stock.batch",
+      "to": "export.in2",
+      "kind": "batch",
+      "ghost": [
+        4
+      ]
+    },
+    {
+      "id": "x_w",
+      "from": "export.out",
+      "to": "wh.batch",
+      "kind": "batch",
+      "ghost": [
+        4
+      ]
+    },
+    {
+      "id": "w_r",
+      "from": "wh.out",
+      "to": "report.in",
+      "kind": "read"
+    },
+    {
+      "id": "s_e",
+      "from": "sales.ev",
+      "to": "stream.in1",
+      "kind": "event",
+      "from_step": 2
+    },
+    {
+      "id": "k_e",
+      "from": "stock.ev",
+      "to": "stream.in2",
+      "kind": "event",
+      "from_step": 2
+    },
+    {
+      "id": "e_p",
+      "from": "stream.out",
+      "to": "proc.in",
+      "kind": "event",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "p_l",
+      "from": "proc.live",
+      "to": "live.in",
+      "kind": "event",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "p_w",
+      "from": "proc.wh",
+      "to": "wh.live",
+      "kind": "event",
+      "from_step": 4
+    }
+  ],
+  "steps": [
+    {
+      "title": "Nightly batch",
+      "caption": "Each night an export copies both systems into the warehouse. The morning report is always a day behind.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "batch",
+          "at": 0.4,
+          "route": [
+            "sales",
+            "export",
+            "wh"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "batch",
+          "at": "a.start",
+          "route": [
+            "stock",
+            "export",
+            "wh"
+          ],
+          "offset": 1.4
+        },
+        {
+          "id": "q",
+          "kind": "query",
+          "at": "b.end",
+          "route": [
+            "wh",
+            "report"
+          ],
+          "offset": 1.0
+        }
+      ],
+      "chips": [
+        {
+          "node": "export",
+          "text": "runs once a night",
+          "at": "a.start",
+          "dur": 2
+        },
+        {
+          "node": "wh",
+          "text": "loaded at 02:30",
+          "at": "b.end",
+          "dur": 2
+        },
+        {
+          "node": "report",
+          "text": "a day old",
+          "at": "q.end",
+          "dur": 2.2,
+          "tone": "warn"
+        }
+      ]
+    },
+    {
+      "title": "Add an event stream",
+      "caption": "Both systems also publish each change as an event. Nothing reads the stream yet, and the nightly export keeps running.",
+      "journeys": [
+        {
+          "id": "e1",
+          "kind": "event",
+          "at": 0.4,
+          "route": [
+            "sales",
+            "stream"
+          ]
+        },
+        {
+          "id": "e2",
+          "kind": "event",
+          "at": "e1.end",
+          "route": [
+            "stock",
+            "stream"
+          ],
+          "offset": 0.9
+        },
+        {
+          "id": "a",
+          "kind": "batch",
+          "at": "e2.end",
+          "route": [
+            "sales",
+            "export",
+            "wh"
+          ],
+          "offset": 1.0
+        },
+        {
+          "id": "e3",
+          "kind": "event",
+          "at": "a.end",
+          "route": [
+            "sales",
+            "stream"
+          ],
+          "offset": 0.8
+        }
+      ],
+      "chips": [
+        {
+          "node": "sales",
+          "text": "order placed",
+          "at": "e1.start",
+          "dur": 1.8
+        },
+        {
+          "node": "stream",
+          "text": "no reader yet",
+          "at": "e1.end",
+          "dur": 2.2,
+          "tone": "idle"
+        },
+        {
+          "node": "export",
+          "text": "still runs",
+          "at": "a.start",
+          "dur": 2
+        }
+      ]
+    },
+    {
+      "title": "Process and show live",
+      "caption": "A stream processor joins sales with stock and feeds a live view. The warehouse and the daily report are unchanged.",
+      "badges": {
+        "export": "unchanged",
+        "wh": "unchanged",
+        "report": "unchanged"
+      },
+      "journeys": [
+        {
+          "id": "e1",
+          "kind": "event",
+          "at": 0.4,
+          "route": [
+            "sales",
+            "stream",
+            "proc",
+            "live"
+          ]
+        },
+        {
+          "id": "e2",
+          "kind": "event",
+          "at": "e1.start",
+          "route": [
+            "stock",
+            "stream",
+            "proc",
+            "live"
+          ],
+          "offset": 1.8
+        },
+        {
+          "id": "e3",
+          "kind": "event",
+          "at": "e2.end",
+          "route": [
+            "sales",
+            "stream",
+            "proc",
+            "live"
+          ],
+          "offset": 1.0
+        }
+      ],
+      "chips": [
+        {
+          "node": "proc",
+          "text": "sales joined with stock",
+          "at": "e1.start",
+          "offset": 1.6,
+          "dur": 2.2
+        },
+        {
+          "node": "live",
+          "text": "seconds old",
+          "at": "e1.end",
+          "dur": 2.2,
+          "tone": "ok"
+        },
+        {
+          "node": "report",
+          "text": "still a day old",
+          "at": "e2.end",
+          "dur": 2,
+          "tone": "warn"
+        }
+      ]
+    },
+    {
+      "title": "Feed the warehouse from the stream",
+      "caption": "The processor writes to the warehouse too, so the report is current. The nightly export has no work left and is retired.",
+      "badges": {
+        "wh": "changed",
+        "report": "changed"
+      },
+      "journeys": [
+        {
+          "id": "e1",
+          "kind": "event",
+          "at": 0.4,
+          "route": [
+            "sales",
+            "stream",
+            "proc",
+            "wh"
+          ]
+        },
+        {
+          "id": "e2",
+          "kind": "event",
+          "at": "e1.start",
+          "route": [
+            "stock",
+            "stream",
+            "proc",
+            "live"
+          ],
+          "offset": 1.6
+        },
+        {
+          "id": "q",
+          "kind": "query",
+          "at": "e1.end",
+          "route": [
+            "wh",
+            "report"
+          ],
+          "offset": 0.9
+        },
+        {
+          "id": "e3",
+          "kind": "event",
+          "at": "q.end",
+          "route": [
+            "sales",
+            "stream",
+            "proc",
+            "live"
+          ],
+          "offset": 0.9
+        }
+      ],
+      "chips": [
+        {
+          "node": "export",
+          "text": "retired",
+          "at": "e1.start",
+          "dur": 2.4,
+          "tone": "idle"
+        },
+        {
+          "node": "wh",
+          "text": "updated in minutes",
+          "at": "e1.end",
+          "dur": 2.2,
+          "tone": "ok"
+        },
+        {
+          "node": "report",
+          "text": "current",
+          "at": "q.end",
+          "dur": 2.2,
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Event stream",
+      "step": 2
+    },
+    {
+      "label": "Stream processor and live view",
+      "step": 3
+    },
+    {
+      "label": "Warehouse fed from the stream",
+      "step": 4
+    }
+  ]
+}

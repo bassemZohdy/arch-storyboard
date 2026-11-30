@@ -30,7 +30,7 @@ for (const g of (spec.groups || []).filter((x) => x.spanLayers)) {
 const nodeOfs = (ref) => { const id = ref.split('.')[0], n = spec.nodes.find((x) => x.id === id); return n && [id, geo.nodes[id]]; };
 for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link ${e.id}`, 'check the port sides and indexes');
 const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOfs(e.from)[0], b: nodeOfs(e.to)[0],
-  from_step: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]) }));
+  from: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]) }));
 // Resolve each ordered node route to baked [linkId, direction] hops; the runtime never searches routes.
 const pair = new Map(edges.map((e) => [[e.a, e.b].sort().join('~'), e]));
 for (const st of spec.steps) for (const j of st.journeys || []) {

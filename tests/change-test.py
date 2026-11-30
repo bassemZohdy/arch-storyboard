@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Change test: add a sixth partner/proxy and a seventh step to fixture A by editing the SPEC ONLY."""
+"""Change test: add a sixth service/proxy and a seventh step to fixture A by editing the SPEC ONLY."""
 import difflib, json, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,18 +14,18 @@ def patch(s):
     s['edgeKinds']['trace'] = {'color': '#f472b6', 'dash': '3 3', 'width': 2}
     s['traffic']['trace'] = {'color': '#f472b6', 'shape': 'circle', 'filled': True, 'trail': 4}
     # The footer fits 6 legend entries; trade one existing key for the new trace kind.
-    s['legend'] = [x for x in s['legend'] if x.get('kind') != 'ipaas']
+    s['legend'] = [x for x in s['legend'] if x.get('kind') != 'hub']
     s['legend'].append({'kind': 'trace', 'label': 'Trace'})
-    # Reflow for six rows at 1280x720: tighter row gap, smaller group padding, agent loop above, iPaaS height 6 x 78.
+    # Reflow for six rows at 1280x720: tighter row gap, smaller group padding, agent loop above, hub height 6 x 78.
     for g in s['groups']:
-        if g['id'] in ('proxies', 'partners'):
+        if g['id'] in ('proxies', 'services'):
             g['gapNode'] = 36
             g['padBottom'] = 12
     for n in s['nodes']:
         if n.get('group') == 'agentlayer':
             n['order'] = -1
             n['gap'] = 40
-        if n['id'] == 'ipaas':
+        if n['id'] == 'hub':
             n['size'][1] = 468
             n['ports'] = ['W:i1', 'W:i2', 'W:i3', 'W:i4', 'W:i5', 'W:i6',
                           'E:o1', 'E:o2', 'E:o3', 'E:o4', 'E:o5', 'E:o6']
@@ -33,17 +33,17 @@ def patch(s):
             n['ports'].insert(n['ports'].index('E:p5') + 1, 'E:p6')
             n['ports'].append('E:tr')
     s['nodes'] += [
-        {'id': 'p_ret', 'kind': 'proxy', 'title': 'Returns proxy', 'sub': ['domain API'],
+        {'id': 'p_waste', 'kind': 'proxy', 'title': 'Waste proxy', 'sub': ['domain API'],
          'size': [136, 42], 'layer': 3, 'order': 6, 'group': 'proxies', 'ports': ['W:in', 'E:out'], 'from': 1},
-        {'id': 'e_ret', 'kind': 'partner', 'title': 'Returns service', 'sub': ['REST · JSON'],
-         'size': [156, 42], 'layer': 5, 'order': 6, 'group': 'partners', 'ports': ['W:in'], 'from': 1},
-        {'id': 'obs', 'kind': 'ipaas', 'title': 'Observability', 'sub': ['traces + audit', 'one correlation ID'],
+        {'id': 'e_waste', 'kind': 'service', 'title': 'Waste service', 'sub': ['web API'],
+         'size': [156, 42], 'layer': 5, 'order': 6, 'group': 'services', 'ports': ['W:in'], 'from': 1},
+        {'id': 'obs', 'kind': 'hub', 'title': 'Observability', 'sub': ['traces + audit', 'one correlation ID'],
          'size': [150, 56], 'layer': 4, 'order': 99, 'ports': ['W:in'], 'from': 7, 'newAt': 7},
     ]
     s['links'] += [
-        {'id': 'g_p_ret', 'from': 'gw.p6', 'to': 'p_ret.in', 'kind': 'proxy'},
-        {'id': 'p_i_ret', 'from': 'p_ret.out', 'to': 'ipaas.i6', 'kind': 'proxy'},
-        {'id': 'i_e_ret', 'from': 'ipaas.o6', 'to': 'e_ret.in', 'kind': 'ipaas'},
+        {'id': 'g_p_waste', 'from': 'gw.p6', 'to': 'p_waste.in', 'kind': 'proxy'},
+        {'id': 'p_i_waste', 'from': 'p_waste.out', 'to': 'hub.i6', 'kind': 'proxy'},
+        {'id': 'i_e_waste', 'from': 'hub.o6', 'to': 'e_waste.in', 'kind': 'hub'},
         {'id': 'g_obs', 'from': 'gw.tr', 'to': 'obs.in', 'kind': 'trace', 'from_step': 7},
     ]
     s['steps'].append({
@@ -51,14 +51,14 @@ def patch(s):
         'caption': 'Every hop emits a trace. Audit and traces share one correlation ID.',
         'journeys': [
             {'id': 'a', 'kind': 'agent-request', 'reply': 'agent-response', 'roundTrip': True,
-             'at': 0.4, 'route': ['agent', 'gw', 'p_ship', 'ipaas', 'e_ship'],
-             'via': {'proxy': 'proxy', 'ipaas': 'ipaas'}},
+             'at': 0.4, 'route': ['agent', 'gw', 'p_permit', 'hub', 'e_permit'],
+             'via': {'proxy': 'proxy', 'hub': 'hub'}},
             {'id': 't1', 'kind': 'trace', 'at': 'a.start', 'offset': 0.5, 'route': ['gw', 'obs']},
             {'id': 't2', 'kind': 'trace', 'at': 'a.turn', 'offset': 0.1, 'route': ['gw', 'obs']},
             {'id': 't3', 'kind': 'trace', 'at': 'a.end', 'offset': -0.2, 'route': ['gw', 'obs']},
             {'id': 'b', 'kind': 'request', 'reply': 'response', 'roundTrip': True,
-             'at': 't3.end', 'offset': 0.6, 'route': ['web', 'bff', 'gw', 'p_cat', 'ipaas', 'e_cat'],
-             'via': {'front': 'request', 'proxy': 'proxy', 'ipaas': 'ipaas'}},
+             'at': 't3.end', 'offset': 0.6, 'route': ['web', 'backend', 'gw', 'p_mob', 'hub', 'e_mob'],
+             'via': {'front': 'request', 'proxy': 'proxy', 'hub': 'hub'}},
             {'id': 't4', 'kind': 'trace', 'at': 'b.start', 'offset': 0.9, 'route': ['gw', 'obs']},
             {'id': 't5', 'kind': 'trace', 'at': 'b.end', 'offset': -0.4, 'route': ['gw', 'obs']},
         ],

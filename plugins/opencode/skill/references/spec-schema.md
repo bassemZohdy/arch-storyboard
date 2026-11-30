@@ -24,7 +24,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 ## Node
 
 ```json
-{"id":"mobile","kind":"user","icon":"phone","title":"Mobile app","sub":["iOS + Android"],
+{"id":"mobile","kind":"user","icon":"phone","title":"Mobile app","sub":["phone + tablet"],
  "size":[140,48],"layer":0,"order":1,"group":"users","ports":["E:out"],"from":1,
  "ghost":[2],"newAt":2,"badges":{"3":"unchanged"},"gap":30,"spread":false}
 ```
@@ -74,14 +74,14 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
   "caption":"The agent calls existing proxies as tools.",
   "appear":[], "ghost":[], "badges":{"gw":"changed"},
   "journeys":[{"id":"a","kind":"agent-request","reply":"agent-response","roundTrip":true,
-    "at":"w.end","offset":0.2,"route":["agent","gw","p_ship","ipaas","e_ship"],
-    "via":{"proxy":"proxy","ipaas":"ipaas"},"replyVia":{"proxy":"response"}}],
-  "chips":[{"node":"e_ship","text":"tool call","at":"a.turn","dur":1.4,"tone":"ok"}]
+    "at":"w.end","offset":0.2,"route":["agent","gw","p_permit","hub","e_permit"],
+    "via":{"proxy":"proxy","hub":"hub"},"replyVia":{"proxy":"response"}}],
+  "chips":[{"node":"e_permit","text":"tool call","at":"a.turn","dur":1.4,"tone":"ok"}]
 }
 ```
 
 - `journeys[].route` is an ordered list of **node ids**; the build resolves consecutive pairs to links and bakes `[linkId, direction]` hops. Every consecutive pair must have a link.
-- `kind` is the outbound traffic key; `reply` is the return traffic key when `roundTrip` is true. `via`/`replyVia` map an **edge kind** to a traffic key per hop (this is how proxy/iPaaS traffic differs from front-door traffic). All keys must exist.
+- `kind` is the outbound traffic key; `reply` is the return traffic key when `roundTrip` is true. `via`/`replyVia` map an **edge kind** to a traffic key per hop (this is how proxy/hub traffic differs from front-door traffic). All keys must exist.
 - `at` is seconds, or `"journeyId.start|turn|end"`; `offset` shifts it (may be negative). Referenced journey ids must be in the same step.
 - `fizzle: true` stops packets at 72 % of the last edge — useful for “no consumer yet”.
 - `chips[].node` is a node id; `tone` is `def|ok|warn|idle`; `dur` is seconds. Chips with overlapping times stack downward; the build reserves that space.
@@ -103,12 +103,16 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
    {"id":"j","kind":"request","reply":"response","roundTrip":true,"at":0.3,"route":["app","api"]}]}]}
 ```
 
+## Worked examples
+
+Complete specs with their built pages and step screenshots are in the repository's `examples/` folder (https://github.com/bassemZohdy/arch-storyboard/tree/main/examples). Start from `monolith-split`: 8 nodes, 7 links, 4 steps, no groups. `batch-to-streaming` adds one-way traffic and a retired path.
+
 ## Authoring defaults (not enforced, but use these to avoid guessing)
 - **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them.
 - **Reverse traffic**: do **not** add a reverse link. A journey's reply or `roundTrip` travels the same links backwards; links are drawn once in the caller's direction.
 - **Step introduction**: nodes that exist from the start use `from:1`. A node added at step N uses `from:N` plus `newAt:N`; before that it may be `ghost:[N-1]`. Hide its link with `from_step:N`.
 - **Badge precedence**: `newAt` → ghost → step-level `badges` → node-level `badges` → `badgeRules`. Use `badgeRules` for "everything of this kind stays UNCHANGED from step N"; use step badges for one-off CHANGED.
-- **Traffic taxonomy**: start with `request`, `response`, and one kind per genuinely different actor/protocol (e.g. `agent-request`, `agent-response`, `proxy`, `ipaas`, `trace`). Request/response must differ by fill or shape; all others are free choices.
+- **Traffic taxonomy**: start with `request`, `response`, and one kind per genuinely different actor/protocol (e.g. `agent-request`, `agent-response`, `proxy`, `hub`, `trace`). Request/response must differ by fill or shape; all others are free choices.
 - **Pacing**: default speed 330 px/s is a starting point. If the loop is under 45 s, lower `speed` or increase journey offsets/dwell; if over 90 s, raise `speed` or remove redundant journeys. Recompute with `verify.py`, not by hand.
 - **Sizes and gaps**: cards 120–180 px wide and 42–64 px tall; one short sub-line per 15 px of height. `gap:30–50` clears neighbours for chips/badges; group `gapNode` (default 42) controls row pitch and `padBottom` (default 28) leaves room for the group title.
 - **Timing**: make a journey's `at` refer to an earlier journey's `.start/.turn/.end` with a small `offset` (0.1–1.5 s) rather than hand-computing absolute seconds. Chip durations of 1.2–2.2 s read well.

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "title": "Adding autonomy to a marketplace app",
+  "title": "Adding autonomy to a smart city app",
   "pacing": {
     "speed": 330,
     "minHop": 0.34,
@@ -13,7 +13,7 @@
       "color": "#38bdf8",
       "icon": "phone"
     },
-    "bff": {
+    "backend": {
       "color": "#a5b4fc"
     },
     "gw": {
@@ -23,10 +23,10 @@
     "proxy": {
       "color": "#2dd4bf"
     },
-    "ipaas": {
+    "hub": {
       "color": "#818cf8"
     },
-    "partner": {
+    "service": {
       "color": "#94a3b8"
     },
     "agent": {
@@ -44,7 +44,7 @@
       "dash": "7 4",
       "width": 2
     },
-    "ipaas": {
+    "hub": {
       "color": "#818cf8",
       "dash": "2 4",
       "width": 2.4
@@ -92,7 +92,7 @@
       "filled": true,
       "trail": 4
     },
-    "ipaas": {
+    "hub": {
       "color": "#818cf8",
       "shape": "diamond",
       "filled": true,
@@ -134,15 +134,15 @@
   "groups": [
     {
       "id": "proxies",
-      "title": "Partner proxies",
+      "title": "Service proxies",
       "from": 1,
       "layer": 3,
       "gapNode": 36,
       "padBottom": 12
     },
     {
-      "id": "partners",
-      "title": "External partners",
+      "id": "services",
+      "title": "External services",
       "from": 1,
       "layer": 5,
       "gapNode": 36,
@@ -161,8 +161,8 @@
       "from": 3,
       "kinds": [
         "proxy",
-        "ipaas",
-        "partner"
+        "hub",
+        "service"
       ],
       "badge": "unchanged"
     }
@@ -173,7 +173,7 @@
       "kind": "user",
       "title": "Mobile app",
       "sub": [
-        "iOS + Android"
+        "phone + tablet"
       ],
       "size": [
         140,
@@ -190,7 +190,7 @@
       "id": "web",
       "kind": "user",
       "icon": "globe",
-      "title": "Web store",
+      "title": "Web portal",
       "sub": [
         "any browser"
       ],
@@ -225,11 +225,11 @@
       "from": 1
     },
     {
-      "id": "bff",
-      "kind": "bff",
-      "title": "BFF",
+      "id": "backend",
+      "kind": "backend",
+      "title": "App backend",
       "sub": [
-        "backend for UI"
+        "serves the screens"
       ],
       "size": [
         150,
@@ -266,7 +266,7 @@
       ],
       "layer": 2,
       "ports": [
-        "W:in_bff",
+        "W:in_backend",
         "W:in_agent",
         "E:p1",
         "E:p2",
@@ -285,9 +285,9 @@
       }
     },
     {
-      "id": "p_cat",
+      "id": "p_mob",
       "kind": "proxy",
-      "title": "Catalog proxy",
+      "title": "Mobility proxy",
       "sub": [
         "domain API"
       ],
@@ -305,9 +305,9 @@
       "from": 1
     },
     {
-      "id": "p_ship",
+      "id": "p_permit",
       "kind": "proxy",
-      "title": "Shipping proxy",
+      "title": "Permits proxy",
       "sub": [
         "domain API"
       ],
@@ -325,9 +325,9 @@
       "from": 1
     },
     {
-      "id": "p_tax",
+      "id": "p_energy",
       "kind": "proxy",
-      "title": "Tax proxy",
+      "title": "Energy proxy",
       "sub": [
         "domain API"
       ],
@@ -365,9 +365,9 @@
       "from": 1
     },
     {
-      "id": "p_wh",
+      "id": "p_water",
       "kind": "proxy",
-      "title": "Warehouse proxy",
+      "title": "Water proxy",
       "sub": [
         "domain API"
       ],
@@ -385,14 +385,14 @@
       "from": 1
     },
     {
-      "id": "ipaas",
-      "kind": "ipaas",
-      "title": "iPaaS",
+      "id": "hub",
+      "kind": "hub",
+      "title": "Integration hub",
       "sub": [
         "connectors",
         "protocol mediation",
         "transformation",
-        "partner credentials"
+        "service credentials"
       ],
       "size": [
         150,
@@ -417,11 +417,11 @@
       "from": 1
     },
     {
-      "id": "e_cat",
-      "kind": "partner",
-      "title": "Supplier catalog",
+      "id": "e_mob",
+      "kind": "service",
+      "title": "Mobility service",
       "sub": [
-        "GraphQL API"
+        "event stream"
       ],
       "size": [
         156,
@@ -429,18 +429,18 @@
       ],
       "layer": 5,
       "order": 1,
-      "group": "partners",
+      "group": "services",
       "ports": [
         "W:in"
       ],
       "from": 1
     },
     {
-      "id": "e_ship",
-      "kind": "partner",
-      "title": "Shipping carrier",
+      "id": "e_permit",
+      "kind": "service",
+      "title": "Permits service",
       "sub": [
-        "REST · JSON"
+        "web API"
       ],
       "size": [
         156,
@@ -448,18 +448,18 @@
       ],
       "layer": 5,
       "order": 2,
-      "group": "partners",
+      "group": "services",
       "ports": [
         "W:in"
       ],
       "from": 1
     },
     {
-      "id": "e_tax",
-      "kind": "partner",
-      "title": "Tax service",
+      "id": "e_energy",
+      "kind": "service",
+      "title": "Energy service",
       "sub": [
-        "SOAP · XML"
+        "XML service"
       ],
       "size": [
         156,
@@ -467,7 +467,7 @@
       ],
       "layer": 5,
       "order": 3,
-      "group": "partners",
+      "group": "services",
       "ports": [
         "W:in"
       ],
@@ -475,10 +475,10 @@
     },
     {
       "id": "e_pay",
-      "kind": "partner",
-      "title": "Payment provider",
+      "kind": "service",
+      "title": "Payment service",
       "sub": [
-        "ISO 20022 · MQ"
+        "message queue"
       ],
       "size": [
         156,
@@ -486,18 +486,18 @@
       ],
       "layer": 5,
       "order": 4,
-      "group": "partners",
+      "group": "services",
       "ports": [
         "W:in"
       ],
       "from": 1
     },
     {
-      "id": "e_wh",
-      "kind": "partner",
-      "title": "Warehouse system",
+      "id": "e_water",
+      "kind": "service",
+      "title": "Water service",
       "sub": [
-        "SFTP batch files"
+        "batch files"
       ],
       "size": [
         156,
@@ -505,7 +505,7 @@
       ],
       "layer": 5,
       "order": 5,
-      "group": "partners",
+      "group": "services",
       "ports": [
         "W:in"
       ],
@@ -584,9 +584,9 @@
       "order": -1
     },
     {
-      "id": "p_ret",
+      "id": "p_waste",
       "kind": "proxy",
-      "title": "Returns proxy",
+      "title": "Waste proxy",
       "sub": [
         "domain API"
       ],
@@ -604,11 +604,11 @@
       "from": 1
     },
     {
-      "id": "e_ret",
-      "kind": "partner",
-      "title": "Returns service",
+      "id": "e_waste",
+      "kind": "service",
+      "title": "Waste service",
       "sub": [
-        "REST · JSON"
+        "web API"
       ],
       "size": [
         156,
@@ -616,7 +616,7 @@
       ],
       "layer": 5,
       "order": 6,
-      "group": "partners",
+      "group": "services",
       "ports": [
         "W:in"
       ],
@@ -624,7 +624,7 @@
     },
     {
       "id": "obs",
-      "kind": "ipaas",
+      "kind": "hub",
       "title": "Observability",
       "sub": [
         "traces + audit",
@@ -647,80 +647,80 @@
     {
       "id": "m_b",
       "from": "mobile.out",
-      "to": "bff.in_m",
+      "to": "backend.in_m",
       "kind": "front"
     },
     {
       "id": "w_b",
       "from": "web.out",
-      "to": "bff.in_w",
+      "to": "backend.in_w",
       "kind": "front"
     },
     {
       "id": "a_b",
       "from": "ai.out",
-      "to": "bff.in_a",
+      "to": "backend.in_a",
       "kind": "front"
     },
     {
       "id": "b_g",
-      "from": "bff.out",
-      "to": "gw.in_bff",
+      "from": "backend.out",
+      "to": "gw.in_backend",
       "kind": "front"
     },
     {
-      "id": "g_p_cat",
+      "id": "g_p_mob",
       "from": "gw.p1",
-      "to": "p_cat.in",
+      "to": "p_mob.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_cat",
-      "from": "p_cat.out",
-      "to": "ipaas.i1",
+      "id": "p_i_mob",
+      "from": "p_mob.out",
+      "to": "hub.i1",
       "kind": "proxy"
     },
     {
-      "id": "i_e_cat",
-      "from": "ipaas.o1",
-      "to": "e_cat.in",
-      "kind": "ipaas"
+      "id": "i_e_mob",
+      "from": "hub.o1",
+      "to": "e_mob.in",
+      "kind": "hub"
     },
     {
-      "id": "g_p_ship",
+      "id": "g_p_permit",
       "from": "gw.p2",
-      "to": "p_ship.in",
+      "to": "p_permit.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_ship",
-      "from": "p_ship.out",
-      "to": "ipaas.i2",
+      "id": "p_i_permit",
+      "from": "p_permit.out",
+      "to": "hub.i2",
       "kind": "proxy"
     },
     {
-      "id": "i_e_ship",
-      "from": "ipaas.o2",
-      "to": "e_ship.in",
-      "kind": "ipaas"
+      "id": "i_e_permit",
+      "from": "hub.o2",
+      "to": "e_permit.in",
+      "kind": "hub"
     },
     {
-      "id": "g_p_tax",
+      "id": "g_p_energy",
       "from": "gw.p3",
-      "to": "p_tax.in",
+      "to": "p_energy.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_tax",
-      "from": "p_tax.out",
-      "to": "ipaas.i3",
+      "id": "p_i_energy",
+      "from": "p_energy.out",
+      "to": "hub.i3",
       "kind": "proxy"
     },
     {
-      "id": "i_e_tax",
-      "from": "ipaas.o3",
-      "to": "e_tax.in",
-      "kind": "ipaas"
+      "id": "i_e_energy",
+      "from": "hub.o3",
+      "to": "e_energy.in",
+      "kind": "hub"
     },
     {
       "id": "g_p_pay",
@@ -731,32 +731,32 @@
     {
       "id": "p_i_pay",
       "from": "p_pay.out",
-      "to": "ipaas.i4",
+      "to": "hub.i4",
       "kind": "proxy"
     },
     {
       "id": "i_e_pay",
-      "from": "ipaas.o4",
+      "from": "hub.o4",
       "to": "e_pay.in",
-      "kind": "ipaas"
+      "kind": "hub"
     },
     {
-      "id": "g_p_wh",
+      "id": "g_p_water",
       "from": "gw.p5",
-      "to": "p_wh.in",
+      "to": "p_water.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_wh",
-      "from": "p_wh.out",
-      "to": "ipaas.i5",
+      "id": "p_i_water",
+      "from": "p_water.out",
+      "to": "hub.i5",
       "kind": "proxy"
     },
     {
-      "id": "i_e_wh",
-      "from": "ipaas.o5",
-      "to": "e_wh.in",
-      "kind": "ipaas"
+      "id": "i_e_water",
+      "from": "hub.o5",
+      "to": "e_water.in",
+      "kind": "hub"
     },
     {
       "id": "d_a",
@@ -786,22 +786,22 @@
       ]
     },
     {
-      "id": "g_p_ret",
+      "id": "g_p_waste",
       "from": "gw.p6",
-      "to": "p_ret.in",
+      "to": "p_waste.in",
       "kind": "proxy"
     },
     {
-      "id": "p_i_ret",
-      "from": "p_ret.out",
-      "to": "ipaas.i6",
+      "id": "p_i_waste",
+      "from": "p_waste.out",
+      "to": "hub.i6",
       "kind": "proxy"
     },
     {
-      "id": "i_e_ret",
-      "from": "ipaas.o6",
-      "to": "e_ret.in",
-      "kind": "ipaas"
+      "id": "i_e_waste",
+      "from": "hub.o6",
+      "to": "e_waste.in",
+      "kind": "hub"
     },
     {
       "id": "g_obs",
@@ -814,7 +814,7 @@
   "steps": [
     {
       "title": "Traditional setup",
-      "caption": "Every action starts with a user tap. The BFF, gateway, proxy and iPaaS carry it to the partner. Nothing runs while the user is away.",
+      "caption": "Every action starts with a user tap. The app backend, gateway, proxy and hub carry it to the service. Nothing runs while the user is away.",
       "journeys": [
         {
           "id": "a",
@@ -824,21 +824,21 @@
           "at": 0.4,
           "route": [
             "mobile",
-            "bff",
+            "backend",
             "gw",
-            "p_cat",
-            "ipaas",
-            "e_cat"
+            "p_mob",
+            "hub",
+            "e_mob"
           ],
           "via": {
             "front": "request",
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           },
           "replyVia": {
             "front": "response",
             "proxy": "response",
-            "ipaas": "response"
+            "hub": "response"
           }
         },
         {
@@ -850,21 +850,21 @@
           "offset": 1.2,
           "route": [
             "web",
-            "bff",
+            "backend",
             "gw",
-            "p_tax",
-            "ipaas",
-            "e_tax"
+            "p_energy",
+            "hub",
+            "e_energy"
           ],
           "via": {
             "front": "request",
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           },
           "replyVia": {
             "front": "response",
             "proxy": "response",
-            "ipaas": "response"
+            "hub": "response"
           }
         },
         {
@@ -876,21 +876,21 @@
           "offset": 1.2,
           "route": [
             "ai",
-            "bff",
+            "backend",
             "gw",
             "p_pay",
-            "ipaas",
+            "hub",
             "e_pay"
           ],
           "via": {
             "front": "request",
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           },
           "replyVia": {
             "front": "response",
             "proxy": "response",
-            "ipaas": "response"
+            "hub": "response"
           }
         },
         {
@@ -902,21 +902,21 @@
           "offset": 1.2,
           "route": [
             "mobile",
-            "bff",
+            "backend",
             "gw",
-            "p_wh",
-            "ipaas",
-            "e_wh"
+            "p_water",
+            "hub",
+            "e_water"
           ],
           "via": {
             "front": "request",
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           },
           "replyVia": {
             "front": "response",
             "proxy": "response",
-            "ipaas": "response"
+            "hub": "response"
           }
         }
       ],
@@ -961,21 +961,21 @@
           "at": 0.3,
           "route": [
             "web",
-            "bff",
+            "backend",
             "gw",
-            "p_cat",
-            "ipaas",
-            "e_cat"
+            "p_mob",
+            "hub",
+            "e_mob"
           ],
           "via": {
             "front": "request",
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           },
           "replyVia": {
             "front": "response",
             "proxy": "response",
-            "ipaas": "response"
+            "hub": "response"
           }
         },
         {
@@ -1033,7 +1033,7 @@
     },
     {
       "title": "Add the agent runtime",
-      "caption": "The agent enters through the gateway and calls the existing proxies as tools. Proxies, iPaaS and partners stay unchanged.",
+      "caption": "The agent enters through the gateway and calls the existing proxies as tools. Proxies, hub and services stay unchanged.",
       "journeys": [
         {
           "id": "w",
@@ -1054,13 +1054,13 @@
           "route": [
             "agent",
             "gw",
-            "p_ship",
-            "ipaas",
-            "e_ship"
+            "p_permit",
+            "hub",
+            "e_permit"
           ],
           "via": {
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         },
         {
@@ -1074,12 +1074,12 @@
             "agent",
             "gw",
             "p_pay",
-            "ipaas",
+            "hub",
             "e_pay"
           ],
           "via": {
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         }
       ],
@@ -1098,8 +1098,8 @@
           "dur": 2.6
         },
         {
-          "node": "e_ship",
-          "text": "tool call: quote",
+          "node": "e_permit",
+          "text": "tool call: permit",
           "at": "a.turn",
           "dur": 1.4
         },
@@ -1146,13 +1146,13 @@
           "route": [
             "agent",
             "gw",
-            "p_ship",
-            "ipaas",
-            "e_ship"
+            "p_permit",
+            "hub",
+            "e_permit"
           ],
           "via": {
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         }
       ],
@@ -1183,7 +1183,7 @@
     },
     {
       "title": "Add approval and audit",
-      "caption": "Risky actions pause for approval. The BFF delivers the prompt to the mobile app; the gateway logs every call as the agent acting for the user.",
+      "caption": "Risky actions pause for approval. The app backend delivers the prompt to the mobile app; the gateway logs every call as the agent acting for the user.",
       "journeys": [
         {
           "id": "w",
@@ -1214,7 +1214,7 @@
           "route": [
             "agent",
             "gw",
-            "bff",
+            "backend",
             "mobile"
           ]
         },
@@ -1225,7 +1225,7 @@
           "offset": 1.6,
           "route": [
             "mobile",
-            "bff",
+            "backend",
             "gw",
             "agent"
           ]
@@ -1240,13 +1240,13 @@
           "route": [
             "agent",
             "gw",
-            "p_ship",
-            "ipaas",
-            "e_ship"
+            "p_permit",
+            "hub",
+            "e_permit"
           ],
           "via": {
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         }
       ],
@@ -1260,7 +1260,7 @@
           "tone": "warn"
         },
         {
-          "node": "bff",
+          "node": "backend",
           "text": "approval request",
           "at": "q.start",
           "offset": 0.9,
@@ -1299,7 +1299,7 @@
     },
     {
       "title": "The result",
-      "caption": "A deadline event wakes the agent. It checks consent and two partners, asks for approval, then pays and ships through the proxies.",
+      "caption": "A deadline event wakes the agent. It checks consent and two services, asks for approval, then pays and renews through the proxies.",
       "journeys": [
         {
           "id": "w",
@@ -1332,13 +1332,13 @@
           "route": [
             "agent",
             "gw",
-            "p_ship",
-            "ipaas",
-            "e_ship"
+            "p_permit",
+            "hub",
+            "e_permit"
           ],
           "via": {
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         },
         {
@@ -1352,12 +1352,12 @@
             "agent",
             "gw",
             "p_pay",
-            "ipaas",
+            "hub",
             "e_pay"
           ],
           "via": {
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         },
         {
@@ -1368,7 +1368,7 @@
           "route": [
             "agent",
             "gw",
-            "bff",
+            "backend",
             "mobile"
           ]
         },
@@ -1379,7 +1379,7 @@
           "offset": 1.2,
           "route": [
             "mobile",
-            "bff",
+            "backend",
             "gw",
             "agent"
           ]
@@ -1395,12 +1395,12 @@
             "agent",
             "gw",
             "p_pay",
-            "ipaas",
+            "hub",
             "e_pay"
           ],
           "via": {
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         },
         {
@@ -1413,13 +1413,13 @@
           "route": [
             "agent",
             "gw",
-            "p_ship",
-            "ipaas",
-            "e_ship"
+            "p_permit",
+            "hub",
+            "e_permit"
           ],
           "via": {
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         }
       ],
@@ -1439,8 +1439,8 @@
           "tone": "ok"
         },
         {
-          "node": "e_ship",
-          "text": "3 delivery quoted",
+          "node": "e_permit",
+          "text": "3 permit due",
           "at": "x.turn",
           "dur": 1.6
         },
@@ -1472,8 +1472,8 @@
           "tone": "ok"
         },
         {
-          "node": "e_ship",
-          "text": "5 ships",
+          "node": "e_permit",
+          "text": "5 renews",
           "at": "n.turn",
           "dur": 1.6,
           "tone": "ok"
@@ -1493,13 +1493,13 @@
           "route": [
             "agent",
             "gw",
-            "p_ship",
-            "ipaas",
-            "e_ship"
+            "p_permit",
+            "hub",
+            "e_permit"
           ],
           "via": {
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         },
         {
@@ -1541,16 +1541,16 @@
           "offset": 0.6,
           "route": [
             "web",
-            "bff",
+            "backend",
             "gw",
-            "p_cat",
-            "ipaas",
-            "e_cat"
+            "p_mob",
+            "hub",
+            "e_mob"
           ],
           "via": {
             "front": "request",
             "proxy": "proxy",
-            "ipaas": "ipaas"
+            "hub": "hub"
           }
         },
         {

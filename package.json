@@ -20,6 +20,7 @@
     "tests/fixture-a",
     "tests/fixture-b",
     "tests/README.md",
+    "examples/*/spec.json",
     "plugins"
   ],
   "pi": {
