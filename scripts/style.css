@@ -52,6 +52,10 @@ text{font-family:inherit;fill:var(--ink)}
 .node[data-state=ghost] .card{stroke-dasharray:6 4}
 .edge[data-state=ghost]{opacity:.35}
 .edge path{fill:none}
+.edge .lbg{fill:var(--bg)}
+.edge .lb{font-size:12px;fill:var(--sub);text-anchor:middle}
+.node .life{fill:none;stroke:var(--ctlb);stroke-width:1.5;stroke-dasharray:4 4}
+.node path.glow{stroke-width:7}
 .trail{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .pk{opacity:0;offset-rotate:0deg}
 .chip rect,.bdg rect{stroke-width:1.2}

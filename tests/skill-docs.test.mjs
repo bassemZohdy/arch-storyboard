@@ -78,6 +78,7 @@ test('TASK-009 RESULT.md says SVG and PNG export and the provider plugins exist 
   assert.ok(text.includes('tests/plugin-folder.test.mjs'), 'does not name tests/plugin-folder.test.mjs');
 });
 
-test('TASK-009 GIF export, the editor UI and other diagram types stay out of scope', () => {
-  assert.match(read('docs/RESULT.md'), /GIF export, editor UI, multiple diagram types[^\n]*out of scope/);
+test('GIF export and the editor UI stay out of scope; flows, state machines and sequence diagrams are in', () => {
+  assert.match(read('docs/RESULT.md'), /GIF export and an editor UI[^\n]*out of scope/);
+  for (const f of ['SKILL.md', 'skills/arch-storyboard/skills/arch-storyboard/SKILL.md']) assert.match(read(f), /state machines and sequence diagrams/);
 });

@@ -24,7 +24,8 @@
       "icon": "bolt"
     },
     "store": {
-      "color": "#818cf8"
+      "color": "#818cf8",
+      "shape": "database"
     }
   },
   "edgeKinds": {

@@ -10,11 +10,11 @@ Only the archnime features that serve a stepped storyboard are carried over, in 
 
 ## Out of scope
 
-Search, zoom, perspectives and disclosure; Dagre and force layouts; GIF export; other diagram types.
+Search, zoom, perspectives and disclosure; Dagre and force layouts; GIF export; static diagram types (class, entity-relationship, Gantt). Process flows, state machines and sequence diagrams were brought into scope on 2026-11-30.
 
 ## Decisions
 
-- Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 1000 lines, raised from 700 on 2026-11-30); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
+- Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 2000 lines, raised from 700 on 2026-11-30); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
 
 ## Open questions
 

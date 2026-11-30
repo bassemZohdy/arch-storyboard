@@ -8,10 +8,12 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 |---|---|---|
 | `version` | yes | must be `1` |
 | `title` | yes | page title |
+| `diagram` | no | `"layered"` (default: architecture, flow, state machine) or `"sequence"` |
+| `direction` | no | `"RIGHT"` (default) or `"DOWN"`; layers become rows in `DOWN` |
 | `theme` | no | `{bg, panel, card, ink, muted}` hex colours for the dark theme |
 | `lightTheme` | no | the same keys for the light theme |
 | `pacing` | no | `{speed, minHop, dwell, tail}`; defaults 330 px/s, 0.34 s, 0.5 s, 1.2 s |
-| `kinds` | no | node kind → `{color, icon, light?}`; `color` is for the dark theme and `light` overrides the derived light colour (also on `edgeKinds` and `traffic`); icon names come from `assets/icons.txt` |
+| `kinds` | no | node kind → `{color, icon, shape?, light?}`; `color` is for the dark theme and `light` overrides the derived light colour (also on `edgeKinds` and `traffic`); icon names come from `assets/icons.txt` |
 | `edgeKinds` | yes in practice | edge kind → `{color, dash?, width?}`; `dash` is a CSS dash string |
 | `traffic` | yes in practice | traffic kind → `{color, shape, filled, icon?, trail?}`; shape is `circle|square|diamond|triangle` |
 | `legend` | no | list of traffic/edge kind keys, or `{kind, label}` objects |
@@ -35,6 +37,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `id` | unique string; used by journeys and chips |
 | `kind` | key from `kinds`; supplies colour and default icon |
 | `icon`, `title`, `sub` | icon name, one-line title, array of short single-line sub-lines |
+| `shape` | `card` (default), `database`, `queue`, `device`, `document`, `cloud`, `decision` or `terminal`; overrides the kind's `shape`. Drawn inside the same `size` box. `cloud`, `decision` and `terminal` centre the text, show no icon and leave less width for text (72 %, 56 % and 86 %) |
 | `size` | `[width, height]` **hint only** (still no position) |
 | `layer` | non-negative integer: partitions/columns, left → right |
 | `order` | model order within a layer; lower first |
@@ -65,7 +68,23 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 {"id":"a_g","from":"agent.out_gw","to":"gw.in_agent","kind":"agent","from_step":3,"ghost":[2]}
 ```
 
-`from`/`to` are `nodeId.portName` (the side prefix is optional in the name). `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility.
+`from`/`to` are `nodeId.portName` (the side prefix is optional in the name). `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility. `label` (optional, short) is drawn on the link: "yes"/"no" on a decision, an event on a transition, a message name.
+
+## Sequence diagram (`"diagram": "sequence"`)
+
+```json
+{"nodes":[{"id":"shop","kind":"svc","title":"Web shop","sub":[],"size":[140,40],"order":1},
+          {"id":"orders","kind":"svc","title":"Order service","sub":[],"size":[140,40],"order":2}],
+ "links":[{"id":"m1","from":"shop","to":"orders","kind":"call","label":"create order"},
+          {"id":"m2","from":"orders","to":"shop","kind":"reply","label":"confirmed","from_step":2}],
+ "steps":[{"title":"…","caption":"…","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1"]}]}]}
+```
+
+- Nodes are participants, placed left to right by `order`; they need no `layer` or `ports`. Each gets a lifeline.
+- Links are messages, drawn top to bottom in array order; `from`/`to` are participant ids. A link from a participant to itself is a self-message. The same pair may appear many times.
+- A message that arrives in a later step uses `from_step`; add `ghost` to show it dimmed before that, so the rows do not look empty.
+- Journeys use `links`, one message each, chained with `at: "previous.end"`. There is no `roundTrip`: a reply is its own message.
+- Not drawn: activation bars, alt/loop/opt frames, notes. About 12 messages fit at 1280×720; the build fails with the text size it would reach when there are too many.
 
 ## Step, journey and chip
 
@@ -81,6 +100,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 }
 ```
 
+- `journeys[].links` is the alternative to `route`: an ordered list of **link ids**, each travelled in its own direction. Use it when two links join the same pair of nodes (a transition and its way back) and always in a sequence diagram.
 - `journeys[].route` is an ordered list of **node ids**; the build resolves consecutive pairs to links and bakes `[linkId, direction]` hops. Every consecutive pair must have a link.
 - `kind` is the outbound traffic key; `reply` is the return traffic key when `roundTrip` is true. `via`/`replyVia` map an **edge kind** to a traffic key per hop (this is how proxy/hub traffic differs from front-door traffic). All keys must exist.
 - `at` is seconds, or `"journeyId.start|turn|end"`; `offset` shifts it (may be negative). Referenced journey ids must be in the same step.
@@ -106,7 +126,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 
 ## Worked examples
 
-Complete specs with their built pages and step screenshots are in the repository's `examples/` folder (https://github.com/bassemZohdy/arch-storyboard/tree/main/examples). Start from `01-monolith-to-services`: 8 nodes, 7 links, 4 steps, no groups. `02-batch-to-streaming` adds one-way traffic and a retired path.
+Complete specs with their built pages and step screenshots are in the repository's `examples/` folder (https://github.com/bassemZohdy/arch-storyboard/tree/main/examples). Start from `01-monolith-to-services`: 8 nodes, 7 links, 4 steps, no groups. `02-batch-to-streaming` adds one-way traffic and a retired path. `05-refund-process-flow` is a process flow with decisions and labelled links, `06-order-state-machine` a top-to-bottom state machine, `07-checkout-sequence` a sequence diagram.
 
 ## Authoring defaults (not enforced, but use these to avoid guessing)
 - **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them.

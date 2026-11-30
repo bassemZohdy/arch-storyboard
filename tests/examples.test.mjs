@@ -38,3 +38,50 @@ test('the built page carries both palettes and a theme toggle', () => {
   assert.match(html, /:root\{--bg:#f3f5f9/); assert.match(html, /:root\[data-theme=dark\]\{--bg:#0a0f1d/);
   assert.match(html, /<button id="theme"/);
 });
+
+// Shapes, link labels, direction and sequence diagrams.
+const spec = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
+test('every node shape draws inside its box and a shaped node is baked with its shape', async () => {
+  const { NODE_SHAPES, outline } = await import('../scripts/shapes.mjs');
+  for (const s of Object.keys(NODE_SHAPES)) {
+    const nums = outline(s, 160, 60).match(/-?\d+(\.\d+)?/g).map(Number);
+    assert.ok(nums.every((n) => n >= 0 && n <= 160), `${s} leaves its box`);
+  }
+  const data = build('01-monolith-to-services');
+  assert.equal(data.nodes.find((n) => n.id === 'db').shape, 'database');
+  assert.equal(data.nodes.find((n) => n.id === 'web').shape, undefined, 'a plain card carries no shape');
+});
+
+test('link labels are baked with a position that touches no card', () => {
+  const data = build('05-refund-process-flow');
+  const labelled = data.edges.filter((e) => e.label);
+  assert.ok(labelled.length >= 4);
+  for (const e of labelled) for (const n of data.nodes) {
+    const l = e.label, apart = l.x + l.w <= n.x || n.x + n.w <= l.x || l.y + l.h <= n.y || n.y + n.h <= l.y;
+    assert.ok(apart, `label ${l.text} overlaps ${n.id}`);
+  }
+});
+
+test('direction DOWN lays layers out top to bottom', () => {
+  const data = build('06-order-state-machine'), y = (id) => data.nodes.find((n) => n.id === id).y;
+  assert.ok(y('paid') < y('shipped') && y('shipped') < y('done') && y('done') < y('ret'));
+});
+
+test('a sequence diagram puts participants in one row and messages in order below them', () => {
+  const data = build('07-checkout-sequence'), s = spec('07-checkout-sequence');
+  assert.equal(new Set(data.nodes.map((n) => n.y)).size, 1, 'participants are not on one row');
+  assert.ok(data.nodes.every((n) => n.life > 0), 'a participant has no lifeline');
+  const ys = s.links.map((l) => data.edges.find((e) => e.id === l.id).pts[0][1]);
+  assert.deepEqual(ys, [...ys].sort((a, b) => a - b), 'messages are not in spec order');
+  assert.ok(Math.min(...ys) > Math.max(...data.nodes.map((n) => n.h)), 'a message crosses a participant header');
+});
+
+test('the validator names a bad shape, direction, diagram and journey link', async () => {
+  const { validate } = await import('../scripts/validate.mjs');
+  const bad = (name, change, pattern) => { const s = spec(name); change(s); assert.throws(() => validate(s), pattern); };
+  bad('01-monolith-to-services', (s) => { s.nodes[0].shape = 'hexagon'; }, /\$\.nodes\[0\]\.shape: unknown shape "hexagon"/);
+  bad('01-monolith-to-services', (s) => { s.direction = 'UP'; }, /\$\.direction/);
+  bad('01-monolith-to-services', (s) => { s.diagram = 'gantt'; }, /\$\.diagram/);
+  bad('07-checkout-sequence', (s) => { s.steps[0].journeys[0].links = ['nope']; }, /journeys\[0\]\.links\[0\]: unknown link "nope"/);
+  bad('07-checkout-sequence', (s) => { s.links[0].to = 'nobody'; }, /unknown participant "nobody"/);
+});

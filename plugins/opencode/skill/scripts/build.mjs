@@ -6,6 +6,7 @@ import { validate, BADGES } from './validate.mjs';
 import { textWidth } from './metrics.mjs';
 import { layout } from './layout.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
+import { NODE_SHAPES } from './shapes.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const root = join(dir, '..');
@@ -31,11 +32,12 @@ for (const g of (spec.groups || []).filter((x) => x.spanLayers)) {
 const nodeOfs = (ref) => { const id = ref.split('.')[0], n = spec.nodes.find((x) => x.id === id); return n && [id, geo.nodes[id]]; };
 for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link ${e.id}`, 'check the port sides and indexes');
 const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOfs(e.from)[0], b: nodeOfs(e.to)[0],
-  from: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]) }));
+  from: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
+  ...(e.label ? { label: { text: e.label, ...Object.fromEntries(Object.entries(geo.labels[e.id]).map(([k, v]) => [k, rnd(v)])) } } : {}) }));
 // Resolve each ordered node route to baked [linkId, direction] hops; the runtime never searches routes.
 const pair = new Map(edges.map((e) => [[e.a, e.b].sort().join('~'), e]));
 for (const st of spec.steps) for (const j of st.journeys || []) {
-  j.hops = j.route.slice(1).map((b, i) => {
+  j.hops = j.links ? j.links.map((id) => [id, 1]) : j.route.slice(1).map((b, i) => {
     const a = j.route[i], e = pair.get([a, b].sort().join('~'));
     if (!e) die(`journey ${j.id} has no link ${a}-${b}`, 'add the link or fix the route');
     return [e.id, e.a === a ? 1 : -1];
@@ -57,6 +59,8 @@ for (const e of edges) for (const id of ids) {
       die(`link ${e.id} crosses card ${id}`, 'change port sides, layer hints or node order in the spec');
   }
 }
+for (const e of edges) if (e.label) for (const id of ids)
+  if (hit(e.label, geo.nodes[id], 1)) die(`label "${e.label.text}" on link ${e.id} touches card ${id}`, 'shorten the label, or change layer/order hints to give the link more room');
 const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, textWidth(v, 12) + 14]));
 const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
 const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));
@@ -97,7 +101,9 @@ for (const n of spec.nodes) {
     }
   }
 }
-const boxes = [...Object.values(geo.nodes), ...Object.values(geo.groups)];
+const boxes = [...Object.values(geo.nodes), ...Object.values(geo.groups), ...Object.values(geo.labels),
+  ...(geo.life ? Object.values(geo.nodes).map((r) => ({ ...r, h: r.h + geo.life })) : []),
+  ...spec.nodes.filter(badgesOn).map((n) => ({ ...geo.nodes[n.id], y: geo.nodes[n.id].y - 5 }))]; // a badge sits 12 px above its card; the view adds 8
 const view = [rnd(Math.min(...boxes.map((b) => b.x)) - 8), rnd(Math.min(...boxes.map((b) => b.y)) - 8),
   rnd(Math.max(...boxes.map((b) => b.x + b.w)) + 16 - (Math.min(...boxes.map((b) => b.x)) - 8)),
   rnd(Math.max(...boxes.map((b) => b.y + b.h)) + 24 - (Math.min(...boxes.map((b) => b.y)) - 8))];
@@ -112,11 +118,12 @@ const data = {
   badgeW, chipW, badgeLabels: BADGES,
   groups: (spec.groups || []).map((g) => ({ id: g.id, title: g.title, icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, ...Object.fromEntries(Object.entries(geo.groups[g.id]).map(([k, v]) => [k, rnd(v)])) })),
   nodes: spec.nodes.map((n) => {
-    const icon = n.icon || kinds[n.kind]?.icon, left = 14 + (icon ? 20 : 0);
+    const shape = n.shape || kinds[n.kind]?.shape, sx = NODE_SHAPES[shape] || {};
+    const icon = sx.mid ? undefined : n.icon || kinds[n.kind]?.icon, left = sx.mid ? n.size[0] / 2 : 14 + (icon ? 20 : 0);
     const lines = [{ text: n.title, cls: 't', h: 16 }, ...n.sub.map((t) => ({ text: t, cls: 's', h: 15 }))];
-    let y = (n.size[1] - lines.reduce((a, l) => a + l.h, 0)) / 2;
+    let y = (n.size[1] - lines.reduce((a, l) => a + l.h, 0)) / 2 + (sx.dy || 0);
     lines.forEach((l) => { y += l.h; l.y = rnd(y - 4); l.x = left; });
-    return { id: n.id, kind: n.kind, icon, title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0,
+    return { id: n.id, kind: n.kind, icon, ...(NODE_SHAPES[shape] ? { shape, mid: sx.mid } : {}), ...(geo.life ? { life: rnd(geo.life) } : {}), title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0,
       badges: n.badges || {}, lines, color: kinds[n.kind]?.color || 'var(--k0)',
       cx: rnd(geo.nodes[n.id].x + geo.nodes[n.id].w / 2), ...Object.fromEntries(Object.entries(geo.nodes[n.id]).map(([k, v]) => [k, rnd(v)])) };
   }),
@@ -125,7 +132,7 @@ const data = {
 const read = (f) => readFileSync(join(dir, f), 'utf8');
 const html = read('template.html').replace('/*THEME*/', themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
   .replace('<!--ICONS-->', () => read('../assets/icons.txt')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data) + ';')
-  .replace('/*JS*/', () => read('runtime.js'));
+  .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('runtime.js'));
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'index.html'), html);
 console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, ${(performance.now() - t0).toFixed(0)} ms`);

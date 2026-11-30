@@ -1,0 +1,440 @@
+{
+  "version": 1,
+  "diagram": "sequence",
+  "title": "Checkout: adding a risk check before payment",
+  "pacing": {
+    "speed": 140,
+    "minHop": 0.6,
+    "dwell": 0.6,
+    "tail": 1.6
+  },
+  "kinds": {
+    "person": {
+      "color": "#38bdf8",
+      "shape": "device"
+    },
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "new": {
+      "color": "#fb923c"
+    },
+    "ext": {
+      "color": "#94a3b8",
+      "shape": "cloud"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "reply": {
+      "color": "#4ade80",
+      "dash": "5 4",
+      "width": 2
+    },
+    "risk": {
+      "color": "#fb923c",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    },
+    "risk": {
+      "color": "#fb923c",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Call"
+    },
+    {
+      "kind": "response",
+      "label": "Reply"
+    },
+    {
+      "kind": "risk",
+      "label": "Risk check"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "shopper",
+      "kind": "person",
+      "title": "Shopper",
+      "sub": [],
+      "size": [
+        120,
+        50
+      ],
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "shop",
+      "kind": "svc",
+      "title": "Web shop",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "order": 2,
+      "from": 1
+    },
+    {
+      "id": "orders",
+      "kind": "svc",
+      "title": "Order service",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "order": 3,
+      "from": 1
+    },
+    {
+      "id": "risk",
+      "kind": "new",
+      "title": "Risk check",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "order": 4,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "pay",
+      "kind": "ext",
+      "title": "Payment provider",
+      "sub": [],
+      "size": [
+        190,
+        54
+      ],
+      "order": 5,
+      "from": 1
+    }
+  ],
+  "links": [
+    {
+      "id": "m1",
+      "from": "shopper",
+      "to": "shop",
+      "kind": "call",
+      "label": "place order"
+    },
+    {
+      "id": "m2",
+      "from": "shop",
+      "to": "orders",
+      "kind": "call",
+      "label": "create order"
+    },
+    {
+      "id": "m3",
+      "from": "orders",
+      "to": "risk",
+      "kind": "risk",
+      "label": "score order",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m4",
+      "from": "risk",
+      "to": "orders",
+      "kind": "risk",
+      "label": "low risk",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m5",
+      "from": "orders",
+      "to": "pay",
+      "kind": "call",
+      "label": "charge card"
+    },
+    {
+      "id": "m6",
+      "from": "pay",
+      "to": "orders",
+      "kind": "reply",
+      "label": "paid"
+    },
+    {
+      "id": "m7",
+      "from": "orders",
+      "to": "shop",
+      "kind": "reply",
+      "label": "confirmed"
+    },
+    {
+      "id": "m8",
+      "from": "shop",
+      "to": "shopper",
+      "kind": "reply",
+      "label": "receipt"
+    },
+    {
+      "id": "m9",
+      "from": "orders",
+      "to": "orders",
+      "kind": "risk",
+      "label": "high risk: hold",
+      "from_step": 3
+    },
+    {
+      "id": "m10",
+      "from": "orders",
+      "to": "shop",
+      "kind": "reply",
+      "label": "under review",
+      "from_step": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "Checkout today",
+      "caption": "The web shop creates an order, the order service charges the card, and the confirmation travels back to the shopper.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m2"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "b.end",
+          "offset": 0.2,
+          "links": [
+            "m5"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "response",
+          "at": "c.end",
+          "offset": 0.5,
+          "links": [
+            "m6"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "response",
+          "at": "d.end",
+          "offset": 0.2,
+          "links": [
+            "m7"
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "response",
+          "at": "e.end",
+          "offset": 0.2,
+          "links": [
+            "m8"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Score the order first",
+      "caption": "Before charging, the order service asks a risk check for a score. Low-risk orders continue exactly as before.",
+      "badges": {
+        "orders": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m2"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "risk",
+          "at": "b.end",
+          "offset": 0.3,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "s",
+          "kind": "risk",
+          "at": "r.end",
+          "offset": 0.6,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "s.end",
+          "offset": 0.3,
+          "links": [
+            "m5"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "response",
+          "at": "c.end",
+          "offset": 0.5,
+          "links": [
+            "m6"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "response",
+          "at": "d.end",
+          "offset": 0.2,
+          "links": [
+            "m7"
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "response",
+          "at": "e.end",
+          "offset": 0.2,
+          "links": [
+            "m8"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hold high-risk orders",
+      "caption": "A high score stops the order before the card is charged. The shopper is told the order is under review.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m2"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "risk",
+          "at": "b.end",
+          "offset": 0.3,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "s",
+          "kind": "risk",
+          "at": "r.end",
+          "offset": 0.6,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "h",
+          "kind": "risk",
+          "at": "s.end",
+          "offset": 0.4,
+          "links": [
+            "m9"
+          ]
+        },
+        {
+          "id": "u",
+          "kind": "response",
+          "at": "h.end",
+          "offset": 0.4,
+          "links": [
+            "m10"
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "response",
+          "at": "u.end",
+          "offset": 0.2,
+          "links": [
+            "m8"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Risk check",
+      "step": 2
+    },
+    {
+      "label": "Hold for high risk",
+      "step": 3
+    }
+  ]
+}

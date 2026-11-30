@@ -251,7 +251,8 @@
         "W:in",
         "W:out"
       ],
-      "from": 2
+      "from": 2,
+      "shape": "document"
     },
     {
       "id": "broker",
@@ -270,7 +271,8 @@
         "W:in",
         "E:out"
       ],
-      "from": 1
+      "from": 1,
+      "shape": "queue"
     },
     {
       "id": "door",
@@ -288,7 +290,8 @@
       "ports": [
         "W:in"
       ],
-      "from": 1
+      "from": 1,
+      "shape": "device"
     }
   ],
   "links": [

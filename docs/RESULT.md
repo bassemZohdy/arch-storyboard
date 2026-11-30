@@ -123,8 +123,32 @@ Every colour is now a CSS variable with a dark and a light value; spec colours a
 
 Build and runtime code is 701 lines against the limit of 1000 (raised from 700 for this feature). I looked at the light screenshots of the first and fourth examples and the dark contact sheet of the fourth. Text contrast in light mode was not measured by the verifier; only the derived colours are tested for 3:1. A fourth checklist row is clipped in the footer of the fourth example in both themes; this was already so before themes and is recorded in `TODO.md`.
 
+## Shapes, flows, state machines and sequence diagrams (2026-11-30)
+
+Added: seven node shapes, labels on links, a top-to-bottom direction, journeys by link id, and a sequence-diagram layout. Three new examples; examples 01 to 03 now use shapes. Rerun of all seven in both themes:
+
+| Example | HTML | Loop at 1× | Smallest text | Scroll | Pause diff |
+|---|---|---|---|---|---|
+| 01-monolith-to-services | 36.4 KB | 45.1 s | 12 px | 0 px | 0.0 |
+| 02-batch-to-streaming | 36.3 KB | 47.5 s | 12 px | 0 px | 0.0 |
+| 03-building-access-policy | 38.0 KB | 45.6 s | 12 px | 0 px | 0.0 |
+| 04-smart-city-agent | 48.7 KB | 61.5 s | 12 px | 0 px | 0.0 |
+| 05-refund-process-flow | 35.6 KB | 63.8 s | 12 px | 0 px | 0.0 |
+| 06-order-state-machine | 33.2 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 07-checkout-sequence | 34.5 KB | 51.7 s | 12 px | 0 px | 0.0 |
+
+Controls, offline loading, identical rebuilds and both themes pass on all seven; the change test passes (51.7 KB, 577 px high). Build and runtime code is 764 lines against the limit of 2000.
+
+What it took: the process flow failed the text-size check twice (1551 px, then 1295 px wide) and was reflowed by dropping a node and narrowing cards. The state machine failed it twice (900 px, then 797 px high) because two linked states cannot share a row; it was reduced from eight states to six on four rows. The sequence diagram built on the first attempt. Pacing was tuned on the state machine (three rounds) and the sequence diagram (one).
+
+Two defects were found and fixed: south and north ports were ordered right to left, and a badge on the top card was cut off when the drawing filled the height. The second fix made the change test's six rows 5 px too tall, so its added card now has one sub-line.
+
+I looked at light screenshots of the new examples' key steps, the state machine contact sheet, the sequence diagram's dark contact sheet, and one step each of examples 02 and 03 with shapes.
+
+Not done or not claimed: sequence diagrams have no activation bars, alt/loop frames or notes; `cloud` and `document` shapes are used in one example each and `device` in two; shapes were not checked for text overflow beyond the validator's width rule; group titles are partly hidden behind the last card when `padBottom` is under about 16 (seen in the change test output, and already so before; recorded in `TODO.md`).
+
 ## Not tested / not claimed
 - Firefox, Safari, viewports below 1280 px, real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).
 - Arbitrary free-form graphs beyond the building access example; the building access example is evidence for a cycle/group/mixed ports, not proof for every graph.
-- GIF export, editor UI, multiple diagram types — out of scope and not added. Per-step SVG and PNG export and the provider plugin wrappers came after this run and are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
+- GIF export and an editor UI — out of scope and not added. Other diagram types were out of scope at this run; process flows, state machines and sequence diagrams were added on 2026-11-30 (see below). Per-step SVG and PNG export and the provider plugin wrappers came after this run and are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
 - The source report had one run per option and a more prescriptive hybrid brief; its ranking is treated as a direction, not proof.

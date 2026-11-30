@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "examples/01-monolith-to-services/spec.json",
-  "html_kb": 34.3,
+  "html_kb": 36.4,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -16,7 +16,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.0222
+    "resume_diff": 0.02236
   },
   "durations": [
     10.393,
@@ -57,7 +57,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.9
+      "mean_grey": 242.8
     },
     "dark": {
       "applied": true,
@@ -71,10 +71,10 @@
   "offline_ok": true,
   "shots": "examples/01-monolith-to-services/screenshots",
   "determinism": {
-    "original": "73ca44a6c9cc",
+    "original": "30dd6697877d",
     "rebuilds": [
-      "73ca44a6c9cc",
-      "73ca44a6c9cc"
+      "30dd6697877d",
+      "30dd6697877d"
     ],
     "identical": true
   }
