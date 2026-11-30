@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Change test: add a sixth entity/proxy and a seventh step to fixture A by editing the SPEC ONLY."""
+"""Change test: add a sixth partner/proxy and a seventh step to fixture A by editing the SPEC ONLY."""
 import difflib, json, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,7 +18,7 @@ def patch(s):
     s['legend'].append({'kind': 'trace', 'label': 'Trace'})
     # Reflow for six rows at 1280x720: tighter row gap, smaller group padding, agent loop above, iPaaS height 6 x 78.
     for g in s['groups']:
-        if g['id'] in ('proxies', 'entities'):
+        if g['id'] in ('proxies', 'partners'):
             g['gapNode'] = 36
             g['padBottom'] = 12
     for n in s['nodes']:
@@ -33,17 +33,17 @@ def patch(s):
             n['ports'].insert(n['ports'].index('E:p5') + 1, 'E:p6')
             n['ports'].append('E:tr')
     s['nodes'] += [
-        {'id': 'p_edu', 'kind': 'proxy', 'title': 'Education proxy', 'sub': ['domain API'],
+        {'id': 'p_ret', 'kind': 'proxy', 'title': 'Returns proxy', 'sub': ['domain API'],
          'size': [136, 42], 'layer': 3, 'order': 6, 'group': 'proxies', 'ports': ['W:in', 'E:out'], 'from': 1},
-        {'id': 'e_edu', 'kind': 'entity', 'title': 'Education authority', 'sub': ['REST · JSON'],
-         'size': [156, 42], 'layer': 5, 'order': 6, 'group': 'entities', 'ports': ['W:in'], 'from': 1},
+        {'id': 'e_ret', 'kind': 'partner', 'title': 'Returns service', 'sub': ['REST · JSON'],
+         'size': [156, 42], 'layer': 5, 'order': 6, 'group': 'partners', 'ports': ['W:in'], 'from': 1},
         {'id': 'obs', 'kind': 'ipaas', 'title': 'Observability', 'sub': ['traces + audit', 'one correlation ID'],
          'size': [150, 56], 'layer': 4, 'order': 99, 'ports': ['W:in'], 'from': 7, 'newAt': 7},
     ]
     s['links'] += [
-        {'id': 'g_p_edu', 'from': 'gw.p6', 'to': 'p_edu.in', 'kind': 'proxy'},
-        {'id': 'p_i_edu', 'from': 'p_edu.out', 'to': 'ipaas.i6', 'kind': 'proxy'},
-        {'id': 'i_e_edu', 'from': 'ipaas.o6', 'to': 'e_edu.in', 'kind': 'ipaas'},
+        {'id': 'g_p_ret', 'from': 'gw.p6', 'to': 'p_ret.in', 'kind': 'proxy'},
+        {'id': 'p_i_ret', 'from': 'p_ret.out', 'to': 'ipaas.i6', 'kind': 'proxy'},
+        {'id': 'i_e_ret', 'from': 'ipaas.o6', 'to': 'e_ret.in', 'kind': 'ipaas'},
         {'id': 'g_obs', 'from': 'gw.tr', 'to': 'obs.in', 'kind': 'trace', 'from_step': 7},
     ]
     s['steps'].append({
@@ -51,13 +51,13 @@ def patch(s):
         'caption': 'Every hop emits a trace. Audit and traces share one correlation ID.',
         'journeys': [
             {'id': 'a', 'kind': 'agent-request', 'reply': 'agent-response', 'roundTrip': True,
-             'at': 0.4, 'route': ['agent', 'gw', 'p_trans', 'ipaas', 'e_trans'],
+             'at': 0.4, 'route': ['agent', 'gw', 'p_ship', 'ipaas', 'e_ship'],
              'via': {'proxy': 'proxy', 'ipaas': 'ipaas'}},
             {'id': 't1', 'kind': 'trace', 'at': 'a.start', 'offset': 0.5, 'route': ['gw', 'obs']},
             {'id': 't2', 'kind': 'trace', 'at': 'a.turn', 'offset': 0.1, 'route': ['gw', 'obs']},
             {'id': 't3', 'kind': 'trace', 'at': 'a.end', 'offset': -0.2, 'route': ['gw', 'obs']},
             {'id': 'b', 'kind': 'request', 'reply': 'response', 'roundTrip': True,
-             'at': 't3.end', 'offset': 0.6, 'route': ['web', 'bff', 'gw', 'p_health', 'ipaas', 'e_health'],
+             'at': 't3.end', 'offset': 0.6, 'route': ['web', 'bff', 'gw', 'p_cat', 'ipaas', 'e_cat'],
              'via': {'front': 'request', 'proxy': 'proxy', 'ipaas': 'ipaas'}},
             {'id': 't4', 'kind': 'trace', 'at': 'b.start', 'offset': 0.9, 'route': ['gw', 'obs']},
             {'id': 't5', 'kind': 'trace', 'at': 'b.end', 'offset': -0.4, 'route': ['gw', 'obs']},

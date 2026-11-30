@@ -74,9 +74,9 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
   "caption":"The agent calls existing proxies as tools.",
   "appear":[], "ghost":[], "badges":{"gw":"changed"},
   "journeys":[{"id":"a","kind":"agent-request","reply":"agent-response","roundTrip":true,
-    "at":"w.end","offset":0.2,"route":["agent","gw","p_trans","ipaas","e_trans"],
+    "at":"w.end","offset":0.2,"route":["agent","gw","p_ship","ipaas","e_ship"],
     "via":{"proxy":"proxy","ipaas":"ipaas"},"replyVia":{"proxy":"response"}}],
-  "chips":[{"node":"e_trans","text":"tool call","at":"a.turn","dur":1.4,"tone":"ok"}]
+  "chips":[{"node":"e_ship","text":"tool call","at":"a.turn","dur":1.4,"tone":"ok"}]
 }
 ```
 
