@@ -89,7 +89,7 @@ function buildTimeline(step) {
     const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
     o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed');
     if (s !== 'off' && (!p || p[0] === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 });
-    if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? '#fb923c' : '#facc15' })), delay: 200, dur: 1800 });
+    if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : 'var(--chg)' })), delay: 200, dur: 1800 });
     o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
     if (b) {
       const w = DATA.badgeW[b], tx = o.b.lastChild;
@@ -231,6 +231,11 @@ window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur
   go, setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };
 const q = new URLSearchParams(location.search);
+// Theme: ?theme=dark|light wins, then the system setting; light when there is no preference.
+const root = document.documentElement, tb = $('#theme');
+const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };
+setTheme(['dark', 'light'].includes(q.get('theme')) ? q.get('theme') : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 go((parseInt(q.get('step'), 10) || 1) - 1);

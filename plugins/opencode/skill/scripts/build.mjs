@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { validate, BADGES } from './validate.mjs';
 import { textWidth } from './metrics.mjs';
 import { layout } from './layout.mjs';
+import { palettes, ref, css as themeCss } from './theme.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const root = join(dir, '..');
@@ -103,9 +104,10 @@ const view = [rnd(Math.min(...boxes.map((b) => b.x)) - 8), rnd(Math.min(...boxes
 const scale = Math.min(1272 / view[2], 588 / view[3]);
 if (scale < 1) die(`effective 12 px text would render at ${(12 * scale).toFixed(1)} px at 1280x720 (drawing ${view[2]}x${view[3]})`, 
   'reflow: reduce tall boxes/gaps or group padding, or split into more columns; never lower font size');
-const kinds = spec.kinds || {}, theme = { bg: '#0a0f1d', panel: '#111827', card: '#131c31', ink: '#e5e9f2', muted: '#9aa6bd', ...(spec.theme || {}) };
+const vars = palettes(spec), refs = (p, o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, { ...v, color: ref(p, k) }]));
+const kinds = refs('k', spec.kinds);
 const data = {
-  title: spec.title, theme, kinds, edgeKinds: spec.edgeKinds, traffic: spec.traffic, legend: spec.legend || [], badgeRules: spec.badgeRules || [],
+  title: spec.title, vars, kinds, edgeKinds: refs('e', spec.edgeKinds), traffic: refs('t', spec.traffic), legend: spec.legend || [], badgeRules: spec.badgeRules || [],
   pacing: spec.pacing || {}, steps: spec.steps, checklist: spec.checklist || [], view,
   badgeW, chipW, badgeLabels: BADGES,
   groups: (spec.groups || []).map((g) => ({ id: g.id, title: g.title, icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, ...Object.fromEntries(Object.entries(geo.groups[g.id]).map(([k, v]) => [k, rnd(v)])) })),
@@ -115,14 +117,13 @@ const data = {
     let y = (n.size[1] - lines.reduce((a, l) => a + l.h, 0)) / 2;
     lines.forEach((l) => { y += l.h; l.y = rnd(y - 4); l.x = left; });
     return { id: n.id, kind: n.kind, icon, title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0,
-      badges: n.badges || {}, lines, color: kinds[n.kind]?.color || '#94a3b8',
+      badges: n.badges || {}, lines, color: kinds[n.kind]?.color || 'var(--k0)',
       cx: rnd(geo.nodes[n.id].x + geo.nodes[n.id].w / 2), ...Object.fromEntries(Object.entries(geo.nodes[n.id]).map(([k, v]) => [k, rnd(v)])) };
   }),
   edges,
 };
 const read = (f) => readFileSync(join(dir, f), 'utf8');
-const themeCss = `:root{--bg:${theme.bg};--panel:${theme.panel};--card:${theme.card};--ink:${theme.ink};--mute:${theme.muted}}`;
-const html = read('template.html').replace('/*THEME*/', themeCss).replace('/*CSS*/', () => read('style.css'))
+const html = read('template.html').replace('/*THEME*/', themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
   .replace('<!--ICONS-->', () => read('../assets/icons.txt')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data) + ';')
   .replace('/*JS*/', () => read('runtime.js'));
 mkdirSync(outDir, { recursive: true });

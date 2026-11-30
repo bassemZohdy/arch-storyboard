@@ -24,13 +24,14 @@ npx arch-storyboard@1.0.1 verify spec.json out/ --shots shots/
 - Text size on the last step **after 11 s of playback** (not on a paused step), at 1280 px and 1920 px: ≥12 px effective for every character; scroll need at 1280×720 is 0 px.
 - Loop length: sum of step durations and an observed wrap at 8× playback; target 45–90 s at 1× for the example.
 - Determinism: two independent rebuilds must hash identically to the delivered HTML.
-- With `--shots`, one screenshot per step plus a contact sheet.
+- Themes: `?theme=light` and `?theme=dark` both apply, the button switches, and the light page is visibly lighter.
+- With `--shots`, one screenshot per step plus a contact sheet, in light (`DIR/`) and dark (`DIR/dark/`).
 
 ## Targets
 | Item | Target |
 |---|---|
 | `SKILL.md` | ≤ 150 lines |
-| Build + layout + runtime + CSS + template (+ icons/metrics/validator) | ≤ 700 lines |
+| Build + layout + runtime + CSS + template + theme (+ icons/metrics/validator) | ≤ 1000 lines (raised from 700 on 2026-11-30 for light and dark themes; raise it only with a reason recorded in the CHANGELOG) |
 | Example HTML | ≤ 60 KB |
 | `arch-storyboard build` | < 3 s |
 | Smallest text at 1280 / 1920 | ≥ 12 px |

@@ -47,7 +47,8 @@ const pageCss = () => read('style.css').split('\n').filter((l) => /^(text\{|\.gr
 // Text must not depend on the page's CSS (slides and document tools often ignore <style>), so each
 // <text> carries its own presentation attributes. Badge text colours are read from the page's rules.
 const FONT = 'Arial,Helvetica,sans-serif';
-const badgeFill = (badge, fallback) => (pageCss().match(new RegExp(String.raw`\.bdg\.${badge} text\{fill:(#[0-9a-fA-F]{3,8})\}`)) || [])[1] || fallback;
+const res = (v, vars) => String(v).replace(/var\((--[\w-]+)\)/g, (_, name) => vars[name] ?? '');
+const badgeFill = (badge, fallback, vars) => res((pageCss().match(new RegExp(String.raw`\.bdg\.${badge} text\{fill:([^;}]+)\}`)) || [])[1] || fallback, vars);
 const text = (a, content) => `<text${Object.entries({ ...a, 'font-family': FONT }).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${esc(content)}</text>`;
 
 // A shape's presentation attributes, read from the page's own CSS rules (in file order, later rules win),
@@ -69,9 +70,9 @@ const cssAttrs = (selectors, vars = {}) => {
 };
 const asAttrs = (o) => Object.entries(o).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
 
-export function renderStep(data, step, icons = symbols()) {
-  const [x, y, w, h] = data.view, t = data.theme;
-  const themeVars = { '--bg': t.bg, '--panel': t.panel, '--card': t.card, '--ink': t.ink, '--mute': t.muted };
+export function renderStep(data, step, icons = symbols(), theme = 'dark') {
+  const [x, y, w, h] = data.view, themeVars = data.vars[theme];
+  const t = { bg: themeVars['--bg'], ink: themeVars['--ink'], muted: themeVars['--mute'] }, col = (v) => res(v, themeVars);
   const used = new Set();
   const useIcon = (name, attrs) => { if (!name || !icons[`i-${name}`]) return ''; used.add(`i-${name}`); return `<use href="#i-${esc(name)}" ${attrs}/>`; };
   const nodes = new Map(data.nodes.map((n) => [n.id, n]));
@@ -88,28 +89,28 @@ export function renderStep(data, step, icons = symbols()) {
   const edges = data.edges.map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
     const ghost = s === 'ghost' ? asAttrs(cssAttrs(['.edge[data-state=ghost]'], themeVars)) : '';
-    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}><path d="${rounded(ed.pts)}" stroke="${k.color}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} marker-end="url(#m-${esc(ed.kind)})"/></g>`;
+    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}><path d="${rounded(ed.pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} marker-end="url(#m-${esc(ed.kind)})"/></g>`;
   });
   const shown = data.nodes.filter((n) => stateOf(n, step) !== 'off');
   const nodeSvg = shown.map((n) => {
-    const badge = badgeOf(data, n, step), state = stateOf(n, step), vars = { ...themeVars, '--c': n.color };
+    const badge = badgeOf(data, n, step), state = stateOf(n, step), vars = { ...themeVars, '--c': col(n.color) };
     const ghost = state === 'ghost', changed = badge === 'changed';
     const card = cssAttrs(['.node .card', ...(changed ? ['.node.changed .card'] : []), ...(ghost ? ['.node[data-state=ghost] .card'] : [])], vars);
     const bar = cssAttrs(['.node .bar', ...(changed ? ['.node.changed .bar'] : [])], vars);
     const icon = n.icon ? useIcon(n.icon, `x="11" y="${rnd(n.h / 2 - 9)}" width="18" height="18"${asAttrs(cssAttrs(['.node use'], vars))}`) : '';
     const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
-    return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${stateOf(n, step)}" transform="translate(${n.x} ${n.y})" style="--c:${n.color}"${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
+    return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${stateOf(n, step)}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
       + `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>${icon}${lines}</g>`;
   });
   const badges = shown.map((n) => [n, badgeOf(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {
     const bw = data.badgeW[b];
-    return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"${asAttrs(cssAttrs(['.bdg rect', `.bdg.${b} rect`], themeVars))}/>${text({ x: rnd(bw / 2), y: 0, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink) }, data.badgeLabels[b])}</g>`;
+    return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"${asAttrs(cssAttrs(['.bdg rect', `.bdg.${b} rect`], themeVars))}/>${text({ x: rnd(bw / 2), y: 0, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink, themeVars) }, data.badgeLabels[b])}</g>`;
   });
   const markers = Object.entries(data.edgeKinds).map(([k, v]) =>
-    `<marker id="m-${esc(k)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1l9 4-9 4z" fill="${v.color}"/></marker>`).join('');
+    `<marker id="m-${esc(k)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1l9 4-9 4z" fill="${col(v.color)}"/></marker>`).join('');
   const st = data.steps[step - 1] || {};
   const title = [data.title, st.title].filter(Boolean).join(' - ');
-  const css = `:root{--bg:${t.bg};--panel:${t.panel};--card:${t.card};--ink:${t.ink};--mute:${t.muted}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss()}`;
+  const css = `:root{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss()}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img">`
     + `<title>${esc(title)}</title>${st.caption ? `<desc>${esc(st.caption)}</desc>` : ''}`
@@ -118,7 +119,7 @@ export function renderStep(data, step, icons = symbols()) {
     + `<g id="L-groups">${groups.join('')}</g><g id="L-edges">${edges.join('')}</g><g id="L-nodes">${nodeSvg.join('')}</g><g id="L-badges">${badges.join('')}</g></svg>\n`;
 }
 
-export function exportSteps(specPath, outDir) {
+export function exportSteps(specPath, outDir, theme = 'dark') {
   const tmp = mkdtempSync(join(tmpdir(), 'arch-storyboard-export-'));
   try {
     const built = spawnSync(process.execPath, [join(dir, 'build.mjs'), specPath, tmp], { encoding: 'utf8' });
@@ -128,7 +129,7 @@ export function exportSteps(specPath, outDir) {
     mkdirSync(outDir, { recursive: true });
     const files = data.steps.map((_, i) => {
       const file = join(outDir, `step-${i + 1}.svg`);
-      writeFileSync(file, renderStep(data, i + 1, icons));
+      writeFileSync(file, renderStep(data, i + 1, icons, theme));
       return file;
     });
     return files;
@@ -137,8 +138,8 @@ export function exportSteps(specPath, outDir) {
 
 import { pathToFileURL } from 'node:url';
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [spec, out] = process.argv.slice(2);
-  if (!spec || !out) { process.stderr.write('Usage: node scripts/export.mjs <spec.json> <out-dir>\n'); process.exit(2); }
-  const files = exportSteps(spec, out);
+  const [spec, out, ...rest] = process.argv.slice(2);
+  if (!spec || !out) { process.stderr.write('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark]\n'); process.exit(2); }
+  const files = exportSteps(spec, out, rest[rest.indexOf('--theme') + 1] === 'light' ? 'light' : 'dark');
   console.log(`${spec} -> ${files.length} SVGs in ${out}`);
 }

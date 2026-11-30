@@ -37,3 +37,4 @@ Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `
 - Keyboard: Space toggles play/pause; ← and → navigate steps. Focus rings are visible.
 - `prefers-reduced-motion` starts paused; the user can still play explicitly.
 - `?step=N` and `?step=N&paused&t=<seconds>` make screenshots and tests repeatable.
+- Light and dark: the page follows the system setting and opens light when there is none; the Dark/Light button switches, and `?theme=light|dark` fixes it. Write spec colours for the dark theme. The build derives the light variant of each kind, edge and traffic colour by darkening it until it has 3:1 contrast on a white card; set `light` on a kind to choose it yourself.
