@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **TASK-015** (task): Tidy the layout. Each fixture folder now holds its built page, verifier result and screenshots (`tests/out/` and `tests/screenshots/` are gone), `RESULT.md` moves to `docs/`, four unreferenced screenshots are deleted, and the npm package ships fixture and example specs only. Validated: `node --test tests/*.test.mjs`, `python3 tests/change-test.py`, `npm pack --dry-run`. Docs: updated README.md, tests/README.md, references/quality-gates.md.
 - **TASK-011** (task): Fixture A is a generic smart city app with plain names (app backend, integration hub, services) and fixture B drops its one protocol name. Validated: `python3 scripts/verify.py` on both fixtures, `python3 tests/change-test.py`. Docs: updated RESULT.md, tests/README.md, references/spec-schema.md.
 - **TASK-010** (task): Fixture A uses a neutral marketplace domain instead of its original wording; structure, sizes and timings are unchanged, and the change test adds a `Returns` partner. Validated: `python3 scripts/verify.py tests/fixture-a/spec.json tests/out/a`, `python3 tests/change-test.py`, `node --test tests/*.test.mjs`. Docs: updated RESULT.md, tests/README.md, references/spec-schema.md.
 - **TASK-009** (docs): RESULT.md no longer calls SVG and PNG export or plugin manifests out of scope. Validated: `node --test tests/skill-docs.test.mjs`. From: FEAT-004.

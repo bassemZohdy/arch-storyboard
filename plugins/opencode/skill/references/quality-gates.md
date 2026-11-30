@@ -13,8 +13,8 @@ Alternatives rejected: headless-browser measurement (browser/font-version depend
 ```bash
 npm install                                  # once; elkjs is build-time only (EPL-2.0)
 node scripts/validate.mjs tests/fixture-a/spec.json
-node scripts/build.mjs   tests/fixture-a/spec.json tests/out/a
-python3 scripts/verify.py tests/fixture-a/spec.json tests/out/a --shots tests/screenshots/a
+node scripts/build.mjs   tests/fixture-a/spec.json tests/fixture-a
+python3 scripts/verify.py tests/fixture-a/spec.json tests/fixture-a --shots tests/fixture-a/screenshots
 ```
 `verify.py` needs Python Playwright, Pillow, NumPy and Chrome (`CHROME_PATH` overrides the default path). It writes `verify.json` in the output folder.
 

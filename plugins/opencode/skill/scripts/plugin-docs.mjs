@@ -4,8 +4,8 @@ const rules = (version) => {
   return [
     [/^npm install[^\n]*\n/gm, ''],
     [/node scripts\/validate\.mjs\s+tests\/fixture-a\/spec\.json/g, `${npx} validate spec.json`],
-    [/node scripts\/build\.mjs\s+tests\/fixture-a\/spec\.json tests\/out\/a/g, `${npx} build spec.json out/`],
-    [/python3 scripts\/verify\.py tests\/fixture-a\/spec\.json tests\/out\/a --shots tests\/screenshots\/a/g, `${npx} verify spec.json out/ --shots shots/`],
+    [/node scripts\/build\.mjs\s+tests\/fixture-a\/spec\.json tests\/fixture-a/g, `${npx} build spec.json out/`],
+    [/python3 scripts\/verify\.py tests\/fixture-a\/spec\.json tests\/fixture-a --shots tests\/fixture-a\/screenshots/g, `${npx} verify spec.json out/ --shots shots/`],
     [/`node scripts\/build\.mjs`/g, '`arch-storyboard build`'],
     [/`verify\.py` needs/g, '`verify` needs'],
     [/`scripts\/metrics\.mjs`/g, 'its text-metrics module'],

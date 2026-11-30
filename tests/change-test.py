@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'tests/fixture-a/spec.json'
-OUT = ROOT / 'tests/out/a-changed'
+OUT = ROOT / 'tests/fixture-a-changed'
 
 
 def patch(s):

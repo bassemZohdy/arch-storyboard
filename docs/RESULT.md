@@ -9,7 +9,7 @@ Built at `~/.pi/agent/skills/arch-storyboard/` (the working directory is a symli
 | 1 | Start from the named evidence, stop if unreadable | Yes | Branch cloned and all named files read; 404 on raw/API, git clone succeeded. |
 | 2 | Task list; no questions before Gate 1; gates 1/2/3 | Yes | Task list in chat; Gate 1 design shown before any file; stops after Gates 1 and 2. |
 | 3 | Spec = data only, schema + validator naming path and fix | Yes | `references/spec-schema.md`; `scripts/validate.mjs` emits `Invalid spec at $.nodes[4].title: needs 134 px but 130 px fit. Fix: …`. |
-| 4 | Build validates, runs ELK once, bakes geometry, no ELK in output | Yes | `scripts/build.mjs` calls `layout()` once; `grep -oi elk tests/out/a/index.html` → 0. |
+| 4 | Build validates, runs ELK once, bakes geometry, no ELK in output | Yes | `scripts/build.mjs` calls `layout()` once; `grep -oi elk tests/fixture-a/index.html` → 0. |
 | 5 | One offline self-contained HTML, no CDN/network | Yes | `file://` loads; console errors 0, external requests 0 for A, B and changed. Only URL in HTML is the SVG namespace. |
 | 6 | Back, Play/Pause, Next, auto-loop, speed, scrubber, dots, checklist jump | Yes | `verify.py` controls playing all `true` for A/B/changed; loop observed at 8×; keyboard Space/←/→ exercised. |
 | 7 | Pause freezes every packet mid-step | Yes | Pixel diff `0.00000` over 2.2 s, 0 running animations, resume diff > 0.01 in all three builds. |
@@ -29,7 +29,7 @@ Built at `~/.pi/agent/skills/arch-storyboard/` (the working directory is a symli
 | 21 | verify script ported from `evidence/measure` | Yes | `scripts/verify.py`: console/network, pixel-diff pause, controls while playing, last-step text after 11 s, scroll, loop, determinism, screenshots. |
 | 22 | Change test passes same checks | Yes | `tests/change-test.py`: sixth service/proxy + seventh Observability step; all six check groups true; 0.8 min. |
 | 23 | Cold-start test: two fresh-agent runs with a fix between | Yes (partial) | Both runs completed; remaining guesses are story interpretation from a five-line brief, listed below. |
-| 24 | Screenshots of every step, looked at; RESULT.md | Yes | `tests/screenshots/a/step-1..6.png`, `b/step-1..4.png`, contact sheets, `a-changed-step7.png`; contact sheets and full-size A-3/A-5/B-2 inspected. |
+| 24 | Screenshots of every step, looked at; RESULT.md | Yes | `tests/fixture-a/screenshots/step-1..6.png`, `tests/fixture-b/screenshots/step-1..4.png`, contact sheets, `a-changed-step7.png`; contact sheets and full-size A-3/A-5/B-2 inspected. |
 | 25 | ELK EPL-2.0 documented as build-only | Yes | `package.json` devDependency; `SKILL.md` and `references/quality-gates.md` state it is not shipped. |
 
 Nothing is marked **No**. The two partial marks are scope claims, not failed checks.
@@ -49,14 +49,14 @@ Nothing is marked **No**. The two partial marks are scope claims, not failed che
 | Rebuild determinism | byte-identical | **3/3 identical hashes** |
 | Console errors / external requests | 0 / 0 | **0 / 0** for all three builds |
 
-Sources: `tests/out/{a,b,a-changed}/verify.json`, `tests/out/a-changed/CHANGE-RESULT.json`, `/tmp/verify-{a,b}.txt`, `/tmp/change.txt`.
+Sources: `tests/fixture-{a,b,a-changed}/verify.json`, `tests/fixture-a-changed/CHANGE-RESULT.json`, `/tmp/verify-{a,b}.txt`, `/tmp/change.txt`.
 
 ## Change test
 
 - Patch: `tests/change-test.py` applies only to `spec.json` — 6th proxy/service (`Waste`), matching gateway/hub ports, a `trace` traffic+edge kind, a new `Observability` node/link, a 7th step, checklist item, and reflow hints (`gapNode`, `padBottom`, hub height, agent order above). **0 code files changed**.
 - Lines changed in spec (diff, added + removed): **248** (238 added, 10 removed) because the JSON is pretty-printed one field per line.
 - Time: **0.8 min**. Final HTML 45.4 KB, loop 82.1 s, min text 12 px, 0 scroll, pause frozen, controls and determinism all pass.
-- I looked at `tests/screenshots/a-changed-step7.png`: six rows, the new Waste row, Observability card with NEW badge and pink trace packets.
+- I looked at `tests/fixture-a-changed/step-7.png`: six rows, the new Waste row, Observability card with NEW badge and pink trace packets.
 
 ## Cold-start runs
 

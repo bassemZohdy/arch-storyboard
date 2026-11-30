@@ -9,7 +9,7 @@ import { layout } from './layout.mjs';
 const dir = dirname(fileURLToPath(import.meta.url));
 const root = join(dir, '..');
 const specPath = process.argv[2] || join(root, 'tests/fixture-a/spec.json');
-const outDir = process.argv[3] || join(root, 'tests/out/a');
+const outDir = process.argv[3] || join(root, 'tests/fixture-a');
 const t0 = performance.now();
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
 validate(spec);

@@ -14,11 +14,11 @@ Search, zoom, perspectives and disclosure; Dagre and force layouts; GIF export; 
 
 ## Decisions
 
-- Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 700 lines); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
+- Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 700 lines); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
 
 ## Open questions
 
-- TASK-005's original check, a cold-start run of the five-line brief in `RESULT.md` recording fewer story guesses than 17, cannot be a test command. Run it by hand when TASK-005 is done and record the count here.
+- TASK-005's original check, a cold-start run of the five-line brief in `docs/RESULT.md` recording fewer story guesses than 17, cannot be a test command. Run it by hand when TASK-005 is done and record the count here.
 - TASK-006.1 needs archnime's validator source, which is not in this repo: where is it?
 - FEAT-004.3's `--png` needs Python and Chrome, like `verify`.
 
