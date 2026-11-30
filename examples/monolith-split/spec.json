@@ -1,0 +1,600 @@
+{
+  "version": 1,
+  "title": "Splitting a monolith, one service at a time",
+  "pacing": {
+    "speed": 128,
+    "minHop": 0.6,
+    "dwell": 0.9,
+    "tail": 1.6
+  },
+  "kinds": {
+    "client": {
+      "color": "#38bdf8",
+      "icon": "globe"
+    },
+    "door": {
+      "color": "#a5b4fc",
+      "icon": "shield"
+    },
+    "legacy": {
+      "color": "#94a3b8"
+    },
+    "service": {
+      "color": "#2dd4bf",
+      "icon": "bolt"
+    },
+    "store": {
+      "color": "#818cf8"
+    }
+  },
+  "edgeKinds": {
+    "front": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "legacy": {
+      "color": "#94a3b8",
+      "dash": "5 4",
+      "width": 2
+    },
+    "new": {
+      "color": "#2dd4bf",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    },
+    "legacy": {
+      "color": "#94a3b8",
+      "shape": "square",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Request"
+    },
+    {
+      "kind": "response",
+      "label": "Response"
+    },
+    {
+      "kind": "legacy",
+      "label": "Monolith traffic"
+    }
+  ],
+  "badgeRules": [
+    {
+      "from": 2,
+      "kinds": [
+        "client"
+      ],
+      "badge": "unchanged"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "web",
+      "kind": "client",
+      "title": "Web shop",
+      "sub": [
+        "any browser"
+      ],
+      "size": [
+        136,
+        48
+      ],
+      "layer": 0,
+      "ports": [
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "door",
+      "kind": "door",
+      "title": "Front door",
+      "sub": [
+        "routes by path"
+      ],
+      "size": [
+        146,
+        54
+      ],
+      "layer": 1,
+      "ports": [
+        "W:in",
+        "E:mono",
+        "E:orders",
+        "E:pay"
+      ],
+      "from": 1
+    },
+    {
+      "id": "mono",
+      "kind": "legacy",
+      "title": "Monolith",
+      "sub": [
+        "one deployable"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 2,
+      "order": 1,
+      "gap": 50,
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "orders",
+      "kind": "service",
+      "title": "Orders service",
+      "sub": [
+        "own release cycle"
+      ],
+      "size": [
+        160,
+        54
+      ],
+      "layer": 2,
+      "order": 2,
+      "gap": 50,
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 2,
+      "newAt": 2
+    },
+    {
+      "id": "pay",
+      "kind": "service",
+      "title": "Payments service",
+      "sub": [
+        "own release cycle"
+      ],
+      "size": [
+        160,
+        54
+      ],
+      "layer": 2,
+      "order": 3,
+      "gap": 50,
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "db",
+      "kind": "store",
+      "title": "Shared database",
+      "sub": [
+        "every table"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 3,
+      "order": 1,
+      "gap": 50,
+      "ports": [
+        "W:in"
+      ],
+      "from": 1
+    },
+    {
+      "id": "odb",
+      "kind": "store",
+      "title": "Orders data",
+      "sub": [
+        "owned by orders"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 3,
+      "order": 2,
+      "gap": 50,
+      "ports": [
+        "W:in"
+      ],
+      "from": 2,
+      "newAt": 2
+    },
+    {
+      "id": "pdb",
+      "kind": "store",
+      "title": "Payments data",
+      "sub": [
+        "owned by payments"
+      ],
+      "size": [
+        160,
+        54
+      ],
+      "layer": 3,
+      "order": 3,
+      "gap": 50,
+      "ports": [
+        "W:in"
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "w_d",
+      "from": "web.out",
+      "to": "door.in",
+      "kind": "front"
+    },
+    {
+      "id": "d_m",
+      "from": "door.mono",
+      "to": "mono.in",
+      "kind": "legacy"
+    },
+    {
+      "id": "m_db",
+      "from": "mono.out",
+      "to": "db.in",
+      "kind": "legacy"
+    },
+    {
+      "id": "d_o",
+      "from": "door.orders",
+      "to": "orders.in",
+      "kind": "new",
+      "from_step": 2
+    },
+    {
+      "id": "o_db",
+      "from": "orders.out",
+      "to": "odb.in",
+      "kind": "new",
+      "from_step": 2
+    },
+    {
+      "id": "d_p",
+      "from": "door.pay",
+      "to": "pay.in",
+      "kind": "new",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "p_db",
+      "from": "pay.out",
+      "to": "pdb.in",
+      "kind": "new",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "One deployable",
+      "caption": "Every request goes through the front door to the monolith and its shared database. Any change ships the whole application.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "route": [
+            "web",
+            "door",
+            "mono",
+            "db"
+          ],
+          "reply": "response",
+          "roundTrip": true,
+          "via": {
+            "legacy": "legacy"
+          }
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.turn",
+          "route": [
+            "web",
+            "door",
+            "mono",
+            "db"
+          ],
+          "reply": "response",
+          "roundTrip": true,
+          "offset": 0.6,
+          "via": {
+            "legacy": "legacy"
+          }
+        }
+      ],
+      "chips": [
+        {
+          "node": "web",
+          "text": "place order",
+          "at": "a.start",
+          "dur": 1.8
+        },
+        {
+          "node": "mono",
+          "text": "orders + payments + catalog",
+          "at": "a.turn",
+          "dur": 2.2,
+          "tone": "warn"
+        },
+        {
+          "node": "db",
+          "text": "one schema for all",
+          "at": "b.turn",
+          "dur": 2
+        }
+      ]
+    },
+    {
+      "title": "Extract orders",
+      "caption": "Orders moves to its own service with its own data. The front door sends order paths there; everything else still reaches the monolith.",
+      "badges": {
+        "door": "changed",
+        "mono": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "route": [
+            "web",
+            "door",
+            "orders",
+            "odb"
+          ],
+          "reply": "response",
+          "roundTrip": true
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.turn",
+          "route": [
+            "web",
+            "door",
+            "mono",
+            "db"
+          ],
+          "reply": "response",
+          "roundTrip": true,
+          "offset": 0.5,
+          "via": {
+            "legacy": "legacy"
+          }
+        }
+      ],
+      "chips": [
+        {
+          "node": "door",
+          "text": "order paths: new service",
+          "at": "a.start",
+          "offset": 0.4,
+          "dur": 2.2,
+          "tone": "ok"
+        },
+        {
+          "node": "odb",
+          "text": "orders tables moved",
+          "at": "a.turn",
+          "dur": 2
+        },
+        {
+          "node": "mono",
+          "text": "orders code removed",
+          "at": "b.turn",
+          "dur": 2
+        }
+      ]
+    },
+    {
+      "title": "Extract payments",
+      "caption": "Payments follows the same pattern. The orders service is not touched, and the monolith shrinks again.",
+      "badges": {
+        "door": "changed",
+        "mono": "changed",
+        "orders": "unchanged",
+        "odb": "unchanged"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "route": [
+            "web",
+            "door",
+            "pay",
+            "pdb"
+          ],
+          "reply": "response",
+          "roundTrip": true
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.turn",
+          "route": [
+            "web",
+            "door",
+            "orders",
+            "odb"
+          ],
+          "reply": "response",
+          "roundTrip": true,
+          "offset": 0.5
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "b.turn",
+          "route": [
+            "web",
+            "door",
+            "mono",
+            "db"
+          ],
+          "reply": "response",
+          "roundTrip": true,
+          "offset": 0.5,
+          "via": {
+            "legacy": "legacy"
+          }
+        }
+      ],
+      "chips": [
+        {
+          "node": "door",
+          "text": "payment paths: new service",
+          "at": "a.start",
+          "offset": 0.4,
+          "dur": 2.2,
+          "tone": "ok"
+        },
+        {
+          "node": "pdb",
+          "text": "payments tables moved",
+          "at": "a.turn",
+          "dur": 2
+        },
+        {
+          "node": "mono",
+          "text": "catalog only",
+          "at": "c.turn",
+          "dur": 2
+        }
+      ]
+    },
+    {
+      "title": "The result",
+      "caption": "Three parts release on their own. The front door hides the split from the web shop, and each service owns its data.",
+      "badges": {
+        "orders": "unchanged",
+        "odb": "unchanged",
+        "pay": "unchanged",
+        "pdb": "unchanged"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "route": [
+            "web",
+            "door",
+            "mono",
+            "db"
+          ],
+          "reply": "response",
+          "roundTrip": true,
+          "via": {
+            "legacy": "legacy"
+          }
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.turn",
+          "route": [
+            "web",
+            "door",
+            "orders",
+            "odb"
+          ],
+          "reply": "response",
+          "roundTrip": true,
+          "offset": 0.3
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "b.turn",
+          "route": [
+            "web",
+            "door",
+            "pay",
+            "pdb"
+          ],
+          "reply": "response",
+          "roundTrip": true,
+          "offset": 0.3
+        }
+      ],
+      "chips": [
+        {
+          "node": "web",
+          "text": "1 browse",
+          "at": "a.start",
+          "dur": 1.6
+        },
+        {
+          "node": "web",
+          "text": "2 order",
+          "at": "b.start",
+          "dur": 1.6
+        },
+        {
+          "node": "web",
+          "text": "3 pay",
+          "at": "c.start",
+          "dur": 1.6
+        },
+        {
+          "node": "pdb",
+          "text": "paid",
+          "at": "c.turn",
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Orders service",
+      "step": 2
+    },
+    {
+      "label": "Payments service",
+      "step": 3
+    }
+  ]
+}

@@ -6,3 +6,7 @@
 - carry-over: features taken from archnime (archived 2026-11-29) that serve the storyboard
 
 ## 🌳 Task Tree
+
+### main
+
+- [ ] **TASK-014** (task): Step-level `appear` and `ghost` lists are accepted by the validator and described in `references/spec-schema.md`, but the runtime and the export ignore them. Either implement them (a node shown or dimmed for one step only, without the NOT YET badge) or remove them from the schema and the validator. Check: a fixture that uses a step-level `ghost` shows the node dimmed at that step only, in the page and in the exported SVG; or the validator rejects the field.

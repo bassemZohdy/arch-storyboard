@@ -9,12 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-012** (feat): Two worked examples under `examples/` with spec, built page and step screenshots: `monolith-split` (the basic one, used in the README quick start and the schema reference) and `batch-to-streaming`. Validated: `python3 scripts/verify.py` on both, `node --test tests/examples.test.mjs`. Docs: updated README.md, references/spec-schema.md.
+
 - **FEAT-004** (feat): Static export of each step as a standalone SVG (PNG on request). Ref: docs/plans/PROJECT.md. Validated: `node --test tests/export.test.mjs`. Docs: updated README.md. Includes: FEAT-004.1, FEAT-004.2, FEAT-004.3.
 - **FEAT-002** (feat): Markdown-only Claude plugin folder skills/arch-storyboard. Ref: docs/plans/FEAT-002-directory-plugin.md. Validated: `node scripts/package-plugins.mjs && node --test tests/plugin-folder.test.mjs && claude plugin validate .`. Includes: FEAT-002.1, FEAT-002.2, FEAT-002.3.
 - **FEAT-001** (feat): Ship an arch-storyboard bin CLI in the npm package as 1.0.1. Validated: `node --test tests/cli.test.mjs tests/pack.test.mjs`. Includes: FEAT-001.1, FEAT-001.2, FEAT-001.3.
 
+### Fixed
+
+- **FIX-013** (fix): A link's `from_step` now hides it until that step; it was baked under a key the runtime did not read, so the link showed as soon as both its nodes existed. Validated: `node --test tests/examples.test.mjs`.
+
 ### Changed
 
+- **TASK-011** (task): Fixture A is a generic smart city app with plain names (app backend, integration hub, services) and fixture B drops its one protocol name. Validated: `python3 scripts/verify.py` on both fixtures, `python3 tests/change-test.py`. Docs: updated RESULT.md, tests/README.md, references/spec-schema.md.
 - **TASK-010** (task): Fixture A uses a neutral marketplace domain instead of its original wording; structure, sizes and timings are unchanged, and the change test adds a `Returns` partner. Validated: `python3 scripts/verify.py tests/fixture-a/spec.json tests/out/a`, `python3 tests/change-test.py`, `node --test tests/*.test.mjs`. Docs: updated RESULT.md, tests/README.md, references/spec-schema.md.
 - **TASK-009** (docs): RESULT.md no longer calls SVG and PNG export or plugin manifests out of scope. Validated: `node --test tests/skill-docs.test.mjs`. From: FEAT-004.
 - **TASK-008** (docs): Document the export command in both SKILL.md files. Validated: `node --test tests/skill-docs.test.mjs`. From: FEAT-004. Docs: updated SKILL.md.

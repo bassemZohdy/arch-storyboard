@@ -13,12 +13,27 @@ Tests: `node --test tests/*.test.mjs`
 
 ```bash
 npm install                                   # elkjs is a build-time dependency only
-node scripts/validate.mjs tests/fixture-a/spec.json
-node scripts/build.mjs   tests/fixture-a/spec.json tests/out/a
-python3 scripts/verify.py tests/fixture-a/spec.json tests/out/a --shots tests/screenshots/a
+node scripts/validate.mjs examples/monolith-split/spec.json
+node scripts/build.mjs   examples/monolith-split/spec.json out/
+python3 scripts/verify.py examples/monolith-split/spec.json out/ --shots shots/   # optional
 ```
 
-The built `tests/out/a/index.html` works from `file://` with no network. See `tests/README.md` for fixture B, the change test and screenshots.
+The built `out/index.html` works from `file://` with no network.
+
+## Examples
+
+Each folder holds the spec, the built page (`index.html`, open it directly) and a screenshot of every step.
+
+| Example | What it shows | Size |
+|---|---|---|
+| [`examples/monolith-split`](examples/monolith-split) | The basic example: a monolith split into services behind a front door, one service per step | 8 nodes, 4 steps |
+| [`examples/batch-to-streaming`](examples/batch-to-streaming) | A nightly batch gains an event stream and a live view, then the batch path is retired | 8 nodes, 4 steps |
+| [`tests/fixture-a`](tests/fixture-a) | Adding an autonomous agent to a smart city app: groups, six steps, four traffic kinds | 19 nodes, 6 steps |
+| [`tests/fixture-b`](tests/fixture-b) | Building access with a policy loop: a cycle and a group that spans layers | 9 nodes, 4 steps |
+
+![Step 3 of the basic example](examples/monolith-split/screenshots/step-3.png)
+
+The two fixtures are also the test inputs; see `tests/README.md` for the change test and their screenshots.
 
 ## Use it from npm
 
