@@ -2,14 +2,23 @@
 
 Use this at workflow step 1, before any JSON. A brief that says "show how X changes" leaves most of the story open, and every open point becomes a guess in the spec. Ask what the brief and the code do not already answer, in one message of at most five questions; where the user cannot say, propose a default, build with it and list it as a guess in your reply.
 
+## 0. Which diagram
+
+- What is the story about: a system's parts (architecture), the steps of a procedure (process or activity flow), the states one thing moves through (state machine), or who calls whom in what order (sequence)?
+- One story, one diagram type. A story that needs two (the architecture and then the call order) is two specs.
+- Does it read left to right (the default, and it fits more) or top to bottom (about four rows fit)?
+
+→ `diagram` (`sequence`, or omit), `direction`. Sections 1 to 6 apply to all types; the notes at the end of this file say what changes for flows, state machines and sequences.
+
 ## 1. Entities (nodes)
 
 - Which parts does the story show? One short title each, and at most two short sub-lines (technology, role).
 - Which kind is each part (user, front end, gateway, service, store, agent...)? Parts of one kind share a colour and an icon.
+- Does a part have a common shape: a database, a queue, a device, a document, an external system (`cloud`)? Everything else is a card.
 - Which belong together in a box (a team, a layer, a trust boundary)? That is a `group`; a group that crosses columns uses `spanLayers`.
 - Which parts are new in the target? They get `from` and `newAt` at the step where they appear.
 
-→ `nodes[].title`, `sub`, `kind`, `group`, `from`, `newAt`; `kinds`; `groups`.
+→ `nodes[].title`, `sub`, `kind`, `shape`, `group`, `from`, `newAt`; `kinds`; `groups`.
 
 ## 2. Current and target state
 
@@ -51,6 +60,14 @@ Use this at workflow step 1, before any JSON. A brief that says "show how X chan
 - When does each chip appear relative to the journey (`at`, `offset`) and for how long (`dur`, 1.2–2.2 s reads well)?
 
 → `steps[].chips` (`node`, `text`, `at`, `dur`, `tone`).
+
+## 7. Flows, state machines and sequences
+
+- **Process or activity flow:** where does it start and end (`terminal` shapes)? Which steps are decisions (`decision` shape), and what is the label on each branch ("yes", "no")? Which path is the old one and which is new?
+- **State machine:** which states exist, and which event moves one to the next (the link `label`)? Which states are final? Where two states have a transition each way, the journeys name link ids (`links`).
+- **Sequence diagram:** who takes part, left to right? Which messages are sent, in order, and what is each called? Which messages are replies? Which messages arrive in a later step? About 12 messages fit.
+
+→ `nodes[].shape`, `links[].label`, `journeys[].links`; for a sequence, `links` in message order with `from`/`to` as participant ids.
 
 ## After the answers
 

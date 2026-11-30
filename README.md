@@ -1,13 +1,22 @@
 # arch-storyboard
 
-A lean Agent Skill that turns a data-only spec into **one self-contained, offline HTML file** telling a current-to-target architecture story step by step. ELK runs at build time; the browser runtime is vanilla JS + Web Animations.
+An Agent Skill that turns a data-only spec into **one self-contained, offline HTML file** that plays a diagram as a story, step by step. ELK runs at build time; the browser runtime is vanilla JS + Web Animations, with no library and no network request.
 
 - Skill entry: [`SKILL.md`](SKILL.md)
-- Spec schema and examples: [`references/spec-schema.md`](references/spec-schema.md)
-- Evidence and measured results: [`docs/RESULT.md`](docs/RESULT.md)
+- Spec schema: [`references/spec-schema.md`](references/spec-schema.md)
+- Measured results: [`docs/RESULT.md`](docs/RESULT.md)
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 
-Tests: `node --test tests/*.test.mjs`
+## What it draws
+
+| Diagram | What the story shows | Example |
+|---|---|---|
+| Architecture | A system moving from its current to its target state, with NEW, CHANGED and UNCHANGED parts | [`01`](examples/01-monolith-to-services) to [`04`](examples/04-smart-city-agent) |
+| Process or activity flow | Steps, decisions and labelled branches, and how the flow changes | [`05`](examples/05-refund-process-flow) |
+| State machine | States and labelled transitions, left to right or top to bottom | [`06`](examples/06-order-state-machine) |
+| Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence) |
+
+Every page has step dots, Back/Play/Next, a speed control, a loop switch, a caption per step, a checklist of what each step adds and a legend.
 
 ## Quick start
 
@@ -18,11 +27,11 @@ node scripts/build.mjs   examples/01-monolith-to-services/spec.json out/
 python3 scripts/verify.py examples/01-monolith-to-services/spec.json out/ --shots shots/   # optional
 ```
 
-The built `out/index.html` works from `file://` with no network.
+The built `out/index.html` works from `file://` with no network. Tests: `node --test tests/*.test.mjs`.
 
 ## Examples
 
-Each folder holds the spec, the built page (`index.html`, open it directly) and a screenshot of every step.
+Each folder holds the spec, the built page (`index.html`, open it directly), the verifier result and a screenshot of every step in light and dark.
 
 | Example | What it shows | Size |
 |---|---|---|
@@ -34,27 +43,37 @@ Each folder holds the spec, the built page (`index.html`, open it directly) and 
 | [`examples/06-order-state-machine`](examples/06-order-state-machine) | A state machine drawn top to bottom, gaining a hold state and returns | 6 states, 3 steps |
 | [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
 
+The first four are architecture stories, ordered from simplest to fullest. Start from the first one.
+
 ![Step 3 of the basic example, light theme](examples/01-monolith-to-services/screenshots/step-3.png)
-
-![The same step, dark theme](examples/01-monolith-to-services/screenshots/dark/step-3.png)
-
-Pages follow the viewer's system theme and open light when there is none. The Dark/Light button switches, and `?theme=light` or `?theme=dark` in the URL fixes it.
-
-The first four are architecture stories, ordered from simplest to fullest; the last three show the other diagram types. Databases, queues, devices, documents and external systems have their own shapes. The tests build all seven; see `tests/README.md`.
 
 ![A process flow](examples/05-refund-process-flow/screenshots/step-3.png)
 
 ![A sequence diagram](examples/07-checkout-sequence/screenshots/step-2.png)
+
+## Light and dark
+
+Pages follow the viewer's system theme and open light when there is none. The Dark/Light button switches, and `?theme=light` or `?theme=dark` in the URL fixes it. A spec's colours are written once, for dark; the build derives the light variants.
+
+![The basic example, dark theme](examples/01-monolith-to-services/screenshots/dark/step-3.png)
+
+## Shapes
+
+A node is a card unless its kind or the node itself sets `shape`: `database`, `queue`, `device`, `document`, `cloud` (external system), `decision` or `terminal` (start, end or state). A shape is drawn inside the same box as a card, so layout hints work the same.
+
+## Export
+
+`export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise).
 
 ## Use it from npm
 
 The npm package ships a CLI, so no clone is needed (Node 20 or later):
 
 ```bash
-npx arch-storyboard@1.0.1 validate spec.json
-npx arch-storyboard@1.0.1 build spec.json out/
-npx arch-storyboard@1.0.1 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome
-npx arch-storyboard@1.0.1 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
+npx arch-storyboard@1.1.0 validate spec.json
+npx arch-storyboard@1.1.0 build spec.json out/
+npx arch-storyboard@1.1.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome
+npx arch-storyboard@1.1.0 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
 ## Install the Claude Code plugin
@@ -63,7 +82,7 @@ npx arch-storyboard@1.0.1 export spec.json svg/ [--png] [--theme light|dark]   #
 /plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard
 ```
 
-The plugin lives in `skills/arch-storyboard/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx arch-storyboard@1.0.1` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 20 or later; the HTML it builds works offline.
+The plugin lives in `skills/arch-storyboard/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx arch-storyboard@1.1.0` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 20 or later; the HTML it builds works offline.
 
 ## Provider packages
 
@@ -91,6 +110,11 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 - `elkjs@0.12.0` is EPL-2.0 and is a build-time dependency; it is **not** in the generated HTML.
 - No D3, GSAP, CDN, framework or runtime layout library.
 
-## Scope
+## Scope and limits
 
-Architecture diagrams, process and activity flows, state machines and sequence diagrams are supported, each as a stepped story. Static diagrams, class and entity-relationship diagrams, Gantt charts, user stories, editor UIs and video or GIF export are out of scope. Sequence diagrams have messages and self-messages only: no activation bars and no alt/loop frames. Per-step SVG and PNG export is supported (`arch-storyboard export`). Free-form graphs beyond the building access example are not claimed as verified.
+- Supported: architecture diagrams, process and activity flows, state machines and sequence diagrams, each as a stepped story; per-step SVG and PNG export.
+- Out of scope: static diagrams, class and entity-relationship diagrams, Gantt charts, user stories, editor UIs, and video or GIF export.
+- Sequence diagrams have messages and self-messages only: no activation bars, no alt/loop frames, no notes. About 12 messages fit on a page.
+- A top-to-bottom diagram fits about four rows at 1280×720.
+- Verified in headless Chrome only. Free-form graphs beyond the examples are not claimed as verified.
+- Open items are in [`TODO.md`](TODO.md).

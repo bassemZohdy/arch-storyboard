@@ -1,10 +1,58 @@
 # RESULT — arch-storyboard skill
 
-Naming: the original run called its two test inputs "fixture A" and "fixture B". They are now `examples/04-smart-city-agent` and `examples/03-building-access-policy`; the text below uses the new names.
+This file has two parts: the current state, measured on 2026-11-30 after the last change, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
+
+## Current state (2026-11-30)
+
+Seven examples, each rebuilt and run through `scripts/verify.py` in headless Chrome at 1280 px, in the light and the dark theme.
+
+| Example | Diagram | HTML | Loop at 1× | Smallest text | Scroll | Pause diff |
+|---|---|---|---|---|---|---|
+| 01-monolith-to-services | Architecture | 36.4 KB | 45.1 s | 12 px | 0 px | 0.0 |
+| 02-batch-to-streaming | Architecture | 36.3 KB | 47.5 s | 12 px | 0 px | 0.0 |
+| 03-building-access-policy | Architecture | 38.0 KB | 45.6 s | 12 px | 0 px | 0.0 |
+| 04-smart-city-agent | Architecture | 48.7 KB | 61.5 s | 12 px | 0 px | 0.0 |
+| 05-refund-process-flow | Process flow | 35.6 KB | 63.8 s | 12 px | 0 px | 0.0 |
+| 06-order-state-machine | State machine | 33.2 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 07-checkout-sequence | Sequence | 34.5 KB | 51.7 s | 12 px | 0 px | 0.0 |
+| change test (04 plus a sixth service and a seventh step) | Architecture | 51.7 KB | 82.1 s | 12 px | 0 px | 0.0 |
+
+On all eight: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; three rebuilds are byte-identical; both themes apply from the URL and the button switches. Text is 12 px at 1920 px as well.
+
+| Limit | Target | Now |
+|---|---|---|
+| Build and runtime code | ≤ 2000 lines | 764 |
+| `SKILL.md` | ≤ 150 lines | 50 |
+| Largest example page | ≤ 60 KB | 48.7 KB |
+| Loop at 1× | 45–90 s | 45.1–63.8 s |
+| Node tests | all pass | 97 of 97 |
+
+The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG.
+
+Evidence: `examples/*/verify.json`, `examples/*/screenshots/` (light) and `screenshots/dark/`, `tests/change-test-output/`.
+
+## History
+
+### Naming
+
+The original run called its two test inputs "fixture A" and "fixture B". They are now `examples/04-smart-city-agent` and `examples/03-building-access-policy`; the text below uses the new names. The smart city example's wording was moved on 2026-11-30 from the evidence brief's original scenario to generic names (app backend, integration hub, and mobility, permits, energy, payment and water services); its 19 nodes, 22 links, 6 steps, sizes, ports and timings did not change.
+
+### Changes on 2026-11-30
+
+- **Examples.** One `examples/` folder, ordered from simplest to fullest; `01` and `02` were added as small architecture stories, `05` to `07` for the new diagram types. `tests/` holds only test code and the change test's output.
+- **Light and dark themes.** Every colour is a CSS variable with a dark and a light value; spec colours are the dark values and the build derives the light ones with 3:1 contrast on a white card. The layout did not change.
+- **Shapes, flows, state machines, sequence diagrams.** Seven node shapes drawn inside the card box, labels on links, a top-to-bottom direction, journeys by link id, and a sequence layout that needs no ELK.
+- **What it took.** The process flow failed the text-size check twice (1551 px, then 1295 px wide) and was reflowed by dropping a node and narrowing cards. The state machine failed it twice (900 px, then 797 px high) because two linked states cannot share a row; it went from eight states to six on four rows. The sequence diagram and examples `01` and `02` built on the first attempt. Pacing was tuned on four examples (`01`, `02`, `06`, `07`) to bring the loop above 45 s.
+- **Defects found by the new examples and fixed.** A link's `from_step` was baked under a key the runtime did not read, so a link showed as soon as both its nodes existed. Ports on the south and north sides were ordered right to left. A badge on the top card was cut off when the drawing filled the height; that fix made the change test's six rows 5 px too tall, so its added card now has one sub-line.
+- **Looked at.** Light and dark screenshots of examples `01` and `04`, the key steps of `05` to `07`, the contact sheets of `06` (light) and `07` (dark), and one step each of `02` and `03` with shapes. The cold-start runs were not repeated.
+
+### Original run (2026-11-29)
 
 Built at `~/.pi/agent/skills/arch-storyboard/` (the working directory is a symlink to it). Evidence source: `github.com/bassemZohdy/tech-reports`, branch `animated-diagram-technology-choice`, folder `reports/animated-diagram-technology-choice`, read in the required order (README → `evidence/SPEC.md` → `evidence/hybrid/after` → `evidence/measure`). No facts were reconstructed from memory.
 
-## Requirements
+The figures in this section are from that run and were not updated. It had two test inputs, a 700-line code limit and a dark theme only.
+
+#### Requirements
 
 | # | Requirement | Status | Evidence |
 |---|---|---|---|
@@ -26,7 +74,7 @@ Built at `~/.pi/agent/skills/arch-storyboard/` (the working directory is a symli
 | 16 | Loop 45–90 s at 1× | Yes | A 61.5 s, B 45.6 s, changed 82.1 s (observed 8× equivalents 62.3 / 47.5 / 83.4 s). |
 | 17 | Lean hard limits | Yes | SKILL.md 43 lines; build+layout+runtime+CSS+template+icons+metrics+validator 661 lines; largest HTML 45.4 KB; builds 264–351 ms. |
 | 18 | Out of scope respected | Yes | At this run: no editor, export, sequence/UML, plugin manifest, framework, D3, GSAP or runtime layout library; archnime not modified. Per-step SVG/PNG export and the provider plugin wrappers were added after this run, on purpose (`docs/plans/PROJECT.md`); the rest is still out of scope. |
-| 19 | The smart city example from evidence, generic names | Yes | `examples/04-smart-city-agent/spec.json`: 19 nodes, 22 links, 6 steps; generic smart city names, no organisation or product names. Renamed on 2026-11-30 from the evidence brief's wording; same nodes, links and steps (see "Renaming and examples"). |
+| 19 | The smart city example from evidence, generic names | Yes | `examples/04-smart-city-agent/spec.json`: 19 nodes, 22 links, 6 steps; generic smart city names, no organisation or product names. Renamed on 2026-11-30 from the evidence brief's wording; same nodes, links and steps (see "Naming"). |
 | 20 | The building access example different domain, ≥8 nodes, cycle, group, not lane-aligned | Yes (claim limited) | `examples/03-building-access-policy/spec.json`: 9 nodes, 10 links, cycle access↔policy + audit→policy, layer-spanning group, mixed port sides and sizes, no lane hints. Generality beyond this example is **not** claimed. |
 | 21 | verify script ported from `evidence/measure` | Yes | `scripts/verify.py`: console/network, pixel-diff pause, controls while playing, last-step text after 11 s, scroll, loop, determinism, screenshots. |
 | 22 | Change test passes same checks | Yes | `tests/change-test.py`: sixth service/proxy + seventh Observability step; all six check groups true; 0.8 min. |
@@ -36,7 +84,7 @@ Built at `~/.pi/agent/skills/arch-storyboard/` (the working directory is a symli
 
 Nothing is marked **No**. The two partial marks are scope claims, not failed checks.
 
-## Numbers against targets
+#### Numbers against targets
 
 | Metric | Target | Measured |
 |---|---|---|
@@ -53,14 +101,14 @@ Nothing is marked **No**. The two partial marks are scope claims, not failed che
 
 Sources: `examples/*/verify.json`, `tests/change-test-output/verify.json`, `tests/change-test-output/CHANGE-RESULT.json`, `/tmp/verify-{a,b}.txt`, `/tmp/change.txt`.
 
-## Change test
+#### Change test
 
 - Patch: `tests/change-test.py` applies only to `spec.json` — 6th proxy/service (`Waste`), matching gateway/hub ports, a `trace` traffic+edge kind, a new `Observability` node/link, a 7th step, checklist item, and reflow hints (`gapNode`, `padBottom`, hub height, agent order above). **0 code files changed**.
 - Lines changed in spec (diff, added + removed): **248** (238 added, 10 removed) because the JSON is pretty-printed one field per line.
 - Time: **0.8 min**. Final HTML 45.4 KB, loop 82.1 s, min text 12 px, 0 scroll, pause frozen, controls and determinism all pass.
 - I looked at `tests/change-test-output/step-7.png`: six rows, the new Waste row, Observability card with NEW badge and pink trace packets.
 
-## Cold-start runs
+#### Cold-start runs
 
 Same five-line clinic-reminders brief, fresh `worker` agents with no conversation context, workdirs `/tmp/coldstart-run1` and `/tmp/coldstart-run2`.
 
@@ -77,7 +125,7 @@ Same five-line clinic-reminders brief, fresh `worker` agents with no conversatio
 
 **Fix made after run 2 (no third cold run, per the one-rerun instruction):** the run-2 legend clipping was not caught automatically, so `scripts/build.mjs` now fails when `legend` has more than 6 entries (3 rows × 2 in the 88 px footer), documented in `references/visual-language.md` and `references/quality-gates.md`. I verified the new check rejects a 7-entry spec and rebuilt/reverified all three examples.
 
-## What failed and was fixed during development
+#### What failed and was fixed during development
 - ELK computed agent-layer box overlapped user cards → removed the extra users compound, used `order`/`gap`; documented the trap.
 - Chips touched the next row's badges; badges overlapped group titles → row gap and group padding raised, group titles moved to the bottom of ELK compounds, and a badge/chip overlap check added.
 - Runtime lacked baked hop resolution → build now resolves routes to `[linkId, direction]`.
@@ -86,69 +134,13 @@ Same five-line clinic-reminders brief, fresh `worker` agents with no conversatio
 - Change test initially failed on a missing `gw.tr` port, chip/badge overlap, and fit-to-viewport shrink → fixed with spec hints/reflow only.
 - Parallel `verify.py` invocations timed out from Chrome contention → rerun sequentially, passed.
 
-## Renaming and examples (2026-11-30)
-
-The smart city example's wording was moved from the evidence brief's original scenario to a generic smart city app with plain names: app backend, integration hub, and mobility, permits, energy, payment and water services. Titles, sub-lines, captions, chips, ids and kinds changed; the 19 nodes, 22 links, 6 steps, sizes, ports and timings did not. The building access example lost its one protocol name. `tests/change-test.py` now adds a `Waste` service.
-
-Two smaller examples were added under `examples/`: `01-monolith-to-services` (the basic one, used in the README and the schema reference) and `02-batch-to-streaming`. Both built on the first attempt; pacing was then tuned three times to bring the loop above 45 s.
-
-One defect was found and fixed: a link's `from_step` was baked under a key the runtime did not read, so a link appeared as soon as both its nodes existed. No example had exposed it until `02-batch-to-streaming`. `scripts/build.mjs` now bakes it as `from` (one line, no line added) and `tests/examples.test.mjs` holds it. The building access example's replay link is now hidden until step 4, as its spec says.
-
-The numbers earlier in this file are the original measured run. Rerun of all five builds after these changes, on a different machine, so build times are not compared:
-
-| Metric | The smart city example | The building access example | Changed | monolith-split | batch-to-streaming |
-|---|---|---|---|---|---|
-| HTML | 42.3 KB | 31.8 KB | 45.2 KB | 30.5 KB | 30.5 KB |
-| Loop at 1× (observed at 8×) | 61.5 s (62.3) | 45.6 s (47.4) | 82.1 s (83.2) | 45.1 s (46.0) | 47.3 s (49.1) |
-| Smallest text at 1280 / 1920 | 12 / 12 px | 12 / 12 px | 12 / 12 px | 12 / 12 px | 12 / 12 px |
-| Scroll at 1280×720 | 0 px | 0 px | 0 px | 0 px | 0 px |
-| Pause pixel diff | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| Controls while playing | pass | pass | pass | pass | pass |
-| Console errors / external requests | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| Rebuild determinism | identical | identical | identical | identical | identical |
-
-I looked at the regenerated contact sheets for the smart city example and both examples. The cold-start runs were not rerun. Step-level `appear` and `ghost` lists are accepted by the validator and described in the schema, but the runtime does not use them; this is recorded in `TODO.md` and was not changed.
-
-## Light and dark themes (2026-11-30)
-
-Every colour is now a CSS variable with a dark and a light value; spec colours are the dark values and the build derives the light ones. Nothing in the layout changed. Rerun of all four examples: every earlier check still passes, both themes apply from the URL, the button switches, and the light page is lighter (mean grey 243 against 23 on the first example).
-
-| Example | HTML | Loop at 1× | Smallest text | Pause diff |
-|---|---|---|---|---|
-| 01-monolith-to-services | 34.3 KB | 45.1 s | 12 px | 0.0 |
-| 02-batch-to-streaming | 34.2 KB | 47.3 s | 12 px | 0.0 |
-| 03-building-access-policy | 35.9 KB | 45.6 s | 12 px | 0.0 |
-| 04-smart-city-agent | 46.7 KB | 61.5 s | 12 px | 0.0 |
-| change test | 49.7 KB | 82.1 s | 12 px | 0.0 |
-
-Build and runtime code is 701 lines against the limit of 1000 (raised from 700 for this feature). I looked at the light screenshots of the first and fourth examples and the dark contact sheet of the fourth. Text contrast in light mode was not measured by the verifier; only the derived colours are tested for 3:1. A fourth checklist row is clipped in the footer of the fourth example in both themes; this was already so before themes and is recorded in `TODO.md`.
-
-## Shapes, flows, state machines and sequence diagrams (2026-11-30)
-
-Added: seven node shapes, labels on links, a top-to-bottom direction, journeys by link id, and a sequence-diagram layout. Three new examples; examples 01 to 03 now use shapes. Rerun of all seven in both themes:
-
-| Example | HTML | Loop at 1× | Smallest text | Scroll | Pause diff |
-|---|---|---|---|---|---|
-| 01-monolith-to-services | 36.4 KB | 45.1 s | 12 px | 0 px | 0.0 |
-| 02-batch-to-streaming | 36.3 KB | 47.5 s | 12 px | 0 px | 0.0 |
-| 03-building-access-policy | 38.0 KB | 45.6 s | 12 px | 0 px | 0.0 |
-| 04-smart-city-agent | 48.7 KB | 61.5 s | 12 px | 0 px | 0.0 |
-| 05-refund-process-flow | 35.6 KB | 63.8 s | 12 px | 0 px | 0.0 |
-| 06-order-state-machine | 33.2 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 07-checkout-sequence | 34.5 KB | 51.7 s | 12 px | 0 px | 0.0 |
-
-Controls, offline loading, identical rebuilds and both themes pass on all seven; the change test passes (51.7 KB, 577 px high). Build and runtime code is 764 lines against the limit of 2000.
-
-What it took: the process flow failed the text-size check twice (1551 px, then 1295 px wide) and was reflowed by dropping a node and narrowing cards. The state machine failed it twice (900 px, then 797 px high) because two linked states cannot share a row; it was reduced from eight states to six on four rows. The sequence diagram built on the first attempt. Pacing was tuned on the state machine (three rounds) and the sequence diagram (one).
-
-Two defects were found and fixed: south and north ports were ordered right to left, and a badge on the top card was cut off when the drawing filled the height. The second fix made the change test's six rows 5 px too tall, so its added card now has one sub-line.
-
-I looked at light screenshots of the new examples' key steps, the state machine contact sheet, the sequence diagram's dark contact sheet, and one step each of examples 02 and 03 with shapes.
-
-Not done or not claimed: sequence diagrams have no activation bars, alt/loop frames or notes; `cloud` and `document` shapes are used in one example each and `device` in two; shapes were not checked for text overflow beyond the validator's width rule; group titles are partly hidden behind the last card when `padBottom` is under about 16 (seen in the change test output, and already so before; recorded in `TODO.md`).
-
 ## Not tested / not claimed
+
 - Firefox, Safari, viewports below 1280 px, real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).
-- Arbitrary free-form graphs beyond the building access example; the building access example is evidence for a cycle/group/mixed ports, not proof for every graph.
-- GIF export and an editor UI — out of scope and not added. Other diagram types were out of scope at this run; process flows, state machines and sequence diagrams were added on 2026-11-30 (see below). Per-step SVG and PNG export and the provider plugin wrappers came after this run and are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
+- Text contrast in the light theme is not measured by the verifier; only the derived kind, link and packet colours are tested for 3:1.
+- Shapes are checked for text width by the validator, not for text overflowing a curved edge. `cloud` and `document` are used in one example each.
+- Sequence diagrams have no activation bars, alt/loop frames or notes.
+- Arbitrary free-form graphs beyond the examples; the building access example is evidence for a cycle, a group and mixed ports, not proof for every graph.
+- Known open defects, recorded in `TODO.md`: step-level `appear`/`ghost` lists are accepted but ignored; a fourth checklist row is clipped in the footer; a group title is partly hidden behind the last card when `padBottom` is under about 16.
+- GIF export and an editor UI — out of scope and not added. Class, entity-relationship and Gantt diagrams are out of scope too. Per-step SVG and PNG export and the provider plugin wrappers are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
 - The source report had one run per option and a more prescriptive hybrid brief; its ranking is treated as a direction, not proof.

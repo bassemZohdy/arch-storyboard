@@ -2,11 +2,11 @@
 
 ## Goal
 
-arch-storyboard continues as a lean animated current-to-target storyboard, one offline HTML file; archnime is archived.
+arch-storyboard builds an animated, stepped diagram as one offline HTML file: architecture (current to target), process flows, state machines and sequence diagrams. archnime is archived.
 
 ## Scope
 
-Only the archnime features that serve a stepped storyboard are carried over, in the `carry-over` lane.
+A diagram type is in scope when it can be told as a story in steps. The archnime features that served a stepped storyboard (SVG export, the interview, semantic validation) were carried over and are done.
 
 ## Out of scope
 
@@ -14,6 +14,8 @@ Search, zoom, perspectives and disclosure; Dagre and force layouts; GIF export; 
 
 ## Decisions
 
+- Decision taken 2026-11-30: light and dark themes, node shapes, process flows, state machines and sequence diagrams are in scope; the code limit went from 700 to 1000 to 2000 lines for them, and the 60 KB page limit stays.
+- Decision taken 2026-11-30: examples use generic names only (no organisation or product names), live in one `examples/` folder ordered from simplest to fullest, and are the test inputs.
 - Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 2000 lines, raised from 700 on 2026-11-30); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
 
 ## Open questions

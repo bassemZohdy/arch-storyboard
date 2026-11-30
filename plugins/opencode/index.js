@@ -14,7 +14,7 @@ export default Plugin.define({
     await ctx.command.transform((editor) => {
       editor.add({
         name: 'arch-storyboard',
-        description: 'Build an offline animated architecture storyboard (current to target, CHANGED/UNCHANGED)',
+        description: 'Build an offline animated diagram told step by step: architecture, process flow, state machine or sequence',
         execute: async ({ sessionID, prompt, delivery }) => {
           await ctx.session.prompt({ ...prompt, sessionID, text: instruction(prompt.text), delivery });
         },
