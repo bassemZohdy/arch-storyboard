@@ -4,7 +4,7 @@ A lean Agent Skill that turns a data-only spec into **one self-contained, offlin
 
 - Skill entry: [`SKILL.md`](SKILL.md)
 - Spec schema and examples: [`references/spec-schema.md`](references/spec-schema.md)
-- Evidence and measured results: [`RESULT.md`](RESULT.md)
+- Evidence and measured results: [`docs/RESULT.md`](docs/RESULT.md)
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 
 Tests: `node --test tests/*.test.mjs`
