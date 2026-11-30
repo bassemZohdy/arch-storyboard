@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "examples/04-smart-city-agent/spec.json",
-  "html_kb": 42.3,
+  "html_kb": 46.7,
   "steps": 6,
   "console_errors": [],
   "external_requests": [],
@@ -16,7 +16,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.03193
+    "resume_diff": 0.02809
   },
   "durations": [
     12.336,
@@ -28,7 +28,7 @@
   ],
   "loop": {
     "sum_1x_s": 61.5,
-    "measured_8x_to_1x_s": 62.3,
+    "measured_8x_to_1x_s": 63.6,
     "in_45_90": true,
     "per_step_s": [
       12.3,
@@ -43,30 +43,42 @@
     "after_11s_step": 6,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 1156,
+      "chars": 1160,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 84
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 1150,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
       "elements": 83
-    },
-    "scroll_px_at_1280x720": 0,
-    "at_1920": {
-      "chars": 1146,
-      "small": 0,
-      "min_px": 12,
-      "pct_under_12": 0,
-      "elements": 82
     }
+  },
+  "themes": {
+    "light": {
+      "applied": true,
+      "mean_grey": 241.0
+    },
+    "dark": {
+      "applied": true,
+      "mean_grey": 26.8
+    },
+    "toggle": true,
+    "ok": true
   },
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
   "shots": "examples/04-smart-city-agent/screenshots",
   "determinism": {
-    "original": "2fb333363cec",
+    "original": "9eedf9fd05f4",
     "rebuilds": [
-      "2fb333363cec",
-      "2fb333363cec"
+      "9eedf9fd05f4",
+      "9eedf9fd05f4"
     ],
     "identical": true
   }

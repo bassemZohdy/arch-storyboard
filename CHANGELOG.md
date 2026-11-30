@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-017** (feat): Light and dark themes. The page follows the system setting and opens light when there is none, a Dark/Light button switches, and `?theme=light|dark` fixes it. Spec colours stay as written for dark; the build derives light variants with 3:1 contrast (`light` on a kind overrides, `lightTheme` sets the light surface colours). `export` takes `--theme light|dark` (default dark). The verifier checks both themes and writes screenshots for both. Validated: `python3 scripts/verify.py` on all four examples, `python3 tests/change-test.py`, `node --test tests/*.test.mjs`. Docs: updated README.md, SKILL.md, references/.
+
 - **FEAT-012** (feat): Two worked examples under `examples/` with spec, built page and step screenshots: `monolith-split` (the basic one, used in the README quick start and the schema reference) and `batch-to-streaming`. Validated: `python3 scripts/verify.py` on both, `node --test tests/examples.test.mjs`. Docs: updated README.md, references/spec-schema.md.
 
 - **FEAT-004** (feat): Static export of each step as a standalone SVG (PNG on request). Ref: docs/plans/PROJECT.md. Validated: `node --test tests/export.test.mjs`. Docs: updated README.md. Includes: FEAT-004.1, FEAT-004.2, FEAT-004.3.
@@ -21,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **TASK-018** (task): The build and runtime line limit is 1000, raised from 700 to make room for themes (701 lines now). The 60 KB page limit is unchanged; the largest example is 46.7 KB. Docs: updated references/quality-gates.md, docs/plans/PROJECT.md.
 - **TASK-016** (task): One `examples/` folder, ordered from simplest to fullest: `01-monolith-to-services`, `02-batch-to-streaming`, `03-building-access-policy` (was fixture B) and `04-smart-city-agent` (was fixture A). `tests/` holds only test code and `change-test-output/`. The builder default and the documented commands use the first example. Validated: `node --test tests/*.test.mjs`, `python3 tests/change-test.py`, `npm pack --dry-run`. Docs: updated README.md, tests/README.md, docs/RESULT.md, references/.
 - **TASK-015** (task): Tidy the layout. Each fixture folder now holds its built page, verifier result and screenshots (`tests/out/` and `tests/screenshots/` are gone), `RESULT.md` moves to `docs/`, four unreferenced screenshots are deleted, and the npm package ships fixture and example specs only. Validated: `node --test tests/*.test.mjs`, `python3 tests/change-test.py`, `npm pack --dry-run`. Docs: updated README.md, tests/README.md, references/quality-gates.md.
 - **TASK-011** (task): Fixture A is a generic smart city app with plain names (app backend, integration hub, services) and fixture B drops its one protocol name. Validated: `python3 scripts/verify.py` on both fixtures, `python3 tests/change-test.py`. Docs: updated RESULT.md, tests/README.md, references/spec-schema.md.

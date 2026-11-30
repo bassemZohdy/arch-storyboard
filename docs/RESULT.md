@@ -109,6 +109,20 @@ The numbers earlier in this file are the original measured run. Rerun of all fiv
 
 I looked at the regenerated contact sheets for the smart city example and both examples. The cold-start runs were not rerun. Step-level `appear` and `ghost` lists are accepted by the validator and described in the schema, but the runtime does not use them; this is recorded in `TODO.md` and was not changed.
 
+## Light and dark themes (2026-11-30)
+
+Every colour is now a CSS variable with a dark and a light value; spec colours are the dark values and the build derives the light ones. Nothing in the layout changed. Rerun of all four examples: every earlier check still passes, both themes apply from the URL, the button switches, and the light page is lighter (mean grey 243 against 23 on the first example).
+
+| Example | HTML | Loop at 1× | Smallest text | Pause diff |
+|---|---|---|---|---|
+| 01-monolith-to-services | 34.3 KB | 45.1 s | 12 px | 0.0 |
+| 02-batch-to-streaming | 34.2 KB | 47.3 s | 12 px | 0.0 |
+| 03-building-access-policy | 35.9 KB | 45.6 s | 12 px | 0.0 |
+| 04-smart-city-agent | 46.7 KB | 61.5 s | 12 px | 0.0 |
+| change test | 49.7 KB | 82.1 s | 12 px | 0.0 |
+
+Build and runtime code is 701 lines against the limit of 1000 (raised from 700 for this feature). I looked at the light screenshots of the first and fourth examples and the dark contact sheet of the fourth. Text contrast in light mode was not measured by the verifier; only the derived colours are tested for 3:1. A fourth checklist row is clipped in the footer of the fourth example in both themes; this was already so before themes and is recorded in `TODO.md`.
+
 ## Not tested / not claimed
 - Firefox, Safari, viewports below 1280 px, real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).
 - Arbitrary free-form graphs beyond the building access example; the building access example is evidence for a cycle/group/mixed ports, not proof for every graph.

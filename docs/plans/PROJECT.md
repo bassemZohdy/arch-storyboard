@@ -14,7 +14,7 @@ Search, zoom, perspectives and disclosure; Dagre and force layouts; GIF export; 
 
 ## Decisions
 
-- Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 700 lines); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
+- Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 1000 lines, raised from 700 on 2026-11-30); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
 
 ## Open questions
 

@@ -30,10 +30,10 @@ export const wellFormed = (xml) => {
   return true;
 };
 
-const exportExample = (name) => {
+const exportExample = (name, ...extra) => {
   const spec = join(root, `examples/${name}/spec.json`);
   const out = join(mkdtempSync(join(tmpdir(), 'as-export-')), 'svg');
-  const r = spawnSync(process.execPath, [exporter, spec, out], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [exporter, spec, out, ...extra], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const steps = JSON.parse(readFileSync(spec, 'utf8')).steps.length;
   const files = readdirSync(out).filter((f) => f.endsWith('.svg')).sort();
@@ -82,7 +82,9 @@ test('FEAT-004.1 badges carry the page styling: centred text on a filled pill', 
   assert.match(svg, /<g class="bdg changed"/);
   const css = svg.match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.match(css, /\.bdg text[^{]*\{[^}]*text-anchor:middle/, 'badge text is not centred');
-  assert.match(css, /\.bdg\.changed rect\{[^}]*fill:#facc15/, 'changed badge has no fill');
+  assert.match(css, /\.bdg\.changed rect\{[^}]*fill:var\(--chg\)/, 'changed badge has no fill');
+  assert.match(css, /:root\{[^}]*--chg:#facc15/, 'the changed colour is not defined');
+  assert.match(svg, /<g class="bdg changed"[^>]*><rect[^>]* fill="#facc15"/, 'the pill fill is not inlined');
 });
 
 // FEAT-004.2: text renders without the page CSS, and the geometry equals the page's.
@@ -162,7 +164,7 @@ test('TASK-007 colours come from the page: the card stroke is the node colour, a
   const svg = read(files.at(-1));
   const first = data.nodes.find((n) => svg.includes(`data-id="${n.id}"`) && !svg.includes(`class="node changed" data-id="${n.id}"`));
   const m = svg.match(new RegExp(`data-id="${first.id}"[^>]*>(<rect class="card"[^>]*>)`));
-  assert.equal(attr(m[1], 'stroke').toLowerCase(), first.color.toLowerCase());
+  assert.equal(attr(m[1], 'stroke').toLowerCase(), data.vars.dark[first.color.slice(4, -1)].toLowerCase());
   const changed = svg.match(/<g class="node changed"[^>]*>(<rect class="card"[^>]*>)/);
   assert.ok(changed, 'the smart city example last step has a changed node');
   assert.equal(attr(changed[1], 'stroke'), '#facc15');
@@ -181,4 +183,14 @@ test('TASK-007 a ghost node is dashed and dimmed by attributes too', () => {
 test('TASK-007 the page styling stays: the style block is still in the file', () => {
   const { files, read } = exportExample('03-building-access-policy');
   assert.match(read(files[0]), /<style>[\s\S]*\.node \.card/);
+});
+
+// Light theme: the export resolves every colour for the chosen theme, and no var() is left in an attribute.
+test('export --theme light uses the light palette and inlines resolved colours', () => {
+  const data = bakedFor('04-smart-city-agent');
+  const dark = exportExample('04-smart-city-agent'), light = exportExample('04-smart-city-agent', '--theme', 'light');
+  const d = dark.read(dark.files.at(-1)), l = light.read(light.files.at(-1));
+  assert.ok(l.includes(`fill="${data.vars.light['--bg']}"`), 'light background missing');
+  assert.ok(d.includes(`fill="${data.vars.dark['--bg']}"`), 'dark background missing');
+  for (const svg of [d, l]) assert.ok(!/="[^"]*var\(/.test(svg.replace(/<style>[\s\S]*?<\/style>/, '')), 'an attribute still holds var()');
 });

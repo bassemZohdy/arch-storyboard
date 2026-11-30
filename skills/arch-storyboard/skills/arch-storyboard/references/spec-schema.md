@@ -8,9 +8,10 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 |---|---|---|
 | `version` | yes | must be `1` |
 | `title` | yes | page title |
-| `theme` | no | `{bg, panel, card, ink, muted}` hex colours |
+| `theme` | no | `{bg, panel, card, ink, muted}` hex colours for the dark theme |
+| `lightTheme` | no | the same keys for the light theme |
 | `pacing` | no | `{speed, minHop, dwell, tail}`; defaults 330 px/s, 0.34 s, 0.5 s, 1.2 s |
-| `kinds` | no | node kind → `{color, icon}`; icon names come from `assets/icons.txt` |
+| `kinds` | no | node kind → `{color, icon, light?}`; `color` is for the dark theme and `light` overrides the derived light colour (also on `edgeKinds` and `traffic`); icon names come from `assets/icons.txt` |
 | `edgeKinds` | yes in practice | edge kind → `{color, dash?, width?}`; `dash` is a CSS dash string |
 | `traffic` | yes in practice | traffic kind → `{color, shape, filled, icon?, trail?}`; shape is `circle|square|diamond|triangle` |
 | `legend` | no | list of traffic/edge kind keys, or `{kind, label}` objects |

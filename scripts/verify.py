@@ -149,8 +149,20 @@ def contact_sheet(files, out):
     sheet = Image.new('RGB', (cols * 640, rows * 360), '#0a0f1d')
     for i, im in enumerate(thumbs):
         sheet.paste(im, ((i % cols) * 640, (i // cols) * 360))
-        ImageDraw.Draw(sheet).text(((i % cols) * 640 + 8, (i // cols) * 360 + 6), f'step {i+1}', fill='white')
-    sheet.save(out)
+        ImageDraw.Draw(sheet).text(((i % cols) * 640 + 8, (i // cols) * 360 + 6), f'step {i+1}', fill='#e11d48')
+    sheet.quantize(128).save(out, optimize=True)
+
+
+def theme_check(pg):
+    """Both themes apply from the URL, the button switches, and light is visibly lighter than dark."""
+    out = {}
+    for t in ('light', 'dark'):
+        pg.goto(f'{URL}?step=1&paused&t=1&theme={t}', wait_until='load'); pg.wait_for_timeout(300)
+        out[t] = {'applied': pg.evaluate('document.documentElement.dataset.theme') == t, 'mean_grey': round(float(np.asarray(shot(pg)).mean()), 1)}
+    pg.click('#theme'); pg.wait_for_timeout(200)
+    out['toggle'] = pg.evaluate('document.documentElement.dataset.theme') == 'light'
+    out['ok'] = bool(out['light']['applied'] and out['dark']['applied'] and out['toggle'] and out['light']['mean_grey'] > out['dark']['mean_grey'] + 60)
+    return out
 
 
 def verify(spec, outdir, shots=None, label='example', do_det=True):
@@ -175,6 +187,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
         r['durations'] = durations(pg, N)
         r['loop'] = loop_check(pg, N, r['durations'])
         r['text'] = text_check(pg, N)
+        r['themes'] = theme_check(pg)
         r['console_errors_end'] = errs[:3]; r['external_requests_end'] = ext[:3]
         r['offline_ok'] = not errs and not ext
         b.close()
@@ -184,12 +197,15 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
         with sync_playwright() as pw:
             b = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
             pg = b.new_page(viewport={'width': 1280, 'height': 720})
-            for i, d in enumerate(r['durations']):
-                t = min(4.0, max(0.8, d * .45))
-                pg.goto(f'{URL}?step={i+1}&paused&t={t:.2f}', wait_until='load'); pg.wait_for_timeout(350)
-                f = shots / f'step-{i+1}.png'; pg.screenshot(path=str(f)); files.append(f)
+            for theme, folder in (('light', shots), ('dark', shots / 'dark')):
+                folder.mkdir(exist_ok=True); files = []
+                for i, d in enumerate(r['durations']):
+                    t = min(4.0, max(0.8, d * .45))
+                    pg.goto(f'{URL}?step={i+1}&paused&t={t:.2f}&theme={theme}', wait_until='load'); pg.wait_for_timeout(350)
+                    f = folder / f'step-{i+1}.png'; pg.screenshot(path=str(f)); files.append(f)
+                    Image.open(f).quantize(128).save(f, optimize=True)  # flat colours: about a third of the size
+                contact_sheet(files, folder / 'contact.png')
             b.close()
-        contact_sheet(files, shots / 'contact.png')
         r['shots'] = str(shots)
     if do_det:
         r['determinism'] = determinism(spec, html_path)

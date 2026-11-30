@@ -20,7 +20,7 @@ const commands = {
   validate: { script: 'scripts/validate.mjs', min: 1, args: '<spec.json>', interpreters: node },
   build: { script: 'scripts/build.mjs', min: 2, args: '<spec.json> <out-dir>', interpreters: node },
   export: {
-    script: 'scripts/export.mjs', min: 2, args: '<spec.json> <out-dir> [--png]', interpreters: node,
+    script: 'scripts/export.mjs', min: 2, args: '<spec.json> <out-dir> [--png] [--theme light|dark]', interpreters: node,
     // --png renders the SVGs the export just wrote; the SVGs are kept when that step fails.
     flag: '--png',
     then: { script: 'scripts/export_png.py', interpreters: python, pass: (a) => [a[1]], missing: `arch-storyboard export --png needs ${pythonNeeds}` },

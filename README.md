@@ -31,7 +31,11 @@ Each folder holds the spec, the built page (`index.html`, open it directly) and 
 | [`examples/03-building-access-policy`](examples/03-building-access-policy) | Building access with a policy loop: a cycle and a group that spans layers | 9 nodes, 4 steps |
 | [`examples/04-smart-city-agent`](examples/04-smart-city-agent) | Adding an autonomous agent to a smart city app: groups, six steps, four traffic kinds | 19 nodes, 6 steps |
 
-![Step 3 of the basic example](examples/01-monolith-to-services/screenshots/step-3.png)
+![Step 3 of the basic example, light theme](examples/01-monolith-to-services/screenshots/step-3.png)
+
+![The same step, dark theme](examples/01-monolith-to-services/screenshots/dark/step-3.png)
+
+Pages follow the viewer's system theme and open light when there is none. The Dark/Light button switches, and `?theme=light` or `?theme=dark` in the URL fixes it.
 
 They are ordered from simplest to fullest. The tests build all four; see `tests/README.md`.
 
@@ -43,7 +47,7 @@ The npm package ships a CLI, so no clone is needed (Node 20 or later):
 npx arch-storyboard@1.0.1 validate spec.json
 npx arch-storyboard@1.0.1 build spec.json out/
 npx arch-storyboard@1.0.1 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome
-npx arch-storyboard@1.0.1 export spec.json svg/ [--png]            # one standalone SVG per step; --png needs Python 3 with playwright and Chrome
+npx arch-storyboard@1.0.1 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
 ## Install the Claude Code plugin
