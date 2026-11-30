@@ -153,7 +153,7 @@ def contact_sheet(files, out):
     sheet.save(out)
 
 
-def verify(spec, outdir, shots=None, label='fixture', do_det=True):
+def verify(spec, outdir, shots=None, label='example', do_det=True):
     global URL
     spec, outdir = Path(spec).resolve(), Path(outdir).resolve()
     html_path = outdir / 'index.html'
@@ -200,7 +200,7 @@ def verify(spec, outdir, shots=None, label='fixture', do_det=True):
 if __name__ == '__main__':
     a = argparse.ArgumentParser()
     a.add_argument('spec'); a.add_argument('out')
-    a.add_argument('--shots'); a.add_argument('--label', default='fixture')
+    a.add_argument('--shots'); a.add_argument('--label', default='example')
     a.add_argument('--no-determinism', action='store_true')
     x = a.parse_args()
     print(json.dumps(verify(x.spec, x.out, x.shots, x.label, not x.no_determinism), indent=2))

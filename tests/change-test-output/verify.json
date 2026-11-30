@@ -1,6 +1,6 @@
 {
-  "label": "fixture-a-changed",
-  "spec": "tests/fixture-a-changed/spec.json",
+  "label": "change-test-output",
+  "spec": "tests/change-test-output/spec.json",
   "html_kb": 45.2,
   "steps": 7,
   "console_errors": [],
@@ -29,7 +29,7 @@
   ],
   "loop": {
     "sum_1x_s": 82.1,
-    "measured_8x_to_1x_s": 83.3,
+    "measured_8x_to_1x_s": 83.6,
     "in_45_90": true,
     "per_step_s": [
       11.9,

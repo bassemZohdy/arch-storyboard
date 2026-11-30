@@ -20,6 +20,6 @@ for (const name of readdirSync(join(root, 'examples'), { withFileTypes: true }).
 }
 
 test('a link with from_step later than both its nodes stays hidden until that step', () => {
-  const edge = build('batch-to-streaming').edges.find((e) => e.id === 'p_w');
+  const edge = build('02-batch-to-streaming').edges.find((e) => e.id === 'p_w');
   assert.equal(edge.from, 4);
 });

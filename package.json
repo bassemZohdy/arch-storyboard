@@ -17,8 +17,6 @@
     "references",
     "scripts",
     "assets",
-    "tests/fixture-a/spec.json",
-    "tests/fixture-b/spec.json",
     "tests/README.md",
     "examples/*/spec.json",
     "plugins"

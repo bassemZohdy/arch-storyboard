@@ -13,9 +13,9 @@ Tests: `node --test tests/*.test.mjs`
 
 ```bash
 npm install                                   # elkjs is a build-time dependency only
-node scripts/validate.mjs examples/monolith-split/spec.json
-node scripts/build.mjs   examples/monolith-split/spec.json out/
-python3 scripts/verify.py examples/monolith-split/spec.json out/ --shots shots/   # optional
+node scripts/validate.mjs examples/01-monolith-to-services/spec.json
+node scripts/build.mjs   examples/01-monolith-to-services/spec.json out/
+python3 scripts/verify.py examples/01-monolith-to-services/spec.json out/ --shots shots/   # optional
 ```
 
 The built `out/index.html` works from `file://` with no network.
@@ -26,14 +26,14 @@ Each folder holds the spec, the built page (`index.html`, open it directly) and 
 
 | Example | What it shows | Size |
 |---|---|---|
-| [`examples/monolith-split`](examples/monolith-split) | The basic example: a monolith split into services behind a front door, one service per step | 8 nodes, 4 steps |
-| [`examples/batch-to-streaming`](examples/batch-to-streaming) | A nightly batch gains an event stream and a live view, then the batch path is retired | 8 nodes, 4 steps |
-| [`tests/fixture-a`](tests/fixture-a) | Adding an autonomous agent to a smart city app: groups, six steps, four traffic kinds | 19 nodes, 6 steps |
-| [`tests/fixture-b`](tests/fixture-b) | Building access with a policy loop: a cycle and a group that spans layers | 9 nodes, 4 steps |
+| [`examples/01-monolith-to-services`](examples/01-monolith-to-services) | The basic example: a monolith split into services behind a front door, one service per step | 8 nodes, 4 steps |
+| [`examples/02-batch-to-streaming`](examples/02-batch-to-streaming) | A nightly batch gains an event stream and a live view, then the batch path is retired | 8 nodes, 4 steps |
+| [`examples/03-building-access-policy`](examples/03-building-access-policy) | Building access with a policy loop: a cycle and a group that spans layers | 9 nodes, 4 steps |
+| [`examples/04-smart-city-agent`](examples/04-smart-city-agent) | Adding an autonomous agent to a smart city app: groups, six steps, four traffic kinds | 19 nodes, 6 steps |
 
-![Step 3 of the basic example](examples/monolith-split/screenshots/step-3.png)
+![Step 3 of the basic example](examples/01-monolith-to-services/screenshots/step-3.png)
 
-The two fixtures are also the test inputs; see `tests/README.md` for the change test and their screenshots.
+They are ordered from simplest to fullest. The tests build all four; see `tests/README.md`.
 
 ## Use it from npm
 
@@ -82,4 +82,4 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 
 ## Scope
 
-Static diagrams, UML/sequence charts, user stories, editor UIs and video or GIF export are out of scope. Per-step SVG and PNG export is supported (`arch-storyboard export`). Free-form graphs beyond fixture B are not claimed as verified.
+Static diagrams, UML/sequence charts, user stories, editor UIs and video or GIF export are out of scope. Per-step SVG and PNG export is supported (`arch-storyboard export`). Free-form graphs beyond the building access example are not claimed as verified.
