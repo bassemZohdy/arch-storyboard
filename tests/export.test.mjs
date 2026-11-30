@@ -120,7 +120,9 @@ for (const name of ['04-smart-city-agent', '03-building-access-policy']) {
       for (const [, id, x, y, body] of svg.matchAll(/<g class="node[^"]*" data-id="([^"]+)"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"[^>]*>([\s\S]*?)<\/g>/g)) {
         const n = data.nodes.find((q) => q.id === id), card = body.match(/<rect class="card" width="([\d.]+)" height="([\d.]+)"/);
         assert.ok(Math.abs(x - n.x) <= 1 && Math.abs(y - n.y) <= 1, `${f}: node ${id} position`);
-        assert.ok(Math.abs(card[1] - n.w) <= 1 && Math.abs(card[2] - n.h) <= 1, `${f}: node ${id} size`);
+        // A shaped node is one path drawn inside the same box; a plain card is a rect of the baked size.
+        if (n.shape) assert.match(body, /<path class="card" d="M/, `${f}: node ${id} has no shape path`);
+        else assert.ok(Math.abs(card[1] - n.w) <= 1 && Math.abs(card[2] - n.h) <= 1, `${f}: node ${id} size`);
         nodesChecked++;
       }
       for (const [, id, d] of svg.matchAll(/<g class="edge" data-id="([^"]+)"[^>]*><path d="([^"]+)"/g)) {
@@ -193,4 +195,13 @@ test('export --theme light uses the light palette and inlines resolved colours',
   assert.ok(l.includes(`fill="${data.vars.light['--bg']}"`), 'light background missing');
   assert.ok(d.includes(`fill="${data.vars.dark['--bg']}"`), 'dark background missing');
   for (const svg of [d, l]) assert.ok(!/="[^"]*var\(/.test(svg.replace(/<style>[\s\S]*?<\/style>/, '')), 'an attribute still holds var()');
+});
+
+test('export draws shapes, link labels and lifelines with resolved colours', () => {
+  const flow = exportExample('05-refund-process-flow'), seq = exportExample('07-checkout-sequence', '--theme', 'light');
+  const f = flow.read(flow.files.at(-1)), s = seq.read(seq.files.at(-1));
+  assert.match(f, /<path class="card" d="M[^"]+"/, 'no shaped card in the flow export');
+  assert.match(f, /<text class="lb"[^>]*>yes<\/text>/, 'link label missing');
+  assert.match(s, /<path class="life"/, 'lifeline missing');
+  for (const svg of [f, s]) { assert.ok(wellFormed(svg)); assert.ok(!/="[^"]*var\(/.test(svg.replace(/<style>[\s\S]*?<\/style>/, ''))); }
 });

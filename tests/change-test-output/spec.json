@@ -627,12 +627,11 @@
       "kind": "hub",
       "title": "Observability",
       "sub": [
-        "traces + audit",
-        "one correlation ID"
+        "traces + audit"
       ],
       "size": [
         150,
-        56
+        46
       ],
       "layer": 4,
       "order": 99,

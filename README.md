@@ -30,6 +30,9 @@ Each folder holds the spec, the built page (`index.html`, open it directly) and 
 | [`examples/02-batch-to-streaming`](examples/02-batch-to-streaming) | A nightly batch gains an event stream and a live view, then the batch path is retired | 8 nodes, 4 steps |
 | [`examples/03-building-access-policy`](examples/03-building-access-policy) | Building access with a policy loop: a cycle and a group that spans layers | 9 nodes, 4 steps |
 | [`examples/04-smart-city-agent`](examples/04-smart-city-agent) | Adding an autonomous agent to a smart city app: groups, six steps, four traffic kinds | 19 nodes, 6 steps |
+| [`examples/05-refund-process-flow`](examples/05-refund-process-flow) | A process flow with decisions and labelled branches: manual review gains an automatic path | 8 nodes, 4 steps |
+| [`examples/06-order-state-machine`](examples/06-order-state-machine) | A state machine drawn top to bottom, gaining a hold state and returns | 6 states, 3 steps |
+| [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
 
 ![Step 3 of the basic example, light theme](examples/01-monolith-to-services/screenshots/step-3.png)
 
@@ -37,7 +40,11 @@ Each folder holds the spec, the built page (`index.html`, open it directly) and 
 
 Pages follow the viewer's system theme and open light when there is none. The Dark/Light button switches, and `?theme=light` or `?theme=dark` in the URL fixes it.
 
-They are ordered from simplest to fullest. The tests build all four; see `tests/README.md`.
+The first four are architecture stories, ordered from simplest to fullest; the last three show the other diagram types. Databases, queues, devices, documents and external systems have their own shapes. The tests build all seven; see `tests/README.md`.
+
+![A process flow](examples/05-refund-process-flow/screenshots/step-3.png)
+
+![A sequence diagram](examples/07-checkout-sequence/screenshots/step-2.png)
 
 ## Use it from npm
 
@@ -86,4 +93,4 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 
 ## Scope
 
-Static diagrams, UML/sequence charts, user stories, editor UIs and video or GIF export are out of scope. Per-step SVG and PNG export is supported (`arch-storyboard export`). Free-form graphs beyond the building access example are not claimed as verified.
+Architecture diagrams, process and activity flows, state machines and sequence diagrams are supported, each as a stepped story. Static diagrams, class and entity-relationship diagrams, Gantt charts, user stories, editor UIs and video or GIF export are out of scope. Sequence diagrams have messages and self-messages only: no activation bars and no alt/loop frames. Per-step SVG and PNG export is supported (`arch-storyboard export`). Free-form graphs beyond the building access example are not claimed as verified.

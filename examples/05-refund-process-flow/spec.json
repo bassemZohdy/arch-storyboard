@@ -1,0 +1,527 @@
+{
+  "version": 1,
+  "title": "Refund requests: from manual review to automatic approval",
+  "pacing": {
+    "speed": 150,
+    "minHop": 0.6,
+    "dwell": 0.8,
+    "tail": 1.6
+  },
+  "kinds": {
+    "edge": {
+      "color": "#94a3b8",
+      "shape": "terminal"
+    },
+    "task": {
+      "color": "#38bdf8"
+    },
+    "auto": {
+      "color": "#2dd4bf",
+      "icon": "bolt"
+    },
+    "choice": {
+      "color": "#facc15",
+      "shape": "decision"
+    },
+    "record": {
+      "color": "#818cf8",
+      "shape": "document"
+    }
+  },
+  "edgeKinds": {
+    "flow": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "old": {
+      "color": "#94a3b8",
+      "dash": "5 4",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "case": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "fast": {
+      "color": "#2dd4bf",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "case",
+      "label": "Reviewed request"
+    },
+    {
+      "kind": "fast",
+      "label": "Auto-approved request"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "edge",
+      "title": "Request",
+      "sub": [],
+      "size": [
+        100,
+        40
+      ],
+      "layer": 0,
+      "ports": [
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "small",
+      "kind": "auto",
+      "title": "Small?",
+      "sub": [],
+      "size": [
+        120,
+        70
+      ],
+      "layer": 1,
+      "order": 1,
+      "ports": [
+        "W:in",
+        "E:yes",
+        "S:no"
+      ],
+      "from": 2,
+      "newAt": 2,
+      "shape": "decision"
+    },
+    {
+      "id": "review",
+      "kind": "task",
+      "title": "Agent reviews",
+      "sub": [
+        "by hand"
+      ],
+      "size": [
+        136,
+        54
+      ],
+      "layer": 2,
+      "order": 2,
+      "gap": 60,
+      "ports": [
+        "W:in",
+        "W:in2",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "okq",
+      "kind": "choice",
+      "title": "Approved?",
+      "sub": [],
+      "size": [
+        150,
+        70
+      ],
+      "layer": 3,
+      "order": 2,
+      "gap": 60,
+      "ports": [
+        "W:in",
+        "E:yes",
+        "S:no"
+      ],
+      "from": 1
+    },
+    {
+      "id": "pay",
+      "kind": "task",
+      "title": "Pay refund",
+      "sub": [
+        "to the card"
+      ],
+      "size": [
+        140,
+        54
+      ],
+      "layer": 4,
+      "order": 1,
+      "gap": 60,
+      "ports": [
+        "W:in",
+        "W:fast",
+        "E:out",
+        "S:rec"
+      ],
+      "from": 1
+    },
+    {
+      "id": "notify",
+      "kind": "task",
+      "title": "Explain refusal",
+      "sub": [
+        "message"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 4,
+      "order": 3,
+      "gap": 60,
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "from": 1
+    },
+    {
+      "id": "record",
+      "kind": "record",
+      "title": "Refund record",
+      "sub": [
+        "who, why, when"
+      ],
+      "size": [
+        150,
+        58
+      ],
+      "layer": 4,
+      "order": 2,
+      "gap": 60,
+      "ports": [
+        "N:in"
+      ],
+      "from": 3,
+      "newAt": 3
+    },
+    {
+      "id": "end",
+      "kind": "edge",
+      "title": "Done",
+      "sub": [],
+      "size": [
+        90,
+        40
+      ],
+      "layer": 5,
+      "ports": [
+        "W:a",
+        "W:b"
+      ],
+      "from": 1
+    }
+  ],
+  "links": [
+    {
+      "id": "s_r",
+      "from": "start.out",
+      "to": "review.in",
+      "kind": "old",
+      "ghost": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "s_ru",
+      "from": "start.out",
+      "to": "small.in",
+      "kind": "flow",
+      "from_step": 2
+    },
+    {
+      "id": "s_pay",
+      "from": "small.yes",
+      "to": "pay.fast",
+      "kind": "flow",
+      "label": "yes",
+      "from_step": 2
+    },
+    {
+      "id": "s_rev",
+      "from": "small.no",
+      "to": "review.in2",
+      "kind": "flow",
+      "label": "no",
+      "from_step": 2
+    },
+    {
+      "id": "r_ok",
+      "from": "review.out",
+      "to": "okq.in",
+      "kind": "flow"
+    },
+    {
+      "id": "ok_pay",
+      "from": "okq.yes",
+      "to": "pay.in",
+      "kind": "flow",
+      "label": "yes"
+    },
+    {
+      "id": "ok_no",
+      "from": "okq.no",
+      "to": "notify.in",
+      "kind": "flow",
+      "label": "no"
+    },
+    {
+      "id": "pay_rec",
+      "from": "pay.rec",
+      "to": "record.in",
+      "kind": "flow",
+      "from_step": 3
+    },
+    {
+      "id": "pay_end",
+      "from": "pay.out",
+      "to": "end.a",
+      "kind": "flow"
+    },
+    {
+      "id": "no_end",
+      "from": "notify.out",
+      "to": "end.b",
+      "kind": "flow"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Every request is reviewed by hand",
+      "caption": "Each refund request waits for an agent. Approved ones are paid; refused ones get an explanation.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "case",
+          "at": 0.4,
+          "links": [
+            "s_r",
+            "r_ok",
+            "ok_pay",
+            "pay_end"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "case",
+          "at": "a.end",
+          "offset": 0.4,
+          "links": [
+            "s_r",
+            "r_ok",
+            "ok_no",
+            "no_end"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "review",
+          "text": "waits about a day",
+          "at": "a.start",
+          "offset": 1.0,
+          "dur": 2.4,
+          "tone": "warn"
+        },
+        {
+          "node": "end",
+          "text": "refused",
+          "at": "b.end",
+          "offset": -1.0,
+          "dur": 1.6,
+          "tone": "idle"
+        }
+      ]
+    },
+    {
+      "title": "Add an automatic check",
+      "caption": "An automatic check looks at the amount first. Small requests go straight to payment; the rest still go to an agent.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "fast",
+          "at": 0.4,
+          "links": [
+            "s_ru",
+            "s_pay",
+            "pay_end"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "case",
+          "at": "a.end",
+          "offset": 0.4,
+          "links": [
+            "s_ru",
+            "s_rev",
+            "r_ok",
+            "ok_pay",
+            "pay_end"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "small",
+          "text": "under the limit",
+          "at": "a.start",
+          "offset": 1.2,
+          "dur": 2.2,
+          "tone": "ok"
+        },
+        {
+          "node": "pay",
+          "text": "paid in minutes",
+          "at": "a.end",
+          "offset": -1.4,
+          "dur": 2.0,
+          "tone": "ok"
+        },
+        {
+          "node": "review",
+          "text": "only large requests",
+          "at": "b.start",
+          "offset": 3.2,
+          "dur": 2.2
+        }
+      ]
+    },
+    {
+      "title": "Record every refund",
+      "caption": "Paying a refund now writes a record of who approved it and why, for both the automatic and the reviewed path.",
+      "badges": {
+        "pay": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "fast",
+          "at": 0.4,
+          "links": [
+            "s_ru",
+            "s_pay"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "fast",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "pay_rec"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "case",
+          "at": "r.end",
+          "offset": 0.4,
+          "links": [
+            "s_ru",
+            "s_rev",
+            "r_ok",
+            "ok_pay"
+          ]
+        },
+        {
+          "id": "r2",
+          "kind": "case",
+          "at": "b.end",
+          "offset": 0.2,
+          "links": [
+            "pay_rec"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "record",
+          "text": "approved by: rules",
+          "at": "r.end",
+          "dur": 2.0
+        },
+        {
+          "node": "record",
+          "text": "approved by: agent",
+          "at": "r2.end",
+          "dur": 2.0
+        }
+      ]
+    },
+    {
+      "title": "The result",
+      "caption": "Small requests are paid in minutes, agents see only the large ones, and every refund leaves a record.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "fast",
+          "at": 0.4,
+          "links": [
+            "s_ru",
+            "s_pay",
+            "pay_end"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "case",
+          "at": "a.start",
+          "offset": 1.6,
+          "links": [
+            "s_ru",
+            "s_rev",
+            "r_ok",
+            "ok_no",
+            "no_end"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "fast",
+          "at": "b.end",
+          "offset": 0.3,
+          "links": [
+            "s_ru",
+            "s_pay",
+            "pay_rec"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "end",
+          "text": "1 paid",
+          "at": "a.end",
+          "offset": -0.6,
+          "dur": 1.8,
+          "tone": "ok"
+        },
+        {
+          "node": "end",
+          "text": "2 refused",
+          "at": "b.end",
+          "offset": -0.6,
+          "dur": 1.8,
+          "tone": "idle"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Automatic check",
+      "step": 2
+    },
+    {
+      "label": "Refund record",
+      "step": 3
+    }
+  ]
+}

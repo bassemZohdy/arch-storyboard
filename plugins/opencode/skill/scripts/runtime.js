@@ -48,16 +48,20 @@ DATA.edges.forEach((ed) => {
   const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
   const d = rounded(ed.pts);
   el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', 'marker-end': `url(#m-${ed.kind})` }, e);
+  const lb = ed.label;
+  if (lb) { el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
   edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
 });
 DATA.nodes.forEach((n) => {
   const g = el('g', { class: 'node', 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, layer('nodes'));
   g.style.setProperty('--c', n.color);
-  const glow = el('rect', { class: 'glow', x: -3, y: -3, width: n.w + 6, height: n.h + 6, rx: 11 }, g);
-  el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g);
-  el('rect', { class: 'bar', x: 0, y: 8, width: 4, height: n.h - 16, rx: 2 }, g);
+  const d = n.shape && outline(n.shape, n.w, n.h);
+  if (n.life) el('path', { class: 'life', d: `M${n.w / 2} ${n.h}v${n.life}` }, g);
+  const glow = d ? el('path', { class: 'glow', d }, g) : el('rect', { class: 'glow', x: -3, y: -3, width: n.w + 6, height: n.h + 6, rx: 11 }, g);
+  if (d) el('path', { class: 'card', d }, g);
+  else { el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g); el('rect', { class: 'bar', x: 0, y: 8, width: 4, height: n.h - 16, rx: 2 }, g); }
   if (n.icon) el('use', { href: '#i-' + n.icon, x: 11, y: n.h / 2 - 9, width: 18, height: 18 }, g);
-  n.lines.forEach((l) => el('text', { class: l.cls, x: l.x, y: l.y }, g, l.text));
+  n.lines.forEach((l) => el('text', { class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}) }, g, l.text));
   const b = el('g', { class: 'bdg', opacity: 0 }, layer('badges'));
   el('rect', { height: 16, rx: 8, y: -12 }, b); el('text', { y: 0 }, b);
   nodeById[n.id] = { ...n, e: g, glow, b, cx: n.cx };

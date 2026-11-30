@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "examples/03-building-access-policy/spec.json",
-  "html_kb": 35.9,
+  "html_kb": 38.0,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -16,7 +16,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01121
+    "resume_diff": 0.01122
   },
   "durations": [
     10.341,
@@ -26,7 +26,7 @@
   ],
   "loop": {
     "sum_1x_s": 45.6,
-    "measured_8x_to_1x_s": 47.2,
+    "measured_8x_to_1x_s": 47.3,
     "in_45_90": true,
     "per_step_s": [
       10.3,
@@ -71,10 +71,10 @@
   "offline_ok": true,
   "shots": "examples/03-building-access-policy/screenshots",
   "determinism": {
-    "original": "108144145165",
+    "original": "7fc451d3c5fe",
     "rebuilds": [
-      "108144145165",
-      "108144145165"
+      "7fc451d3c5fe",
+      "7fc451d3c5fe"
     ],
     "identical": true
   }

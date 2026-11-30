@@ -32,7 +32,7 @@ python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01
 | Item | Target |
 |---|---|
 | `SKILL.md` | ≤ 150 lines |
-| Build + layout + runtime + CSS + template + theme (+ icons/metrics/validator) | ≤ 1000 lines (raised from 700 on 2026-11-30 for light and dark themes; raise it only with a reason recorded in the CHANGELOG) |
+| Build + layout + runtime + CSS + template + theme (+ icons/metrics/validator) | ≤ 2000 lines (700 at first; raised on 2026-11-30 to 1000 for themes, then to 2000 for shapes, flows and sequence diagrams; raise it only with a reason recorded in the CHANGELOG) |
 | Example HTML | ≤ 60 KB |
 | `node scripts/build.mjs` | < 3 s |
 | Smallest text at 1280 / 1920 | ≥ 12 px |

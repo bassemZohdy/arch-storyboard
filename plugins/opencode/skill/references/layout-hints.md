@@ -20,6 +20,11 @@ Root settings: `layered` / `RIGHT` / `ORTHOGONAL`, partition activation, `edgeNo
 
 ## Lessons paid for (do not re-discover)
 
+- **List ports in reading order**: top to bottom on `E` and `W`, left to right on `N` and `S`. (ELK orders ports clockwise, so the build reverses `W` and `S`.)
+- **Two nodes joined by a link cannot share a layer.** ELK moves one of them to another layer and the rows stop matching the spec. Put the second node in the next layer and use `order` to place it.
+- **`"direction": "DOWN"` is tall.** A row with a labelled link below it costs about 125 px, and the stage is 588 px high, so about four rows fit. A wider flow fits better left to right.
+- **A labelled link needs room**: the label sits on the link between two layers and widens that gap by the label's width (or height in `DOWN`).
+
 - A compound node spanning several layers **breaks layering**. ELK ignores the root partitions for its children and invents extra layers. Compute that group's box from its member cards, padded, in the build.
 - **Do not put nodes that must sit below a layer-spanning group into a separate ELK compound.** They stay at the top of their partition and the computed group box will overlap them. Leave them as root nodes and use `order` + `gap` instead.
 - `spacing.portPort` and generic `margins` were ignored. Use `DISTRIBUTED` alignment plus a height sized to the neighbour pitch.

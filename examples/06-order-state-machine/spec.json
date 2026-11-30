@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "title": "Order states: adding hold and return",
+  "direction": "DOWN",
+  "pacing": {
+    "speed": 52,
+    "minHop": 0.8,
+    "dwell": 1.0,
+    "tail": 2.2
+  },
+  "kinds": {
+    "state": {
+      "color": "#38bdf8",
+      "shape": "terminal"
+    },
+    "final": {
+      "color": "#4ade80",
+      "shape": "terminal"
+    },
+    "stop": {
+      "color": "#94a3b8",
+      "shape": "terminal"
+    },
+    "extra": {
+      "color": "#fb923c",
+      "shape": "terminal"
+    }
+  },
+  "edgeKinds": {
+    "move": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "back": {
+      "color": "#fb923c",
+      "dash": "5 4",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "order": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "problem": {
+      "color": "#fb923c",
+      "shape": "triangle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "order",
+      "label": "Order moving on"
+    },
+    {
+      "kind": "problem",
+      "label": "Order with a problem"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "paid",
+      "kind": "state",
+      "title": "Paid",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "layer": 0,
+      "order": 1,
+      "ports": [
+        "S:cancel",
+        "S:out",
+        "S:back",
+        "S:hold"
+      ],
+      "from": 1
+    },
+    {
+      "id": "hold",
+      "kind": "extra",
+      "title": "On hold",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "layer": 1,
+      "order": 2,
+      "ports": [
+        "N:out",
+        "N:in"
+      ],
+      "from": 2,
+      "newAt": 2,
+      "gap": 70
+    },
+    {
+      "id": "cancel",
+      "kind": "stop",
+      "title": "Cancelled",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "layer": 1,
+      "order": 0,
+      "ports": [
+        "N:in"
+      ],
+      "from": 1,
+      "gap": 70
+    },
+    {
+      "id": "shipped",
+      "kind": "state",
+      "title": "Shipped",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "layer": 1,
+      "order": 1,
+      "ports": [
+        "N:in",
+        "S:out"
+      ],
+      "from": 1,
+      "gap": 70
+    },
+    {
+      "id": "done",
+      "kind": "final",
+      "title": "Delivered",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "layer": 2,
+      "order": 1,
+      "ports": [
+        "N:in",
+        "S:ret"
+      ],
+      "from": 1
+    },
+    {
+      "id": "ret",
+      "kind": "stop",
+      "title": "Returned",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "layer": 3,
+      "order": 1,
+      "ports": [
+        "N:in"
+      ],
+      "from": 3,
+      "newAt": 3
+    }
+  ],
+  "links": [
+    {
+      "id": "p_c",
+      "from": "paid.cancel",
+      "to": "cancel.in",
+      "kind": "move",
+      "label": "cancel"
+    },
+    {
+      "id": "s_d",
+      "from": "shipped.out",
+      "to": "done.in",
+      "kind": "move",
+      "label": "deliver"
+    },
+    {
+      "id": "p_h",
+      "from": "paid.hold",
+      "to": "hold.in",
+      "kind": "back",
+      "label": "flag",
+      "from_step": 2
+    },
+    {
+      "id": "h_p",
+      "from": "hold.out",
+      "to": "paid.back",
+      "kind": "back",
+      "label": "clear",
+      "from_step": 2
+    },
+    {
+      "id": "d_r",
+      "from": "done.ret",
+      "to": "ret.in",
+      "kind": "back",
+      "label": "send back",
+      "from_step": 3
+    },
+    {
+      "id": "p_s",
+      "from": "paid.out",
+      "to": "shipped.in",
+      "kind": "move",
+      "label": "ship"
+    }
+  ],
+  "steps": [
+    {
+      "title": "The straight path",
+      "caption": "A paid order is shipped and delivered. The only other way out is to cancel before shipping.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "order",
+          "at": 0.4,
+          "links": [
+            "p_s",
+            "s_d"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "problem",
+          "at": "a.end",
+          "offset": 0.5,
+          "links": [
+            "p_c"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "order",
+          "at": "b.end",
+          "offset": 0.5,
+          "links": [
+            "p_s",
+            "s_d"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "done",
+          "text": "most orders",
+          "at": "a.end",
+          "offset": -0.4,
+          "dur": 2.0,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Add an on-hold state",
+      "caption": "A paid order can be flagged and held, then cleared back to paid before it ships. Nothing else changes.",
+      "badges": {
+        "paid": "changed"
+      },
+      "journeys": [
+        {
+          "id": "h",
+          "kind": "problem",
+          "at": 0.4,
+          "links": [
+            "p_h"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "problem",
+          "at": "h.end",
+          "offset": 1.4,
+          "links": [
+            "h_p"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "order",
+          "at": "c.end",
+          "offset": 0.4,
+          "links": [
+            "p_s",
+            "s_d"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "problem",
+          "at": "d.start",
+          "offset": 1.0,
+          "links": [
+            "p_c"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "hold",
+          "text": "address check",
+          "at": "h.end",
+          "dur": 1.4,
+          "tone": "warn"
+        }
+      ]
+    },
+    {
+      "title": "Add returns",
+      "caption": "A delivered order can be sent back. Delivered is no longer always the end.",
+      "badges": {
+        "done": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "order",
+          "at": 0.4,
+          "links": [
+            "p_s",
+            "s_d"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "problem",
+          "at": "a.end",
+          "offset": 0.8,
+          "links": [
+            "d_r"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "order",
+          "at": "r.end",
+          "offset": 0.5,
+          "links": [
+            "p_s",
+            "s_d"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "ret",
+          "text": "money returned",
+          "at": "r.end",
+          "offset": -0.3,
+          "dur": 2.0,
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "On hold",
+      "step": 2
+    },
+    {
+      "label": "Returns",
+      "step": 3
+    }
+  ]
+}

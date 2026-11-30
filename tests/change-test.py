@@ -37,8 +37,8 @@ def patch(s):
          'size': [136, 42], 'layer': 3, 'order': 6, 'group': 'proxies', 'ports': ['W:in', 'E:out'], 'from': 1},
         {'id': 'e_waste', 'kind': 'service', 'title': 'Waste service', 'sub': ['web API'],
          'size': [156, 42], 'layer': 5, 'order': 6, 'group': 'services', 'ports': ['W:in'], 'from': 1},
-        {'id': 'obs', 'kind': 'hub', 'title': 'Observability', 'sub': ['traces + audit', 'one correlation ID'],
-         'size': [150, 56], 'layer': 4, 'order': 99, 'ports': ['W:in'], 'from': 7, 'newAt': 7},
+        {'id': 'obs', 'kind': 'hub', 'title': 'Observability', 'sub': ['traces + audit'],  # one line: the view now includes the badge above the top card
+         'size': [150, 46], 'layer': 4, 'order': 99, 'ports': ['W:in'], 'from': 7, 'newAt': 7},
     ]
     s['links'] += [
         {'id': 'g_p_waste', 'from': 'gw.p6', 'to': 'p_waste.in', 'kind': 'proxy'},

@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "examples/02-batch-to-streaming/spec.json",
-  "html_kb": 34.2,
+  "html_kb": 36.3,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -16,21 +16,21 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01807
+    "resume_diff": 0.01745
   },
   "durations": [
-    10.975,
-    11.217,
+    11.11,
+    11.308,
     12.848,
     12.276
   ],
   "loop": {
-    "sum_1x_s": 47.3,
-    "measured_8x_to_1x_s": 48.9,
+    "sum_1x_s": 47.5,
+    "measured_8x_to_1x_s": 48.8,
     "in_45_90": true,
     "per_step_s": [
-      11.0,
-      11.2,
+      11.1,
+      11.3,
       12.8,
       12.3
     ]
@@ -61,7 +61,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 21.8
+      "mean_grey": 21.6
     },
     "toggle": true,
     "ok": true
@@ -71,10 +71,10 @@
   "offline_ok": true,
   "shots": "examples/02-batch-to-streaming/screenshots",
   "determinism": {
-    "original": "51429058264c",
+    "original": "ca0ccea19524",
     "rebuilds": [
-      "51429058264c",
-      "51429058264c"
+      "ca0ccea19524",
+      "ca0ccea19524"
     ],
     "identical": true
   }

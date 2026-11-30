@@ -2,6 +2,7 @@
 import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { textWidth } from './metrics.mjs';
+import { NODE_SHAPES } from './shapes.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
@@ -18,9 +19,12 @@ export function validate(s) {
   ok(typeof s.title === 'string' && s.title.length, '$.title', 'must be a non-empty string', 'add a title');
   for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && s[key].length, `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
-  const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {};
+  const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {}, seq = s.diagram === 'sequence';
+  ok(s.diagram === undefined || s.diagram === 'layered' || seq, '$.diagram', 'must be "layered" or "sequence"', 'omit it for an architecture or flow diagram, or use "sequence"');
+  ok(s.direction === undefined || ['RIGHT', 'DOWN'].includes(s.direction), '$.direction', 'must be "RIGHT" or "DOWN"', 'use RIGHT for left-to-right or DOWN for top-to-bottom');
+  const checkShape = (path, name) => ok(name === undefined || name === 'card' || NODE_SHAPES[name], path, `unknown shape "${name}"`, `use card, ${Object.keys(NODE_SHAPES).join(', ')}`);
   const checkIcon = (path, name) => ok(name === undefined || ICONS.has(name), path, `unknown icon "${name}"`, `use one of ${[...ICONS].join(', ')}`);
-  for (const [k, v] of Object.entries(kinds)) { ok(hex(v.color), `$.kinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour'); checkIcon(`$.kinds.${k}.icon`, v.icon); }
+  for (const [k, v] of Object.entries(kinds)) { ok(hex(v.color), `$.kinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour'); checkIcon(`$.kinds.${k}.icon`, v.icon); checkShape(`$.kinds.${k}.shape`, v.shape); }
   for (const [k, v] of Object.entries(edgeKinds)) {
     ok(hex(v.color), `$.edgeKinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
     ok(v.dash === undefined || typeof v.dash === 'string', `$.edgeKinds.${k}.dash`, 'must be a string', 'use a CSS dash array like "7 4" or omit it');
@@ -54,20 +58,21 @@ export function validate(s) {
     ok(typeof n.kind === 'string' && (kinds[n.kind] || n.kind), `${p}.kind`, 'must be a string', 'name a key from kinds or add one');
     // Kinds are optional, but once a spec declares some, a node's kind must be one of them.
     ok(!Object.keys(kinds).length || kinds[n.kind], `${p}.kind`, `unknown node kind "${n.kind}"`, `use one of ${Object.keys(kinds).join(', ')} or add it to kinds`);
-    checkIcon(`${p}.icon`, n.icon);
+    checkIcon(`${p}.icon`, n.icon); checkShape(`${p}.shape`, n.shape);
+    if (seq) { n.layer ??= 0; n.ports ??= []; }
     ok(typeof n.title === 'string' && n.title.length, `${p}.title`, 'must be a non-empty string', 'add a short title');
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
     ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0), `${p}.size`, 'must be [width, height]', 'give a positive [w,h] size hint');
     ok(Number.isInteger(n.layer) && n.layer >= 0, `${p}.layer`, 'must be a non-negative integer', 'set the layout intent layer (column) as 0, 1, 2, ...');
     ok(Array.isArray(n.ports) && n.ports.every((v) => /^[EWNS]:[\w-]+$/.test(v)), `${p}.ports`, 'ports must be "SIDE:name"', 'list ports like ["W:in", "E:out"]');
     ok(new Set(n.ports).size === n.ports.length, `${p}.ports`, 'duplicate port', 'give each port a unique name');
-    const icon = n.icon || kinds[n.kind]?.icon;
-    const avail = n.size[0] - 20 - (icon ? 20 : 0);
+    const sx = NODE_SHAPES[n.shape || kinds[n.kind]?.shape] || {}, icon = !sx.mid && (n.icon || kinds[n.kind]?.icon);
+    const avail = Math.floor((n.size[0] - 20 - (icon ? 20 : 0) - (sx.pad || 0)) * (sx.fit || 1));
     ok(textWidth(n.title, 13) <= avail, `${p}.title`, `needs ${textWidth(n.title, 13)} px but ${avail} px fit`, 'shorten the title or widen the node');
     n.sub.forEach((t, j) => ok(textWidth(t, 12) <= avail, `${p}.sub[${j}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node'));
     ok(16 + 15 * n.sub.length <= n.size[1] - 8, `${p}.size`, 'text is taller than the card', 'increase height or remove a sub-line');
   });
-  const portOf = (ref) => { const [id, pn] = String(ref).split('.'); const n = s.nodes.find((x) => x.id === id); return n && n.ports.some((p) => p === pn || p.endsWith(':' + pn)) ? id : null; };
+  const portOf = (ref) => { if (seq) return s.nodes.some((x) => x.id === ref) ? ref : null; const [id, pn] = String(ref).split('.'); const n = s.nodes.find((x) => x.id === id); return n && n.ports.some((p) => p === pn || p.endsWith(':' + pn)) ? id : null; };
   const pairs = new Set();
   const linkIds = new Set();
   const linkKeys = new Set();
@@ -75,11 +80,13 @@ export function validate(s) {
     const p = `$.links[${i}]`;
     ok(typeof l.id === 'string' && !linkIds.has(l.id), `${p}.id`, 'missing or duplicate link id', 'use a unique string id');
     linkIds.add(l.id);
-    ok(portOf(l.from), `${p}.from`, `unknown port "${l.from}"`, 'use an existing node.port from nodes[].ports');
-    ok(portOf(l.to), `${p}.to`, `unknown port "${l.to}"`, 'use an existing node.port from nodes[].ports');
+    const where = seq ? 'use a participant id from nodes[]' : 'use an existing node.port from nodes[].ports';
+    ok(portOf(l.from), `${p}.from`, seq ? `unknown participant "${l.from}"` : `unknown port "${l.from}"`, where);
+    ok(portOf(l.to), `${p}.to`, seq ? `unknown participant "${l.to}"` : `unknown port "${l.to}"`, where);
+    ok(l.label === undefined || (typeof l.label === 'string' && textWidth(l.label, 12) <= 220), `${p}.label`, 'must be a short string', 'use at most about 28 characters');
     ok(edgeKinds[l.kind], `${p}.kind`, 'unknown edge kind', `add it to edgeKinds or use ${Object.keys(edgeKinds).join(', ')}`);
     const declared = `${l.from}>${l.to}>${l.kind}`;
-    ok(!linkKeys.has(declared), p, `link ${l.from} -> ${l.to} (${l.kind}) is declared more than once`, 'delete the repeat, or give it another kind if it means something else');
+    ok(seq || !linkKeys.has(declared), p, `link ${l.from} -> ${l.to} (${l.kind}) is declared more than once`, 'delete the repeat, or give it another kind if it means something else');
     linkKeys.add(declared);
     pairs.add([portOf(l.from), portOf(l.to)].sort().join('~'));
   });
@@ -114,7 +121,10 @@ export function validate(s) {
       for (const map of ['via', 'replyVia']) for (const [ek, tk] of Object.entries(j[map] || {})) {
         ok(edgeKinds[ek] && traffic[tk], `${q}.${map}.${ek}`, 'unknown edge kind or traffic kind', 'map an edgeKind key to a traffic key');
       }
-      ok(Array.isArray(j.route) && j.route.length >= 2, `${q}.route`, 'needs at least two node ids', 'list ordered node ids for the hops');
+      // A journey names its hops either as node ids (route) or, where two links join the same pair, as link ids (links).
+      if (j.links) { ok(Array.isArray(j.links) && j.links.length, `${q}.links`, 'needs at least one link id', 'list ordered link ids');
+        j.links.forEach((id, h) => ok(linkIds.has(id), `${q}.links[${h}]`, `unknown link "${id}"`, 'use an id from links[]')); j.route = []; }
+      else ok(Array.isArray(j.route) && j.route.length >= 2, `${q}.route`, 'needs at least two node ids', 'list ordered node ids for the hops, or use links');
       j.route.forEach((id, h) => ok(ids.has(id), `${q}.route[${h}]`, `unknown node "${id}"`, 'use an id from nodes[]'));
       j.route.forEach((id, h) => ok(present(id), `${q}.route[${h}]`, ...absent(id)));
       j.route.slice(1).forEach((b, h) => ok(pairs.has([j.route[h], b].sort().join('~')), `${q}.route[${h + 1}]`, `no link between ${j.route[h]} and ${b}`, 'add the link or fix the route order'));
