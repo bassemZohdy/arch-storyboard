@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Change test: add a sixth service/proxy and a seventh step to fixture A by editing the SPEC ONLY."""
+"""Change test: add a sixth service/proxy and a seventh step to the smart city example by editing the SPEC ONLY."""
 import difflib, json, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / 'tests/fixture-a/spec.json'
-OUT = ROOT / 'tests/fixture-a-changed'
+SRC = ROOT / 'examples/04-smart-city-agent/spec.json'
+OUT = ROOT / 'tests/change-test-output'
 
 
 def patch(s):
@@ -85,7 +85,7 @@ if __name__ == '__main__':
     cmds = [
         ['node', str(ROOT / 'scripts/build.mjs'), str(OUT / 'spec.json'), str(OUT)],
         ['python3', '-u', str(ROOT / 'scripts/verify.py'), str(OUT / 'spec.json'), str(OUT),
-         '--label', 'fixture-a-changed'],
+         '--label', 'change-test-output'],
     ]
     failures = []
     outputs = []

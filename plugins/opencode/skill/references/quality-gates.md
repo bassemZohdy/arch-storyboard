@@ -12,9 +12,9 @@ Alternatives rejected: headless-browser measurement (browser/font-version depend
 ## Commands
 ```bash
 npm install                                  # once; elkjs is build-time only (EPL-2.0)
-node scripts/validate.mjs tests/fixture-a/spec.json
-node scripts/build.mjs   tests/fixture-a/spec.json tests/fixture-a
-python3 scripts/verify.py tests/fixture-a/spec.json tests/fixture-a --shots tests/fixture-a/screenshots
+node scripts/validate.mjs examples/01-monolith-to-services/spec.json
+node scripts/build.mjs   examples/01-monolith-to-services/spec.json examples/01-monolith-to-services
+python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01-monolith-to-services --shots examples/01-monolith-to-services/screenshots
 ```
 `verify.py` needs Python Playwright, Pillow, NumPy and Chrome (`CHROME_PATH` overrides the default path). It writes `verify.json` in the output folder.
 
@@ -44,4 +44,4 @@ python3 scripts/verify.py tests/fixture-a/spec.json tests/fixture-a --shots test
 - The delivered artifact is `OUT/index.html`; copy it to the caller's requested path after verification.
 
 ## Claim limits
-One build-time ELK run per option was measured in the source report, with one run per option and a more prescriptive brief for the hybrid. The second fixture demonstrates a cycle, a group and no lane hints — not arbitrary graphs. Tested browser: headless Chrome only, at 1280/1920 px. Firefox/Safari, viewports below 1280 px, SVG/PNG export and editor UI are out of scope. ELK (EPL-2.0) is a devDependency and is not shipped inside the HTML; no GSAP, D3 or runtime layout library is used.
+One build-time ELK run per option was measured in the source report, with one run per option and a more prescriptive brief for the hybrid. The building access example demonstrates a cycle, a group and no lane hints — not arbitrary graphs. Tested browser: headless Chrome only, at 1280/1920 px. Firefox/Safari, viewports below 1280 px, SVG/PNG export and editor UI are out of scope. ELK (EPL-2.0) is a devDependency and is not shipped inside the HTML; no GSAP, D3 or runtime layout library is used.

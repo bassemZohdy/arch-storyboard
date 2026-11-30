@@ -9,18 +9,18 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bin = join(root, 'bin/arch-storyboard.mjs');
-const fixtureA = join(root, 'tests/fixture-a/spec.json');
+const cityAgent = join(root, 'examples/04-smart-city-agent/spec.json');
 const run = (args, opts = {}) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', ...opts });
 
-test('FEAT-001.1 validate prints OK for fixture A', () => {
-  const r = run(['validate', fixtureA]);
+test('FEAT-001.1 validate prints OK for the smart city example', () => {
+  const r = run(['validate', cityAgent]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^OK /);
 });
 
 test('FEAT-001.1 build writes out/index.html', () => {
   const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'out');
-  const r = run(['build', fixtureA, out]);
+  const r = run(['build', cityAgent, out]);
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(join(out, 'index.html')), 'index.html missing');
   assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /<!doctype html>/i);
@@ -78,7 +78,7 @@ test('FEAT-001.2 verify without python exits non-zero and says what to install',
 });
 
 // FEAT-004.3: the export subcommand writes one SVG per step, and --png adds PNGs through Python and Chrome.
-const fixtureB = join(root, 'tests/fixture-b/spec.json');
+const buildingAccess = join(root, 'examples/03-building-access-policy/spec.json');
 const svgs = (dir) => readdirSync(dir).filter((f) => f.endsWith('.svg')).sort();
 const pngs = (dir) => readdirSync(dir).filter((f) => f.endsWith('.png')).sort();
 
@@ -88,7 +88,7 @@ test('FEAT-004.3 --help lists export', () => {
 
 test('FEAT-004.3 export writes one SVG per step', () => {
   const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'svg');
-  const r = run(['export', fixtureB, out]);
+  const r = run(['export', buildingAccess, out]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(svgs(out), ['step-1.svg', 'step-2.svg', 'step-3.svg', 'step-4.svg']);
 });
@@ -102,7 +102,7 @@ test('FEAT-004.3 export without arguments exits non-zero with usage', () => {
 test('FEAT-004.3 export --png without python exits non-zero naming what to install, keeping the SVGs', () => {
   const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'svg');
   const empty = mkdtempSync(join(tmpdir(), 'as-nopy-'));
-  const r = run(['export', fixtureB, out, '--png'], { env: { PATH: empty, Path: empty, SystemRoot: process.env.SystemRoot } });
+  const r = run(['export', buildingAccess, out, '--png'], { env: { PATH: empty, Path: empty, SystemRoot: process.env.SystemRoot } });
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /python3/i);
   assert.match(r.stderr, /playwright/i);
@@ -111,7 +111,7 @@ test('FEAT-004.3 export --png without python exits non-zero naming what to insta
 
 test('FEAT-004.3 export --png writes one PNG per step', { skip: !pythonHasDeps() && 'python deps missing' }, (t) => {
   const out = join(mkdtempSync(join(tmpdir(), 'as-cli-')), 'svg');
-  const r = run(['export', fixtureB, out, '--png']);
+  const r = run(['export', buildingAccess, out, '--png']);
   if (r.status === 3) return t.skip('no Chrome available');
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(pngs(out), ['step-1.png', 'step-2.png', 'step-3.png', 'step-4.png']);

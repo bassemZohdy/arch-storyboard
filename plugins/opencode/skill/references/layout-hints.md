@@ -37,4 +37,4 @@ Root settings: `layered` / `RIGHT` / `ORTHOGONAL`, partition activation, `edgeNo
 Each failure names the ids and says which hint to change: `layer`, `order`, port sides, `gap`, `size`, group membership or text length.
 
 ## Free-form graphs
-Layered ELK handles cycles and non-uniform node sizes; fixture B has 9 nodes, a cycle and a layer-spanning group with mixed port sides. It is **not** a proof for arbitrary free-form graphs. If a new graph cannot pass the checks, report that rather than moving cards by hand.
+Layered ELK handles cycles and non-uniform node sizes; the building access example has 9 nodes, a cycle and a layer-spanning group with mixed port sides. It is **not** a proof for arbitrary free-form graphs. If a new graph cannot pass the checks, report that rather than moving cards by hand.

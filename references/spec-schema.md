@@ -105,7 +105,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 
 ## Worked examples
 
-Complete specs with their built pages and step screenshots are in the repository's `examples/` folder (https://github.com/bassemZohdy/arch-storyboard/tree/main/examples). Start from `monolith-split`: 8 nodes, 7 links, 4 steps, no groups. `batch-to-streaming` adds one-way traffic and a retired path.
+Complete specs with their built pages and step screenshots are in the repository's `examples/` folder (https://github.com/bassemZohdy/arch-storyboard/tree/main/examples). Start from `01-monolith-to-services`: 8 nodes, 7 links, 4 steps, no groups. `02-batch-to-streaming` adds one-way traffic and a retired path.
 
 ## Authoring defaults (not enforced, but use these to avoid guessing)
 - **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them.

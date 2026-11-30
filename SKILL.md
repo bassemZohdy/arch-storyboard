@@ -44,4 +44,4 @@ Screenshot every step (`verify.py --shots`), look at the images, then fix only s
 - Loop target: 45–90 s at 1×; durations come from path length and `pacing.speed`.
 - URLs: `?step=N` starts at step N; `?step=N&paused&t=3.2` freezes a repeatable frame for screenshots/tests. Keyboard: Space, ←, →. `prefers-reduced-motion` starts paused.
 - Dependency: `elkjs` (EPL-2.0) is a **build-time devDependency only** and is not in the HTML. Document this to users; no runtime licences are shipped.
-- Claim only what the second, non-lane-aligned fixture and the verifier actually demonstrate. Headless Chrome at 1280/1920 px is the tested browser/viewport; other browsers and smaller viewports are not tested.
+- Claim only what the non-lane-aligned building access example and the verifier actually demonstrate. Headless Chrome at 1280/1920 px is the tested browser/viewport; other browsers and smaller viewports are not tested.

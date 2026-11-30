@@ -43,4 +43,4 @@ npx arch-storyboard@1.0.1 verify spec.json out/ --shots shots/
 - The delivered artifact is `OUT/index.html`; copy it to the caller's requested path after verification.
 
 ## Claim limits
-One build-time ELK run per option was measured in the source report, with one run per option and a more prescriptive brief for the hybrid. The second fixture demonstrates a cycle, a group and no lane hints — not arbitrary graphs. Tested browser: headless Chrome only, at 1280/1920 px. Firefox/Safari, viewports below 1280 px, SVG/PNG export and editor UI are out of scope. ELK (EPL-2.0) is a devDependency and is not shipped inside the HTML; no GSAP, D3 or runtime layout library is used.
+One build-time ELK run per option was measured in the source report, with one run per option and a more prescriptive brief for the hybrid. The building access example demonstrates a cycle, a group and no lane hints — not arbitrary graphs. Tested browser: headless Chrome only, at 1280/1920 px. Firefox/Safari, viewports below 1280 px, SVG/PNG export and editor UI are out of scope. ELK (EPL-2.0) is a devDependency and is not shipped inside the HTML; no GSAP, D3 or runtime layout library is used.

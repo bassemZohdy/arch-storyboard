@@ -2,7 +2,7 @@
 
 Source of the archnime rules: `skills/archnime-dsl/scripts/validate_transition_diagram.py` in `bassemZohdy/archnime` (its `Finding(...)` codes, read 2026-11-29). This table lists the archnime rules that map onto an arch-storyboard spec. Each row says whether `scripts/validate.mjs` already enforces it. The evidence for an enforced row is a string quoted from `scripts/validate.mjs`, and `tests/validate.test.mjs` checks that it is really there.
 
-A rule is added only when a fixture can break it, as decided in `docs/plans/PROJECT.md` ("by evidence only"). The fixtures were probed on 2026-11-29: neither fixture A nor fixture B violates any of the missing rules below, so each added rule needs its own failing spec made from a fixture.
+A rule is added only when an example can break it, as decided in `docs/plans/PROJECT.md` ("by evidence only"). The examples were probed on 2026-11-29: neither the smart city example nor the building access example violates any of the missing rules below, so each added rule needs its own failing spec made from an example.
 
 | Rule | archnime code | Storyboard path | Status | Evidence | Decision |
 |---|---|---|---|---|---|
@@ -26,13 +26,13 @@ A rule is added only when a fixture can break it, as decided in `docs/plans/PROJ
 | A journey, chip or badge uses a node that exists at that step | step-set-unknown-node | `$.steps[].journeys[].route[]`, `chips[].node`, `badges` | enforced | `does not exist at step ${i + 1}` | - |
 | A node's kind is declared in kinds | schema | `$.nodes[].kind` | enforced | `unknown node kind "${n.kind}"` | - |
 | A node, kind, group or traffic icon is a known icon name | schema | `$.nodes[].icon`, `$.kinds.*.icon`, `$.groups[].icon`, `$.traffic.*.icon` | enforced | `unknown icon "${name}"` | - |
-| Theme colours have enough contrast | theme-contrast | `$.theme` | missing | - | skip: the theme is optional and no fixture sets one, so there is no evidence of a broken spec yet |
+| Theme colours have enough contrast | theme-contrast | `$.theme` | missing | - | skip: the theme is optional and no example sets one, so there is no evidence of a broken spec yet |
 | A link does not stay visible when an endpoint is absent | step-removes-connected-node | `$.links[].from_step` | missing | - | skip: the runtime already hides a link whose endpoint is off, so the picture is never wrong |
 
 ## Notes on the added rules
 
 - The kind check applies only when a spec declares `kinds`: the schema marks `kinds` optional, so a spec without any keeps working and its nodes get the default colour.
-- The visibility check treats a node as present at step N when its `from` is at most N or N is in its `ghost` list, because fixture A routes traffic through a ghosted node on purpose.
+- The visibility check treats a node as present at step N when its `from` is at most N or N is in its `ghost` list, because the smart city example routes traffic through a ghosted node on purpose.
 
 ## Not applicable: archnime-only diagram features
 
