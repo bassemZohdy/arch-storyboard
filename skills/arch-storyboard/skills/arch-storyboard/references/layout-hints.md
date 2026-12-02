@@ -12,7 +12,7 @@ The build translates the spec to one ELK layered graph, calls ELK **once**, and 
 | `spread: true` | `portAlignment.default: DISTRIBUTED` on a tall node; size its height to the neighbour pitch (for 5 rows at 42 px + 42 px gaps, height = 5 × 84) so ports align with the rows |
 | `gap` | per-node `spacing.individual` (`nodeNode`: value); used to clear a crowded neighbour |
 | group `gapNode` | compound row gap (default 42); raise for chip/badge clearance, lower to fit more rows |
-| group `padBottom` | compound bottom padding (default 28); room for the group title |
+| group `padBottom` | compound bottom padding (default 28); room for the group title (the build drops the title below the last card and grows the box if this is too small) |
 | `group` | ELK compound for a single-layer group; `spanLayers` group is computed from member cards in the build |
 | `size: [w,h]` | node dimensions; also the text-fit check's budget |
 

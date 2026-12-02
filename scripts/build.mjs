@@ -116,7 +116,15 @@ const data = {
   title: spec.title, vars, kinds, edgeKinds: refs('e', spec.edgeKinds), traffic: refs('t', spec.traffic), legend: spec.legend || [], badgeRules: spec.badgeRules || [],
   pacing: spec.pacing || {}, steps: spec.steps, checklist: spec.checklist || [], view,
   badgeW, chipW, badgeLabels: BADGES,
-  groups: (spec.groups || []).map((g) => ({ id: g.id, title: g.title, icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, ...Object.fromEntries(Object.entries(geo.groups[g.id]).map(([k, v]) => [k, rnd(v)])) })),
+  groups: (spec.groups || []).map((g) => {
+    const r = geo.groups[g.id];
+    const last = Math.max(...spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id].y + geo.nodes[n.id].h));
+    // Tight bottom padding would hide the title under the last card: move it below the card and grow the box to hold it.
+    const titleY = g.spanLayers ? r.y + 18 : Math.max(r.y + r.h - 6, last + 14);
+    const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };
+    return { id: g.id, title: g.title, icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY),
+      ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
+  }),
   nodes: spec.nodes.map((n) => {
     const shape = n.shape || kinds[n.kind]?.shape, sx = NODE_SHAPES[shape] || {};
     const icon = sx.mid ? undefined : n.icon || kinds[n.kind]?.icon, left = sx.mid ? n.size[0] / 2 : 14 + (icon ? 20 : 0);

@@ -14,7 +14,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #loop[aria-pressed=false]{color:var(--mute)}
 #stage{flex:1;min-height:0;padding:4px}
 #svg{width:100%;height:100%;display:block}
-footer{height:88px;flex:0 0 88px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:5px 14px;border-top:1px solid var(--line);background:var(--panel)}
+footer{height:auto;min-height:88px;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:5px 14px;border-top:1px solid var(--line);background:var(--panel)}
 footer section{min-width:0;overflow:hidden}
 h2{font-size:15px;margin:0;display:inline}
 h3{font-size:12px;line-height:12px;margin:0 0 1px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
@@ -23,12 +23,12 @@ h3{font-size:12px;line-height:12px;margin:0 0 1px;color:var(--mute);text-transfo
 #scrub{display:flex;gap:9px;align-items:center}
 #seek{flex:1;accent-color:var(--acc)}
 #clk{font:700 12px monospace;color:var(--mute);width:46px;text-align:right}
-#addlist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-#addlist li{display:flex;gap:7px;align-items:center;cursor:pointer;padding:0 5px;line-height:14px;border-radius:5px;font-size:12px;color:var(--mute);border:1px solid transparent}
+#addlist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+#addlist li{display:flex;gap:7px;align-items:center;cursor:pointer;padding:0 5px;line-height:12px;border-radius:5px;font-size:12px;color:var(--mute)}
 #addlist li:hover{background:var(--li)}
 #addlist li.on{color:var(--ink)}
-#addlist li.cur{border-color:var(--new)}
-#addlist .box{width:14px;height:14px;border:1px solid var(--box);border-radius:3px;display:grid;place-items:center;flex:none}
+#addlist li.cur{box-shadow:inset 0 0 0 1px var(--new)}
+#addlist .box{width:12px;height:12px;border:1px solid var(--box);border-radius:3px;display:grid;place-items:center;flex:none}
 #addlist li.on .box{background:var(--ok);border-color:var(--ok);color:var(--oki)}
 #addlist svg{width:10px;height:10px;opacity:0}
 #addlist li.on svg{opacity:1}

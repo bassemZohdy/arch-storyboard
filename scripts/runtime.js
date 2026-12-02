@@ -41,7 +41,7 @@ DATA.groups.forEach((g) => {
   el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
   let x = g.x + 12;
   if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, e); x += 20; }
-  el('text', { x, y: g.spanLayers ? g.y + 18 : g.y + g.h - 6 }, e, g.title);
+  el('text', { x, y: g.titleY }, e, g.title);
   groupById[g.id] = e;
 });
 DATA.edges.forEach((ed) => {

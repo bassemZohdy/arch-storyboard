@@ -5,7 +5,7 @@ Node has no DOM. The build uses its text-metrics module: a fixed table of conser
 
 A second build check computes the stage scale at **1280×720** (1272×588 available — 36 px header, 88 px footer, 8 px padding) and **1920×1080**: `scale = min(stageW/viewW, stageH/viewH)`. It requires effective 12 px text to stay ≥12 px (i.e. scale ≥1) and fails with reflow suggestions. The page never scales text down to fit; it does not scroll.
 
-The build also fails if `legend` has more than 6 entries (3 rows × 2); the 88 px footer clips the fourth row and the text probe does not catch clipping.
+The build also fails if `legend` has more than 6 entries (3 rows × 2), keeping the legend inside the 88 px footer budget; the footer itself now grows with the checklist (compact rows keep 4–5 entries visible) and the text probe does not catch clipping.
 
 Alternatives rejected: headless-browser measurement (browser/font-version dependence) and a loose constant estimate (over-wide cards).
 

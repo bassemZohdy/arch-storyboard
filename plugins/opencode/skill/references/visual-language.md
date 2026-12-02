@@ -26,8 +26,8 @@ Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `
 - Sequence diagrams: a participant is a card (or a shape) with a dashed lifeline below it; a message is a horizontal link with its label above it; a self-message is a small loop with its label beside it.
 - Badges: `new` (orange), `changed` (yellow outline + yellow badge), `unchanged` (muted), `ghost` (NOT YET, dashed). They sit above the right edge of a card and never cover its title.
 - Chips: short status pills below a card; overlapping times stack in 21 px slots. `tone: def|ok|warn|idle`.
-- Groups: dashed rounded boxes; `spanLayers` groups keep their title at the top, ELK compounds put it at the bottom.
-- Legend: `legend` lists traffic or edge kind keys; `{kind, label}` overrides the generated label. The 88 px footer fits **at most 6 entries (3 rows × 2)**; the build fails if there are more. Prefer traffic kinds, then at most two edge kinds.
+- Groups: dashed rounded boxes; `spanLayers` groups keep their title at the top, ELK compounds put it at the bottom. With tight `padBottom`, the build moves the title just below the last card and grows the group box to keep it visible.
+- Legend: `legend` lists traffic or edge kind keys; `{kind, label}` overrides the generated label. The footer keeps an 88 px minimum and fits **at most 6 legend entries (3 rows × 2)**; the build fails if there are more. Prefer traffic kinds, then at most two edge kinds. The checklist grows with the footer; its compact rows keep 4–5 entries visible without scaling text down.
 
 ## State and motion
 - `from`, `ghost`, `newAt`, `badges` and step `badges` define what appears, fades in, ghosts or highlights at each step.
