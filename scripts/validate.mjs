@@ -107,8 +107,11 @@ export function validate(s) {
   const nodeById = new Map(s.nodes.map((n) => [n.id, n]));
   s.steps.forEach((st, i) => {
     const p = `$.steps[${i}]`;
-    // A node exists at a step from its first step on, or while it is ghosted (shown as "not yet").
-    const present = (id) => { const n = nodeById.get(id); return !n || (n.from || 1) <= i + 1 || (n.ghost || []).includes(i + 1); };
+    // A node exists at a step from its first step on, while it is ghosted, or when the step's own
+    // appear/ghost lists include it for that step.
+    const present = (id) => { const n = nodeById.get(id);
+      return !n || (n.from || 1) <= i + 1 || (n.ghost || []).includes(i + 1)
+        || (st.appear || []).includes(id) || (st.ghost || []).includes(id); };
     const absent = (id) => [`node "${id}" does not exist at step ${i + 1}`, `set its from to ${i + 1} or earlier, or add ${i + 1} to its ghost list`];
     ok(typeof st.title === 'string' && typeof st.caption === 'string', `${p}`, 'title and caption are required strings', 'add both');
     const jids = new Set();

@@ -68,11 +68,16 @@ DATA.nodes.forEach((n) => {
 });
 
 const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
-const badgeOf = (n, step) => n.newAt === step ? 'new' : stateOf(n, step) === 'ghost' ? 'ghost'
-  : DATA.steps[step - 1]?.badges?.[n.id] || n.badges[step]
-  || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || '';
+// A step's own appear/ghost lists override the node's from/ghost for that step only, then its own rules resume.
+const nodeState = (n, step) => { const st = DATA.steps[step - 1];
+  return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
+const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
+  // A ghost badge only for a node-level ghost: a step-level ghost is dimmed without NOT YET.
+  return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
+  : st?.badges?.[n.id] || n.badges[step]
+  || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
 const edgeState = (ed, step) => {
-  const s = [stateOf(ed, step), stateOf(nodeById[ed.a], step), stateOf(nodeById[ed.b], step)];
+  const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
   return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
 };
 let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [];
@@ -87,7 +92,7 @@ function buildTimeline(step) {
   const st = DATA.steps[step], tasks = [], T = {};
   ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
   const now = { nodes: {}, edges: {} };
-  DATA.nodes.forEach((n) => { now.nodes[n.id] = [stateOf(n, step + 1), badgeOf(n, step + 1)]; });
+  DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
   DATA.edges.forEach((e) => { now.edges[e.id] = edgeState(e, step + 1); });
   DATA.nodes.forEach((n) => {
     const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];

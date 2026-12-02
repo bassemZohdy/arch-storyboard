@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bakedData } from '../scripts/export.mjs';
+import { bakedData, renderStep } from '../scripts/export.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
@@ -108,6 +108,12 @@ test('FIX-026: a 12 px group bottom padding keeps the title below the last card'
     const last = Math.max(...data.nodes.filter((n) => n.group === g.id).map((n) => n.y + n.h));
     assert.ok(g.titleY >= last + 14, `${g.id}: title ${g.titleY} still sits on the last card (bottom ${last})`);
     assert.ok(g.y + g.h >= g.titleY + 5, `${g.id}: the box does not hold the title`);
+  }
+  const svg = renderStep(data, 1);
+  for (const g of groups) {
+    const found = svg.match(new RegExp(`<g class="group" data-group="${g.id}"[^>]*>[\\s\\S]*?<text[^>]* y="([\\d.]+)"`));
+    assert.ok(found, `${g.id}: no group title in the exported SVG`);
+    assert.equal(Number(found[1]), g.titleY, `${g.id}: SVG title does not use the baked titleY`);
   }
   const m = measure(t, file);
   for (const g of m.groups) assert.deepEqual(g.overlap, [], `${g.group} title is covered by a card`);

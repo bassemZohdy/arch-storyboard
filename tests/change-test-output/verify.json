@@ -1,7 +1,7 @@
 {
   "label": "change-test-output",
-  "spec": "tests/change-test-output/spec.json",
-  "html_kb": 51.7,
+  "spec": "C:\\Users\\Bassem\\Code\\arch-storyboard\\tests\\change-test-output\\spec.json",
+  "html_kb": 52.6,
   "steps": 7,
   "console_errors": [],
   "external_requests": [],
@@ -16,7 +16,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.03083
+    "resume_diff": 0.03049
   },
   "durations": [
     11.9,
@@ -29,7 +29,7 @@
   ],
   "loop": {
     "sum_1x_s": 82.1,
-    "measured_8x_to_1x_s": 83.1,
+    "measured_8x_to_1x_s": 83.2,
     "in_45_90": true,
     "per_step_s": [
       11.9,
@@ -63,11 +63,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 241.1
+      "mean_grey": 240.8
     },
     "dark": {
       "applied": true,
-      "mean_grey": 27.4
+      "mean_grey": 28.4
     },
     "toggle": true,
     "ok": true
@@ -76,10 +76,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "1107a1206eb2",
+    "original": "42c2af52cd46",
     "rebuilds": [
-      "1107a1206eb2",
-      "1107a1206eb2"
+      "42c2af52cd46",
+      "42c2af52cd46"
     ],
     "identical": true
   }

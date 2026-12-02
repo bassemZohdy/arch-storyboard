@@ -26,11 +26,15 @@ export const bakedData = (html) => {
   throw new Error('export: no baked DATA found in the built page');
 };
 
-// Same state rules as scripts/runtime.js: a step is 1-based here.
+// Same state rules as scripts/runtime.js: a step is 1-based here. A step's own appear/ghost lists
+// override the node's from/ghost for that step only; a step-level ghost is dimmed without NOT YET.
 const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
-const badgeOf = (data, n, step) => n.newAt === step ? 'new' : stateOf(n, step) === 'ghost' ? 'ghost'
-  : data.steps[step - 1]?.badges?.[n.id] || n.badges[step]
-  || data.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || '';
+const nodeState = (data, n, step) => { const st = data.steps[step - 1];
+  return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
+const badgeOf = (data, n, step) => { const st = data.steps[step - 1], s = nodeState(data, n, step);
+  return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
+  : st?.badges?.[n.id] || n.badges[step]
+  || data.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
 const rounded = (pts, r = 8) => {
   let d = 'M' + pts[0].join(' ');
   for (let i = 1; i < pts.length - 1; i++) {
@@ -78,14 +82,15 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   const useIcon = (name, attrs) => { if (!name || !icons[`i-${name}`]) return ''; used.add(`i-${name}`); return `<use href="#i-${esc(name)}" ${attrs}/>`; };
   const nodes = new Map(data.nodes.map((n) => [n.id, n]));
   const edgeState = (ed) => {
-    const s = [stateOf(ed, step), stateOf(nodes.get(ed.a), step), stateOf(nodes.get(ed.b), step)];
+    const s = [stateOf(ed, step), nodeState(data, nodes.get(ed.a), step), nodeState(data, nodes.get(ed.b), step)];
     return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
   };
 
   const groups = data.groups.filter((g) => step >= (g.from || 1)).map((g) => {
     let tx = g.x + 12, icon = '';
     if (g.icon) { icon = useIcon(g.icon, `x="${tx}" y="${rnd(g.y + 5)}" width="15" height="15"${asAttrs(cssAttrs(['.group use'], themeVars))}`); tx += 20; }
-    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(cssAttrs(['.group rect'], themeVars))}/>${icon}${text({ x: tx, y: rnd(g.spanLayers ? g.y + 18 : g.y + g.h - 6), 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, g.title.toUpperCase())}</g>`;
+    const ty = rnd(g.titleY ?? (g.spanLayers ? g.y + 18 : g.y + g.h - 6));
+    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(cssAttrs(['.group rect'], themeVars))}/>${icon}${text({ x: tx, y: ty, 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, g.title.toUpperCase())}</g>`;
   });
   const edges = data.edges.map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
@@ -93,9 +98,9 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const label = lb ? `<rect class="lbg" x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="4"${asAttrs(cssAttrs(['.edge .lbg'], themeVars))}/>` + text({ class: 'lb', x: rnd(lb.x + lb.w / 2), y: lb.y + 12, 'font-size': 12, 'text-anchor': 'middle', fill: themeVars['--sub'] }, lb.text) : '';
     return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}><path d="${rounded(ed.pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} marker-end="url(#m-${esc(ed.kind)})"/>${label}</g>`;
   });
-  const shown = data.nodes.filter((n) => stateOf(n, step) !== 'off');
+  const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off');
   const nodeSvg = shown.map((n) => {
-    const badge = badgeOf(data, n, step), state = stateOf(n, step), vars = { ...themeVars, '--c': col(n.color) };
+    const badge = badgeOf(data, n, step), state = nodeState(data, n, step), vars = { ...themeVars, '--c': col(n.color) };
     const ghost = state === 'ghost', changed = badge === 'changed';
     const card = cssAttrs(['.node .card', ...(changed ? ['.node.changed .card'] : []), ...(ghost ? ['.node[data-state=ghost] .card'] : [])], vars);
     const bar = cssAttrs(['.node .bar', ...(changed ? ['.node.changed .bar'] : [])], vars);
@@ -103,7 +108,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const d = n.shape && outline(n.shape, n.w, n.h), life = n.life ? `<path class="life" d="M${n.w / 2} ${n.h}v${n.life}"${asAttrs(cssAttrs(['.node .life'], vars))}/>` : '';
     const body = d ? `<path class="card" d="${d}"${asAttrs(card)}/>` : `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>`;
     const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}), ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
-    return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${stateOf(n, step)}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
+    return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
       + `${life}${body}${icon}${lines}</g>`;
   });
   const badges = shown.map((n) => [n, badgeOf(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {

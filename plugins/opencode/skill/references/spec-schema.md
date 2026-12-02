@@ -106,7 +106,8 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 - `at` is seconds, or `"journeyId.start|turn|end"`; `offset` shifts it (may be negative). Referenced journey ids must be in the same step.
 - `fizzle: true` stops packets at 72 % of the last edge — useful for “no consumer yet”.
 - `chips[].node` is a node id; `tone` is `def|ok|warn|idle`; `dur` is seconds. Chips with overlapping times stack downward; the build reserves that space.
-- `badges` on a step override node badges for that step. `appear`/`ghost` are extra per-step node lists.
+- `badges` on a step override node badges for that step.
+- `appear` and `ghost` list **node ids** shown, or shown dimmed, at this step only: for that step they override the node's own `from`/`ghost` (a node in `appear` is fully shown even if `from` is later; a node in `ghost` is dimmed to 42 % opacity even if it is already on). At every other step the node's own rules resume. A step-level `ghost` node is dimmed and dashed but carries **no NOT YET badge** — use node-level `ghost` when the badge is wanted. Connected links follow the endpoints: a link is on only when both endpoints are shown, and ghost when any endpoint is dimmed.
 
 ## Minimal valid example
 

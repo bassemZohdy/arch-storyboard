@@ -30,7 +30,7 @@ Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `
 - Legend: `legend` lists traffic or edge kind keys; `{kind, label}` overrides the generated label. The footer keeps an 88 px minimum and fits **at most 6 legend entries (3 rows × 2)**; the build fails if there are more. Prefer traffic kinds, then at most two edge kinds. The checklist grows with the footer; its compact rows keep 4–5 entries visible without scaling text down.
 
 ## State and motion
-- `from`, `ghost`, `newAt`, `badges` and step `badges` define what appears, fades in, ghosts or highlights at each step.
+- `from`, `ghost`, `newAt`, `badges`, step `badges` and the step-level `appear`/`ghost` lists define what appears, fades in, ghosts or highlights at each step. A step's `appear`/`ghost` lists override the node's own `from`/`ghost` for that step only; a step-level ghost node is dimmed (42 %) and dashed without the NOT YET badge, and its links follow the endpoints' states.
 - A journey becomes a sequence of hop animations along baked ELK geometry. Duration per hop = `max(minHop, pathLength / speed)`; the reverse path is the reply.
 - All motion uses `element.animate` with `endDelay`, `fill: 'forwards'`. A hidden master animation's `finish` event advances the step or loops.
 - Pause sets `currentTime` on every animation and pauses `document.getAnimations()`; seek uses the same `currentTime`. No CSS transitions carry motion.

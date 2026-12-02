@@ -1,12 +1,12 @@
 {
-  "started_utc": "2026-11-30T03:33:34+00:00",
+  "started_utc": "2026-12-02T09:38:21+00:00",
   "minutes": 0.5,
   "spec_lines_added": 235,
   "spec_lines_removed": 12,
   "spec_lines_changed": 247,
   "code_files_changed": 0,
-  "build_output": "tests/change-test-output/spec.json -> tests/change-test-output/index.html: 51.7 KB, view 1234x577, scale 1.02, 251 ms",
-  "verify_output_tail": "light\": {\n      \"applied\": true,\n      \"mean_grey\": 241.1\n    },\n    \"dark\": {\n      \"applied\": true,\n      \"mean_grey\": 27.4\n    },\n    \"toggle\": true,\n    \"ok\": true\n  },\n  \"console_errors_end\": [],\n  \"external_requests_end\": [],\n  \"offline_ok\": true,\n  \"determinism\": {\n    \"original\": \"1107a1206eb2\",\n    \"rebuilds\": [\n      \"1107a1206eb2\",\n      \"1107a1206eb2\"\n    ],\n    \"identical\": true\n  }\n}",
+  "build_output": "C:\\Users\\Bassem\\Code\\arch-storyboard\\tests\\change-test-output\\spec.json -> C:\\Users\\Bassem\\Code\\arch-storyboard\\tests\\change-test-output\\index.html: 52.6 KB, view 1234x577, scale 1.02, 187 ms",
+  "verify_output_tail": "light\": {\n      \"applied\": true,\n      \"mean_grey\": 240.8\n    },\n    \"dark\": {\n      \"applied\": true,\n      \"mean_grey\": 28.4\n    },\n    \"toggle\": true,\n    \"ok\": true\n  },\n  \"console_errors_end\": [],\n  \"external_requests_end\": [],\n  \"offline_ok\": true,\n  \"determinism\": {\n    \"original\": \"42c2af52cd46\",\n    \"rebuilds\": [\n      \"42c2af52cd46\",\n      \"42c2af52cd46\"\n    ],\n    \"identical\": true\n  }\n}",
   "checks": {
     "offline_ok": true,
     "controls": true,
