@@ -18,12 +18,13 @@ Search, zoom, perspectives and disclosure; Dagre and force layouts; GIF export; 
 - Decision taken 2026-11-30: examples use generic names only (no organisation or product names), live in one `examples/` folder ordered from simplest to fullest, and are the test inputs.
 - Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 2000 lines, raised from 700 on 2026-11-30); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
 
-## Open questions
+## Resolved questions
 
-- TASK-005's original check, a cold-start run of the five-line brief in `docs/RESULT.md` recording fewer story guesses than 17, cannot be a test command. Run it by hand when TASK-005 is done and record the count here.
-- TASK-006.1 needs archnime's validator source, which is not in this repo: where is it?
-- FEAT-004.3's `--png` needs Python and Chrome, like `verify`.
+- 2026-12-02 · TASK-005 cold-start count: recorded in `docs/RESULT.md`, "Cold-start runs" — run 1 recorded 16 guesses, run 2 recorded 17 after the authoring-default fix. The original "fewer than 17" threshold was met by run 1 and not by run 2; the remaining 17 are story interpretation of the five-line brief, not undocumented mechanics. No third run was made, per the one-rerun instruction in `docs/RESULT.md`.
+- 2026-12-02 · TASK-006.1 archnime validator source: `skills/archnime-dsl/scripts/validate_transition_diagram.py` in `bassemZohdy/archnime`, read 2026-11-29. The rule-by-rule mapping is in `docs/plans/TASK-006-semantic-rules.md`, and TASK-006 was completed from it. The upstream repository no longer resolves via `gh` (404), so that recorded table is the remaining evidence.
+- 2026-12-02 · FEAT-004.3 `--png`: verified here with Python 3.13.14, Playwright and its Chromium (PIL/numpy present). `node bin/arch-storyboard.mjs export examples/01-monolith-to-services/spec.json <tmp-dir> --png` produced 4 SVGs and 4 valid PNGs (33–81 KB each), via `scripts/export.mjs` then `scripts/export_png.py`.
 
 ## Revisions
 
+- 2026-12-02 · Closed the three open questions by recording the evidence already in the repo and by running the `--png` export on this machine; no task tree or scope change.
 - 2026-11-29 · Merged origin/main into main before the first push · the carry-over tasks written on origin as FEAT-001, DOC-002 and TASK-003 clashed with the completed and drained FEAT-001 and TASK-003, so they are renumbered as new roots FEAT-004, TASK-005 and TASK-006; the originals' text is kept in git history (commit c7ad0cc).
