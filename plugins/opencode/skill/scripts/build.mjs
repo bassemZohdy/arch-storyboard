@@ -102,6 +102,7 @@ for (const n of spec.nodes) {
   }
 }
 const boxes = [...Object.values(geo.nodes), ...Object.values(geo.groups), ...Object.values(geo.labels),
+  ...Object.values(geo.frames || {}).map((g) => ({ x: g.x, y: g.y, w: g.w, h: g.h })),
   ...(geo.life ? Object.values(geo.nodes).map((r) => ({ ...r, h: r.h + geo.life })) : []),
   ...spec.nodes.filter(badgesOn).map((n) => ({ ...geo.nodes[n.id], y: geo.nodes[n.id].y - 5 }))]; // a badge sits 12 px above its card; the view adds 8
 const view = [rnd(Math.min(...boxes.map((b) => b.x)) - 8), rnd(Math.min(...boxes.map((b) => b.y)) - 8),
@@ -136,6 +137,18 @@ const data = {
       cx: rnd(geo.nodes[n.id].x + geo.nodes[n.id].w / 2), ...Object.fromEntries(Object.entries(geo.nodes[n.id]).map(([k, v]) => [k, rnd(v)])) };
   }),
   edges,
+  // Sequence frames and activation bars: geometry comes from layout.mjs; a frame is visible from its
+  // own from_step (default: its earliest message's), a bar from the message that activates it.
+  frames: Object.entries(geo.frames || {}).map(([id, g]) => {
+    const f = spec.frames.find((x) => x.id === id);
+    return { id, kind: f.kind, label: f.label || '', msgs: f.messages,
+      from: f.from_step || Math.min(...f.messages.map((mid) => spec.links.find((l) => l.id === mid).from_step || 1)),
+      ...Object.fromEntries(Object.entries(g).map(([k, v]) => [k, rnd(v)])) };
+  }),
+  bars: (geo.bars || []).map((b) => {
+    const l = spec.links.find((x) => x.id === b.at);
+    return { id: `${b.at}.${b.of}`, node: b.of, from: l.from_step || 1, x: rnd(b.x), y: rnd(b.y), w: rnd(b.w), h: rnd(b.h) };
+  }),
 };
 const read = (f) => readFileSync(join(dir, f), 'utf8');
 const html = read('template.html').replace('/*THEME*/', themeCss(vars)).replace('/*CSS*/', () => read('style.css'))

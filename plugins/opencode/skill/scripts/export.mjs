@@ -47,7 +47,7 @@ const rounded = (pts, r = 8) => {
 
 const symbols = () => Object.fromEntries([...read('../assets/icons.txt').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]]));
 // The page's own rules for what a step shows; motion-only rules (trail, packets, chips) are left out.
-const pageCss = () => read('style.css').split('\n').filter((l) => /^(text\{|\.group|\.node|\.edge)|\.bdg/.test(l)).join('\n');
+const pageCss = () => read('style.css').split('\n').filter((l) => /^(text\{|\.group|\.frame|\.abar|\.node|\.edge)|\.bdg/.test(l)).join('\n');
 
 // Text must not depend on the page's CSS (slides and document tools often ignore <style>), so each
 // <text> carries its own presentation attributes. Badge text colours are read from the page's rules.
@@ -92,6 +92,14 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const ty = rnd(g.titleY ?? (g.spanLayers ? g.y + 18 : g.y + g.h - 6));
     return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(cssAttrs(['.group rect'], themeVars))}/>${icon}${text({ x: tx, y: ty, 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, g.title.toUpperCase())}</g>`;
   });
+  const frames = (data.frames || []).filter((f) => step >= (f.from || 1)).map((f) => {
+    const tab = f.kind + (f.label ? ' ' + f.label : '');
+    return `<g class="frame" data-frame="${esc(f.id)}" data-state="on"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="8"${asAttrs(cssAttrs(['.frame rect'], themeVars))}/><rect class="ftab" x="${rnd(f.x + 8)}" y="${rnd(f.y + 6)}" width="${f.tabW}" height="16" rx="3"${asAttrs(cssAttrs(['.frame .ftab'], themeVars))}/>${text({ x: rnd(f.x + 8 + f.tabW / 2), y: rnd(f.y + 18), 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: t.muted }, tab)}</g>`;
+  }).join('');
+  const bars = (data.bars || []).filter((b) => step >= (b.from || 1)).map((b) => {
+    const vars = { ...themeVars, '--c': col(nodes.get(b.node)?.color || 'var(--k0)') };
+    return `<g class="abar" data-bar="${esc(b.id)}" data-state="on"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"${asAttrs(cssAttrs(['.abar rect'], vars))}/></g>`;
+  }).join('');
   const edges = data.edges.map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
     const ghost = s === 'ghost' ? asAttrs(cssAttrs(['.edge[data-state=ghost]'], themeVars)) : '', lb = ed.label;
@@ -125,7 +133,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     + `<title>${esc(title)}</title>${st.caption ? `<desc>${esc(st.caption)}</desc>` : ''}`
     + `<defs>${markers}${[...used].map((id) => icons[id]).join('')}<style>${css}</style></defs>`
     + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${t.bg}"/>`
-    + `<g id="L-groups">${groups.join('')}</g><g id="L-edges">${edges.join('')}</g><g id="L-nodes">${nodeSvg.join('')}</g><g id="L-badges">${badges.join('')}</g></svg>\n`;
+    + `<g id="L-groups">${groups.join('')}</g><g id="L-frames">${frames}</g><g id="L-bars">${bars}</g><g id="L-edges">${edges.join('')}</g><g id="L-nodes">${nodeSvg.join('')}</g><g id="L-badges">${badges.join('')}</g></svg>\n`;
 }
 
 export function exportSteps(specPath, outDir, theme = 'dark') {

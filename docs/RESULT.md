@@ -139,8 +139,8 @@ Same five-line clinic-reminders brief, fresh `worker` agents with no conversatio
 - Firefox, Safari, viewports below 1280 px, real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).
 - Text contrast in the light theme is not measured by the verifier; only the derived kind, link and packet colours are tested for 3:1.
 - Shapes are checked for text width by the validator, not for text overflowing a curved edge. `cloud` and `document` are used in one example each.
-- Sequence diagrams have no activation bars, alt/loop frames or notes.
+- Sequence diagrams have no notes. Activation bars and alt/loop/opt frames were added after this run (`FEAT-027`), with the verifier and tests as their evidence.
 - Arbitrary free-form graphs beyond the examples; the building access example is evidence for a cycle, a group and mixed ports, not proof for every graph.
-- Known open defects, recorded in `TODO.md`: step-level `appear`/`ghost` lists are accepted but ignored; a fourth checklist row is clipped in the footer; a group title is partly hidden behind the last card when `padBottom` is under about 16.
+- The earlier open defects (step-level `appear`/`ghost` ignored, a clipped fourth checklist row, a group title hidden by tight `padBottom`) were fixed after this run and are covered by `tests/step-appear-ghost.test.mjs` and `tests/footer-title.test.mjs`; they are no longer in `TODO.md`.
 - GIF export and an editor UI — out of scope and not added. Class, entity-relationship and Gantt diagrams are out of scope too. Per-step SVG and PNG export and the provider plugin wrappers are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
 - The source report had one run per option and a more prescriptive hybrid brief; its ranking is treated as a direction, not proof.

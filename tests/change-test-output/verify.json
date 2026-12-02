@@ -1,7 +1,7 @@
 {
   "label": "change-test-output",
   "spec": "C:\\Users\\Bassem\\Code\\arch-storyboard\\tests\\change-test-output\\spec.json",
-  "html_kb": 52.6,
+  "html_kb": 54.4,
   "steps": 7,
   "console_errors": [],
   "external_requests": [],
@@ -76,10 +76,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "42c2af52cd46",
+    "original": "d8e3b57c45ca",
     "rebuilds": [
-      "42c2af52cd46",
-      "42c2af52cd46"
+      "d8e3b57c45ca",
+      "d8e3b57c45ca"
     ],
     "identical": true
   }

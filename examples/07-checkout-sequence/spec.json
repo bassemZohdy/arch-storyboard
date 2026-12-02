@@ -136,20 +136,35 @@
       "from": 1
     }
   ],
+  "frames": [
+    {
+      "id": "riskalt",
+      "kind": "alt",
+      "label": "risk score",
+      "messages": [
+        "m3",
+        "m4",
+        "m9",
+        "m10"
+      ]
+    }
+  ],
   "links": [
     {
       "id": "m1",
       "from": "shopper",
       "to": "shop",
       "kind": "call",
-      "label": "place order"
+      "label": "place order",
+      "activate": "shopper"
     },
     {
       "id": "m2",
       "from": "shop",
       "to": "orders",
       "kind": "call",
-      "label": "create order"
+      "label": "create order",
+      "activate": "orders"
     },
     {
       "id": "m3",
@@ -160,7 +175,8 @@
       "from_step": 2,
       "ghost": [
         1
-      ]
+      ],
+      "activate": "risk"
     },
     {
       "id": "m4",
@@ -178,7 +194,8 @@
       "from": "orders",
       "to": "pay",
       "kind": "call",
-      "label": "charge card"
+      "label": "charge card",
+      "activate": "pay"
     },
     {
       "id": "m6",

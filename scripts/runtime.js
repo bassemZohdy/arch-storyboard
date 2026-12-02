@@ -66,6 +66,21 @@ DATA.nodes.forEach((n) => {
   el('rect', { height: 16, rx: 8, y: -12 }, b); el('text', { y: 0 }, b);
   nodeById[n.id] = { ...n, e: g, glow, b, cx: n.cx };
 });
+// Sequence frames and activation bars: drawn once from baked geometry, revealed per step in buildTimeline.
+const frameById = {}, barById = {};
+DATA.frames.forEach((f) => {
+  const g = el('g', { class: 'frame', 'data-frame': f.id }, layer('frames'));
+  el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, rx: 8 }, g);
+  el('rect', { class: 'ftab', x: f.x + 8, y: f.y + 6, width: f.tabW, height: 16, rx: 3 }, g);
+  el('text', { class: 'ftx', x: f.x + 8 + f.tabW / 2, y: f.y + 18, 'text-anchor': 'middle' }, g, f.kind + (f.label ? ' ' + f.label : ''));
+  frameById[f.id] = g;
+});
+DATA.bars.forEach((b) => {
+  const g = el('g', { class: 'abar', 'data-bar': b.id }, layer('bars'));
+  g.style.setProperty('--c', nodeById[b.node]?.color || 'var(--k0)');
+  el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }, g);
+  barById[b.id] = g;
+});
 
 const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
 // A step's own appear/ghost lists override the node's from/ghost for that step only, then its own rules resume.
@@ -115,6 +130,17 @@ function buildTimeline(step) {
   });
   DATA.groups.forEach((g) => {
     const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
+    if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
+    e.dataset.state = s;
+  });
+  // A frame shows from its from step; a bar from the from step of the message that activates it.
+  DATA.frames.forEach((f) => {
+    const e = frameById[f.id], s = step + 1 >= (f.from || 1) ? 'on' : 'off';
+    if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
+    e.dataset.state = s;
+  });
+  DATA.bars.forEach((b) => {
+    const e = barById[b.id], s = step + 1 >= (b.from || 1) ? 'on' : 'off';
     if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
     e.dataset.state = s;
   });

@@ -29,7 +29,7 @@ One HTML file, no network, no runtime libraries. ELK runs once at build time; a 
 - Request and response must differ by shape or fill, not colour alone.
 - Shapes: set `shape` on a kind or a node — `database`, `queue`, `device`, `document`, `cloud` (external system), `decision`, `terminal` (start, end or state); the default is a card. A shape is drawn in the same box, so hints work the same. `cloud`, `decision` and `terminal` centre their text and show no icon.
 - Flows and state machines: add `label` to a link ("yes", "no", an event name) and set `"direction": "DOWN"` for top-to-bottom. When two links join the same pair of nodes, give a journey `links` (link ids) in place of `route`. Two nodes joined by a link cannot share a layer.
-- Sequence diagrams: set `"diagram": "sequence"`. Nodes are participants (left to right by `order`; no `layer` or `ports`), links are messages in top-to-bottom order with `from`/`to` as participant ids and a `label`, and journeys use `links`. About 12 messages fit.
+- Sequence diagrams: set `"diagram": "sequence"`. Nodes are participants (left to right by `order`; no `layer` or `ports`), links are messages in top-to-bottom order with `from`/`to` as participant ids and a `label`, and journeys use `links`. Optional `frames` (`alt`/`loop`/`opt` boxes around message ids) and `links[].activate` (activation bars) reveal with the messages' `from_step`. About 12 messages fit.
 - Steps hold captions, appearance/ghost state, badges and status chips. Journeys are ordered node `route`s; the build resolves them to baked hops. Timing can be seconds or `"journeyId.start|turn|end"` with `offset`.
 
 ## Critique loop (optional, at most 3 rounds)

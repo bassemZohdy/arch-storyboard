@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **FEAT-027** (feat): Sequence diagrams now support `frames` (`alt`/`loop`/`opt` boxes around message ids) and `links[].activate` activation bars, revealed with their messages' `from_step` and rendered identically on the page and in the SVG export, in both themes. Example `07-checkout-sequence` uses one `alt` frame with nested calls. Validated: `node --test tests/sequence-frames.test.mjs`, `node --test tests/*.test.mjs` (110 pass), `python3 scripts/verify.py examples/07-checkout-sequence/spec.json ...` in both themes (37.6 KB, 51.7 s loop, 12 px text, 0 scroll), `python3 tests/change-test.py`. Docs: updated README.md, SKILL.md, `references/spec-schema.md`, `references/visual-language.md`, `docs/RESULT.md`.
+
 ### Fixed
 
 - **FIX-019** (fix): The footer grows with the checklist so all four rows of `04-smart-city-agent` (and five in the change test) stay visible at 1280x720 without shrinking text or scrolling; rows and the current-row outline were compacted to keep the 88 px minimum. Validated: `node --test tests/footer-title.test.mjs`, `node --test tests/*.test.mjs` (99 pass), `python3 tests/change-test.py`. Docs: updated `references/quality-gates.md`, `references/visual-language.md`.

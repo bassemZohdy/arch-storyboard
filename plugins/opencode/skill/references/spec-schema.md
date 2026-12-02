@@ -75,16 +75,19 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 ```json
 {"nodes":[{"id":"shop","kind":"svc","title":"Web shop","sub":[],"size":[140,40],"order":1},
           {"id":"orders","kind":"svc","title":"Order service","sub":[],"size":[140,40],"order":2}],
- "links":[{"id":"m1","from":"shop","to":"orders","kind":"call","label":"create order"},
+ "links":[{"id":"m1","from":"shop","to":"orders","kind":"call","label":"create order","activate":"orders"},
           {"id":"m2","from":"orders","to":"shop","kind":"reply","label":"confirmed","from_step":2}],
+ "frames":[{"id":"retry","kind":"alt","label":"low risk","messages":["m2"],"from_step":2}],
  "steps":[{"title":"…","caption":"…","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1"]}]}]}
 ```
 
 - Nodes are participants, placed left to right by `order`; they need no `layer` or `ports`. Each gets a lifeline.
 - Links are messages, drawn top to bottom in array order; `from`/`to` are participant ids. A link from a participant to itself is a self-message. The same pair may appear many times.
 - A message that arrives in a later step uses `from_step`; add `ghost` to show it dimmed before that, so the rows do not look empty.
+- `frames` (optional): `[{id, kind, label?, messages: [linkId, ...], from_step?}]` draws a dashed rounded box around the listed messages with a tab holding the kind and label. `kind` is `alt`, `loop` or `opt`; the listed messages may sit anywhere between the participants (nested calls). The frame shows from its `from_step`, or from the earliest `from_step` among its messages when omitted.
+- `links[].activate` (optional): a participant id, or an array of ids, draws a slim activation bar under each of them, from the message's row to the last row where that participant sends or receives. A bar shows from the activating message's `from_step`, so it reveals with the call.
 - Journeys use `links`, one message each, chained with `at: "previous.end"`. There is no `roundTrip`: a reply is its own message.
-- Not drawn: activation bars, alt/loop/opt frames, notes. About 12 messages fit at 1280×720; the build fails with the text size it would reach when there are too many.
+- Not drawn: notes. About 12 messages fit at 1280×720; the build fails with the text size it would reach when there are too many.
 
 ## Step, journey and chip
 

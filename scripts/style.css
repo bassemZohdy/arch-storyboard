@@ -47,7 +47,7 @@ text{font-family:inherit;fill:var(--ink)}
 .node use{color:var(--c)}
 .node.changed .card{stroke:var(--chg);stroke-width:2.5}
 .node.changed .bar{fill:var(--chg)}
-.node[data-state=off],.edge[data-state=off],.group[data-state=off]{opacity:0;pointer-events:none}
+.node[data-state=off],.edge[data-state=off],.group[data-state=off],.frame[data-state=off],.abar[data-state=off]{opacity:0;pointer-events:none}
 .node[data-state=ghost]{opacity:.42}
 .node[data-state=ghost] .card{stroke-dasharray:6 4}
 .edge[data-state=ghost]{opacity:.35}
@@ -55,6 +55,10 @@ text{font-family:inherit;fill:var(--ink)}
 .edge .lbg{fill:var(--bg)}
 .edge .lb{font-size:12px;fill:var(--sub);text-anchor:middle}
 .node .life{fill:none;stroke:var(--ctlb);stroke-width:1.5;stroke-dasharray:4 4}
+.frame rect{fill:rgba(148,163,184,.05);stroke:var(--ctlb);stroke-width:1.2;stroke-dasharray:6 4}
+.frame .ftab{fill:rgba(148,163,184,.14);stroke:var(--ctlb);stroke-width:1.2;stroke-dasharray:none}
+.frame text{font-size:12px;font-weight:700;fill:var(--mute)}
+.abar rect{fill:var(--c);opacity:.22;stroke:var(--c);stroke-width:1.2}
 .node path.glow{stroke-width:7}
 .trail{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .pk{opacity:0;offset-rotate:0deg}

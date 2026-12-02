@@ -88,7 +88,20 @@ export function validate(s) {
     const declared = `${l.from}>${l.to}>${l.kind}`;
     ok(seq || !linkKeys.has(declared), p, `link ${l.from} -> ${l.to} (${l.kind}) is declared more than once`, 'delete the repeat, or give it another kind if it means something else');
     linkKeys.add(declared);
+    const acts = Array.isArray(l.activate) ? l.activate : l.activate !== undefined ? [l.activate] : [];
+    acts.forEach((a, k) => ok(ids.has(a), `${p}.activate${Array.isArray(l.activate) ? `[${k}]` : ''}`, `unknown participant "${a}"`, 'use a participant id from nodes[]'));
     pairs.add([portOf(l.from), portOf(l.to)].sort().join('~'));
+  });
+  const frameIds = new Set();
+  (s.frames || []).forEach((f, i) => {
+    const p = `$.frames[${i}]`;
+    ok(typeof f.id === 'string' && !frameIds.has(f.id), `${p}.id`, 'missing or duplicate frame id', 'use a unique string id');
+    frameIds.add(f.id);
+    ok(['alt', 'loop', 'opt'].includes(f.kind), `${p}.kind`, `unknown frame kind "${f.kind}"`, 'use alt, loop or opt');
+    ok(f.label === undefined || typeof f.label === 'string', `${p}.label`, 'must be a string', 'use a short string or omit it');
+    ok(Array.isArray(f.messages) && f.messages.length, `${p}.messages`, 'needs at least one message id', 'list the link ids the frame wraps');
+    (f.messages || []).forEach((id, k) => ok(linkIds.has(id), `${p}.messages[${k}]`, `unknown message "${id}"`, 'use an id from links[]'));
+    ok(f.from_step === undefined || (Number.isInteger(f.from_step) && f.from_step >= 1), `${p}.from_step`, 'must be a step number', 'use a step number from 1 upward or omit it');
   });
   const seenGroups = new Set();
   (s.groups || []).forEach((g, i) => {

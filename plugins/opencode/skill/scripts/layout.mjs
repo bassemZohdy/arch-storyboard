@@ -10,6 +10,8 @@ const ordered = (list) => [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 
 const labelW = (l) => textWidth(l.label, 12) + 14;
 
 // Sequence diagram: participants in a row, one message per row. No ELK; positions follow from order alone.
+// Frames and activation bars derive from the same rows: a frame reserves a 22 px tab band above its
+// first message; an activation bar spans the activating message's row to the participant's last row.
 export function sequence(spec) {
   const P = ordered(spec.nodes), idx = Object.fromEntries(P.map((n, i) => [n.id, i]));
   const H = Math.max(...P.map((n) => n.size[1])), top = H + (spec.steps.some((s) => (s.chips || []).length) ? 58 : 34);
@@ -17,14 +19,37 @@ export function sequence(spec) {
     ...spec.links.map((l) => l.label && idx[l.from] !== idx[l.to] ? (labelW(l) + 26) / Math.abs(idx[l.from] - idx[l.to]) : 0));
   const cx = (id) => idx[id] * pitch + pitch / 2, geo = { nodes: {}, groups: {}, edges: {}, labels: {}, life: 0 };
   P.forEach((n) => { geo.nodes[n.id] = { x: cx(n.id) - n.size[0] / 2, y: 0, w: n.size[0], h: n.size[1] }; });
+  const li = Object.fromEntries(spec.links.map((l, i) => [l.id, i]));
+  const band = {}; // link id -> a frame's tab band is reserved above this message row
+  for (const f of spec.frames || []) band[spec.links[f.messages.map((id) => li[id]).sort((a, b) => a - b)[0]].id] = f;
   let y = top;
+  const rows = {};
   for (const l of spec.links) {
+    if (band[l.id]) y += 22;
     const a = cx(l.from), b = cx(l.to), self = l.from === l.to, w = l.label ? labelW(l) : 0;
+    rows[l.id] = y;
     geo.edges[l.id] = self ? [[a, y], [a + 34, y], [a + 34, y + 18], [a, y + 18]] : [[a, y], [b, y]];
     if (l.label) geo.labels[l.id] = self ? { x: a + 40, y: y + 1, w, h: 16 } : { x: (a + b) / 2 - w / 2, y: y - 19, w, h: 16 };
     y += self ? 52 : 36;
   }
   geo.life = y - 12 - H;
+  geo.frames = {};
+  for (const f of spec.frames || []) {
+    const ms = f.messages.map((id) => spec.links[li[id]]).sort((a, b) => rows[a.id] - rows[b.id]);
+    const ps = new Set(ms.flatMap((m) => [m.from, m.to]));
+    const x1 = Math.min(...[...ps].map(cx)) - pitch / 2 + 12, x2 = Math.max(...[...ps].map(cx)) + pitch / 2 - 12;
+    const last = ms[ms.length - 1], y1 = rows[ms[0].id], y2 = rows[last.id] + (last.from === last.to ? 20 : 6);
+    geo.frames[f.id] = { x: x1, y: y1 - 22, w: x2 - x1, h: y2 - y1 + 22, tabW: textWidth(f.kind + (f.label ? ' ' + f.label : ''), 12) + 16 };
+  }
+  const lastRow = {}; // participant id -> bottom y of its last message row
+  for (const l of spec.links) {
+    const bot = rows[l.id] + (l.from === l.to ? 20 : 4);
+    for (const p of [l.from, l.to]) lastRow[p] = Math.max(lastRow[p] || 0, bot);
+  }
+  geo.bars = [];
+  for (const l of spec.links) for (const p of Array.isArray(l.activate) ? l.activate : l.activate ? [l.activate] : [])
+    geo.bars.push({ at: l.id, of: p, x: cx(p) - 4, y: rows[l.id] - 4, w: 8,
+      h: Math.max(10, (lastRow[p] ?? rows[l.id] + 6) - rows[l.id] + 4) });
   return geo;
 }
 
