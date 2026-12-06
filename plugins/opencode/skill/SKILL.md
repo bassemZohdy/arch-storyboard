@@ -13,7 +13,7 @@ One HTML file, no network, no runtime libraries. ELK runs once at build time; a 
 
 ## Workflow
 1. **Gather** the nodes, connections and story from the user, or from the code/docs they point to. Settle the open story questions first with `references/interview.md`. Decide layout *intent* yourself: `layer`, `order`, `ports`, `group`, `size`, `spread`, `gap`.
-2. **Write** `spec.json` (data only — never coordinates or routes as x/y). See `references/spec-schema.md`.
+2. **Write** `spec.json` (start one with `arch-storyboard init architecture|streaming|flow|state|sequence spec.json`) (data only — never coordinates or routes as x/y). See `references/spec-schema.md`.
 3. **Validate**: `node scripts/validate.mjs spec.json` — names the failing JSON path and the fix. `--json` prints one verdict (`ok` plus each problem's `path`, `problem` and `fix`) for a program to read.
 4. **Build**: `node scripts/build.mjs spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`. `--json` prints the verdict with the layout counts (`crossings`, `againstFlow`, `bends`, `groupPass`).
 5. **Verify**: `python3 scripts/verify.py spec.json out/ --shots shots/` — headless Chrome at 1280 px; see `references/quality-gates.md`.

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-035/036** (feat): `arch-storyboard init <template> <spec.json>` starts a spec from a worked example; `validate --strict` fails on warnings for CI.
 - **FEAT-032/033/034** (feat): `validate` and `build` warn (never fail) about density budgets, unlinked nodes and unused kinds, edge kinds and traffic kinds; `build --json` returns them in `warnings`.
 - **FEAT-031** (feat): optional `source` on a node or link (repository path with `#L<n>`, or URL); `validate --root DIR` warns, never fails, when a path is gone and skips parts that arrive after step 1.
 - **FEAT-030** (feat): `--json` on `validate` and `build` prints one verdict (`ok`, and per problem the JSON `path`, `problem` and `fix`); a passing `build --json` adds the layout counts.

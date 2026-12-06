@@ -15,3 +15,5 @@
 - [x] **FEAT-032** (feat): Density budgets: `validate` warns when a layered spec has more than 24 nodes or 40 links, a sequence more than 12 messages, or any spec more than 10 steps. Check: no example warns; a sequence with 13 messages warns at `$.links`.
 - [x] **FEAT-033** (feat): `validate` warns about a node with no link and about a `kinds`, `edgeKinds` or `traffic` key nothing uses. Check: each warns with its JSON path; no example warns.
 - [x] **FEAT-034** (feat): `build` prints validation warnings and `build --json` returns them in `warnings`; warnings never fail the build. Check: a spec with an unused edge kind builds with exit 0 and the warning.
+- [x] **FEAT-035** (feat): `arch-storyboard init <architecture|streaming|flow|state|sequence> <spec.json>` copies a worked example as a starting spec and never overwrites. Check: each template validates and builds; an existing file is left unchanged.
+- [x] **FEAT-036** (feat): `validate --strict` exits 1 when there is any warning, for CI. Check: a spec with an unused edge kind passes without the flag and fails with it; `--json` reports `ok: false`.

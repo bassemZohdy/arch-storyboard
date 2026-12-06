@@ -208,12 +208,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const root = ri >= 0 ? argv[ri + 1] : undefined, file = argv.find((a, i) => !a.startsWith('--') && (ri < 0 || i !== ri + 1));
   try {
     const s = JSON.parse(readFileSync(file, 'utf8'));
-    const warnings = validate(s, { root });
-    if (json) console.log(JSON.stringify(verdict({ nodes: s.nodes.length, links: s.links.length, steps: s.steps.length, warnings }), null, 2));
+    const warnings = validate(s, { root }), strict = argv.includes('--strict');
+    if (json) console.log(JSON.stringify(verdict({ ok: !(strict && warnings.length), nodes: s.nodes.length, links: s.links.length, steps: s.steps.length, warnings }), null, 2));
     else {
       console.log(`OK ${file} (${s.nodes.length} nodes, ${s.links.length} links, ${s.steps.length} steps)`);
       for (const w of warnings) console.log(`Warning at ${w.path}: ${w.problem}. Fix: ${w.fix}`);
     }
+    if (strict && warnings.length) process.exit(1); // for CI: warnings count as failures
   } catch (e) {
     if (json) console.log(JSON.stringify(failure(e), null, 2)); else console.error(e.message);
     process.exit(1);
