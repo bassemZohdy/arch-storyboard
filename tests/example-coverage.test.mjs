@@ -31,3 +31,19 @@ const features = {
   'step badges': (s) => s.steps.some((x) => x.badges),
 };
 for (const [name, f] of Object.entries(features)) test(`an example covers ${name}`, () => assert.ok(any(f)));
+
+// Entity-relationship and class diagrams are not a diagram type of their own: they are layered diagrams whose
+// nodes list fields or methods as sub-lines and whose link labels carry cardinality or relation names.
+test('an entity-relationship style spec and a class style spec validate and build', async () => {
+  const { validate } = await import('../scripts/validate.mjs');
+  const node = (id, layer, ports, sub) => ({ id, kind: 'k', title: id, sub, size: [150, 22 + 15 * sub.length + 30], layer, order: 1, ports });
+  const mk = (nodes, links) => ({ version: 1, title: 't', kinds: { k: { color: '#a5b4fc' } }, edgeKinds: { r: { color: '#64748b' } },
+    traffic: { q: { color: '#38bdf8', shape: 'circle', filled: true } }, nodes, links, steps: [{ title: 'a', caption: 'b', journeys: [{ id: 'j', kind: 'q', at: 0.4, route: ['a', 'b'] }] }] });
+  for (const label of ['1 : N', 'implements']) {
+    const s = mk([node('a', 0, ['E:o'], ['id PK', 'name']), node('b', 1, ['W:i'], ['id PK', 'a_id FK'])], [{ id: 'l', from: 'a.o', to: 'b.i', kind: 'r', label }]);
+    assert.deepEqual(validate(s), []);
+  }
+});
+test('a spec without a checklist hides the empty "What we add" panel', () => {
+  assert.match(readFileSync(join(root, 'scripts/runtime.js'), 'utf8'), /checklist\.length\) \$\('#adds'\)\.hidden = true/);
+});

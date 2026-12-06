@@ -214,6 +214,7 @@ function go(i) {
 }
 const dots = $('#dots'), addlist = $('#addlist');
 DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title: `Step ${i + 1}: ${s.title}`, 'aria-label': `Go to step ${i + 1}` }, dots, i + 1); b.onclick = () => go(i); });
+if (!DATA.checklist.length) $('#adds').hidden = true; // nothing to list: no empty heading
 DATA.checklist.forEach((a) => {
   const li = html('li', {}, addlist);
   li.onclick = () => go(a.step - 1);

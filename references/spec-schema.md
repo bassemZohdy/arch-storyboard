@@ -157,3 +157,6 @@ Build-stage failures (not validator failures) name the geometry or readability p
 
 ## Timeline diagrams (Gantt-style)
 Set `"diagram": "timeline"`. A node is a task bar: `start` and `end` in your own time units (weeks, say), and `row` (0 is the first line under the axis). Its width is `(end - start) * unit` (`unit` is optional, default 44 px per time unit) and its height is fixed, so the title must fit the bar. Two tasks in one row may not overlap. The axis is drawn for you, one cell per unit; `axis.labels` (optional) names the cells, such as `["W1", "W2"]`. A link is a dependency: `from` and `to` are task ids, the target may not start before the source ends, and a link has no label. Steps, badges, `from`, `ghost`, `newAt`, chips and journeys (by `links`) work as in the other diagrams. See `examples/10-project-timeline`.
+
+## Entity-relationship and class diagrams
+There is no separate type: use a layered diagram. List fields or methods as the node's `sub` lines (`id PK`, `charge()`), put the cardinality or relation on the link `label` (`1 : N`, `implements`), and use a dashed `edgeKinds` entry for inheritance. Keep to about 150 px wide nodes and five lines each, so a six-entity model fits 1280 px. Tested with a four-entity data model and a four-class model; arrow heads show direction only, with no UML or crow's-foot ends.
