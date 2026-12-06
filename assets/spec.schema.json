@@ -1,0 +1,335 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "arch-storyboard spec",
+  "type": "object",
+  "required": [
+    "version",
+    "title",
+    "nodes",
+    "links",
+    "steps"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "diagram": {
+      "enum": [
+        "layered",
+        "sequence"
+      ]
+    },
+    "direction": {
+      "enum": [
+        "RIGHT",
+        "DOWN"
+      ]
+    },
+    "theme": {
+      "type": "object"
+    },
+    "pacing": {
+      "type": "object",
+      "properties": {
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minHop": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "dwell": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tail": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "kinds": {
+      "type": "object"
+    },
+    "edgeKinds": {
+      "type": "object"
+    },
+    "traffic": {
+      "type": "object"
+    },
+    "legend": {
+      "type": "array"
+    },
+    "badgeRules": {
+      "type": "array"
+    },
+    "checklist": {
+      "type": "array"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "layer": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "spanLayers": {
+            "type": "boolean"
+          },
+          "gapNode": {
+            "type": "number"
+          },
+          "padBottom": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "sub",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sub": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "layer": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "order": {
+            "type": "number"
+          },
+          "group": {
+            "type": "string"
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[EWNS]:[\\w-]+$"
+            }
+          },
+          "icon": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string"
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ghost": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "newAt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "badges": {
+            "type": "object"
+          },
+          "gap": {
+            "type": "number"
+          },
+          "spread": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "description": "repository path with optional #L<n>, or a URL"
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "from_step": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ghost": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "activate": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "messages"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "alt",
+              "loop",
+              "opt"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "from_step": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "caption"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "journeys": {
+            "type": "array"
+          },
+          "chips": {
+            "type": "array"
+          },
+          "badges": {
+            "type": "object"
+          },
+          "appear": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ghost": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

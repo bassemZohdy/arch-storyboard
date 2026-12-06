@@ -151,3 +151,6 @@ Complete specs with their built pages and step screenshots are in the repository
 - `$.traffic: request and response must differ by shape or fill, not colour alone. Fix: set response.filled=false`
 
 Build-stage failures (not validator failures) name the geometry or readability problem and tell you which hint to change; see `references/layout-hints.md` and `references/quality-gates.md`.
+
+## Editor support
+`assets/spec.schema.json` is a JSON Schema for the fields above; point an editor at it (`"$schema"` in the spec, or the editor's schema mapping) for completion. The validator stays the authority on values and text fit.
