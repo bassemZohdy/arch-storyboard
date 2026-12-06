@@ -17,6 +17,10 @@ npx arch-storyboard@1.1.0 verify spec.json out/ --shots shots/
 ```
 `verify` needs Python Playwright, Pillow, NumPy and Chrome (`CHROME_PATH` overrides the default path). It writes `verify.json` in the output folder.
 
+## Layout quality counts
+
+`build` prints, and writes under `layout` in `verify.json`, four counts: `crossings` (edge-to-edge), `againstFlow` (links that run against `direction`), `bends` (total) and `groupPass` (links that run through a group box neither end belongs to). They are report only; the checks above still decide pass or fail. `tests/layout-quality.test.mjs` fails when an example's crossings rise above its recorded value.
+
 ## What verify checks
 - 0 console/page errors and 0 external requests from a `file://` load.
 - Pause freezes motion: two screenshots 2.2 s apart are pixel-identical (<0.0005 differing pixels) and 0 animations are running; resume moves again.

@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { textWidth } from './metrics.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
+import { verdict, failure } from './verdict.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
@@ -171,9 +172,14 @@ export function validate(s) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const json = process.argv.includes('--json'), file = process.argv.slice(2).find((a) => !a.startsWith('--'));
   try {
-    const s = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+    const s = JSON.parse(readFileSync(file, 'utf8'));
     validate(s);
-    console.log(`OK ${process.argv[2]} (${s.nodes.length} nodes, ${s.links.length} links, ${s.steps.length} steps)`);
-  } catch (e) { console.error(e.message); process.exit(1); }
+    if (json) console.log(JSON.stringify(verdict({ nodes: s.nodes.length, links: s.links.length, steps: s.steps.length }), null, 2));
+    else console.log(`OK ${file} (${s.nodes.length} nodes, ${s.links.length} links, ${s.steps.length} steps)`);
+  } catch (e) {
+    if (json) console.log(JSON.stringify(failure(e), null, 2)); else console.error(e.message);
+    process.exit(1);
+  }
 }

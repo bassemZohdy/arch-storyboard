@@ -209,7 +209,11 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
         r['shots'] = str(shots)
     if do_det:
         r['determinism'] = determinism(spec, html_path)
-    (outdir / 'verify.json').write_text(json.dumps(r, indent=2))
+    prior = outdir / 'verify.json'  # build.mjs writes the layout counts here; keep them
+    if prior.exists():
+        lay = json.loads(prior.read_text()).get('layout')
+        if lay: r['layout'] = lay
+    prior.write_text(json.dumps(r, indent=2))
     return r
 
 

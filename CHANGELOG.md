@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-030** (feat): `--json` on `validate` and `build` prints one verdict (`ok`, and per problem the JSON `path`, `problem` and `fix`); a passing `build --json` adds the layout counts.
 - **FEAT-029** (feat): `build` reports layout quality (crossings, links against the flow, bends, links through a foreign group box) and writes the counts to `verify.json`; a test fails when an example's crossings rise.
 - **FEAT-027** (feat): Sequence diagrams now support `frames` (`alt`/`loop`/`opt` boxes around message ids) and `links[].activate` activation bars, revealed with their messages' `from_step` and rendered identically on the page and in the SVG export, in both themes. Example `07-checkout-sequence` uses one `alt` frame with nested calls. Validated: `node --test tests/sequence-frames.test.mjs`, `node --test tests/*.test.mjs` (110 pass), `python3 scripts/verify.py examples/07-checkout-sequence/spec.json ...` in both themes (37.6 KB, 51.7 s loop, 12 px text, 0 scroll), `python3 tests/change-test.py`. Docs: updated README.md, SKILL.md, `references/spec-schema.md`, `references/visual-language.md`, `docs/RESULT.md`.
 

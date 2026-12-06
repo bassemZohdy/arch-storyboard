@@ -8,11 +8,15 @@ import { layout } from './layout.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { layoutQuality } from './quality.mjs';
+import { verdict, failure } from './verdict.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const root = join(dir, '..');
-const specPath = process.argv[2] || join(root, 'examples/01-monolith-to-services/spec.json');
-const outDir = process.argv[3] || join(root, 'examples/01-monolith-to-services');
+const json = process.argv.includes('--json'), pos = process.argv.slice(2).filter((a) => a !== '--json');
+if (json) process.on('uncaughtException', (e) => { console.log(JSON.stringify(failure(e), null, 2)); process.exit(1); });
+const specPath = pos[0] || join(root, 'examples/01-monolith-to-services/spec.json');
+const outDir = pos[1] || join(root, 'examples/01-monolith-to-services');
+const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); };
 const t0 = performance.now();
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
 validate(spec);
@@ -20,7 +24,6 @@ if ((spec.legend || []).length > 6) die(`legend has ${spec.legend.length} entrie
 const geo = await layout(spec);
 const rnd = (v) => Math.round(v * 10) / 10;
 const hit = (a, b, m = 1) => a.x < b.x + b.w - m && b.x < a.x + a.w - m && a.y < b.y + b.h - m && b.y < a.y + a.h - m;
-const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); };
 
 // ELK cannot keep a compound node that spans partitions in the right layer: compute those boxes from members.
 for (const g of (spec.groups || []).filter((x) => x.spanLayers)) {
@@ -162,4 +165,5 @@ const quality = layoutQuality({ edges, direction: spec.direction, sequence: spec
 // verify.json is owned by verify.py; keep what it wrote and replace only the layout counts.
 const vj = join(outDir, 'verify.json'), prior = existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};
 writeFileSync(vj, JSON.stringify({ ...prior, layout: quality }, null, 2));
-console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, layout ${quality.crossings} crossings / ${quality.againstFlow} against flow / ${quality.bends} bends / ${quality.groupPass} through groups, ${(performance.now() - t0).toFixed(0)} ms`);
+if (json) console.log(JSON.stringify(verdict({ out: join(outDir, 'index.html'), kb: +(html.length / 1024).toFixed(1), layout: quality }), null, 2));
+else console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, layout ${quality.crossings} crossings / ${quality.againstFlow} against flow / ${quality.bends} bends / ${quality.groupPass} through groups, ${(performance.now() - t0).toFixed(0)} ms`);

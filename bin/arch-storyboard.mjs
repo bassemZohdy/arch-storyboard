@@ -17,8 +17,8 @@ const node = () => [[process.execPath]];
 const pythonNeeds = 'python3 with playwright and a Chrome install (pip install playwright). Set ARCH_STORYBOARD_PYTHON to use a specific interpreter.';
 
 const commands = {
-  validate: { script: 'scripts/validate.mjs', min: 1, args: '<spec.json>', interpreters: node },
-  build: { script: 'scripts/build.mjs', min: 2, args: '<spec.json> <out-dir>', interpreters: node },
+  validate: { script: 'scripts/validate.mjs', min: 1, args: "<spec.json> [--json]", interpreters: node },
+  build: { script: 'scripts/build.mjs', min: 2, args: "<spec.json> <out-dir> [--json]", interpreters: node },
   export: {
     script: 'scripts/export.mjs', min: 2, args: '<spec.json> <out-dir> [--png] [--theme light|dark]', interpreters: node,
     // --png renders the SVGs the export just wrote; the SVGs are kept when that step fails.
