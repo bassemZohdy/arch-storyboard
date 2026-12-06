@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "title": "Release pipeline: adding a canary stage",
+  "pacing": {
+    "speed": 60,
+    "minHop": 1.0,
+    "dwell": 2.0,
+    "tail": 4.0
+  },
+  "kinds": {
+    "tool": {
+      "color": "#a5b4fc"
+    },
+    "env": {
+      "color": "#2dd4bf"
+    },
+    "new": {
+      "color": "#fb923c",
+      "icon": "bolt"
+    },
+    "ext": {
+      "color": "#94a3b8"
+    }
+  },
+  "edgeKinds": {
+    "flow": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "new": {
+      "color": "#fb923c",
+      "width": 2
+    },
+    "alarm": {
+      "color": "#f87171",
+      "dash": "5 4",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "change": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "canary": {
+      "color": "#fb923c",
+      "shape": "diamond",
+      "filled": true
+    },
+    "alert": {
+      "color": "#f87171",
+      "shape": "triangle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "change",
+      "label": "A change moving on"
+    },
+    {
+      "kind": "canary",
+      "label": "Canary traffic"
+    },
+    {
+      "kind": "alert",
+      "label": "Alert"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ci",
+      "kind": "tool",
+      "title": "CI build",
+      "sub": [
+        "test, package"
+      ],
+      "size": [
+        140,
+        50
+      ],
+      "layer": 0,
+      "order": 1,
+      "ports": [
+        "W:in",
+        "E:out"
+      ],
+      "source": "src/pipeline/ci.js"
+    },
+    {
+      "id": "stage",
+      "kind": "env",
+      "title": "Staging",
+      "sub": [
+        "smoke tests"
+      ],
+      "size": [
+        130,
+        50
+      ],
+      "layer": 1,
+      "order": 1,
+      "ports": [
+        "N:in",
+        "E:out",
+        "E:canary"
+      ],
+      "source": "src/pipeline/stage.js"
+    },
+    {
+      "id": "canary",
+      "kind": "new",
+      "title": "Canary",
+      "sub": [
+        "5% of traffic"
+      ],
+      "size": [
+        130,
+        50
+      ],
+      "layer": 2,
+      "order": 2,
+      "ports": [
+        "W:in",
+        "E:out",
+        "S:alert"
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ],
+      "source": "src/pipeline/canary.js"
+    },
+    {
+      "id": "prod",
+      "kind": "env",
+      "title": "Production",
+      "sub": [
+        "all traffic"
+      ],
+      "size": [
+        130,
+        50
+      ],
+      "layer": 3,
+      "order": 1,
+      "ports": [
+        "N:in",
+        "W:canary"
+      ],
+      "source": "src/pipeline/prod.js"
+    },
+    {
+      "id": "alerts",
+      "kind": "ext",
+      "title": "Alerting",
+      "sub": [
+        "pages on-call"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "layer": 3,
+      "order": 2,
+      "ports": [
+        "N:in"
+      ],
+      "shape": "cloud",
+      "from": 9
+    }
+  ],
+  "links": [
+    {
+      "id": "l3",
+      "from": "ci.out",
+      "to": "stage.in",
+      "kind": "flow",
+      "label": "deploy",
+      "source": "src/pipeline/hooks.js"
+    },
+    {
+      "id": "l4",
+      "from": "stage.out",
+      "to": "prod.in",
+      "kind": "flow",
+      "label": "promote",
+      "ghost": [
+        2,
+        3
+      ],
+      "from_step": 1
+    },
+    {
+      "id": "l5",
+      "from": "stage.canary",
+      "to": "canary.in",
+      "kind": "new",
+      "from_step": 2,
+      "ghost": [
+        1
+      ],
+      "label": "5%"
+    },
+    {
+      "id": "l6",
+      "from": "canary.out",
+      "to": "prod.canary",
+      "kind": "new",
+      "from_step": 2,
+      "ghost": [
+        1
+      ],
+      "label": "95%"
+    },
+    {
+      "id": "l7",
+      "from": "canary.alert",
+      "to": "alerts.in",
+      "kind": "alarm",
+      "from_step": 3,
+      "label": "error rate"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Straight to production",
+      "caption": "A change is built, tried in staging, then promoted to every user at once.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "change",
+          "at": 0.4,
+          "links": [
+            "l3",
+            "l4"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Try it on 5% first",
+      "caption": "A canary takes a small share of live traffic before the rest. Staging now feeds the canary, which feeds production.",
+      "badges": {
+        "stage": "changed",
+        "prod": "changed"
+      },
+      "ghost": [
+        "alerts"
+      ],
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "change",
+          "at": 0.4,
+          "links": [
+            "l3"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "canary",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "l5",
+            "l6"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "canary",
+          "text": "5% of users",
+          "at": "c.start",
+          "offset": 0.3,
+          "dur": 2.0,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Page on-call if it fails",
+      "caption": "If the canary's error rate climbs, alerting pages on-call and the rollout stops.",
+      "appear": [
+        "alerts"
+      ],
+      "badges": {
+        "canary": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "change",
+          "at": 0.4,
+          "links": [
+            "l3",
+            "l5"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "alert",
+          "at": "a.end",
+          "offset": 0.4,
+          "links": [
+            "l7"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "alerts",
+          "text": "rollout halted",
+          "at": "b.end",
+          "offset": 0.1,
+          "dur": 2.0,
+          "tone": "warn"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Canary stage",
+      "step": 2
+    },
+    {
+      "label": "Alerting",
+      "step": 3
+    }
+  ]
+}

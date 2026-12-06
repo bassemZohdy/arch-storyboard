@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **TASK-038** (task): examples `08-release-pipeline` and `09-retry-sequence`, and a test that the examples together cover each spec feature.
 - **FEAT-037** (feat): `assets/spec.schema.json` lists every spec field for editor autocompletion.
 - **FEAT-035/036** (feat): `arch-storyboard init <template> <spec.json>` starts a spec from a worked example; `validate --strict` fails on warnings for CI.
 - **FEAT-032/033/034** (feat): `validate` and `build` warn (never fail) about density budgets, unlinked nodes and unused kinds, edge kinds and traffic kinds; `build --json` returns them in `warnings`.

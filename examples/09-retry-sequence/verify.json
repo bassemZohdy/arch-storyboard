@@ -1,0 +1,85 @@
+{
+  "label": "09-retry-sequence",
+  "spec": "/home/user/arch-storyboard/examples/09-retry-sequence/spec.json",
+  "html_kb": 36.6,
+  "steps": 3,
+  "console_errors": [],
+  "external_requests": [],
+  "controls_playing": {
+    "next": true,
+    "back": true,
+    "jump2": true,
+    "jump3": true,
+    "while_playing": true
+  },
+  "pause": {
+    "frozen": true,
+    "paused_diff": 0.0,
+    "running_while_paused": 0,
+    "resume_diff": 0.00744
+  },
+  "durations": [
+    10.821,
+    20.727,
+    15.467
+  ],
+  "loop": {
+    "sum_1x_s": 47.0,
+    "measured_8x_to_1x_s": 47.7,
+    "in_45_90": true,
+    "per_step_s": [
+      10.8,
+      20.7,
+      15.5
+    ]
+  },
+  "text": {
+    "after_11s_step": 3,
+    "after_11s_playing": true,
+    "at_1280": {
+      "chars": 441,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 33
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 441,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 33
+    }
+  },
+  "themes": {
+    "light": {
+      "applied": true,
+      "mean_grey": 243.5
+    },
+    "dark": {
+      "applied": true,
+      "mean_grey": 20.5
+    },
+    "toggle": true,
+    "ok": true
+  },
+  "console_errors_end": [],
+  "external_requests_end": [],
+  "offline_ok": true,
+  "shots": "/home/user/arch-storyboard/examples/09-retry-sequence/screenshots",
+  "determinism": {
+    "original": "67fabdcc19ef",
+    "rebuilds": [
+      "67fabdcc19ef",
+      "67fabdcc19ef"
+    ],
+    "identical": true
+  },
+  "layout": {
+    "crossings": 0,
+    "againstFlow": 0,
+    "bends": 2,
+    "groupPass": 0
+  }
+}

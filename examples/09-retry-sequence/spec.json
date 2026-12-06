@@ -1,0 +1,430 @@
+{
+  "version": 1,
+  "diagram": "sequence",
+  "title": "Order receipts: retrying a failed email",
+  "pacing": {
+    "speed": 140,
+    "minHop": 0.6,
+    "dwell": 0.6,
+    "tail": 1.6
+  },
+  "kinds": {
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "db": {
+      "color": "#818cf8",
+      "shape": "database"
+    },
+    "ext": {
+      "color": "#94a3b8",
+      "shape": "cloud"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "reply": {
+      "color": "#4ade80",
+      "dash": "5 4",
+      "width": 2
+    },
+    "fail": {
+      "color": "#fb923c",
+      "dash": "5 4",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    },
+    "problem": {
+      "color": "#fb923c",
+      "shape": "triangle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Call"
+    },
+    {
+      "kind": "response",
+      "label": "Reply"
+    },
+    {
+      "kind": "problem",
+      "label": "Failure"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "kind": "svc",
+      "title": "Mobile app",
+      "sub": [],
+      "size": [
+        130,
+        40
+      ],
+      "order": 1
+    },
+    {
+      "id": "api",
+      "kind": "svc",
+      "title": "API gateway",
+      "sub": [],
+      "size": [
+        130,
+        40
+      ],
+      "order": 2
+    },
+    {
+      "id": "store",
+      "kind": "db",
+      "title": "Order store",
+      "sub": [],
+      "size": [
+        130,
+        40
+      ],
+      "order": 3
+    },
+    {
+      "id": "mail",
+      "kind": "ext",
+      "title": "Email service",
+      "sub": [],
+      "size": [
+        150,
+        40
+      ],
+      "order": 4
+    }
+  ],
+  "links": [
+    {
+      "id": "m1",
+      "from": "app",
+      "to": "api",
+      "kind": "call",
+      "label": "submit order",
+      "activate": [
+        "api"
+      ]
+    },
+    {
+      "id": "m2",
+      "from": "api",
+      "to": "store",
+      "kind": "call",
+      "label": "save order",
+      "activate": "store"
+    },
+    {
+      "id": "m3",
+      "from": "store",
+      "to": "api",
+      "kind": "reply",
+      "label": "saved"
+    },
+    {
+      "id": "m4",
+      "from": "api",
+      "to": "mail",
+      "kind": "call",
+      "label": "send receipt",
+      "activate": "mail"
+    },
+    {
+      "id": "m5",
+      "from": "mail",
+      "to": "api",
+      "kind": "fail",
+      "label": "timeout",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m6",
+      "from": "api",
+      "to": "api",
+      "kind": "call",
+      "label": "retry in 2 s",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m7",
+      "from": "api",
+      "to": "mail",
+      "kind": "call",
+      "label": "send again",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m8",
+      "from": "mail",
+      "to": "api",
+      "kind": "reply",
+      "label": "sent",
+      "from_step": 2
+    },
+    {
+      "id": "m9",
+      "from": "api",
+      "to": "app",
+      "kind": "reply",
+      "label": "order accepted"
+    },
+    {
+      "id": "m10",
+      "from": "api",
+      "to": "app",
+      "kind": "call",
+      "label": "receipt queued",
+      "from_step": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "id": "retry",
+      "kind": "loop",
+      "label": "until sent",
+      "messages": [
+        "m5",
+        "m6",
+        "m7",
+        "m8"
+      ],
+      "from_step": 2
+    },
+    {
+      "id": "queued",
+      "kind": "opt",
+      "label": "receipt queued",
+      "messages": [
+        "m10"
+      ],
+      "from_step": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "Fire and forget",
+      "caption": "The gateway saves the order, asks the email service for a receipt and answers the app. A failed email is lost.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1",
+            "m2"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "response",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "b.end",
+          "offset": 0.2,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "response",
+          "at": "c.end",
+          "offset": 0.3,
+          "links": [
+            "m9"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Retry a failed email",
+      "caption": "When the email service times out, the gateway waits and tries again until it succeeds.",
+      "badges": {
+        "api": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1",
+            "m2"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "response",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "b.end",
+          "offset": 0.2,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "problem",
+          "at": "c.end",
+          "offset": 0.3,
+          "links": [
+            "m5"
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "problem",
+          "at": "e.end",
+          "offset": 0.3,
+          "links": [
+            "m6"
+          ]
+        },
+        {
+          "id": "g",
+          "kind": "request",
+          "at": "f.end",
+          "offset": 0.3,
+          "links": [
+            "m7"
+          ]
+        },
+        {
+          "id": "h",
+          "kind": "response",
+          "at": "g.end",
+          "offset": 0.3,
+          "links": [
+            "m8"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "response",
+          "at": "h.end",
+          "offset": 0.3,
+          "links": [
+            "m9"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tell the app about the receipt",
+      "caption": "Only if the receipt was queued does the app hear about it, so it can show a receipt badge.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1",
+            "m2"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "response",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "b.end",
+          "offset": 0.2,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "h",
+          "kind": "response",
+          "at": "c.end",
+          "offset": 0.3,
+          "links": [
+            "m8"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "response",
+          "at": "h.end",
+          "offset": 0.3,
+          "links": [
+            "m9"
+          ]
+        },
+        {
+          "id": "i",
+          "kind": "request",
+          "at": "d.end",
+          "offset": 0.3,
+          "links": [
+            "m10"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Retry loop",
+      "step": 2
+    },
+    {
+      "label": "Receipt notice",
+      "step": 3
+    }
+  ]
+}
