@@ -1,6 +1,7 @@
 // Spec -> ELK graph -> flat geometry. This file only translates formats; it never invents positions.
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { textWidth } from './metrics.mjs';
+import { timeline } from './timeline.mjs';
 
 const SIDE = { E: 'EAST', W: 'WEST', N: 'NORTH', S: 'SOUTH' };
 const o = (k, v) => [`org.eclipse.elk.${k}`, String(v)];
@@ -55,6 +56,7 @@ export function sequence(spec) {
 
 export async function layout(spec) {
   if (spec.diagram === 'sequence') return sequence(spec);
+  if (spec.diagram === 'timeline') return timeline(spec);
   const mkNode = (n) => {
     const ports = n.ports.map((p) => {
       const [side, name] = p.split(':');

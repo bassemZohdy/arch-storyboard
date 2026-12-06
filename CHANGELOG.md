@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-039** (feat): timeline (Gantt-style) diagrams: `"diagram": "timeline"`, task bars with `start`/`end`/`row`, a generated axis and dependency links; example `10-project-timeline`; `init timeline`.
 - **TASK-038** (task): examples `08-release-pipeline` and `09-retry-sequence`, and a test that the examples together cover each spec feature.
 - **FEAT-037** (feat): `assets/spec.schema.json` lists every spec field for editor autocompletion.
 - **FEAT-035/036** (feat): `arch-storyboard init <template> <spec.json>` starts a spec from a worked example; `validate --strict` fails on warnings for CI.

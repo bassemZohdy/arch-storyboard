@@ -15,6 +15,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 | Process or activity flow | Steps, decisions and labelled branches, and how the flow changes | [`05`](examples/05-refund-process-flow) |
 | State machine | States and labelled transitions, left to right or top to bottom | [`06`](examples/06-order-state-machine) |
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence) |
+| Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
 
 Every page has step dots, Back/Play/Next, a speed control, a loop switch, a caption per step, a checklist of what each step adds and a legend.
 
@@ -44,6 +45,7 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
 | [`examples/08-release-pipeline`](examples/08-release-pipeline) | A release pipeline gains a canary stage: step-level `appear`, `source` links to code, a cloud shape and labelled links | 6 nodes, 3 steps |
 | [`examples/09-retry-sequence`](examples/09-retry-sequence) | A sequence with a `loop` and an `opt` frame, a self-message and an activation list: a failed email is retried | 4 participants, 10 messages, 3 steps |
+| [`examples/10-project-timeline`](examples/10-project-timeline) | A timeline: a project plan gains a docs workstream and a security review before launch | 6 tasks, 5 dependencies, 3 steps |
 
 The first four are architecture stories, ordered from simplest to fullest. Start from the first one.
 
@@ -115,7 +117,7 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 ## Scope and limits
 
 - Supported: architecture diagrams, process and activity flows, state machines and sequence diagrams, each as a stepped story; per-step SVG and PNG export.
-- Out of scope: static diagrams, class and entity-relationship diagrams, Gantt charts, user stories, editor UIs, and video or GIF export.
+- Out of scope: static diagrams, class and entity-relationship diagrams, user stories, editor UIs, and video or GIF export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720.
 - Verified in headless Chrome only. Free-form graphs beyond the examples are not claimed as verified.

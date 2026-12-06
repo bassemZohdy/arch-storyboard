@@ -154,3 +154,6 @@ Build-stage failures (not validator failures) name the geometry or readability p
 
 ## Editor support
 `assets/spec.schema.json` is a JSON Schema for the fields above; point an editor at it (`"$schema"` in the spec, or the editor's schema mapping) for completion. The validator stays the authority on values and text fit.
+
+## Timeline diagrams (Gantt-style)
+Set `"diagram": "timeline"`. A node is a task bar: `start` and `end` in your own time units (weeks, say), and `row` (0 is the first line under the axis). Its width is `(end - start) * unit` (`unit` is optional, default 44 px per time unit) and its height is fixed, so the title must fit the bar. Two tasks in one row may not overlap. The axis is drawn for you, one cell per unit; `axis.labels` (optional) names the cells, such as `["W1", "W2"]`. A link is a dependency: `from` and `to` are task ids, the target may not start before the source ends, and a link has no label. Steps, badges, `from`, `ghost`, `newAt`, chips and journeys (by `links`) work as in the other diagrams. See `examples/10-project-timeline`.

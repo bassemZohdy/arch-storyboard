@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "diagram": "timeline",
+  "unit": 56,
+  "title": "Project plan: adding docs and a security review",
+  "axis": {
+    "labels": [
+      "W1",
+      "W2",
+      "W3",
+      "W4",
+      "W5",
+      "W6",
+      "W7",
+      "W8",
+      "W9",
+      "W10",
+      "W11",
+      "W12"
+    ]
+  },
+  "pacing": {
+    "speed": 30,
+    "minHop": 2.0,
+    "dwell": 5.0,
+    "tail": 8.0
+  },
+  "kinds": {
+    "plan": {
+      "color": "#a5b4fc"
+    },
+    "goal": {
+      "color": "#2dd4bf"
+    },
+    "new": {
+      "color": "#fb923c"
+    }
+  },
+  "edgeKinds": {
+    "dep": {
+      "color": "#64748b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "work": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "extra": {
+      "color": "#fb923c",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "work",
+      "label": "Work handed on"
+    },
+    {
+      "kind": "extra",
+      "label": "Added work"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "design",
+      "kind": "plan",
+      "title": "Design",
+      "sub": [],
+      "row": 0,
+      "start": 0,
+      "end": 3
+    },
+    {
+      "id": "build",
+      "kind": "plan",
+      "title": "Build",
+      "sub": [],
+      "row": 1,
+      "start": 3,
+      "end": 8
+    },
+    {
+      "id": "test",
+      "kind": "plan",
+      "title": "Test",
+      "sub": [],
+      "row": 2,
+      "start": 8,
+      "end": 10
+    },
+    {
+      "id": "launch",
+      "kind": "goal",
+      "title": "Launch",
+      "sub": [],
+      "row": 3,
+      "start": 10,
+      "end": 12
+    },
+    {
+      "id": "docs",
+      "kind": "new",
+      "title": "Docs",
+      "sub": [],
+      "row": 4,
+      "start": 6,
+      "end": 9,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "sec",
+      "kind": "new",
+      "title": "Security review",
+      "sub": [],
+      "row": 5,
+      "start": 7,
+      "end": 10,
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "d1",
+      "from": "design",
+      "to": "build",
+      "kind": "dep"
+    },
+    {
+      "id": "d2",
+      "from": "build",
+      "to": "test",
+      "kind": "dep"
+    },
+    {
+      "id": "d3",
+      "from": "test",
+      "to": "launch",
+      "kind": "dep"
+    },
+    {
+      "id": "d4",
+      "from": "docs",
+      "to": "launch",
+      "kind": "dep",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "d5",
+      "from": "sec",
+      "to": "launch",
+      "kind": "dep",
+      "from_step": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "The baseline plan",
+      "caption": "Design, build and test follow one another, then the product launches in week 11.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "links": [
+            "d1",
+            "d2",
+            "d3"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Write docs alongside",
+      "caption": "Documentation runs in parallel with the last half of the build and must be done before launch.",
+      "badges": {
+        "launch": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "links": [
+            "d1",
+            "d2",
+            "d3"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "extra",
+          "at": "a.start",
+          "offset": 1.6,
+          "links": [
+            "d4"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Review security before launch",
+      "caption": "A security review overlaps testing and also gates the launch, so any finding is fixed before release.",
+      "badges": {
+        "launch": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "links": [
+            "d1",
+            "d2",
+            "d3"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "extra",
+          "at": "a.start",
+          "offset": 1.6,
+          "links": [
+            "d4"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "extra",
+          "at": "b.end",
+          "offset": 0.3,
+          "links": [
+            "d5"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Docs workstream",
+      "step": 2
+    },
+    {
+      "label": "Security review",
+      "step": 3
+    }
+  ]
+}

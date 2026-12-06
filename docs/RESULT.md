@@ -4,7 +4,7 @@ This file has two parts: the current state, measured on 2026-11-30 after the las
 
 ## Current state (2026-11-30)
 
-Nine examples, each rebuilt and run through `scripts/verify.py` in headless Chrome at 1280 px, in the light and the dark theme.
+Ten examples, each rebuilt and run through `scripts/verify.py` in headless Chrome at 1280 px, in the light and the dark theme.
 
 | Example | Diagram | HTML | Loop at 1× | Smallest text | Scroll | Pause diff |
 |---|---|---|---|---|---|---|
@@ -17,9 +17,10 @@ Nine examples, each rebuilt and run through `scripts/verify.py` in headless Chro
 | 07-checkout-sequence | Sequence | 34.5 KB | 51.7 s | 12 px | 0 px | 0.0 |
 | 08-release-pipeline | Architecture | 34.9 KB | 45.4 s | 12 px | 0 px | 0.0 |
 | 09-retry-sequence | Sequence | 36.6 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 10-project-timeline | Timeline | 36.7 KB | 47.0 s | 12 px | 0 px | 0.0 |
 | change test (04 plus a sixth service and a seventh step) | Architecture | 51.7 KB | 82.1 s | 12 px | 0 px | 0.0 |
 
-On all ten: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; three rebuilds are byte-identical; both themes apply from the URL and the button switches. Text is 12 px at 1920 px as well.
+On all eleven: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; three rebuilds are byte-identical; both themes apply from the URL and the button switches. Text is 12 px at 1920 px as well.
 
 | Limit | Target | Now |
 |---|---|---|
@@ -144,5 +145,5 @@ Same five-line clinic-reminders brief, fresh `worker` agents with no conversatio
 - Sequence diagrams have no notes. Activation bars and alt/loop/opt frames were added after this run (`FEAT-027`), with the verifier and tests as their evidence.
 - Arbitrary free-form graphs beyond the examples; the building access example is evidence for a cycle, a group and mixed ports, not proof for every graph.
 - The earlier open defects (step-level `appear`/`ghost` ignored, a clipped fourth checklist row, a group title hidden by tight `padBottom`) were fixed after this run and are covered by `tests/step-appear-ghost.test.mjs` and `tests/footer-title.test.mjs`; they are no longer in `TODO.md`.
-- GIF export and an editor UI — out of scope and not added. Class, entity-relationship and Gantt diagrams are out of scope too. Per-step SVG and PNG export and the provider plugin wrappers are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
+- GIF export and an editor UI — out of scope and not added. Class and entity-relationship diagrams are out of scope too. Per-step SVG and PNG export and the provider plugin wrappers are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
 - The source report had one run per option and a more prescriptive hybrid brief; its ranking is treated as a direction, not proof.

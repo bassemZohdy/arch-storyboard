@@ -20,7 +20,8 @@
     "diagram": {
       "enum": [
         "layered",
-        "sequence"
+        "sequence",
+        "timeline"
       ]
     },
     "direction": {
@@ -194,6 +195,16 @@
           "source": {
             "type": "string",
             "description": "repository path with optional #L<n>, or a URL"
+          },
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }
@@ -327,6 +338,22 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      }
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 20,
+      "description": "timeline: pixels per time unit"
+    },
+    "axis": {
+      "type": "object",
+      "properties": {
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
           }
         }
       }
