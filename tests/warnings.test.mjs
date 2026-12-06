@@ -1,0 +1,35 @@
+// FEAT-032 / FEAT-033 / FEAT-034: density, orphan and unused-definition warnings; build reports them.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validate } from '../scripts/validate.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const spec = (n = '01-monolith-to-services') => JSON.parse(readFileSync(join(root, 'examples', n, 'spec.json'), 'utf8'));
+
+test('no example produces a warning', () => {
+  for (const d of readdirSync(join(root, 'examples'))) assert.deepEqual(validate(spec(d)), [], d);
+});
+test('an unused edge kind and an unlinked node each warn with a path', () => {
+  const s = spec(); s.edgeKinds.extra = { color: '#112233' };
+  s.nodes.push({ ...s.nodes[0], id: 'lonely', ports: [] });
+  const w = validate(s);
+  assert.ok(w.some((x) => x.path === '$.edgeKinds.extra'));
+  assert.ok(w.some((x) => x.path === `$.nodes[${s.nodes.length - 1}]` && /lonely/.test(x.problem)));
+});
+test('more than 12 sequence messages warns', () => {
+  const s = spec('07-checkout-sequence');
+  while (s.links.length <= 12) s.links.push({ ...s.links[0], id: `x${s.links.length}` });
+  assert.ok(validate(s).some((x) => x.path === '$.links'));
+});
+test('build prints the warnings and build --json carries them without failing', () => {
+  const s = spec(); s.edgeKinds.extra = { color: '#112233' };
+  const dir = mkdtempSync(join(tmpdir(), 'asb-w-')); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
+  const run = (...a) => spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 's.json'), dir, ...a], { encoding: 'utf8' });
+  const text = run(); assert.equal(text.status, 0); assert.match(text.stdout, /Warning at \$\.edgeKinds\.extra/);
+  const j = JSON.parse(run('--json').stdout); assert.equal(j.ok, true); assert.equal(j.warnings[0].path, '$.edgeKinds.extra');
+});

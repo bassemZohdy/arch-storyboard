@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-032/033/034** (feat): `validate` and `build` warn (never fail) about density budgets, unlinked nodes and unused kinds, edge kinds and traffic kinds; `build --json` returns them in `warnings`.
 - **FEAT-031** (feat): optional `source` on a node or link (repository path with `#L<n>`, or URL); `validate --root DIR` warns, never fails, when a path is gone and skips parts that arrive after step 1.
 - **FEAT-030** (feat): `--json` on `validate` and `build` prints one verdict (`ok`, and per problem the JSON `path`, `problem` and `fix`); a passing `build --json` adds the layout counts.
 - **FEAT-029** (feat): `build` reports layout quality (crossings, links against the flow, bends, links through a foreign group box) and writes the counts to `verify.json`; a test fails when an example's crossings rise.

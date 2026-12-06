@@ -19,7 +19,7 @@ const outDir = pos[1] || join(root, 'examples/01-monolith-to-services');
 const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); };
 const t0 = performance.now();
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
-validate(spec);
+const warnings = validate(spec);
 if ((spec.legend || []).length > 6) die(`legend has ${spec.legend.length} entries but the 88 px footer fits 6 (3 rows x 2)`, 'keep at most 6 legend keys, preferring traffic kinds over edge kinds');
 const geo = await layout(spec);
 const rnd = (v) => Math.round(v * 10) / 10;
@@ -165,5 +165,6 @@ const quality = layoutQuality({ edges, direction: spec.direction, sequence: spec
 // verify.json is owned by verify.py; keep what it wrote and replace only the layout counts.
 const vj = join(outDir, 'verify.json'), prior = existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};
 writeFileSync(vj, JSON.stringify({ ...prior, layout: quality }, null, 2));
-if (json) console.log(JSON.stringify(verdict({ out: join(outDir, 'index.html'), kb: +(html.length / 1024).toFixed(1), layout: quality }), null, 2));
-else console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, layout ${quality.crossings} crossings / ${quality.againstFlow} against flow / ${quality.bends} bends / ${quality.groupPass} through groups, ${(performance.now() - t0).toFixed(0)} ms`);
+if (json) console.log(JSON.stringify(verdict({ warnings, out: join(outDir, 'index.html'), kb: +(html.length / 1024).toFixed(1), layout: quality }), null, 2));
+else for (const w of warnings) console.log(`Warning at ${w.path}: ${w.problem}. Fix: ${w.fix}`);
+if (!json) console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, layout ${quality.crossings} crossings / ${quality.againstFlow} against flow / ${quality.bends} bends / ${quality.groupPass} through groups, ${(performance.now() - t0).toFixed(0)} ms`);

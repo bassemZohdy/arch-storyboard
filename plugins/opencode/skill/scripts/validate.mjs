@@ -179,7 +179,18 @@ export function validate(s, opts = {}) {
     }
   });
   (s.checklist || []).forEach((c, i) => ok(c.step >= 1 && c.step <= s.steps.length, `$.checklist[${i}].step`, 'step out of range', 'use a step number between 1 and the number of steps'));
-  const warnings = [];
+  const warnings = [], warn = (path, problem, fix) => warnings.push({ path, problem, fix });
+  // Density budgets and unused definitions: advice only, never a failure.
+  const budget = seq ? { links: 12 } : { nodes: 24, links: 40 };
+  if (budget.nodes && s.nodes.length > budget.nodes) warn('$.nodes', `${s.nodes.length} nodes is more than ${budget.nodes}; the picture gets hard to read`, 'split the story into two diagrams, or group nodes');
+  if (s.links.length > budget.links) warn('$.links', `${s.links.length} ${seq ? 'messages' : 'links'} is more than ${budget.links}${seq ? ' that fit' : ''}`, 'split the diagram or drop minor links');
+  if (s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
+  const linked = new Set(s.links.flatMap((l) => [portOf(l.from), portOf(l.to)]));
+  s.nodes.forEach((n, i) => { if (!linked.has(n.id)) warn(`$.nodes[${i}]`, `node "${n.id}" has no link`, 'connect it or delete it'); });
+  const used = { kinds: new Set(s.nodes.map((n) => n.kind)), edgeKinds: new Set(s.links.map((l) => l.kind)),
+    traffic: new Set(s.steps.flatMap((st) => (st.journeys || []).flatMap((j) => [j.kind, j.reply, ...Object.values(j.via || {}), ...Object.values(j.replyVia || {})]))) };
+  for (const [group, set] of Object.entries(used)) for (const k of Object.keys(s[group] || {}))
+    if (!set.has(k)) warn(`$.${group}.${k}`, `${group.replace(/s$/, '')} "${k}" is declared but never used`, 'delete it, or use it');
   if (opts.root) {
     const check = (path, part, label, later) => {
       if (!part.source || isUrl(part.source) || later) return;
