@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "examples/03-building-access-policy/spec.json",
-  "html_kb": 38.0,
+  "html_kb": 38,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -14,7 +14,7 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0.0,
+    "paused_diff": 0,
     "running_while_paused": 0,
     "resume_diff": 0.01122
   },
@@ -77,5 +77,11 @@
       "7fc451d3c5fe"
     ],
     "identical": true
+  },
+  "layout": {
+    "crossings": 0,
+    "againstFlow": 2,
+    "bends": 19,
+    "groupPass": 0
   }
 }

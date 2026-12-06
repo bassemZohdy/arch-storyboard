@@ -14,7 +14,7 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0.0,
+    "paused_diff": 0,
     "running_while_paused": 0,
     "resume_diff": 0.02811
   },
@@ -61,7 +61,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 241.0
+      "mean_grey": 241
     },
     "dark": {
       "applied": true,
@@ -81,5 +81,11 @@
       "b9d956d8ed80"
     ],
     "identical": true
+  },
+  "layout": {
+    "crossings": 0,
+    "againstFlow": 0,
+    "bends": 32,
+    "groupPass": 1
   }
 }

@@ -1,5 +1,5 @@
 // spec -> validate -> ELK once -> bake geometry -> one offline HTML file. ELK is never shipped.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validate, BADGES } from './validate.mjs';
@@ -7,6 +7,7 @@ import { textWidth } from './metrics.mjs';
 import { layout } from './layout.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
+import { layoutQuality } from './quality.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const root = join(dir, '..');
@@ -156,4 +157,9 @@ const html = read('template.html').replace('/*THEME*/', themeCss(vars)).replace(
   .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('runtime.js'));
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'index.html'), html);
-console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, ${(performance.now() - t0).toFixed(0)} ms`);
+const quality = layoutQuality({ edges, direction: spec.direction, sequence: spec.diagram === 'sequence', groups: geo.groups,
+  nodeGroup: Object.fromEntries(spec.nodes.map((n) => [n.id, n.group])) });
+// verify.json is owned by verify.py; keep what it wrote and replace only the layout counts.
+const vj = join(outDir, 'verify.json'), prior = existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};
+writeFileSync(vj, JSON.stringify({ ...prior, layout: quality }, null, 2));
+console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, layout ${quality.crossings} crossings / ${quality.againstFlow} against flow / ${quality.bends} bends / ${quality.groupPass} through groups, ${(performance.now() - t0).toFixed(0)} ms`);
