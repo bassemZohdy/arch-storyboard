@@ -44,6 +44,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `group` | group id; omit for a plain node |
 | `ports` | `["SIDE:name"]` where SIDE is `E|W|N|S`; names are referenced by links |
 | `from` | first step in which the node exists (default 1) |
+| `source` | optional: repository path (with optional `#L<n>`) or URL that backs the node; `validate --root DIR` warns when the path is gone, and skips a node with `from` above 1 (target state) |
 | `ghost` | steps where the node is shown ghosted |
 | `newAt` | step where it gets a NEW badge |
 | `badges` | `{stepNumber: "new|changed|unchanged|ghost"}` |
@@ -68,7 +69,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 {"id":"a_g","from":"agent.out_gw","to":"gw.in_agent","kind":"agent","from_step":3,"ghost":[2]}
 ```
 
-`from`/`to` are `nodeId.portName` (the side prefix is optional in the name). `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility. `label` (optional, short) is drawn on the link: "yes"/"no" on a decision, an event on a transition, a message name.
+`from`/`to` are `nodeId.portName` (the side prefix is optional in the name). `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility. `source` (optional) works as on a node, and is skipped when `from_step` is above 1. `label` (optional, short) is drawn on the link: "yes"/"no" on a decision, an event on a transition, a message name.
 
 ## Sequence diagram (`"diagram": "sequence"`)
 

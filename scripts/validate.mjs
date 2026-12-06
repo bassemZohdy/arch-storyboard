@@ -1,6 +1,7 @@
 // Hand-written spec validator: every failure names the JSON path and the fix.
 import { pathToFileURL } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { textWidth } from './metrics.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { verdict, failure } from './verdict.mjs';
@@ -12,7 +13,13 @@ export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', 
 // Icon names the page can draw: the symbols in assets/icons.txt.
 const ICONS = new Set([...readFileSync(new URL('../assets/icons.txt', import.meta.url), 'utf8').matchAll(/<symbol id="i-([^"]+)"/g)].map((m) => m[1]));
 
-export function validate(s) {
+// A source is a URL, or a repository path with an optional #L<n> line.
+const SOURCE = /^(https?:\/\/\S+|[^\s#][^\s#]*(#L\d+)?)$/;
+const isUrl = (v) => /^https?:\/\//.test(v);
+
+// Returns warnings (never failures): with opts.root, a source path that no longer exists. A part that arrives
+// after step 1 (from or from_step above 1) is target state, so a missing path is expected and skipped.
+export function validate(s, opts = {}) {
   const fail = (p, m, f) => { throw new Error(`Invalid spec at ${p}: ${m}. Fix: ${f}`); };
   const ok = (c, p, m, f) => { if (!c) fail(p, m, f); };
   ok(obj(s), '$', 'expected a JSON object', 'write a JSON object with version, title, nodes, links and steps');
@@ -48,6 +55,7 @@ export function validate(s) {
     ok(BADGES[r.badge], `${p}.badge`, 'unknown badge', `use ${Object.keys(BADGES).join(', ')}`);
   });
 
+  const checkSource = (path, v) => ok(v === undefined || (typeof v === 'string' && SOURCE.test(v)), path, 'must be a repository path (optionally #L<n>) or a URL', 'use a path like src/api.js#L10 or https://…, or omit it');
   const ids = new Set();
   const groupIds = new Set((s.groups || []).map((g) => g.id));
   s.nodes.forEach((n, i) => {
@@ -60,6 +68,7 @@ export function validate(s) {
     // Kinds are optional, but once a spec declares some, a node's kind must be one of them.
     ok(!Object.keys(kinds).length || kinds[n.kind], `${p}.kind`, `unknown node kind "${n.kind}"`, `use one of ${Object.keys(kinds).join(', ')} or add it to kinds`);
     checkIcon(`${p}.icon`, n.icon); checkShape(`${p}.shape`, n.shape);
+    checkSource(`${p}.source`, n.source);
     if (seq) { n.layer ??= 0; n.ports ??= []; }
     ok(typeof n.title === 'string' && n.title.length, `${p}.title`, 'must be a non-empty string', 'add a short title');
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
@@ -80,6 +89,7 @@ export function validate(s) {
   s.links.forEach((l, i) => {
     const p = `$.links[${i}]`;
     ok(typeof l.id === 'string' && !linkIds.has(l.id), `${p}.id`, 'missing or duplicate link id', 'use a unique string id');
+    checkSource(`${p}.source`, l.source);
     linkIds.add(l.id);
     const where = seq ? 'use a participant id from nodes[]' : 'use an existing node.port from nodes[].ports';
     ok(portOf(l.from), `${p}.from`, seq ? `unknown participant "${l.from}"` : `unknown port "${l.from}"`, where);
@@ -169,15 +179,30 @@ export function validate(s) {
     }
   });
   (s.checklist || []).forEach((c, i) => ok(c.step >= 1 && c.step <= s.steps.length, `$.checklist[${i}].step`, 'step out of range', 'use a step number between 1 and the number of steps'));
+  const warnings = [];
+  if (opts.root) {
+    const check = (path, part, label, later) => {
+      if (!part.source || isUrl(part.source) || later) return;
+      const file = part.source.split('#')[0];
+      if (!existsSync(join(opts.root, file))) warnings.push({ path, problem: `${label} source "${file}" no longer exists under ${opts.root}`, fix: 'update source to the new path, or remove it' });
+    };
+    s.nodes.forEach((n, i) => check(`$.nodes[${i}].source`, n, `node "${n.id}"`, (n.from || 1) > 1));
+    s.links.forEach((l, i) => check(`$.links[${i}].source`, l, `link "${l.id}"`, (l.from_step || 1) > 1));
+  }
+  return warnings;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const json = process.argv.includes('--json'), file = process.argv.slice(2).find((a) => !a.startsWith('--'));
+  const argv = process.argv.slice(2), json = argv.includes('--json'), ri = argv.indexOf('--root');
+  const root = ri >= 0 ? argv[ri + 1] : undefined, file = argv.find((a, i) => !a.startsWith('--') && (ri < 0 || i !== ri + 1));
   try {
     const s = JSON.parse(readFileSync(file, 'utf8'));
-    validate(s);
-    if (json) console.log(JSON.stringify(verdict({ nodes: s.nodes.length, links: s.links.length, steps: s.steps.length }), null, 2));
-    else console.log(`OK ${file} (${s.nodes.length} nodes, ${s.links.length} links, ${s.steps.length} steps)`);
+    const warnings = validate(s, { root });
+    if (json) console.log(JSON.stringify(verdict({ nodes: s.nodes.length, links: s.links.length, steps: s.steps.length, warnings }), null, 2));
+    else {
+      console.log(`OK ${file} (${s.nodes.length} nodes, ${s.links.length} links, ${s.steps.length} steps)`);
+      for (const w of warnings) console.log(`Warning at ${w.path}: ${w.problem}. Fix: ${w.fix}`);
+    }
   } catch (e) {
     if (json) console.log(JSON.stringify(failure(e), null, 2)); else console.error(e.message);
     process.exit(1);
