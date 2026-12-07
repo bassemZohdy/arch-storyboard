@@ -44,3 +44,7 @@ test('a link back to an earlier column runs under the cards and ends with a stra
   const [p, q] = e.pts.slice(-2);
   assert.equal(p[0], q[0]); assert.ok(Math.abs(p[1] - q[1]) >= 14, 'arrowhead has 14 px of line');
 });
+
+test('every hand-off ends in a straight run of at least 28 px, so the arrowhead is not hugged by a bend', () => {
+  for (const e of built(spec()).edges) { const [p, q] = e.pts.slice(-2); assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) >= 28, `${e.id} ends in a short run`); }
+});

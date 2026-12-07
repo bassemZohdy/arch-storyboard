@@ -16,21 +16,21 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00503
+    "resume_diff": 0.00493
   },
   "durations": [
-    16.727,
-    27.66,
-    33.053
+    17.66,
+    29.527,
+    35.12
   ],
   "loop": {
-    "sum_1x_s": 77.4,
-    "measured_8x_to_1x_s": 78.3,
+    "sum_1x_s": 82.3,
+    "measured_8x_to_1x_s": 83.1,
     "in_45_90": true,
     "per_step_s": [
-      16.7,
-      27.7,
-      33.1
+      17.7,
+      29.5,
+      35.1
     ]
   },
   "text": {
@@ -55,11 +55,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 241.4
+      "mean_grey": 241.7
     },
     "dark": {
       "applied": true,
-      "mean_grey": 23.5
+      "mean_grey": 23.0
     },
     "toggle": true,
     "ok": true
@@ -67,12 +67,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/tmp/claude-0/s/697154471076/scratchpad/sw3",
+  "shots": "/tmp/claude-0/s/697154471076/scratchpad/sw4",
   "determinism": {
-    "original": "347c78156c86",
+    "original": "57ddec59730b",
     "rebuilds": [
-      "347c78156c86",
-      "347c78156c86"
+      "57ddec59730b",
+      "57ddec59730b"
     ],
     "identical": true
   },

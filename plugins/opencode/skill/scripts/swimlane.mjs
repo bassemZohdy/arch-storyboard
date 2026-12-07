@@ -62,10 +62,11 @@ export function swimlaneLayout(spec) {
       const hit = (y) => spec.nodes.some((m) => m.layer > f.layer && m.layer < t.layer && geo.nodes[m.id].y - 4 < y && y < geo.nodes[m.id].y + geo.nodes[m.id].h + 4);
       const after = ay !== by && t.layer - f.layer > 1 && hit(ay);
       const col = after ? f.layer + 1 : t.layer, k = (after ? (afterN[col] = (afterN[col] || 0) + 1) : into[t.layer].indexOf(l.id) + 1), n = after ? 3 : into[t.layer].length;
-      const mx = colX[col] - GAP + GAP * k / (n + 1);
+      // The hop stays 30 px clear of the target (a straight run for the arrowhead) and 10 px past the source column.
+      const lo = colX[col] - GAP + 10, hi = colX[col] - 30, mx = n > 1 ? lo + (hi - lo) * (k - 1) / (n - 1) : hi;
       geo.edges[l.id] = ay === by ? [[a.x + a.w, ay], [b.x, by]] : [[a.x + a.w, ay], [mx, ay], [mx, by], [b.x, by]];
     } else { // back to an earlier column (rework): under the cards of both lanes' rows and back up
-      const bottom = Math.max(a.y + a.h, b.y + b.h) + 20, ax = a.x + a.w / 2 + 12, bx = b.x + b.w / 2 - 12;
+      const bottom = Math.max(a.y + a.h, b.y + b.h) + 30, ax = a.x + a.w / 2 + 12, bx = b.x + b.w / 2 - 12;
       geo.edges[l.id] = [[ax, a.y + a.h], [ax, bottom], [bx, bottom], [bx, b.y + b.h]];
     }
   }
