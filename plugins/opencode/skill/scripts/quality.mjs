@@ -1,6 +1,6 @@
 // Layout quality counts for one built diagram. Report only: the build checks in build.mjs still decide pass or fail.
-const segs = (pts) => pts.slice(1).map((q, i) => [pts[i], q]);
-const cross = ([a, b], [c, d]) => { // proper crossing of two axis-parallel or diagonal segments, shared endpoints excluded
+export const segs = (pts) => pts.slice(1).map((q, i) => [pts[i], q]);
+export const cross = ([a, b], [c, d]) => { // proper crossing of two axis-parallel or diagonal segments, shared endpoints excluded
   const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
   return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
 };
@@ -15,7 +15,6 @@ export function layoutQuality({ edges, nodeGroup, groups, direction = 'RIGHT', f
   let crossings = 0;
   for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
     const [e, f] = [edges[i], edges[j]];
-    if (e.a === f.a || e.a === f.b || e.b === f.a || e.b === f.b) continue;
     for (const s of segs(e.pts)) for (const t of segs(f.pts)) if (cross(s, t)) crossings++;
   }
   const axis = direction === 'DOWN' || direction === 'UP' ? 1 : 0, sign = direction === 'LEFT' || direction === 'UP' ? -1 : 1;

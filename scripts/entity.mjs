@@ -9,7 +9,7 @@ export const KEYS = ['PK', 'FK', 'UK'];
 export const fieldLine = (f) => `${f.key ? f.key + ' ' : ''}${f.name}${f.type ? ' : ' + f.type : ''}`;
 
 export const entity = {
-  noun: 'entity', flat: true, flow: true, orphans: true, layerGap: 70, budget: { nodes: 24, links: 40 },
+  noun: 'entity', wired: true, flat: true, flow: true, orphans: true, layerGap: 70, budget: { nodes: 24, links: 40 },
   // Before any check: defaults the shared checks rely on (a relationship style, a kind per link, a layer per entity).
   prep(s) {
     if (!Array.isArray(s.nodes) || !Array.isArray(s.links)) return;

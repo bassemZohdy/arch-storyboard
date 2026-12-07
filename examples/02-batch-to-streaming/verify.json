@@ -79,7 +79,7 @@
     "identical": true
   },
   "layout": {
-    "crossings": 1,
+    "crossings": 2,
     "againstFlow": 0,
     "bends": 10,
     "groupPass": 0

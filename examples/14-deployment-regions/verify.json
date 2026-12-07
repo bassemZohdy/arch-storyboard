@@ -14,23 +14,23 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0.0,
+    "paused_diff": 0,
     "running_while_paused": 0,
-    "resume_diff": 0.00509
+    "resume_diff": 0.00513
   },
   "durations": [
     14.857,
-    27.863,
-    41.203
+    27.997,
+    41.41
   ],
   "loop": {
-    "sum_1x_s": 83.9,
+    "sum_1x_s": 84.3,
     "measured_8x_to_1x_s": 84.8,
     "in_45_90": true,
     "per_step_s": [
       14.9,
-      27.9,
-      41.2
+      28,
+      41.4
     ]
   },
   "text": {
@@ -55,7 +55,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 244.0
+      "mean_grey": 244
     },
     "dark": {
       "applied": true,
@@ -67,19 +67,19 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/tmp/claude-0/s/697154471076/scratchpad/dp",
+  "shots": "/tmp/claude-0/s/697154471076/scratchpad/dp2",
   "determinism": {
-    "original": "700c8a1bca99",
+    "original": "8e397aaa59b3",
     "rebuilds": [
-      "700c8a1bca99",
-      "700c8a1bca99"
+      "8e397aaa59b3",
+      "8e397aaa59b3"
     ],
     "identical": true
   },
   "layout": {
     "crossings": 0,
     "againstFlow": 0,
-    "bends": 10,
+    "bends": 6,
     "groupPass": 0
   }
 }

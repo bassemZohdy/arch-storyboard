@@ -47,6 +47,8 @@ text{font-family:inherit;fill:var(--ink)}
 .node .glow{fill:none;stroke-width:3;opacity:0}
 .node .t{font-size:13px;font-weight:700}
 .node .s{font-size:12px;fill:var(--mute)}
+.node .sh{font-size:11px;font-weight:700;fill:var(--mute);letter-spacing:.04em}
+.node .rule{stroke:var(--c);stroke-width:1;opacity:.55;fill:none}
 .node use{color:var(--c)}
 .node.changed .card{stroke:var(--chg);stroke-width:2.5}
 .node.changed .bar{fill:var(--chg)}
@@ -128,6 +130,30 @@ const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
   decision: `M${w / 2} 0L${w} ${m}L${w / 2} ${h}L0 ${m}Z`,
   terminal: `M${m} 0H${w - m}A${m} ${m} 0 0 1 ${w - m} ${h}H${m}A${m} ${m} 0 0 1 ${m} 0Z`,
 })[s]; };
+// Link end markers, one table for the page and the SVG export. Each is drawn pointing along +x with its tip at x = w
+// (where the line meets the card), in a box w x 10 and scaled by the link's stroke width like any marker.
+// Names: arrow (default end), arrow-open, triangle (inheritance), diamond (aggregation), diamond-filled (composition),
+// one, many, zero-one, zero-many (crow's foot), none.
+const S = (c, extra = '') => `stroke="${c}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" ${extra}`;
+const foot = (x0, w, c) => `<path d="M${x0} 5L${w} 0.6M${x0} 5L${w} 5M${x0} 5L${w} 9.4" fill="none" ${S(c)}/>`;
+const MARKERS = {
+  arrow: { w: 10, draw: (c) => `<path d="M0 1l9 4-9 4z" fill="${c}"/>`, ref: 9 },
+  'arrow-open': { w: 10, draw: (c) => `<path d="M1 0.8L9.5 5L1 9.2" fill="none" ${S(c)}/>`, ref: 9.5 },
+  triangle: { w: 11, draw: (c, bg) => `<path d="M0.8 0.8L10.2 5L0.8 9.2z" fill="${bg}" ${S(c)}/>`, ref: 10.2 },
+  diamond: { w: 13, draw: (c, bg) => `<path d="M0.8 5L6.5 0.8L12.2 5L6.5 9.2z" fill="${bg}" ${S(c)}/>`, ref: 12.2 },
+  'diamond-filled': { w: 13, draw: (c) => `<path d="M0.8 5L6.5 0.8L12.2 5L6.5 9.2z" fill="${c}" ${S(c)}/>`, ref: 12.2 },
+  one: { w: 9, draw: (c) => `<path d="M3 0.6V9.4M6.5 0.6V9.4" fill="none" ${S(c)}/>`, ref: 8.5 },
+  many: { w: 10, draw: (c) => foot(0.6, 9.4, c), ref: 9.4 },
+  'zero-one': { w: 14, draw: (c, bg) => `<circle cx="4" cy="5" r="2.6" fill="${bg}" ${S(c)}/><path d="M10 0.6V9.4" fill="none" ${S(c)}/>`, ref: 13.5 },
+  'zero-many': { w: 16, draw: (c, bg) => `<circle cx="3.4" cy="5" r="2.6" fill="${bg}" ${S(c)}/>${foot(6.6, 15.4, c)}`, ref: 15.4 },
+};
+const MARKER_NAMES = [...Object.keys(MARKERS), 'none'];
+// Markup of one <marker> element. `which` is "end" or "start"; a start marker is drawn mirrored by the renderer.
+const markerMarkup = (id, name, color, bg, which = 'end') => {
+  const m = MARKERS[name];
+  return `<marker id="${id}" viewBox="0 0 ${m.w} 10" refX="${m.ref}" refY="5" markerWidth="${+(.7 * m.w).toFixed(2)}" markerHeight="7" orient="${which === 'start' ? 'auto-start-reverse' : 'auto'}">${m.draw(color, bg)}</marker>`;
+};
+const endsOf = (kind) => ({ end: kind.end ?? 'arrow', start: kind.start ?? 'none' });
 // Vanilla Web Animations player. All content and all visual semantics come from DATA; no libraries.
 (() => {
 const NS = 'http://www.w3.org/2000/svg', N = DATA.steps.length, V = DATA.view;
@@ -142,9 +168,10 @@ $('#svg').setAttribute('viewBox', V.join(' '));
 
 // Edge markers and packet shapes are drawn from spec data, so new kinds need no code.
 for (const [k, v] of Object.entries(DATA.edgeKinds)) {
-  const m = el('marker', { id: 'm-' + k, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, $('#defs'));
-  el('path', { d: 'M0 1l9 4-9 4z', fill: v.color }, m);
+  const ends = endsOf(v);
+  for (const which of ['end', 'start']) if (ends[which] !== 'none') $('#defs').insertAdjacentHTML('beforeend', markerMarkup(`m-${k}-${which}`, ends[which], v.color, 'var(--bg)', which));
 }
+const markerAttrs = (k) => { const e = endsOf(DATA.edgeKinds[k]); return { ...(e.end !== 'none' ? { 'marker-end': `url(#m-${k}-end)` } : {}), ...(e.start !== 'none' ? { 'marker-start': `url(#m-${k}-start)` } : {}) }; };
 function shape(parent, kind, scale = 1) {
   const t = DATA.traffic[kind], r = 6.5 * scale, fill = t.filled ? t.color : 'var(--bg)', a = { fill, stroke: t.color, 'stroke-width': 2 };
   let e;
@@ -177,7 +204,7 @@ DATA.groups.forEach((g) => {
 DATA.edges.forEach((ed) => {
   const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
   const d = rounded(ed.pts);
-  el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', 'marker-end': `url(#m-${ed.kind})` }, e);
+  el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...markerAttrs(ed.kind) }, e);
   const lb = ed.label;
   if (lb) { if (!lb.beside) el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
   edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
@@ -191,6 +218,7 @@ DATA.nodes.forEach((n) => {
   if (d) el('path', { class: 'card', d }, g);
   else { el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g); el('rect', { class: 'bar', x: 0, y: 8, width: 4, height: n.h - 16, rx: 2 }, g); }
   if (n.icon) el('use', { href: '#i-' + n.icon, x: 11, y: n.h / 2 - 9, width: 18, height: 18 }, g);
+  (n.rules || []).forEach((y) => el('path', { class: 'rule', d: `M0 ${y}H${n.w}` }, g));
   n.lines.forEach((l) => el('text', { class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}) }, g, l.text));
   const b = el('g', { class: 'bdg', opacity: 0 }, layer('badges'));
   el('rect', { height: 16, rx: 8, y: -12 }, b); el('text', { y: 0 }, b);
@@ -385,7 +413,7 @@ DATA.legend.forEach((item) => {
   html('span', {}, d, label);
   const g = el('svg', { viewBox: '0 0 26 16' }, d, null);
   if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
-  else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '' }, g); }
+  else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
 });
 (function tick() {
   const t = (master && master.currentTime) || 0;

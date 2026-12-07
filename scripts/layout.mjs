@@ -3,6 +3,7 @@ import ELK from 'elkjs/lib/elk.bundled.js';
 import { textWidth } from './metrics.mjs';
 import { timeline } from './timeline.mjs';
 import { typeOf } from './types.mjs';
+import { segs, cross } from './quality.mjs';
 import { swimlaneLayout } from './swimlane.mjs';
 
 const SIDE = { E: 'EAST', W: 'WEST', N: 'NORTH', S: 'SOUTH' };
@@ -104,9 +105,36 @@ export function sequence(spec) {
 // A type with its own geometry (no ELK) is listed here; every other type uses the layered layout below.
 const LAYOUTS = { sequence, timeline, swimlane: swimlaneLayout };
 
+// Types that give every link end its own port (wirePorts) can fix a tangle: when two links of one card cross, swap their
+// two ports and lay out again, so the links leave the card in the order of where they go. Tries a few times, keeps the best.
 export async function layout(spec) {
   const own = LAYOUTS[spec.diagram];
   if (own) return own(spec);
+  let best = await elkLayout(spec), count = tangles(best, spec);
+  for (let round = 0; round < 6 && count.length; round++) {
+    const [x, ea, eb] = count[0], n = spec.nodes.find((m) => m.id === x);
+    const portOf = (id) => { const l = spec.links.find((k) => k.id === id), end = l.from.split('.')[0] === x ? l.from : l.to; return end.split('.')[1]; };
+    const [pa, pb] = [portOf(ea), portOf(eb)], [ia, ib] = [n.ports.findIndex((p) => p.endsWith(':' + pa)), n.ports.findIndex((p) => p.endsWith(':' + pb))];
+    if (ia < 0 || ib < 0 || n.ports[ia][0] !== n.ports[ib][0]) break;
+    [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]];
+    const next = await elkLayout(spec), left = tangles(next, spec);
+    if (total(next, spec) < total(best, spec)) { best = next; count = left; } else { [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]]; break; }
+  }
+  return best;
+}
+const total = (geo, spec) => spec.links.reduce((n, a, i) => n + spec.links.slice(i + 1).filter((b) => segs(geo.edges[a.id]).some((s) => segs(geo.edges[b.id]).some((t) => cross(s, t)))).length, 0);
+// Pairs of links that share a card and cross each other: [card id, link id, link id].
+function tangles(geo, spec) {
+  if (!typeOf(spec).wired) return [];
+  const ends = (l) => [l.from.split('.')[0], l.to.split('.')[0]], out = [];
+  for (let i = 0; i < spec.links.length; i++) for (let j = i + 1; j < spec.links.length; j++) {
+    const [a, b] = [spec.links[i], spec.links[j]], shared = ends(a).find((x) => ends(b).includes(x));
+    if (shared && segs(geo.edges[a.id]).some((s) => segs(geo.edges[b.id]).some((t) => cross(s, t)))) out.push([shared, a.id, b.id]);
+  }
+  return out;
+}
+
+async function elkLayout(spec) {
   const mkNode = (n) => {
     const ports = n.ports.map((p) => {
       const [side, name] = p.split(':');

@@ -17,7 +17,7 @@ export const STEREOTYPES = ['interface', 'abstract', 'enum'];
 const flow = (l) => (RELATIONS[l.rel]?.flip ? [l.to, l.from] : [l.from, l.to]);
 
 export const classType = {
-  noun: 'class', flat: true, flow: true, orphans: true, layerGap: 58, budget: { nodes: 20, links: 30 },
+  noun: 'class', wired: true, flat: true, flow: true, orphans: true, layerGap: 58, budget: { nodes: 20, links: 30 },
   prep(s) {
     s.direction ??= 'DOWN';
     if (!Array.isArray(s.nodes) || !Array.isArray(s.links)) return;

@@ -1,11 +1,11 @@
 // Tree and mind-map diagrams: one root, children named by `parent`, laid out left to right on the layered layout.
 // The links are derived from the parents, and each level appears one step after the last unless a node says otherwise.
-import { assignLayers } from './relations.mjs';
+import { assignLayers, wirePorts } from './relations.mjs';
 
 const linkId = (p, c) => `${p}_${c}`;
 
 export const tree = {
-  noun: 'topic', flat: true, flow: true, orphans: false, emptyLinks: true, bands: true, budget: { nodes: 30, links: 30 },
+  noun: 'topic', wired: true, flat: true, flow: true, orphans: false, emptyLinks: true, bands: true, budget: { nodes: 30, links: 30 },
   prep(s) {
     if (!Array.isArray(s.nodes)) return;
     s.links ??= [];
@@ -19,6 +19,7 @@ export const tree = {
     s.nodes.forEach((n) => { if (n && typeof n === 'object') n.from ??= Math.max(1, Math.min(n.layer + 1, last)); });
     s.links.forEach((l) => { const c = s.nodes.find((n) => n.id === l.to); if (c && l.from_step === undefined && l.id === linkId(l.from, l.to)) l.from_step = c.from; });
   },
+  expand(spec) { wirePorts(spec); return spec; }, // one port per link end
   spec(s, ok) {
     const byId = Object.fromEntries(s.nodes.map((n) => [n.id, n]));
     s.nodes.forEach((n, i) => {

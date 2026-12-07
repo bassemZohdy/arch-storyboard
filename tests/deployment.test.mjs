@@ -32,3 +32,13 @@ test('the validator names an unknown parent, a loop and nesting deeper than thre
   bad((s) => { s.groups.push({ id: 'rack', title: 'Rack', parent: 'eu_k' }, { id: 'slot', title: 'Slot', parent: 'rack' }); s.nodes[2].group = 'slot'; },
     /\$\.groups\[7\]\.parent: nests 4 levels deep \(eu > eu_k > rack > slot\); at most 3 allowed/);
 });
+
+test('links that meet one card leave it in the order of where they go, whatever order they are listed in', () => {
+  const s = spec(), ids = s.links.map((l) => l.id), swap = (a, b) => { const i = ids.indexOf(a), j = ids.indexOf(b); [s.links[i], s.links[j]] = [s.links[j], s.links[i]]; };
+  swap('h', 'i');
+  const d = built(s), seg = (pts) => pts.slice(1).map((q, k) => [pts[k], q]);
+  const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  const cross = ([a, b], [c, e]) => o(a, b, c) * o(a, b, e) < 0 && o(c, e, a) * o(c, e, b) < 0;
+  const h = d.edges.find((e) => e.id === 'h').pts, i = d.edges.find((e) => e.id === 'i').pts;
+  assert.ok(!seg(h).some((a) => seg(i).some((b) => cross(a, b))), 'the two links into the replica do not cross');
+});
