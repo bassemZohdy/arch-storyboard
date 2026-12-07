@@ -22,7 +22,8 @@
         "layered",
         "sequence",
         "timeline",
-        "entity"
+        "entity",
+        "class"
       ]
     },
     "direction": {
@@ -292,6 +293,25 @@
                 }
               }
             }
+          },
+          "stereotype": {
+            "enum": [
+              "interface",
+              "abstract",
+              "enum"
+            ]
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
@@ -371,6 +391,16 @@
           },
           "fk": {
             "type": "string"
+          },
+          "rel": {
+            "enum": [
+              "inherits",
+              "implements",
+              "association",
+              "aggregation",
+              "composition",
+              "dependency"
+            ]
           }
         }
       }

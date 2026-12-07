@@ -2,6 +2,7 @@
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { textWidth } from './metrics.mjs';
 import { timeline } from './timeline.mjs';
+import { typeOf } from './types.mjs';
 
 const SIDE = { E: 'EAST', W: 'WEST', N: 'NORTH', S: 'SOUTH' };
 const o = (k, v) => [`org.eclipse.elk.${k}`, String(v)];
@@ -107,7 +108,7 @@ export async function layout(spec) {
     layoutOptions: opts(o('algorithm', 'layered'), o('direction', spec.direction || 'RIGHT'), o('edgeRouting', 'ORTHOGONAL'),
       o('hierarchyHandling', 'INCLUDE_CHILDREN'), o('partitioning.activate', 'true'),
       o('spacing.nodeNode', 26), o('spacing.edgeNode', 30), o('spacing.edgeNodeBetweenLayers', 16), o('spacing.edgeEdgeBetweenLayers', 10),
-      ['org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers', '34'],
+      ['org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers', String(typeOf(spec).layerGap ?? 34)],
       ['org.eclipse.elk.layered.crossingMinimization.forceNodeModelOrder', 'true'],
       ['org.eclipse.elk.layered.considerModelOrder.strategy', 'NODES_AND_EDGES'],
       ['org.eclipse.elk.layered.nodePlacement.strategy', 'NETWORK_SIMPLEX'],

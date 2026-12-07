@@ -1,31 +1,15 @@
 // Entity-relationship diagrams: entities with typed fields on the layered layout, relationships with crow's-foot ends.
 // Built on sectioned nodes (fields are a section) and link end markers (a cardinality picks the two ends).
 import { autoSize } from './sections.mjs';
+import { assignLayers, deriveKind, dropUnusedBases, wirePorts } from './relations.mjs';
 
 const END = { '1': 'one', '0..1': 'zero-one', N: 'many', '0..N': 'zero-many' };
 export const CARDS = Object.keys(END).flatMap((a) => Object.keys(END).map((b) => `${a}:${b}`));
 export const KEYS = ['PK', 'FK', 'UK'];
 export const fieldLine = (f) => `${f.key ? f.key + ' ' : ''}${f.name}${f.type ? ' : ' + f.type : ''}`;
 
-// Entities without a layer go one column right of what points at them (longest path, cycles ignored).
-function assignLayers(s) {
-  const at = Object.fromEntries(s.nodes.filter((n) => Number.isInteger(n.layer)).map((n) => [n.id, n.layer]));
-  const free = s.nodes.filter((n) => !Number.isInteger(n.layer)).map((n) => n.id), lay = Object.fromEntries(free.map((id) => [id, 0]));
-  const edges = (s.links || []).filter((l) => typeof l.from === 'string' && typeof l.to === 'string' && l.from !== l.to);
-  for (let pass = 0; pass < s.nodes.length; pass++) {
-    let moved = false;
-    for (const l of edges) {
-      if (!(l.to in lay)) continue;
-      const from = l.from in lay ? lay[l.from] : at[l.from] ?? 0;
-      if (lay[l.to] < from + 1) { lay[l.to] = from + 1; moved = true; }
-    }
-    if (!moved) break;
-  }
-  for (const n of s.nodes) if (!Number.isInteger(n.layer)) n.layer = lay[n.id];
-}
-
 export const entity = {
-  noun: 'entity', flat: true, flow: true, orphans: true, budget: { nodes: 24, links: 40 },
+  noun: 'entity', flat: true, flow: true, orphans: true, layerGap: 70, budget: { nodes: 24, links: 40 },
   // Before any check: defaults the shared checks rely on (a relationship style, a kind per link, a layer per entity).
   prep(s) {
     if (!Array.isArray(s.nodes) || !Array.isArray(s.links)) return;
@@ -54,11 +38,11 @@ export const entity = {
   // After validation: pick ports, and turn each cardinality into a kind with its two crow's-foot ends.
   expand(spec) {
     for (const l of spec.links) {
-      const [a, b] = l.card.split(':'), base = spec.edgeKinds[l.kind] || spec.edgeKinds.rel, name = `${l.kind || 'rel'}~${l.card}`;
-      spec.edgeKinds[name] ??= { ...base, start: END[a], end: END[b] };
-      l.kind = name; l.from = `${l.from}.out`; l.to = `${l.to}.in`;
+      const [a, b] = l.card.split(':');
+      deriveKind(spec, l, l.card, { start: END[a], end: END[b] });
     }
-    for (const k of Object.keys(spec.edgeKinds)) if (!k.includes('~') && !spec.links.some((l) => l.kind.startsWith(k + '~'))) delete spec.edgeKinds[k];
+    wirePorts(spec);
+    dropUnusedBases(spec);
     return spec;
   },
 };

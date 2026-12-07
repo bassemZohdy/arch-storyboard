@@ -4,7 +4,7 @@ This file has two parts: the current state, measured on 2026-11-30 after the las
 
 ## Current state (2026-11-30)
 
-Eleven examples, each rebuilt and run through `scripts/verify.py` in headless Chrome at 1280 px, in the light and the dark theme.
+Twelve examples, each rebuilt and run through `scripts/verify.py` in headless Chrome at 1280 px, in the light and the dark theme.
 
 | Example | Diagram | HTML | Loop at 1× | Smallest text | Scroll | Pause diff |
 |---|---|---|---|---|---|---|
@@ -19,9 +19,10 @@ Eleven examples, each rebuilt and run through `scripts/verify.py` in headless Ch
 | 09-retry-sequence | Sequence | 36.6 KB | 47.0 s | 12 px | 0 px | 0.0 |
 | 10-project-timeline | Timeline | 36.7 KB | 47.0 s | 12 px | 0 px | 0.0 |
 | 11-shop-data-model | Entity | 37.3 KB | 49.8 s | 12 px | 0 px | 0.0 |
+| 12-payment-classes | Class | 38.5 KB | 57.7 s | 12 px | 0 px | 0.0 |
 | change test (04 plus a sixth service and a seventh step) | Architecture | 51.7 KB | 82.1 s | 12 px | 0 px | 0.0 |
 
-On all twelve: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; three rebuilds are byte-identical; both themes apply from the URL and the button switches. Text is 12 px at 1920 px as well.
+On all thirteen: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; three rebuilds are byte-identical; both themes apply from the URL and the button switches. Text is 12 px at 1920 px as well.
 
 | Limit | Target | Now |
 |---|---|---|

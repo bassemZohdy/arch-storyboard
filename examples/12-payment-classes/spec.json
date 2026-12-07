@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "diagram": "class",
+  "title": "Payment classes: one interface, shared base, audit log",
+  "pacing": {
+    "speed": 30,
+    "minHop": 2.0,
+    "dwell": 5.0,
+    "tail": 8.0
+  },
+  "kinds": {
+    "cls": {
+      "color": "#a5b4fc"
+    }
+  },
+  "traffic": {
+    "call": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "call",
+      "label": "Call path"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "checkout",
+      "kind": "cls",
+      "title": "Checkout",
+      "sub": [],
+      "attributes": [
+        "- items: Item[]",
+        "- total: money"
+      ],
+      "methods": [
+        "+ pay(p: Payment)"
+      ]
+    },
+    {
+      "id": "receipt",
+      "kind": "cls",
+      "title": "Receipt",
+      "sub": [],
+      "attributes": [
+        "- number: text"
+      ],
+      "methods": [
+        "+ send()"
+      ]
+    },
+    {
+      "id": "payment",
+      "kind": "cls",
+      "title": "Payment",
+      "sub": [],
+      "attributes": [],
+      "methods": [
+        "+ charge(m: money)",
+        "+ refund(m: money)"
+      ],
+      "stereotype": "interface"
+    },
+    {
+      "id": "base",
+      "kind": "cls",
+      "title": "BasePayment",
+      "sub": [],
+      "attributes": [
+        "# provider: text"
+      ],
+      "methods": [
+        "+ refund(m: money)"
+      ],
+      "stereotype": "abstract"
+    },
+    {
+      "id": "card",
+      "kind": "cls",
+      "title": "CardPayment",
+      "sub": [],
+      "attributes": [
+        "- last4: text"
+      ],
+      "methods": [
+        "+ charge(m: money)"
+      ]
+    },
+    {
+      "id": "wallet",
+      "kind": "cls",
+      "title": "WalletPayment",
+      "sub": [],
+      "attributes": [
+        "- account: text"
+      ],
+      "methods": [
+        "+ charge(m: money)"
+      ]
+    },
+    {
+      "id": "audit",
+      "kind": "cls",
+      "title": "AuditLog",
+      "sub": [],
+      "attributes": [
+        "- entries: Entry[]"
+      ],
+      "methods": [
+        "+ append(e: Entry)"
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "k_p",
+      "from": "checkout",
+      "to": "payment",
+      "rel": "aggregation"
+    },
+    {
+      "id": "k_r",
+      "from": "checkout",
+      "to": "receipt",
+      "rel": "composition"
+    },
+    {
+      "id": "b_p",
+      "from": "base",
+      "to": "payment",
+      "rel": "implements"
+    },
+    {
+      "id": "c_b",
+      "from": "card",
+      "to": "base",
+      "rel": "inherits"
+    },
+    {
+      "id": "w_b",
+      "from": "wallet",
+      "to": "base",
+      "rel": "inherits"
+    },
+    {
+      "id": "b_a",
+      "from": "base",
+      "to": "audit",
+      "rel": "dependency",
+      "from_step": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Checkout pays through an interface",
+      "caption": "Checkout holds a Payment, and owns its Receipt. Payment is an interface, so any kind can be plugged in.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "checkout",
+            "payment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Share the common part",
+      "caption": "A base class implements the interface once and card and wallet payments extend it, adding only how they charge.",
+      "badges": {
+        "base": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "checkout",
+            "payment",
+            "base",
+            "card"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Audit every payment",
+      "caption": "The base class depends on an audit log, so every kind of payment is recorded without repeating the code.",
+      "badges": {
+        "base": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "base",
+            "audit"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Shared base class",
+      "step": 2
+    },
+    {
+      "label": "Audit log",
+      "step": 3
+    }
+  ]
+}

@@ -193,6 +193,7 @@ export function validate(s, opts = {}) {
   });
   (s.checklist || []).forEach((c, i) => ok(c.step >= 1 && c.step <= s.steps.length, `$.checklist[${i}].step`, 'step out of range', 'use a step number between 1 and the number of steps'));
   const warnings = [], warn = (path, problem, fix) => warnings.push({ path, problem, fix });
+  T.after?.(s, warn);
   // Density budgets and unused definitions: advice only, never a failure.
   const budget = T.budget;
   if (budget.nodes && s.nodes.length > budget.nodes) warn('$.nodes', `${s.nodes.length} nodes is more than ${budget.nodes}; the picture gets hard to read`, 'split the story into two diagrams, or group nodes');

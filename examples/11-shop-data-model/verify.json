@@ -16,21 +16,21 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.02513
+    "resume_diff": 0.02125
   },
   "durations": [
-    18.457,
-    15.327,
-    16.027
+    19.823,
+    16.36,
+    17.76
   ],
   "loop": {
-    "sum_1x_s": 49.8,
-    "measured_8x_to_1x_s": 50.4,
+    "sum_1x_s": 53.9,
+    "measured_8x_to_1x_s": 55.5,
     "in_45_90": true,
     "per_step_s": [
-      18.5,
-      15.3,
-      16.0
+      19.8,
+      16.4,
+      17.8
     ]
   },
   "text": {
@@ -55,11 +55,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 241.8
+      "mean_grey": 242.2
     },
     "dark": {
       "applied": true,
-      "mean_grey": 29.4
+      "mean_grey": 27.3
     },
     "toggle": true,
     "ok": true
@@ -69,17 +69,17 @@
   "offline_ok": true,
   "shots": "/home/user/arch-storyboard/examples/11-shop-data-model/screenshots",
   "determinism": {
-    "original": "ce33b05e51b2",
+    "original": "265ec7a8448e",
     "rebuilds": [
-      "ce33b05e51b2",
-      "ce33b05e51b2"
+      "265ec7a8448e",
+      "265ec7a8448e"
     ],
     "identical": true
   },
   "layout": {
-    "crossings": 0,
+    "crossings": 1,
     "againstFlow": 0,
-    "bends": 4,
+    "bends": 6,
     "groupPass": 0
   }
 }
