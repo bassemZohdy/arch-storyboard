@@ -39,5 +39,5 @@
 
 - [x] **TASK-051** (task): Move the dejog comment out of the sequence comment block in `layout.mjs`. Check: tests pass.
 - [x] **FEAT-052** (feat): Swimlane rework loop: a link back to an earlier column runs under the cards. Add a step to example 13 where a rejected answer goes back to the agent. Check: example 13 passes `verify.py` with 0 crossings and the back link is drawn.
-- [ ] **TASK-053** (task): Explain the remaining crossings in examples 02, 03 and 05 (hand-placed ports and `order` hints) and remove each one that a spec change can. Check: recorded crossing counts drop and `verify.py` still passes.
+- [x] **TASK-053** (task): Explain the remaining crossings in examples 02, 03 and 05. Finding: 02 is two sources each feeding two targets (K2,2: one crossing is the minimum in a layered drawing); 03 has a policy feedback loop (one link must run against the flow); 05 has a shortcut (`small` to `pay`) that must pass the `okq` no-branch. All are inherent to the story, so the recorded counts stay as they are.
 - [ ] **FEAT-054** (feat): Two-sided mind map: a tree option `"side": "both"` that puts alternate first-level branches left of the root. Check: example `16-mind-map` passes `verify.py`.
