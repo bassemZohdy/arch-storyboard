@@ -8,6 +8,7 @@ import { layout } from './layout.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { typeOf } from './types.mjs';
+import { layoutNode } from './sections.mjs';
 import { layoutQuality } from './quality.mjs';
 import { verdict, failure } from './verdict.mjs';
 
@@ -135,11 +136,10 @@ const data = {
   nodes: spec.nodes.map((n) => {
     const shape = n.shape || kinds[n.kind]?.shape, sx = NODE_SHAPES[shape] || {};
     const icon = sx.mid ? undefined : n.icon || kinds[n.kind]?.icon, left = sx.mid ? n.size[0] / 2 : 14 + (icon ? 20 : 0);
-    const lines = [{ text: n.title, cls: 't', h: 16 }, ...n.sub.map((t) => ({ text: t, cls: 's', h: 15 }))];
-    let y = (n.size[1] - lines.reduce((a, l) => a + l.h, 0)) / 2 + (sx.dy || 0);
-    lines.forEach((l) => { y += l.h; l.y = rnd(y - 4); l.x = left; });
+    const { lines: raw, rules } = layoutNode(n, n.size[1], left, sx.dy || 0);
+    const lines = raw.map((l) => ({ ...l, y: rnd(l.y) }));
     return { id: n.id, kind: n.kind, icon, ...(NODE_SHAPES[shape] ? { shape, mid: sx.mid } : {}), ...(geo.life ? { life: rnd(geo.life) } : {}), title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0,
-      badges: n.badges || {}, lines, color: kinds[n.kind]?.color || 'var(--k0)',
+      badges: n.badges || {}, lines, ...(rules.length ? { rules: rules.map(rnd) } : {}), color: kinds[n.kind]?.color || 'var(--k0)',
       cx: rnd(geo.nodes[n.id].x + geo.nodes[n.id].w / 2), ...Object.fromEntries(Object.entries(geo.nodes[n.id]).map(([k, v]) => [k, rnd(v)])) };
   }),
   edges,

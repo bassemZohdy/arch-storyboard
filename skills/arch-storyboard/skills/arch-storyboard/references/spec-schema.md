@@ -44,6 +44,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `group` | group id; omit for a plain node |
 | `ports` | `["SIDE:name"]` where SIDE is `E|W|N|S`; names are referenced by links |
 | `from` | first step in which the node exists (default 1) |
+| `sections` | optional: `[{title?, lines: [...]}]`, blocks of short lines under the title with a rule above each (fields, methods). Leave `size` out and the box follows the text |
 | `source` | optional: repository path (with optional `#L<n>`) or URL that backs the node; `validate --root DIR` warns when the path is gone, and skips a node with `from` above 1 (target state) |
 | `ghost` | steps where the node is shown ghosted |
 | `newAt` | step where it gets a NEW badge |

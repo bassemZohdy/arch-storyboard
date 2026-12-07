@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **TASK-043** (task): sectioned nodes: `sections: [{title?, lines}]` draw blocks of lines under the title with a rule between them; the size follows the text when none is given.
 - **FEAT-039** (feat): timeline (Gantt-style) diagrams: `"diagram": "timeline"`, task bars with `start`/`end`/`row`, a generated axis and dependency links; example `10-project-timeline`; `init timeline`.
 - **TASK-038** (task): examples `08-release-pipeline` and `09-retry-sequence`, and a test that the examples together cover each spec feature.
 - **FEAT-037** (feat): `assets/spec.schema.json` lists every spec field for editor autocompletion.

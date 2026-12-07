@@ -61,6 +61,7 @@ DATA.nodes.forEach((n) => {
   if (d) el('path', { class: 'card', d }, g);
   else { el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g); el('rect', { class: 'bar', x: 0, y: 8, width: 4, height: n.h - 16, rx: 2 }, g); }
   if (n.icon) el('use', { href: '#i-' + n.icon, x: 11, y: n.h / 2 - 9, width: 18, height: 18 }, g);
+  (n.rules || []).forEach((y) => el('path', { class: 'rule', d: `M0 ${y}H${n.w}` }, g));
   n.lines.forEach((l) => el('text', { class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}) }, g, l.text));
   const b = el('g', { class: 'bdg', opacity: 0 }, layer('badges'));
   el('rect', { height: 16, rx: 8, y: -12 }, b); el('text', { y: 0 }, b);

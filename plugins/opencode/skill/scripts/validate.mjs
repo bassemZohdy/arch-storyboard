@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { textWidth } from './metrics.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { TYPES, NAMES } from './types.mjs';
+import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -72,6 +73,9 @@ export function validate(s, opts = {}) {
     checkIcon(`${p}.icon`, n.icon); checkShape(`${p}.shape`, n.shape);
     checkSource(`${p}.source`, n.source);
     T.node?.(n, s, p, ok);
+    ok(n.sections === undefined || (Array.isArray(n.sections) && n.sections.every((x) => obj(x) && Array.isArray(x.lines) && x.lines.every((t) => typeof t === 'string') && (x.title === undefined || typeof x.title === 'string'))),
+      `${p}.sections`, 'must be an array of {title?, lines: [strings]}', 'give each section a lines array of short strings');
+    if (n.sections) { n.sub ??= []; if (n.size === undefined && Array.isArray(n.sub)) n.size = autoSize(n); } // size follows the text unless given
     ok(typeof n.title === 'string' && n.title.length, `${p}.title`, 'must be a non-empty string', 'add a short title');
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
     ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0), `${p}.size`, 'must be [width, height]', 'give a positive [w,h] size hint');
@@ -82,7 +86,8 @@ export function validate(s, opts = {}) {
     const avail = Math.floor((n.size[0] - 20 - (icon ? 20 : 0) - (sx.pad || 0)) * (sx.fit || 1));
     ok(textWidth(n.title, 13) <= avail, `${p}.title`, `needs ${textWidth(n.title, 13)} px but ${avail} px fit`, 'shorten the title or widen the node');
     n.sub.forEach((t, j) => ok(textWidth(t, 12) <= avail, `${p}.sub[${j}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node'));
-    ok(16 + 15 * n.sub.length <= n.size[1] - 8, `${p}.size`, 'text is taller than the card', 'increase height or remove a sub-line');
+    (n.sections || []).forEach((sec, k) => sectionLines({ sections: [sec] })[0].forEach((t, j) => ok(textWidth(t, 12) <= avail, `${p}.sections[${k}].lines[${j - (sec.title ? 1 : 0)}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node')));
+    ok(contentHeight(n) <= n.size[1] - 8, `${p}.size`, 'text is taller than the card', 'increase height or remove a sub-line');
   });
   T.nodes?.(s, ok);
   const portOf = (ref) => { if (flat) return s.nodes.some((x) => x.id === ref) ? ref : null; const [id, pn] = String(ref).split('.'); const n = s.nodes.find((x) => x.id === id); return n && n.ports.some((p) => p === pn || p.endsWith(':' + pn)) ? id : null; };
