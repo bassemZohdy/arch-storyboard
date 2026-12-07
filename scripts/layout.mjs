@@ -110,15 +110,38 @@ const LAYOUTS = { sequence, timeline, swimlane: swimlaneLayout };
 export async function layout(spec) {
   const own = LAYOUTS[spec.diagram];
   if (own) return own(spec);
-  let best = await elkLayout(spec), count = tangles(best, spec);
-  for (let round = 0; round < 6 && count.length; round++) {
-    const [x, ea, eb] = count[0], n = spec.nodes.find((m) => m.id === x);
-    const portOf = (id) => { const l = spec.links.find((k) => k.id === id), end = l.from.split('.')[0] === x ? l.from : l.to; return end.split('.')[1]; };
-    const [pa, pb] = [portOf(ea), portOf(eb)], [ia, ib] = [n.ports.findIndex((p) => p.endsWith(':' + pa)), n.ports.findIndex((p) => p.endsWith(':' + pb))];
-    if (ia < 0 || ib < 0 || n.ports[ia][0] !== n.ports[ib][0]) break;
-    [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]];
-    const next = await elkLayout(spec), left = tangles(next, spec);
-    if (total(next, spec) < total(best, spec)) { best = next; count = left; } else { [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]]; break; }
+  // Lay out, then untangle: links of one card that cross swap their ports and are laid out again.
+  const settle = async () => {
+    let best = await elkLayout(spec), count = tangles(best, spec);
+    for (let round = 0; round < 6 && count.length; round++) {
+      const [x, ea, eb] = count[0], n = spec.nodes.find((m) => m.id === x);
+      const portOf = (id) => { const l = spec.links.find((k) => k.id === id), end = l.from.split('.')[0] === x ? l.from : l.to; return end.split('.')[1]; };
+      const [pa, pb] = [portOf(ea), portOf(eb)], [ia, ib] = [n.ports.findIndex((p) => p.endsWith(':' + pa)), n.ports.findIndex((p) => p.endsWith(':' + pb))];
+      if (ia < 0 || ib < 0 || n.ports[ia][0] !== n.ports[ib][0]) break;
+      [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]];
+      const next = await elkLayout(spec), left = tangles(next, spec);
+      if (total(next, spec) < total(best, spec)) { best = next; count = left; } else { [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]]; break; }
+    }
+    return best;
+  };
+  let best = await settle();
+  // Crossings left between unrelated links come from the order of cards inside a layer, which the spec order fixes:
+  // try swapping two cards of one layer (neither with an authored `order`) and keep a swap that removes crossings.
+  if (typeOf(spec).wired && total(best, spec)) {
+    const L = spec.nodes, pairs = [];
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (L[i].layer === L[j].layer && L[i].order === undefined && L[j].order === undefined && L[i].group === L[j].group) pairs.push([i, j]);
+    // One swap often only moves a crossing: try up to two swaps together, at most 40 layouts, and keep the best result.
+    const restore = (snap) => L.forEach((n) => { n.ports = [...snap.get(n.id)]; });
+    const snap0 = new Map(L.map((n) => [n.id, [...n.ports]])); let snapBest = snap0;
+    let keep = L.map((n) => n), bestOrder = keep, tries = 0;
+    const swap = ([i, j]) => { [L[i], L[j]] = [L[j], L[i]]; };
+    for (const p1 of pairs) for (const p2 of [null, ...pairs]) {
+      if (!total(best, spec) || tries >= 40) break;
+      L.splice(0, L.length, ...keep); restore(snap0); swap(p1); if (p2) swap(p2); tries++;
+      const next = await settle();
+      if (total(next, spec) < total(best, spec)) { best = next; bestOrder = L.map((n) => n); snapBest = new Map(L.map((n) => [n.id, [...n.ports]])); }
+    }
+    L.splice(0, L.length, ...bestOrder); restore(snapBest);
   }
   return best;
 }

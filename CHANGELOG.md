@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **fix** (layout): links that meet one card and cross each other swap their ports and are laid out again (types that give each link end its own port), and the crossing count now includes links that share a card.
+- **fix** (layout): crossings are now found and removed at their cause for port-wired types (entity, class, deployment, tree): links of one card that cross swap ports, and a crossing between unrelated links is tried against swaps of two cards in a layer (bounded, at most 40 layouts, the best kept). The crossing count includes links that share a card.
 - **FEAT-050** (feat): tree and mind-map diagrams: `"diagram": "tree"`, each topic names its `parent`, links are derived, levels appear one per step, a cycle fails with its path; example `15-product-areas`.
 - **FEAT-049** (feat): sequence phases: `phases: [{id, title, messages, from_step?}]` draw named full-width bands behind consecutive messages, revealed with their first message; example `09-retry-sequence` gains two phases.
 - **FEAT-048** (feat): deployment views: `"diagram": "deployment"`, groups may name a `parent` so regions, clusters and zones nest (three levels at most, a loop or deeper nesting fails with its path); example `14-deployment-regions`.

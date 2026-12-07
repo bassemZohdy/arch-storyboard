@@ -1,5 +1,5 @@
 {
-  "label": "11-shop-data-model",
+  "label": "example",
   "spec": "/home/user/arch-storyboard/examples/11-shop-data-model/spec.json",
   "html_kb": 37.3,
   "steps": 3,
@@ -14,23 +14,23 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.02125
+    "resume_diff": 0.02122
   },
   "durations": [
-    19.823,
-    16.36,
-    17.76
+    18.857,
+    13.127,
+    14.527
   ],
   "loop": {
-    "sum_1x_s": 53.9,
-    "measured_8x_to_1x_s": 55.5,
+    "sum_1x_s": 46.5,
+    "measured_8x_to_1x_s": 47.3,
     "in_45_90": true,
     "per_step_s": [
-      19.8,
-      16.4,
-      17.8
+      18.9,
+      13.1,
+      14.5
     ]
   },
   "text": {
@@ -55,7 +55,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.2
+      "mean_grey": 242.3
     },
     "dark": {
       "applied": true,
@@ -67,19 +67,19 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/home/user/arch-storyboard/examples/11-shop-data-model/screenshots",
+  "shots": "/tmp/claude-0/s/697154471076/scratchpad/sh",
   "determinism": {
-    "original": "265ec7a8448e",
+    "original": "898e44958116",
     "rebuilds": [
-      "265ec7a8448e",
-      "265ec7a8448e"
+      "898e44958116",
+      "898e44958116"
     ],
     "identical": true
   },
   "layout": {
-    "crossings": 1,
+    "crossings": 0,
     "againstFlow": 0,
-    "bends": 6,
+    "bends": 2,
     "groupPass": 0
   }
 }
