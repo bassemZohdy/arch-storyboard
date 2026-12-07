@@ -533,6 +533,35 @@
           }
         }
       }
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "messages"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "from_step": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
     }
   }
 }

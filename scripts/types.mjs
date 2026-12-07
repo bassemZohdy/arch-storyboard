@@ -27,7 +27,25 @@ const byId = (s, id) => s.nodes.find((x) => x.id === id);
 
 export const TYPES = {
   layered: { noun: 'node', flat: false, flow: true, orphans: true, budget: { nodes: 24, links: 40 } },
-  sequence: { noun: 'participant', flat: true, flow: false, orphans: true, budget: { links: 12, linkWord: 'messages' }, node: defaults },
+  sequence: { noun: 'participant', flat: true, flow: false, orphans: true, bands: true, budget: { links: 12, linkWord: 'messages' }, node: defaults,
+    spec: (s, ok) => {
+      const ids = s.links.map((l) => l.id), seen = new Set();
+      (s.phases || []).forEach((f, i) => {
+        const p = `$.phases[${i}]`;
+        ok(typeof f.id === 'string' && f.id.length, `${p}.id`, 'missing phase id', 'use a unique string id');
+        ok(typeof f.title === 'string' && f.title.length, `${p}.title`, 'must be a non-empty string', 'name the phase');
+        ok(Array.isArray(f.messages) && f.messages.length, `${p}.messages`, 'needs at least one message id', 'list the link ids the phase covers');
+        const at = (f.messages || []).map((id) => ids.indexOf(id));
+        (f.messages || []).forEach((id, k) => { ok(at[k] >= 0, `${p}.messages[${k}]`, `unknown message "${id}"`, 'use an id from links[]');
+          ok(!seen.has(id), `${p}.messages[${k}]`, `message "${id}" is already in another phase`, 'a message belongs to one phase'); seen.add(id); });
+        ok(at.every((v, k) => k === 0 || v === at[k - 1] + 1), `${p}.messages`, 'a phase covers messages that follow one another', 'list consecutive messages in order');
+      });
+    },
+    expand: (spec) => { // a phase is drawn as a full-width band behind its messages: a group with no cards
+      spec.groups = [...(spec.groups || []), ...(spec.phases || []).map((f) => ({ id: f.id, title: f.title, titleTop: true, phase: true,
+        from: f.from_step || Math.min(...f.messages.map((id) => spec.links.find((l) => l.id === id).from_step || 1)) }))];
+      return spec;
+    } },
   timeline: {
     noun: 'task', flat: true, flow: false, orphans: false, emptyLinks: true, budget: { nodes: 30, links: 30 }, expand: expandTimeline,
     spec: (s, ok) => ok(s.unit === undefined || (typeof s.unit === 'number' && s.unit >= 20), '$.unit', 'must be a number of at least 20', 'give the pixel width of one time unit, or omit it'),

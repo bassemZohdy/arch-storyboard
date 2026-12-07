@@ -176,3 +176,6 @@ Set `"diagram": "swimlane"`. List `lanes: [{id, title, icon?}]` (two or more, dr
 
 ## Deployment diagrams
 Set `"diagram": "deployment"`. Declare `groups` and give a nested one a `parent` (another group id): `eu` > `eu_cluster` > ... at most three levels, a parent loop or deeper nesting fails with its path. Put each component in its innermost group with `group`; a parent group holds only child groups and components. Group titles sit at the top of their box and outer groups are drawn first. Layers come from the links and no `layer` is needed. A link that joins two regions stretches the picture to the side: keep nodes about 112 px wide and the view to two regions. See `examples/14-deployment-regions`.
+
+## Sequence phases
+In a `"diagram": "sequence"` spec, `phases: [{id, title, messages: [link ids], from_step?}]` draws a labelled band across all lifelines behind consecutive messages ("Save the order", "Send the receipt"). A message belongs to at most one phase and a phase lists consecutive messages in order. A band appears at `from_step` (default: the earliest `from_step` of its messages). Each phase adds about 34 px of height, so keep to two or three phases. See `examples/09-retry-sequence`.

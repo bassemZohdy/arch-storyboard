@@ -1,7 +1,7 @@
 {
-  "label": "09-retry-sequence",
+  "label": "example",
   "spec": "/home/user/arch-storyboard/examples/09-retry-sequence/spec.json",
-  "html_kb": 36.7,
+  "html_kb": 39.6,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -14,9 +14,9 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00726
+    "resume_diff": 0.00735
   },
   "durations": [
     10.821,
@@ -24,8 +24,8 @@
     15.467
   ],
   "loop": {
-    "sum_1x_s": 47,
-    "measured_8x_to_1x_s": 48.8,
+    "sum_1x_s": 47.0,
+    "measured_8x_to_1x_s": 49.0,
     "in_45_90": true,
     "per_step_s": [
       10.8,
@@ -37,29 +37,29 @@
     "after_11s_step": 3,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 441,
+      "chars": 471,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 33
+      "elements": 35
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 441,
+      "chars": 471,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 33
+      "elements": 35
     }
   },
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.5
+      "mean_grey": 242.1
     },
     "dark": {
       "applied": true,
-      "mean_grey": 20.5
+      "mean_grey": 22.0
     },
     "toggle": true,
     "ok": true
@@ -67,12 +67,11 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/home/user/arch-storyboard/examples/09-retry-sequence/screenshots",
   "determinism": {
-    "original": "3dacfe08033d",
+    "original": "be12109e8950",
     "rebuilds": [
-      "3dacfe08033d",
-      "3dacfe08033d"
+      "be12109e8950",
+      "be12109e8950"
     ],
     "identical": true
   },

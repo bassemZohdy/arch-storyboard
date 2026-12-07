@@ -16,7 +16,7 @@ Fourteen examples, each rebuilt and run through `scripts/verify.py` in headless 
 | 06-order-state-machine | State machine | 33.2 KB | 47.8 s | 12 px | 0 px | 0.0 |
 | 07-checkout-sequence | Sequence | 34.5 KB | 51.7 s | 12 px | 0 px | 0.0 |
 | 08-release-pipeline | Architecture | 34.9 KB | 45.4 s | 12 px | 0 px | 0.0 |
-| 09-retry-sequence | Sequence | 36.6 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 09-retry-sequence | Sequence | 39.6 KB | 47.0 s | 12 px | 0 px | 0.0 |
 | 10-project-timeline | Timeline | 36.7 KB | 47.0 s | 12 px | 0 px | 0.0 |
 | 11-shop-data-model | Entity | 37.3 KB | 49.8 s | 12 px | 0 px | 0.0 |
 | 12-payment-classes | Class | 38.5 KB | 57.7 s | 12 px | 0 px | 0.0 |

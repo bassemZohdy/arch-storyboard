@@ -187,3 +187,24 @@ test('FEAT-027 the checkout example carries one alt frame and activation bars th
   assert.ok(svg.includes('>alt risk score<'));
   assert.ok(svg.includes('data-bar="m3.risk"'));
 });
+
+// FEAT-049: phases are named bands behind consecutive messages.
+import { validate as validatePhases } from '../scripts/validate.mjs';
+test('phases become bands that wrap their messages and appear with them', async () => {
+  const { readFileSync: rf } = await import('node:fs');
+  const { bakedData: bd } = await import('../scripts/export.mjs');
+  const d = bd(rf(new URL('../examples/09-retry-sequence/index.html', import.meta.url), 'utf8'));
+  const save = d.groups.find((g) => g.id === 'save'), mail = d.groups.find((g) => g.id === 'mail');
+  assert.equal(save.title, 'Save the order');
+  assert.ok(save.y + save.h <= mail.y, 'phases do not overlap');
+  const y = (id) => d.edges.find((e) => e.id === id).pts[0][1];
+  assert.ok(y('m1') > save.y && y('m3') < save.y + save.h && y('m4') > mail.y && y('m10') < mail.y + mail.h);
+});
+test('the validator names an unknown message, a shared message and a gap in a phase', async () => {
+  const { readFileSync: rf } = await import('node:fs');
+  const spec = () => JSON.parse(rf(new URL('../examples/09-retry-sequence/spec.json', import.meta.url), 'utf8'));
+  const bad = (change, pattern) => { const s = spec(); change(s); assert.throws(() => validatePhases(s), pattern); };
+  bad((s) => { s.phases[0].messages.push('zz'); }, /\$\.phases\[0\]\.messages\[3\]: unknown message "zz"/);
+  bad((s) => { s.phases[1].messages.unshift('m3'); }, /message "m3" is already in another phase/);
+  bad((s) => { s.phases[0].messages = ['m1', 'm3']; }, /\$\.phases\[0\]\.messages: a phase covers messages that follow one another/);
+});

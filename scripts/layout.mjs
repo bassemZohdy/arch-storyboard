@@ -62,9 +62,13 @@ export function sequence(spec) {
   const li = Object.fromEntries(spec.links.map((l, i) => [l.id, i]));
   const band = {}; // link id -> a frame's tab band is reserved above this message row
   for (const f of spec.frames || []) band[spec.links[f.messages.map((id) => li[id]).sort((a, b) => a - b)[0]].id] = f;
+  const phaseAt = {}; // link id -> the phase that opens on this message
+  for (const f of spec.phases || []) phaseAt[f.messages[0]] = f;
+  const PH = 34; // a phase title sits above its first message row
   let y = top;
-  const rows = {};
+  const rows = {}, phaseTop = {};
   for (const l of spec.links) {
+    if (phaseAt[l.id]) { phaseTop[phaseAt[l.id].id] = y; y += PH; }
     if (band[l.id]) y += 22;
     const a = cx(l.from), b = cx(l.to), self = l.from === l.to, w = l.label ? labelW(l) : 0;
     rows[l.id] = y;
@@ -73,6 +77,10 @@ export function sequence(spec) {
     y += self ? 52 : 36;
   }
   geo.life = y - 12 - H;
+  for (const f of spec.phases || []) { // full-width bands, one per phase, with a gap before the next
+    const last = spec.links.find((l) => l.id === f.messages[f.messages.length - 1]);
+    geo.groups[f.id] = { x: 0, y: phaseTop[f.id], w: pitch * P.length, h: rows[last.id] + (last.from === last.to ? 24 : 10) - phaseTop[f.id] };
+  }
   geo.frames = {};
   for (const f of spec.frames || []) {
     const ms = f.messages.map((id) => spec.links[li[id]]).sort((a, b) => rows[a.id] - rows[b.id]);
