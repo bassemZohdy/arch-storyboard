@@ -20,7 +20,7 @@ Fifteen examples, each rebuilt and run through `scripts/verify.py` in headless C
 | 10-project-timeline | Timeline | 36.7 KB | 47.0 s | 12 px | 0 px | 0.0 |
 | 11-shop-data-model | Entity | 37.3 KB | 49.8 s | 12 px | 0 px | 0.0 |
 | 12-payment-classes | Class | 38.5 KB | 57.7 s | 12 px | 0 px | 0.0 |
-| 13-support-handoff | Swimlane | 37.4 KB | 71.3 s | 12 px | 0 px | 0.0 |
+| 13-support-handoff | Swimlane | 37.7 KB | 77.4 s | 12 px | 0 px | 0.0 |
 | 14-deployment-regions | Deployment | 37.5 KB | 83.9 s | 12 px | 0 px | 0.0 |
 | 15-product-areas | Tree | 39.3 KB | 47.8 s | 12 px | 0 px | 0.0 |
 | change test (04 plus a sixth service and a seventh step) | Architecture | 51.7 KB | 82.1 s | 12 px | 0 px | 0.0 |

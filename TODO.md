@@ -34,3 +34,10 @@
 - [x] **FEAT-048** (feat): Network and deployment view (`"diagram": "deployment"`): nested boxes (region, cluster, node) with components placed inside and links between them, reusing groups. Check: example `14-deployment-regions` passes `verify.py`; nesting deeper than three levels fails.
 - [x] **FEAT-049** (feat): Sequence phases: named bands (`phases`) across a sequence diagram that reveal with their messages. Check: example `09-retry-sequence` gains two phases and still passes `verify.py`.
 - [x] **FEAT-050** (feat): Mind map or tree type (`"diagram": "tree"`): one root and nested children laid out left to right, revealed level by level. Check: example `15-product-areas` passes `verify.py`; a cycle fails with its path.
+
+### Quality and reach (next)
+
+- [x] **TASK-051** (task): Move the dejog comment out of the sequence comment block in `layout.mjs`. Check: tests pass.
+- [x] **FEAT-052** (feat): Swimlane rework loop: a link back to an earlier column runs under the cards. Add a step to example 13 where a rejected answer goes back to the agent. Check: example 13 passes `verify.py` with 0 crossings and the back link is drawn.
+- [ ] **TASK-053** (task): Explain the remaining crossings in examples 02, 03 and 05 (hand-placed ports and `order` hints) and remove each one that a spec change can. Check: recorded crossing counts drop and `verify.py` still passes.
+- [ ] **FEAT-054** (feat): Two-sided mind map: a tree option `"side": "both"` that puts alternate first-level branches left of the root. Check: example `16-mind-map` passes `verify.py`.

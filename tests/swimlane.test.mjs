@@ -36,3 +36,11 @@ test('the validator names a step with no lane, an unknown lane and a shared slot
   bad((s) => { s.lanes = [s.lanes[0]]; }, /\$\.lanes: a swimlane diagram needs at least two lanes/);
   bad((s) => { s.lanes[1].id = 'customer'; }, /\$\.lanes\[1\]\.id/);
 });
+
+test('a link back to an earlier column runs under the cards and ends with a straight run up into its target', () => {
+  const d = built(spec()), e = d.edges.find((x) => x.id === 'l9'), n = (id) => d.nodes.find((m) => m.id === id);
+  const low = Math.max(...e.pts.map((p) => p[1])), target = n('reply');
+  assert.ok(low > target.y + target.h, 'runs below the target card');
+  const [p, q] = e.pts.slice(-2);
+  assert.equal(p[0], q[0]); assert.ok(Math.abs(p[1] - q[1]) >= 14, 'arrowhead has 14 px of line');
+});

@@ -132,7 +132,8 @@
       "size": [
         120,
         44
-      ]
+      ],
+      "layer": 5
     },
     {
       "id": "done",
@@ -143,7 +144,8 @@
       "size": [
         120,
         44
-      ]
+      ],
+      "layer": 6
     }
   ],
   "links": [
@@ -196,6 +198,14 @@
       "from": "reply",
       "to": "done",
       "kind": "flow"
+    },
+    {
+      "id": "l9",
+      "from": "done",
+      "to": "reply",
+      "kind": "flow",
+      "label": "not solved",
+      "from_step": 3
     }
   ],
   "steps": [
@@ -233,7 +243,7 @@
     },
     {
       "title": "Hard cases change hands",
-      "caption": "Otherwise the ticket goes down to a specialist, who finds the cause and hands the answer back to the agent to deliver.",
+      "caption": "Otherwise the ticket goes down to a specialist, who finds the cause and hands the answer back to the agent to deliver. If it is not solved, it goes back to the agent.",
       "journeys": [
         {
           "id": "a",

@@ -127,7 +127,7 @@ export async function layout(spec) {
   let best = await settle();
   // Crossings left between unrelated links come from the order of cards inside a layer, which the spec order fixes:
   // try swapping two cards of one layer (neither with an authored `order`) and keep a swap that removes crossings.
-  if (typeOf(spec).wired && total(best, spec)) {
+  if (total(best, spec)) {
     const L = spec.nodes, pairs = [];
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (L[i].layer === L[j].layer && L[i].order === undefined && L[j].order === undefined && L[i].group === L[j].group) pairs.push([i, j]);
     // One swap often only moves a crossing: try up to two swaps together, at most 40 layouts, and keep the best result.

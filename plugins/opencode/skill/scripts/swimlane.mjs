@@ -65,7 +65,7 @@ export function swimlaneLayout(spec) {
       const mx = colX[col] - GAP + GAP * k / (n + 1);
       geo.edges[l.id] = ay === by ? [[a.x + a.w, ay], [b.x, by]] : [[a.x + a.w, ay], [mx, ay], [mx, by], [b.x, by]];
     } else { // back to an earlier column (rework): under the cards of both lanes' rows and back up
-      const bottom = Math.max(a.y + a.h, b.y + b.h) + 10, ax = a.x + a.w / 2 + 12, bx = b.x + b.w / 2 - 12;
+      const bottom = Math.max(a.y + a.h, b.y + b.h) + 20, ax = a.x + a.w / 2 + 12, bx = b.x + b.w / 2 - 12;
       geo.edges[l.id] = [[ax, a.y + a.h], [ax, bottom], [bx, bottom], [bx, b.y + b.h]];
     }
   }
