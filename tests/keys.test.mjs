@@ -71,3 +71,18 @@ test('responsive: a phone gets a wrapped header and a pannable natural-size pict
     }
   } finally { await browser.close(); }
 });
+
+test('a phone can switch the picture to fit the screen and back; a laptop has no such button', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const url = pathToFileURL(join(root, 'examples/13-support-handoff/index.html')).href + '?paused&step=3';
+  try {
+    const phone = await browser.newPage({ viewport: { width: 390, height: 844 } }); await phone.goto(url);
+    const width = () => phone.evaluate(() => document.querySelector('#svg').getBoundingClientRect().width);
+    assert.ok(await width() > 1000, 'natural size is wider than the screen');
+    await phone.click('#fit'); assert.ok(await width() <= 390, 'fit shows the whole picture');
+    assert.equal(await phone.getAttribute('#fit', 'aria-pressed'), 'true');
+    await phone.click('#fit'); assert.ok(await width() > 1000);
+    const wide = await browser.newPage({ viewport: { width: 1280, height: 720 } }); await wide.goto(url);
+    assert.equal(await wide.isVisible('#fit'), false);
+  } finally { await browser.close(); }
+});

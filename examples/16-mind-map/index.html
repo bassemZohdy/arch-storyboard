@@ -88,6 +88,9 @@ text{font-family:inherit;fill:var(--ink)}
   #dots{flex:1 1 auto;justify-content:flex-start;flex-wrap:wrap}
   #ctl{flex-wrap:wrap}
   #stage{flex:none;height:auto;overflow:auto;-webkit-overflow-scrolling:touch}
+  #fit{display:inline-block}
+  #fit[hidden]{display:inline-block}
+  html.fit #svg{width:100%}
   #svg{width:max(100%,calc(var(--vw)*1px));height:auto;aspect-ratio:var(--vw)/var(--vh)} /* natural size: text stays readable, pan sideways */
   footer{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
   footer section{overflow:visible}
@@ -109,6 +112,7 @@ text{font-family:inherit;fill:var(--ink)}
     <button id="pp" type="button" title="Play or pause (Space)" aria-label="Play or pause">Pause</button>
     <button id="next" type="button" title="Next (Right arrow)" aria-label="Next step">Next &#9654;</button>
     <button id="loop" type="button" title="Loop through all steps" aria-label="Toggle loop" aria-pressed="true">Loop: on</button>
+    <button id="fit" type="button" title="Fit the whole picture on screen, or show it at readable size" aria-label="Toggle fit to screen" aria-pressed="false" hidden>Fit</button>
     <button id="theme" type="button" title="Switch between light and dark">Dark</button>
     <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
@@ -461,6 +465,9 @@ const q = new URLSearchParams(location.search);
 const root = document.documentElement, tb = $('#theme');
 const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };
 setTheme(['dark', 'light'].includes(q.get('theme')) ? q.get('theme') : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const fitBtn = $('#fit'), setFit = (on) => { document.documentElement.classList.toggle('fit', on); fitBtn.setAttribute('aria-pressed', on); fitBtn.textContent = on ? 'Natural size' : 'Fit'; };
+fitBtn.onclick = () => setFit(!document.documentElement.classList.contains('fit'));
+if (q.has('fit')) setFit(true);
 tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;

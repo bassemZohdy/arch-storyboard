@@ -85,6 +85,9 @@ text{font-family:inherit;fill:var(--ink)}
   #dots{flex:1 1 auto;justify-content:flex-start;flex-wrap:wrap}
   #ctl{flex-wrap:wrap}
   #stage{flex:none;height:auto;overflow:auto;-webkit-overflow-scrolling:touch}
+  #fit{display:inline-block}
+  #fit[hidden]{display:inline-block}
+  html.fit #svg{width:100%}
   #svg{width:max(100%,calc(var(--vw)*1px));height:auto;aspect-ratio:var(--vw)/var(--vh)} /* natural size: text stays readable, pan sideways */
   footer{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
   footer section{overflow:visible}
