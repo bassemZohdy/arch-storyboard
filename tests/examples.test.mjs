@@ -85,3 +85,17 @@ test('the validator names a bad shape, direction, diagram and journey link', asy
   bad('07-checkout-sequence', (s) => { s.steps[0].journeys[0].links = ['nope']; }, /journeys\[0\]\.links\[0\]: unknown link "nope"/);
   bad('07-checkout-sequence', (s) => { s.links[0].to = 'nobody'; }, /unknown participant "nobody"/);
 });
+
+// FEAT-058: the gallery lists every example directory and loads nothing from the network.
+import { execFileSync as gx } from 'node:child_process';
+import { mkdtempSync as mk, readdirSync as ls, readFileSync as rd, cpSync as cp } from 'node:fs';
+import { tmpdir as td } from 'node:os';
+import { join as j } from 'node:path';
+test('the gallery page links every example and has no external references', () => {
+  const root = j(import.meta.dirname, '..'), out = mk(j(td(), 'asb-gal-'));
+  for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) cp(j(root, 'examples', d.name, 'spec.json'), j(out, d.name, 'spec.json'), { recursive: true });
+  gx('node', [j(root, 'scripts/gallery.mjs'), out, j(out, 'index.html')]);
+  const html = rd(j(out, 'index.html'), 'utf8');
+  for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) assert.ok(html.includes(`href="${d.name}/index.html"`), d.name);
+  assert.ok(!/https?:\/\//.test(html));
+});
