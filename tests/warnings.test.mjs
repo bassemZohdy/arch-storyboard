@@ -33,3 +33,12 @@ test('build prints the warnings and build --json carries them without failing', 
   const text = run(); assert.equal(text.status, 0); assert.match(text.stdout, /Warning at \$\.edgeKinds\.extra/);
   const j = JSON.parse(run('--json').stdout); assert.equal(j.ok, true); assert.equal(j.warnings[0].path, '$.edgeKinds.extra');
 });
+
+test('a caption over 220 characters warns with its step path', async () => {
+  const { validate: v } = await import('../scripts/validate.mjs');
+  const { readFileSync: r } = await import('node:fs');
+  const s = JSON.parse(r(new URL('../examples/01-monolith-to-services/spec.json', import.meta.url), 'utf8'));
+  s.steps[0].caption = 'x'.repeat(221);
+  const w = v(s).find((x) => x.path === '$.steps[0].caption');
+  assert.ok(w && /221 characters/.test(w.problem));
+});

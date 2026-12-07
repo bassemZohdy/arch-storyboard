@@ -73,3 +73,16 @@ TYPES.tree = tree;
 
 export const NAMES = Object.keys(TYPES);
 export const typeOf = (s) => TYPES[s.diagram ?? 'layered'];
+
+// What each type is for, and the example `init` copies. `types` prints this; a test checks it covers every type.
+export const ABOUT = {
+  layered: ['Architecture, process flow or state machine on layers and ports', 'architecture, streaming, flow, state'],
+  sequence: ['Participants, lifelines and messages in order, with frames and phases', 'sequence'],
+  timeline: ['Tasks as bars on a time axis with dependencies', 'timeline'],
+  entity: ['Entities with typed fields and crow\'s-foot relationships', 'entity'],
+  class: ['Classes and interfaces with UML relationships', 'class'],
+  swimlane: ['A process whose steps sit in one lane per actor', 'swimlane'],
+  deployment: ['Nested boxes (region, cluster, zone) with components and links', 'deployment'],
+  tree: ['One root and nested children; side "both" makes a mind map', 'tree, mindmap'],
+};
+export const TEMPLATES = { architecture: '01-monolith-to-services', streaming: '02-batch-to-streaming', flow: '05-refund-process-flow', state: '06-order-state-machine', sequence: '07-checkout-sequence', timeline: '10-project-timeline', entity: '11-shop-data-model', class: '12-payment-classes', swimlane: '13-support-handoff', deployment: '14-deployment-regions', tree: '15-product-areas', mindmap: '16-mind-map' };

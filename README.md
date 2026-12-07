@@ -23,6 +23,8 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence) |
 | Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
 
+Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example (`mindmap`, `swimlane`, `deployment` and the others).
+
 Every page has step dots, Back/Play/Next, a speed control, a loop switch, a caption per step, a checklist of what each step adds and a legend.
 
 ## Quick start

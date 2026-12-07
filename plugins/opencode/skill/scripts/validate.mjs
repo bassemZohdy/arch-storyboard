@@ -200,6 +200,7 @@ export function validate(s, opts = {}) {
   if (budget.nodes && s.nodes.length > budget.nodes) warn('$.nodes', `${s.nodes.length} nodes is more than ${budget.nodes}; the picture gets hard to read`, 'split the story into two diagrams, or group nodes');
   if (s.links.length > budget.links) warn('$.links', `${s.links.length} ${budget.linkWord || 'links'} is more than ${budget.links}${budget.linkWord ? ' that fit' : ''}`, 'split the diagram or drop minor links');
   if (s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
+  s.steps.forEach((st, i) => { if (st.caption.length > 220) warn(`$.steps[${i}].caption`, `caption is ${st.caption.length} characters; over 220 it wraps past the footer`, 'shorten it, or move detail into a later step'); });
   const linked = new Set(s.links.flatMap((l) => [portOf(l.from), portOf(l.to)]));
   s.nodes.forEach((n, i) => { if (T.orphans && !linked.has(n.id)) warn(`$.nodes[${i}]`, `node "${n.id}" has no link`, 'connect it or delete it'); });
   const used = { kinds: new Set(s.nodes.map((n) => n.kind)), edgeKinds: new Set(s.links.map((l) => l.kind)),
