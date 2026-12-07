@@ -1,7 +1,7 @@
 {
-  "label": "08-release-pipeline",
+  "label": "example",
   "spec": "/home/user/arch-storyboard/examples/08-release-pipeline/spec.json",
-  "html_kb": 35.1,
+  "html_kb": 42.6,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -14,9 +14,9 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01029
+    "resume_diff": 0.01002
   },
   "durations": [
     16.677,
@@ -24,32 +24,32 @@
     18.007
   ],
   "loop": {
-    "sum_1x_s": 47,
-    "measured_8x_to_1x_s": 48.8,
+    "sum_1x_s": 47.0,
+    "measured_8x_to_1x_s": 48.0,
     "in_45_90": true,
     "per_step_s": [
       16.7,
       12.4,
-      18
+      18.0
     ]
   },
   "text": {
     "after_11s_step": 3,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 397,
+      "chars": 563,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 32
+      "elements": 33
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 397,
+      "chars": 563,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 32
+      "elements": 33
     }
   },
   "themes": {
@@ -67,12 +67,11 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/home/user/arch-storyboard/examples/08-release-pipeline/screenshots",
   "determinism": {
-    "original": "033e6323c045",
+    "original": "08727ff9e69a",
     "rebuilds": [
-      "033e6323c045",
-      "033e6323c045"
+      "08727ff9e69a",
+      "08727ff9e69a"
     ],
     "identical": true
   },
