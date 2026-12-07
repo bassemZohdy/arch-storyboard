@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **fix** (layout): crossings are now found and removed at their cause for port-wired types (entity, class, deployment, tree): links of one card that cross swap ports, and a crossing between unrelated links is tried against swaps of two cards in a layer (bounded, at most 40 layouts, the best kept). The crossing count includes links that share a card.
+- **FEAT-077** (feat): responsive and scalable page: wrapped header and stacked footer at 900 px or less, a natural-size pannable picture on phones and tablets, 40 px touch targets, and controls that scale up 1.2x and 1.6x on large screens.
 - **FEAT-075/076**: print stylesheet (controls hidden, finished step printed) and forced-colours styles.
 - **FEAT-074** (feat): screen-reader outline: hidden text lists the parts and links shown at each step, the caption announces step changes politely, and the picture's label carries the title and step.
 - **TASK-073** (docs): scope text updated everywhere: class and entity-relationship diagrams are in scope; the skill description, package keywords and plugin manifest name every diagram family (tested).

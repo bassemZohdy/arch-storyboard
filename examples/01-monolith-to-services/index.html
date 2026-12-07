@@ -80,6 +80,23 @@ text{font-family:inherit;fill:var(--ink)}
 .bdg.ghost rect{fill:var(--bg);stroke:var(--new);stroke-dasharray:3 2}.bdg.ghost text{fill:var(--ghi)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Responsive: the diagram itself scales with its box (SVG viewBox); the page chrome adapts around it. */
+@media(max-width:900px){
+  html,body{overflow:auto;height:auto;min-height:100%}
+  header{height:auto;flex:none;flex-wrap:wrap;gap:6px 10px;padding:6px 10px}
+  h1{white-space:normal;font-size:15px;flex:1 1 100%}
+  #dots{flex:1 1 auto;justify-content:flex-start;flex-wrap:wrap}
+  #ctl{flex-wrap:wrap}
+  #stage{flex:none;height:auto;overflow:auto;-webkit-overflow-scrolling:touch}
+  #svg{width:max(100%,calc(var(--vw)*1px));height:auto;aspect-ratio:var(--vw)/var(--vh)} /* natural size: text stays readable, pan sideways */
+  footer{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
+  footer section{overflow:visible}
+  #captext{max-height:none}
+  #legbody{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}
+@media(pointer:coarse){button,select{min-height:40px;padding:6px 12px}#dots button{width:40px;height:40px}#seek{height:32px}}
+@media(min-width:1800px) and (min-height:900px){header,footer{zoom:1.2}}
+@media(min-width:2400px) and (min-height:1200px){header,footer{zoom:1.6}}
 @media print{header,#scrub,#adds{display:none!important}html,body{height:auto;background:#fff;color:#000}main#stage{flex:none;height:60vh;min-height:360px}}
 @media(forced-colors:active){.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}
 </style></head>
@@ -435,6 +452,7 @@ DATA.legend.forEach((item) => {
 })();
 // Printing shows the finished step: stop and jump to the end of this step's animation.
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
+document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
   go, setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };

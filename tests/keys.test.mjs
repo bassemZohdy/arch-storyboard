@@ -52,3 +52,22 @@ test('printing hides the controls and keeps the picture and caption; forced colo
     assert.notEqual(stroke, 'none');
   } finally { await browser.close(); }
 });
+
+test('responsive: a phone gets a wrapped header and a pannable natural-size picture, a laptop and a 4K screen fit without page scroll', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const url = pathToFileURL(join(root, 'examples/13-support-handoff/index.html')).href + '?paused&step=3';
+  try {
+    for (const [w, h] of [[390, 844], [768, 1024], [1280, 720], [1920, 1080], [3840, 2160]]) {
+      const page = await browser.newPage({ viewport: { width: w, height: h } });
+      await page.goto(url);
+      const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight,
+        svgW: document.querySelector('#svg').getBoundingClientRect().width, vw: window.__storyboard.view()[2],
+        ctlRight: document.querySelector('#ctl').getBoundingClientRect().right, next: document.querySelector('#next').getBoundingClientRect().width }));
+      assert.ok(m.sw <= w, `${w}px: no sideways page scroll (${m.sw})`);
+      assert.ok(m.ctlRight <= w + 1, `${w}px: the controls stay on screen`);
+      if (w <= 900) assert.ok(m.svgW >= m.vw - 1, `${w}px: the picture keeps its natural width so text stays readable`);
+      else assert.ok(m.sh <= h, `${w}px: no vertical page scroll (${m.sh})`);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
