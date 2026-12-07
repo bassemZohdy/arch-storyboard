@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "/home/user/arch-storyboard/examples/13-support-handoff/spec.json",
-  "html_kb": 42.3,
+  "html_kb": 42.5,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -14,9 +14,9 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00493
+    "resume_diff": 0.00494
   },
   "durations": [
     17.66,
@@ -25,7 +25,7 @@
   ],
   "loop": {
     "sum_1x_s": 82.3,
-    "measured_8x_to_1x_s": 83.8,
+    "measured_8x_to_1x_s": 83.6,
     "in_45_90": true,
     "per_step_s": [
       17.7,
@@ -59,7 +59,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 23
+      "mean_grey": 23.0
     },
     "toggle": true,
     "ok": true
@@ -68,10 +68,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "49e7b489a44e",
+    "original": "639873db4567",
     "rebuilds": [
-      "49e7b489a44e",
-      "49e7b489a44e"
+      "639873db4567",
+      "639873db4567"
     ],
     "identical": true
   },

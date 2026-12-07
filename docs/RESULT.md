@@ -10,18 +10,18 @@ Sixteen examples, each rebuilt and run through `scripts/verify.py` in headless C
 |---|---|---|---|---|---|---|
 | 01-monolith-to-services | Architecture | 36.4 KB | 45.1 s | 12 px | 0 px | 0.0 |
 | 02-batch-to-streaming | Architecture | 36.3 KB | 47.5 s | 12 px | 0 px | 0.0 |
-| 03-building-access-policy | Architecture | 38.0 KB | 45.6 s | 12 px | 0 px | 0.0 |
+| 03-building-access-policy | Architecture | 38.0 KB | 47.8 s | 12 px | 0 px | 0.0 |
 | 04-smart-city-agent | Architecture | 48.7 KB | 61.5 s | 12 px | 0 px | 0.0 |
-| 05-refund-process-flow | Process flow | 35.6 KB | 63.8 s | 12 px | 0 px | 0.0 |
+| 05-refund-process-flow | Process flow | 35.6 KB | 65.7 s | 12 px | 0 px | 0.0 |
 | 06-order-state-machine | State machine | 33.2 KB | 47.8 s | 12 px | 0 px | 0.0 |
 | 07-checkout-sequence | Sequence | 34.5 KB | 51.7 s | 12 px | 0 px | 0.0 |
-| 08-release-pipeline | Architecture | 34.9 KB | 45.4 s | 12 px | 0 px | 0.0 |
+| 08-release-pipeline | Architecture | 34.9 KB | 47.0 s | 12 px | 0 px | 0.0 |
 | 09-retry-sequence | Sequence | 39.6 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 10-project-timeline | Timeline | 36.7 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 11-shop-data-model | Entity | 37.3 KB | 49.8 s | 12 px | 0 px | 0.0 |
-| 12-payment-classes | Class | 38.5 KB | 57.7 s | 12 px | 0 px | 0.0 |
-| 13-support-handoff | Swimlane | 37.7 KB | 77.4 s | 12 px | 0 px | 0.0 |
-| 14-deployment-regions | Deployment | 37.5 KB | 83.9 s | 12 px | 0 px | 0.0 |
+| 10-project-timeline | Timeline | 36.7 KB | 48.0 s | 12 px | 0 px | 0.0 |
+| 11-shop-data-model | Entity | 37.3 KB | 46.5 s | 12 px | 0 px | 0.0 |
+| 12-payment-classes | Class | 38.5 KB | 54.2 s | 12 px | 0 px | 0.0 |
+| 13-support-handoff | Swimlane | 37.7 KB | 82.3 s | 12 px | 0 px | 0.0 |
+| 14-deployment-regions | Deployment | 37.5 KB | 82.4 s | 12 px | 0 px | 0.0 |
 | 15-product-areas | Tree | 39.3 KB | 47.8 s | 12 px | 0 px | 0.0 |
 | 16-mind-map | Tree | 38.8 KB | 56.3 s | 12 px | 0 px | 0.0 |
 | change test (04 plus a sixth service and a seventh step) | Architecture | 51.7 KB | 82.1 s | 12 px | 0 px | 0.0 |
