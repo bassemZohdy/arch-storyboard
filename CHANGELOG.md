@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **fix** (layout): crossings are now found and removed at their cause for port-wired types (entity, class, deployment, tree): links of one card that cross swap ports, and a crossing between unrelated links is tried against swaps of two cards in a layer (bounded, at most 40 layouts, the best kept). The crossing count includes links that share a card.
+- **TASK-064/067, FEAT-065**: build check that a label may not sit on another link's line; type warnings (empty swimlane lane, a deployment group that only wraps one group, a tree over four levels); `references/types.md` generated from the registry by `scripts/types-doc.mjs` and checked by a test.
 - **TASK-063** (task): every link now ends in a straight run of at least 20 px (was 14); layered routes move the last bend back, timeline links hop 22 px before their target.
 - **fix** (swimlane): a hand-off's vertical hop sits 30 px before its target (and back links drop 30 px below the cards), so every arrowhead has a straight run of at least 28 px; example 13 uses `gap` 58.
 - **FEAT-061, TASK-062**: Home, End, `l` and `t` keys; every example exports one clean SVG per step in both themes (tested). `?step=N` already existed.

@@ -69,6 +69,15 @@ for (const e of edges) for (const id of ids) {
 }
 for (const e of edges) if (e.label) for (const id of ids)
   if (hit(e.label, geo.nodes[id], 1)) die(`label "${e.label.text}" on link ${e.id} touches card ${id}`, 'shorten the label, or change layer/order hints to give the link more room');
+// A label must not sit on another link's line (the reader takes it for that link's label).
+for (const e of edges) if (e.label) for (const f of edges) {
+  if (f.id === e.id) continue;
+  for (let k = 1; k < f.pts.length; k++) {
+    const [p, q] = [f.pts[k - 1], f.pts[k]];
+    if (hit({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(p[0] - q[0]), h: Math.abs(p[1] - q[1]) }, e.label, 1))
+      die(`label "${e.label.text}" on link ${e.id} sits on link ${f.id}`, 'shorten the label, or change layer/order hints so the two links part');
+  }
+}
 const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, textWidth(v, 12) + 14]));
 const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
 const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));

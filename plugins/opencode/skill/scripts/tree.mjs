@@ -20,6 +20,10 @@ export const tree = {
     s.links.forEach((l) => { const c = s.nodes.find((n) => n.id === l.to); if (c && l.from_step === undefined && l.id === linkId(l.from, l.to)) l.from_step = c.from; });
   },
   expand(spec) { wirePorts(spec); return spec; }, // one port per link end
+  after(s, warn) {
+    const depth = Math.max(...s.nodes.map((n) => n.layer));
+    if (depth > 3) warn('$.nodes', `the tree is ${depth + 1} levels deep; past four the text gets small`, 'cut a level, or split the tree in two');
+  },
   spec(s, ok) {
     ok(s.side === undefined || ['right', 'both'].includes(s.side), '$.side', `unknown side "${s.side}"`, 'use "right" (all branches to the right) or "both" (alternate sides of the root)');
     const byId = Object.fromEntries(s.nodes.map((n) => [n.id, n]));

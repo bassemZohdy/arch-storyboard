@@ -23,6 +23,9 @@ export const swimlane = {
       ok(typeof l.title === 'string' && l.title.length, `$.lanes[${i}].title`, 'must be a non-empty string', 'add the actor or team name');
     });
   },
+  after(s, warn) {
+    s.lanes.forEach((l, i) => { if (!s.nodes.some((n) => n.lane === l.id)) warn(`$.lanes[${i}]`, `lane "${l.id}" has no steps`, 'add a step to it or delete the lane'); });
+  },
   node(n, s, p, ok) {
     ok(typeof n.lane === 'string' && s.lanes.some((l) => l.id === n.lane), `${p}.lane`, `unknown lane "${n.lane}"`, `use one of ${s.lanes.map((l) => l.id).join(', ')}`);
     ok(Number.isInteger(n.row) && n.row >= 0, `${p}.row`, 'must be a non-negative integer', 'use 0, or 1 to stack a second step in the same lane and column');

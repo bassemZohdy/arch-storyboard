@@ -33,6 +33,12 @@ export const deployment = {
       ok(depth <= MAX_DEPTH, `${p}.parent`, `nests ${depth} levels deep (${chainOf(groups, g.id).reverse().join(' > ')}); at most ${MAX_DEPTH} allowed`, 'flatten one level, or split the view in two');
     });
   },
+  after(s, warn) {
+    s.groups.forEach((g, i) => {
+      const cards = s.nodes.filter((n) => n.group === g.id).length, kids = s.groups.filter((c) => c.parent === g.id).length;
+      if (!cards && kids === 1) warn(`$.groups[${i}]`, `group "${g.id}" only wraps one other group`, 'drop the wrapper, or put another group or component in it');
+    });
+  },
   // Outer groups are drawn first, every title sits at the top of its box.
   expand(spec) {
     const depth = (g) => chainOf(spec.groups, g.id).length;

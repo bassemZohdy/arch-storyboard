@@ -42,3 +42,15 @@ test('a caption over 220 characters warns with its step path', async () => {
   const w = v(s).find((x) => x.path === '$.steps[0].caption');
   assert.ok(w && /221 characters/.test(w.problem));
 });
+
+test('type warnings: an empty lane, a wrapper-only group and a tree that is too deep', async () => {
+  const { validate: v } = await import('../scripts/validate.mjs');
+  const { readFileSync: r } = await import('node:fs');
+  const load = (d) => JSON.parse(r(new URL(`../examples/${d}/spec.json`, import.meta.url), 'utf8'));
+  const sw = load('13-support-handoff'); sw.lanes.push({ id: 'ghost', title: 'Nobody' });
+  assert.ok(v(sw).some((w) => w.path === '$.lanes[3]' && /no steps/.test(w.problem)));
+  const dp = load('14-deployment-regions'); dp.groups.push({ id: 'outer', title: 'Outer' }); dp.groups[0].parent = 'outer';
+  assert.ok(v(dp).some((w) => /only wraps one other group/.test(w.problem)));
+  const tr = load('15-product-areas'); tr.nodes.push({ id: 'd4', kind: 'detail', title: 'Deep', parent: 'cards', size: [130, 34], from: 3 }, { id: 'd5', kind: 'detail', title: 'Deeper', parent: 'd4', size: [130, 34], from: 3 });
+  assert.ok(v(tr).some((w) => /levels deep/.test(w.problem)));
+});

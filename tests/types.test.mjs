@@ -46,3 +46,9 @@ test('the README links every template example and the CLI usage lists every temp
   const readme = read(path(base, 'README.md'), 'utf8'), cli = read(path(base, 'bin/arch-storyboard.mjs'), 'utf8');
   for (const [name, dir] of Object.entries(TPL)) { assert.ok(readme.includes(`examples/${dir}`), `README links ${dir}`); assert.ok(cli.includes(name), `usage lists ${name}`); }
 });
+
+test('references/types.md is the table the registry generates', async () => {
+  const { typesDoc } = await import('../scripts/types-doc.mjs');
+  assert.equal(read(path(base, 'references/types.md'), 'utf8'), typesDoc(), 'run: node scripts/types-doc.mjs');
+  for (const t of Object.keys(REG)) assert.ok(typesDoc().includes(t === 'layered' ? '(omit)' : `\`${t}\``), t);
+});
