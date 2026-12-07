@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { outline } from './shapes.mjs';
+import { markerMarkup, endsOf } from './markers.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(dir, f), 'utf8');
@@ -104,7 +105,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
     const ghost = s === 'ghost' ? asAttrs(cssAttrs(['.edge[data-state=ghost]'], themeVars)) : '', lb = ed.label;
     const label = lb ? (lb.beside ? '' : `<rect class="lbg" x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="4"${asAttrs(cssAttrs(['.edge .lbg'], themeVars))}/>`) + text({ class: 'lb', x: rnd(lb.x + lb.w / 2), y: lb.y + 12, 'font-size': 12, 'text-anchor': 'middle', fill: themeVars['--sub'] }, lb.text) : '';
-    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}><path d="${rounded(ed.pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} marker-end="url(#m-${esc(ed.kind)})"/>${label}</g>`;
+    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}><path d="${rounded(ed.pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} ${(() => { const e = endsOf(k); return (e.end !== 'none' ? ` marker-end="url(#m-${esc(ed.kind)}-end)"` : '') + (e.start !== 'none' ? ` marker-start="url(#m-${esc(ed.kind)}-start)"` : ''); })()}/>${label}</g>`;
   });
   const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off');
   const nodeSvg = shown.map((n) => {
@@ -124,8 +125,8 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const bw = data.badgeW[b];
     return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"${asAttrs(cssAttrs(['.bdg rect', `.bdg.${b} rect`], themeVars))}/>${text({ x: rnd(bw / 2), y: 0, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink, themeVars) }, data.badgeLabels[b])}</g>`;
   });
-  const markers = Object.entries(data.edgeKinds).map(([k, v]) =>
-    `<marker id="m-${esc(k)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1l9 4-9 4z" fill="${col(v.color)}"/></marker>`).join('');
+  const markers = Object.entries(data.edgeKinds).flatMap(([k, v]) => { const e = endsOf(v);
+    return ['end', 'start'].filter((w) => e[w] !== 'none').map((w) => markerMarkup(`m-${esc(k)}-${w}`, e[w], col(v.color), themeVars['--bg'], w)); }).join('');
   const st = data.steps[step - 1] || {};
   const title = [data.title, st.title].filter(Boolean).join(' - ');
   const css = `:root{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss()}`;

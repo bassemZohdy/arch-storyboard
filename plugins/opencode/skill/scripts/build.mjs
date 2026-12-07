@@ -159,7 +159,7 @@ const data = {
 const read = (f) => readFileSync(join(dir, f), 'utf8');
 const html = read('template.html').replace('/*THEME*/', themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
   .replace('<!--ICONS-->', () => read('../assets/icons.txt')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data) + ';')
-  .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('runtime.js'));
+  .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('markers.mjs').replace(/^export /gm, '') + read('runtime.js'));
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'index.html'), html);
 const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow, groups: geo.groups,

@@ -58,7 +58,49 @@
       "type": "object"
     },
     "edgeKinds": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "dash": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          },
+          "start": {
+            "enum": [
+              "arrow",
+              "arrow-open",
+              "triangle",
+              "diamond",
+              "diamond-filled",
+              "one",
+              "many",
+              "zero-one",
+              "zero-many",
+              "none"
+            ]
+          },
+          "end": {
+            "enum": [
+              "arrow",
+              "arrow-open",
+              "triangle",
+              "diamond",
+              "diamond-filled",
+              "one",
+              "many",
+              "zero-one",
+              "zero-many",
+              "none"
+            ]
+          }
+        }
+      }
     },
     "traffic": {
       "type": "object"

@@ -161,3 +161,6 @@ Set `"diagram": "timeline"`. A node is a task bar: `start` and `end` in your own
 
 ## Entity-relationship and class diagrams
 There is no separate type: use a layered diagram. List fields or methods as the node's `sub` lines (`id PK`, `charge()`), put the cardinality or relation on the link `label` (`1 : N`, `implements`), and use a dashed `edgeKinds` entry for inheritance. Keep to about 150 px wide nodes and five lines each, so a six-entity model fits 1280 px. Tested with a four-entity data model and a four-class model; arrow heads show direction only, with no UML or crow's-foot ends.
+
+## Link end markers
+An `edgeKinds` entry may set `end` (default `arrow`) and `start` (default `none`) to one of: `arrow`, `arrow-open`, `triangle` (inheritance), `diamond` (aggregation), `diamond-filled` (composition), `one`, `many`, `zero-one`, `zero-many` (crow's foot), `none`. The legend line for a kind shows its markers when it sets either. The marker belongs to the kind, so one kind per relationship type (`inherits`, `one-to-many`) keeps a spec readable.

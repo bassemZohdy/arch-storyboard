@@ -12,9 +12,10 @@ $('#svg').setAttribute('viewBox', V.join(' '));
 
 // Edge markers and packet shapes are drawn from spec data, so new kinds need no code.
 for (const [k, v] of Object.entries(DATA.edgeKinds)) {
-  const m = el('marker', { id: 'm-' + k, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, $('#defs'));
-  el('path', { d: 'M0 1l9 4-9 4z', fill: v.color }, m);
+  const ends = endsOf(v);
+  for (const which of ['end', 'start']) if (ends[which] !== 'none') $('#defs').insertAdjacentHTML('beforeend', markerMarkup(`m-${k}-${which}`, ends[which], v.color, 'var(--bg)', which));
 }
+const markerAttrs = (k) => { const e = endsOf(DATA.edgeKinds[k]); return { ...(e.end !== 'none' ? { 'marker-end': `url(#m-${k}-end)` } : {}), ...(e.start !== 'none' ? { 'marker-start': `url(#m-${k}-start)` } : {}) }; };
 function shape(parent, kind, scale = 1) {
   const t = DATA.traffic[kind], r = 6.5 * scale, fill = t.filled ? t.color : 'var(--bg)', a = { fill, stroke: t.color, 'stroke-width': 2 };
   let e;
@@ -47,7 +48,7 @@ DATA.groups.forEach((g) => {
 DATA.edges.forEach((ed) => {
   const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
   const d = rounded(ed.pts);
-  el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', 'marker-end': `url(#m-${ed.kind})` }, e);
+  el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...markerAttrs(ed.kind) }, e);
   const lb = ed.label;
   if (lb) { if (!lb.beside) el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
   edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
@@ -256,7 +257,7 @@ DATA.legend.forEach((item) => {
   html('span', {}, d, label);
   const g = el('svg', { viewBox: '0 0 26 16' }, d, null);
   if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
-  else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '' }, g); }
+  else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
 });
 (function tick() {
   const t = (master && master.currentTime) || 0;

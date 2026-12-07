@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { textWidth } from './metrics.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { TYPES, NAMES } from './types.mjs';
+import { MARKER_NAMES } from './markers.mjs';
 import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
 
@@ -39,6 +40,7 @@ export function validate(s, opts = {}) {
   for (const [k, v] of Object.entries(edgeKinds)) {
     ok(hex(v.color), `$.edgeKinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
     ok(v.dash === undefined || typeof v.dash === 'string', `$.edgeKinds.${k}.dash`, 'must be a string', 'use a CSS dash array like "7 4" or omit it');
+    for (const which of ['start', 'end']) ok(v[which] === undefined || MARKER_NAMES.includes(v[which]), `$.edgeKinds.${k}.${which}`, `unknown marker "${v[which]}"`, `use one of ${MARKER_NAMES.join(', ')}`);
     ok(v.width === undefined || typeof v.width === 'number', `$.edgeKinds.${k}.width`, 'must be a number', 'use a stroke width number or omit it');
   }
   for (const [k, v] of Object.entries(traffic)) {
