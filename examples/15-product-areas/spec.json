@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "diagram": "tree",
+  "title": "Product areas: from three areas down to the details",
+  "pacing": {
+    "speed": 30,
+    "minHop": 3.5,
+    "dwell": 12.0,
+    "tail": 12.0
+  },
+  "kinds": {
+    "root": {
+      "color": "#fbbf24"
+    },
+    "area": {
+      "color": "#a5b4fc"
+    },
+    "feat": {
+      "color": "#38bdf8"
+    },
+    "detail": {
+      "color": "#4ade80"
+    }
+  },
+  "traffic": {
+    "look": {
+      "color": "#fbbf24",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "look",
+      "label": "Where we are looking"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "root",
+      "title": "Product",
+      "from": 1,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "cat",
+      "kind": "area",
+      "title": "Catalog",
+      "parent": "root",
+      "from": 1,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "chk",
+      "kind": "area",
+      "title": "Checkout",
+      "parent": "root",
+      "from": 1,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "acc",
+      "kind": "area",
+      "title": "Account",
+      "parent": "root",
+      "from": 1,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "srch",
+      "kind": "feat",
+      "title": "Search",
+      "parent": "cat",
+      "from": 2,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "filt",
+      "kind": "feat",
+      "title": "Filters",
+      "parent": "cat",
+      "from": 2,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "rec",
+      "kind": "feat",
+      "title": "Recommend",
+      "parent": "cat",
+      "from": 2,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "cart",
+      "kind": "feat",
+      "title": "Cart",
+      "parent": "chk",
+      "from": 2,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "pay",
+      "kind": "feat",
+      "title": "Payment",
+      "parent": "chk",
+      "from": 2,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "ship",
+      "kind": "feat",
+      "title": "Shipping",
+      "parent": "chk",
+      "from": 2,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "login",
+      "kind": "feat",
+      "title": "Sign in",
+      "parent": "acc",
+      "from": 2,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "prof",
+      "kind": "feat",
+      "title": "Profile",
+      "parent": "acc",
+      "from": 2,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "ord",
+      "kind": "feat",
+      "title": "Orders",
+      "parent": "acc",
+      "from": 2,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "cards",
+      "kind": "detail",
+      "title": "Cards",
+      "parent": "pay",
+      "from": 3,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "wallet",
+      "kind": "detail",
+      "title": "Wallets",
+      "parent": "pay",
+      "from": 3,
+      "size": [
+        130,
+        34
+      ]
+    },
+    {
+      "id": "track",
+      "kind": "detail",
+      "title": "Tracking",
+      "parent": "ship",
+      "from": 3,
+      "size": [
+        130,
+        34
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Three areas make the product",
+      "caption": "Catalog, Checkout and Account are the areas every team plans around.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "root",
+            "chk"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Each area has its features",
+      "caption": "Every area breaks into the features customers touch, such as search, the cart and sign in.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "chk",
+            "pay"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Payment and shipping go one level deeper",
+      "caption": "Only the busiest features need details: which payment methods are supported and how parcels are tracked.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "pay",
+            "cards"
+          ]
+        }
+      ]
+    }
+  ]
+}

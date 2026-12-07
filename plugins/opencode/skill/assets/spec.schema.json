@@ -6,7 +6,6 @@
     "version",
     "title",
     "nodes",
-    "links",
     "steps"
   ],
   "additionalProperties": true,
@@ -25,7 +24,8 @@
         "entity",
         "class",
         "swimlane",
-        "deployment"
+        "deployment",
+        "tree"
       ]
     },
     "direction": {
@@ -319,6 +319,9 @@
             }
           },
           "lane": {
+            "type": "string"
+          },
+          "parent": {
             "type": "string"
           }
         }

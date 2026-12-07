@@ -21,6 +21,7 @@ import { entity } from './entity.mjs';
 import { classType } from './class.mjs';
 import { swimlane } from './swimlane.mjs';
 import { deployment } from './deployment.mjs';
+import { tree } from './tree.mjs';
 
 const defaults = (n) => { n.layer ??= 0; n.ports ??= []; };
 const byId = (s, id) => s.nodes.find((x) => x.id === id);
@@ -68,6 +69,7 @@ TYPES.entity = entity;
 TYPES.class = classType;
 TYPES.swimlane = swimlane;
 TYPES.deployment = deployment;
+TYPES.tree = tree;
 
 export const NAMES = Object.keys(TYPES);
 export const typeOf = (s) => TYPES[s.diagram ?? 'layered'];

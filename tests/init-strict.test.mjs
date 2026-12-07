@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bin = (...a) => spawnSync(process.execPath, [join(root, 'bin/arch-storyboard.mjs'), ...a], { encoding: 'utf8' });
 const tmp = () => mkdtempSync(join(tmpdir(), 'asb-i-'));
 
-for (const t of ['architecture', 'streaming', 'flow', 'state', 'sequence', 'timeline', 'entity', 'class', 'swimlane', 'deployment']) {
+for (const t of ['architecture', 'streaming', 'flow', 'state', 'sequence', 'timeline', 'entity', 'class', 'swimlane', 'deployment', 'tree']) {
   test(`init ${t} writes a spec that validates and builds`, () => {
     const dir = tmp(), f = join(dir, 'sub', 'spec.json');
     assert.equal(bin('init', t, f).status, 0);

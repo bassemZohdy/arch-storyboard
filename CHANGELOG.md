@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-050** (feat): tree and mind-map diagrams: `"diagram": "tree"`, each topic names its `parent`, links are derived, levels appear one per step, a cycle fails with its path; example `15-product-areas`.
 - **FEAT-049** (feat): sequence phases: `phases: [{id, title, messages, from_step?}]` draw named full-width bands behind consecutive messages, revealed with their first message; example `09-retry-sequence` gains two phases.
 - **FEAT-048** (feat): deployment views: `"diagram": "deployment"`, groups may name a `parent` so regions, clusters and zones nest (three levels at most, a loop or deeper nesting fails with its path); example `14-deployment-regions`.
 - **FEAT-047** (feat): swimlane flows: `"diagram": "swimlane"`, `lanes` as full-width bands, each step has a `lane` (and `row` to stack two in one column), columns follow the links, hand-offs are vertical hops routed clear of cards; example `13-support-handoff`.

@@ -28,10 +28,11 @@ export function validate(s, opts = {}) {
   ok(obj(s), '$', 'expected a JSON object', 'write a JSON object with version, title, nodes, links and steps');
   ok(s.version === 1, '$.version', 'must be 1', 'set "version": 1');
   ok(typeof s.title === 'string' && s.title.length, '$.title', 'must be a non-empty string', 'add a title');
+  const T = TYPES[s.diagram ?? 'layered'] || TYPES.layered;
+  T.prep?.(s); // defaults first: a type may derive its links
   for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && (s[key].length || (key === 'links' && TYPES[s.diagram]?.emptyLinks)), `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
-  const T = TYPES[s.diagram ?? 'layered'] || TYPES.layered, flat = T.flat, seq = s.diagram === 'sequence';
-  T.prep?.(s);
+  const flat = T.flat, seq = s.diagram === 'sequence';
   const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {};
   ok(s.diagram === undefined || NAMES.includes(s.diagram), '$.diagram', `must be one of ${NAMES.map((x) => `"${x}"`).join(', ')}`, 'omit it for an architecture or flow diagram, or name another type');
   T.spec?.(s, ok);

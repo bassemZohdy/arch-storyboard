@@ -15,9 +15,9 @@ const required = (req, obj, where) => { for (const k of req) assert.ok(k in obj,
 for (const [name, s] of specs) test(`example ${name} follows the schema's fields`, () => {
   required(schema.required, s, name); known(schema.properties, s, name);
   const item = (key) => schema.properties[key].items;
-  for (const key of ['nodes', 'links', 'steps']) s[key].forEach((o, i) => {
+  for (const key of ['nodes', 'links', 'steps']) (s[key] || []).forEach((o, i) => {
     known(item(key).properties, o, `${name} ${key}[${i}]`);
-    if (!(key === 'nodes' && ['sequence', 'timeline', 'entity', 'class', 'swimlane', 'deployment'].includes(s.diagram))) required(item(key).required, o, `${name} ${key}[${i}]`);
+    if (!(key === 'nodes' && ['sequence', 'timeline', 'entity', 'class', 'swimlane', 'deployment', 'tree'].includes(s.diagram))) required(item(key).required, o, `${name} ${key}[${i}]`);
   });
 });
 test('the schema is shipped and the source field is described', () => {
