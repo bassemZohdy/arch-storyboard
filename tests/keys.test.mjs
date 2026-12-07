@@ -35,3 +35,20 @@ test('a screen-reader outline lists the parts shown at the current step and the 
     assert.equal(await page.getAttribute('#cap', 'aria-live'), 'polite');
   } finally { await browser.close(); }
 });
+
+test('printing hides the controls and keeps the picture and caption; forced colours keep lines visible', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(join(root, 'examples/05-refund-process-flow/index.html')).href + '?paused&step=3');
+    await page.emulateMedia({ media: 'print' });
+    await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+    assert.equal(await page.evaluate(() => window.__storyboard.playing()), false, 'printing stops playback');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.node')].some((n) => +getComputedStyle(n).opacity === 1)), 'the finished step is shown');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('header')).display), 'none');
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#captext')).display), 'none');
+    await page.emulateMedia({ media: 'screen', forcedColors: 'active' });
+    const stroke = await page.evaluate(() => getComputedStyle(document.querySelector('.node .card')).stroke);
+    assert.notEqual(stroke, 'none');
+  } finally { await browser.close(); }
+});

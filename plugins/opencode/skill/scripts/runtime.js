@@ -274,6 +274,8 @@ DATA.legend.forEach((item) => {
   $('#clk').textContent = (t / 1000).toFixed(1) + ' s';
   requestAnimationFrame(tick);
 })();
+// Printing shows the finished step: stop and jump to the end of this step's animation.
+addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
   go, setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };
