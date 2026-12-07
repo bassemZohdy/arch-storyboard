@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "diagram": "deployment",
+  "title": "Orders service: one region, then a second for failover",
+  "pacing": {
+    "speed": 30,
+    "minHop": 2.0,
+    "dwell": 5.0,
+    "tail": 8.0
+  },
+  "kinds": {
+    "dev": {
+      "color": "#94a3b8",
+      "shape": "device"
+    },
+    "net": {
+      "color": "#fbbf24"
+    },
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "db": {
+      "color": "#818cf8"
+    }
+  },
+  "edgeKinds": {
+    "net": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "sync": {
+      "color": "#4ade80",
+      "dash": "6 4",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "req": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "copy": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "req",
+      "label": "Request"
+    },
+    {
+      "kind": "copy",
+      "label": "Replicated data"
+    }
+  ],
+  "groups": [
+    {
+      "id": "eu",
+      "title": "EU region"
+    },
+    {
+      "id": "eu_k",
+      "title": "Cluster",
+      "parent": "eu"
+    },
+    {
+      "id": "eu_d",
+      "title": "Data",
+      "parent": "eu"
+    },
+    {
+      "id": "us",
+      "title": "US region",
+      "from": 2
+    },
+    {
+      "id": "us_k",
+      "title": "Cluster",
+      "parent": "us",
+      "from": 2
+    },
+    {
+      "id": "us_d",
+      "title": "Data",
+      "parent": "us",
+      "from": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "kind": "dev",
+      "title": "Web browser",
+      "size": [
+        112,
+        40
+      ]
+    },
+    {
+      "id": "lb",
+      "kind": "net",
+      "title": "Balancer",
+      "group": "eu",
+      "size": [
+        112,
+        40
+      ]
+    },
+    {
+      "id": "api",
+      "kind": "svc",
+      "title": "Orders API",
+      "group": "eu_k",
+      "size": [
+        112,
+        40
+      ]
+    },
+    {
+      "id": "db",
+      "kind": "db",
+      "title": "Orders DB",
+      "group": "eu_d",
+      "shape": "database",
+      "size": [
+        112,
+        40
+      ]
+    },
+    {
+      "id": "lb2",
+      "kind": "net",
+      "title": "Balancer",
+      "group": "us",
+      "from": 2,
+      "size": [
+        112,
+        40
+      ]
+    },
+    {
+      "id": "api2",
+      "kind": "svc",
+      "title": "Orders API",
+      "group": "us_k",
+      "from": 2,
+      "size": [
+        112,
+        40
+      ]
+    },
+    {
+      "id": "db2",
+      "kind": "db",
+      "title": "Replica DB",
+      "group": "us_d",
+      "shape": "database",
+      "from": 2,
+      "size": [
+        112,
+        40
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "a",
+      "from": "user",
+      "to": "lb",
+      "kind": "net"
+    },
+    {
+      "id": "b",
+      "from": "lb",
+      "to": "api",
+      "kind": "net"
+    },
+    {
+      "id": "c",
+      "from": "api",
+      "to": "db",
+      "kind": "net"
+    },
+    {
+      "id": "f",
+      "from": "user",
+      "to": "lb2",
+      "kind": "net",
+      "from_step": 2
+    },
+    {
+      "id": "g",
+      "from": "lb2",
+      "to": "api2",
+      "kind": "net",
+      "from_step": 2
+    },
+    {
+      "id": "h",
+      "from": "api2",
+      "to": "db2",
+      "kind": "net",
+      "from_step": 2
+    },
+    {
+      "id": "i",
+      "from": "db",
+      "to": "db2",
+      "kind": "sync",
+      "label": "replicates",
+      "from_step": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "One region serves everything",
+      "caption": "A request reaches the load balancer, then the API inside the cluster, which reads the orders database in the data zone.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "req",
+          "at": 0.4,
+          "route": [
+            "user",
+            "lb",
+            "api",
+            "db"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A second region is added",
+      "caption": "A US region gets its own load balancer, cluster and data zone. The orders database replicates into it.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "copy",
+          "at": 0.4,
+          "route": [
+            "db",
+            "db2"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Users can fail over",
+      "caption": "If the EU region is down, requests reach the US load balancer, the API there and its replica.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "req",
+          "at": 0.4,
+          "route": [
+            "user",
+            "lb2",
+            "api2",
+            "db2"
+          ]
+        }
+      ]
+    }
+  ],
+  "direction": "RIGHT"
+}

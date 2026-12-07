@@ -10,6 +10,7 @@ import { NODE_SHAPES } from './shapes.mjs';
 import { typeOf } from './types.mjs';
 import { layoutNode } from './sections.mjs';
 import { layoutQuality } from './quality.mjs';
+import { chainOf } from './deployment.mjs';
 import { verdict, failure } from './verdict.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
@@ -56,7 +57,7 @@ const ids = spec.nodes.map((n) => n.id);
 for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++)
   if (hit(geo.nodes[ids[i]], geo.nodes[ids[j]], .5)) die(`cards overlap: ${ids[i]} ${ids[j]}`, 'change layer/order hints, sizes or group padding in the spec');
 for (const g of Object.entries(geo.groups)) for (const id of ids)
-  if (spec.nodes.find((n) => n.id === id).group !== g[0] && hit(g[1], geo.nodes[id], 1)) die(`group ${g[0]} overlaps card ${id}`, 'change group membership or spacing hints');
+  if (!chainOf(spec.groups, spec.nodes.find((n) => n.id === id).group).includes(g[0]) && hit(g[1], geo.nodes[id], 1)) die(`group ${g[0]} overlaps card ${id}`, 'change group membership or spacing hints');
 for (const e of edges) for (const id of ids) {
   if (id === e.a || id === e.b) continue;
   const r = geo.nodes[id];
@@ -126,7 +127,7 @@ const data = {
   badgeW, chipW, badgeLabels: BADGES,
   groups: (spec.groups || []).map((g) => {
     const r = geo.groups[g.id];
-    const last = Math.max(...spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id].y + geo.nodes[n.id].h));
+    const last = Math.max(r.y, ...spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id].y + geo.nodes[n.id].h));
     // Tight bottom padding would hide the title under the last card: move it below the card and grow the box to hold it.
     const titleY = g.spanLayers || g.titleTop ? r.y + 18 : Math.max(r.y + r.h - 6, last + 14);
     const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };

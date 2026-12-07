@@ -103,11 +103,12 @@ export async function layout(spec) {
   };
   const compounds = Object.fromEntries((spec.groups || []).filter((g) => !g.spanLayers).map((g) => [g.id,
     { id: 'grp_' + g.id, children: [], edges: [], layoutOptions: opts(o('padding', `[top=26,left=10,bottom=${g.padBottom ?? 28},right=10]`), o('spacing.nodeNode', g.gapNode ?? 42), o('partitioning.partition', g.layer)) }]));
-  const roots = [];
+  const roots = [], top = [];
+  for (const g of spec.groups || []) if (!g.spanLayers) (compounds[g.parent] ? compounds[g.parent].children : top).push(compounds[g.id]); // nested groups sit inside their parent
   for (const n of ordered(spec.nodes)) (compounds[n.group] ? compounds[n.group].children : roots).push(mkNode(n));
   const res = await new ELK().layout({ id: 'root',
     layoutOptions: opts(o('algorithm', 'layered'), o('direction', spec.direction || 'RIGHT'), o('edgeRouting', 'ORTHOGONAL'),
-      o('hierarchyHandling', 'INCLUDE_CHILDREN'), o('partitioning.activate', 'true'),
+      o('hierarchyHandling', 'INCLUDE_CHILDREN'), o('partitioning.activate', typeOf(spec).nested ? 'false' : 'true'),
       o('spacing.nodeNode', 26), o('spacing.edgeNode', 30), o('spacing.edgeNodeBetweenLayers', 16), o('spacing.edgeEdgeBetweenLayers', 10),
       ['org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers', String(typeOf(spec).layerGap ?? 34)],
       ['org.eclipse.elk.layered.crossingMinimization.forceNodeModelOrder', 'true'],
@@ -115,7 +116,7 @@ export async function layout(spec) {
       ['org.eclipse.elk.layered.nodePlacement.strategy', 'NETWORK_SIMPLEX'],
       ['org.eclipse.elk.layered.nodePlacement.favorStraightEdges', 'true'],
       o('padding', '[top=10,left=10,bottom=10,right=10]'), o('json.shapeCoords', 'ROOT'), o('json.edgeCoords', 'ROOT')),
-    children: [...roots, ...Object.values(compounds)],
+    children: [...roots, ...top],
     edges: spec.links.map((l) => ({ id: l.id, sources: [l.from], targets: [l.to],
       labels: l.label ? [{ id: l.id + '.label', text: l.label, width: labelW(l), height: 16, layoutOptions: opts(o('edgeLabels.inline', 'true')) }] : [] })) });
 

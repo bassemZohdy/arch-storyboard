@@ -138,7 +138,7 @@ export function validate(s, opts = {}) {
     ok(g.gapNode === undefined || (typeof g.gapNode === 'number' && g.gapNode > 0), `${p}.gapNode`, 'must be a positive number', 'use a positive row gap or omit it');
     ok(g.padBottom === undefined || (typeof g.padBottom === 'number' && g.padBottom >= 0), `${p}.padBottom`, 'must be a non-negative number', 'use a padding number or omit it');
     if (!g.spanLayers) ok(Number.isInteger(g.layer), `${p}.layer`, 'must be a non-negative integer', 'set the group layer hint');
-    const members = s.nodes.filter((n) => n.group === g.id);
+    const members = [...s.nodes.filter((n) => n.group === g.id), ...(s.groups || []).filter((c) => c.parent === g.id)];
     ok(members.length, `${p}.id`, 'no nodes belong to this group', 'set group on at least one node or delete the group');
   });
   const nodeById = new Map(s.nodes.map((n) => [n.id, n]));

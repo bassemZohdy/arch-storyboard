@@ -24,7 +24,8 @@
         "timeline",
         "entity",
         "class",
-        "swimlane"
+        "swimlane",
+        "deployment"
       ]
     },
     "direction": {
@@ -150,6 +151,9 @@
           },
           "padBottom": {
             "type": "number"
+          },
+          "parent": {
+            "type": "string"
           }
         }
       }
