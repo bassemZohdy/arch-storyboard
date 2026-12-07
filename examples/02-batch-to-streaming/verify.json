@@ -1,7 +1,7 @@
 {
-  "label": "02-batch-to-streaming",
+  "label": "example",
   "spec": "/home/user/arch-storyboard/examples/02-batch-to-streaming/spec.json",
-  "html_kb": 38.7,
+  "html_kb": 46.2,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -14,9 +14,9 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01745
+    "resume_diff": 0.01707
   },
   "durations": [
     11.11,
@@ -26,7 +26,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.5,
-    "measured_8x_to_1x_s": 48.8,
+    "measured_8x_to_1x_s": 49.2,
     "in_45_90": true,
     "per_step_s": [
       11.1,
@@ -39,19 +39,19 @@
     "after_11s_step": 4,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 610,
+      "chars": 1030,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 38
+      "elements": 39
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 610,
+      "chars": 1030,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 38
+      "elements": 39
     }
   },
   "themes": {
@@ -69,12 +69,11 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/home/user/arch-storyboard/examples/02-batch-to-streaming/screenshots",
   "determinism": {
-    "original": "c6b6d12ee1db",
+    "original": "49677eff1479",
     "rebuilds": [
-      "c6b6d12ee1db",
-      "c6b6d12ee1db"
+      "49677eff1479",
+      "49677eff1479"
     ],
     "identical": true
   },
