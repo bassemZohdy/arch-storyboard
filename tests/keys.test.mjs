@@ -86,3 +86,32 @@ test('a phone can switch the picture to fit the screen and back; a laptop has no
     assert.equal(await wide.isVisible('#fit'), false);
   } finally { await browser.close(); }
 });
+
+test('on a phone the stage scrolls along with the moving packet while playing', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(pathToFileURL(join(root, 'examples/13-support-handoff/index.html')).href + '?step=3');
+    await page.evaluate(() => window.__storyboard.setRate(4));
+    await page.waitForFunction(() => document.querySelector('#stage').scrollLeft > 50, null, { timeout: 15000 });
+  } finally { await browser.close(); }
+});
+
+test('swiping the caption changes step on a touch screen', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(pathToFileURL(join(root, 'examples/13-support-handoff/index.html')).href + '?paused&step=2');
+    const swipe = (from, to) => page.evaluate(([a, b]) => {
+      const el = document.querySelector('#captext'), mk = (x, type) => new TouchEvent(type, { bubbles: true, cancelable: true,
+        touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: x, clientY: 600 })],
+        changedTouches: [new Touch({ identifier: 1, target: el, clientX: x, clientY: 600 })] });
+      el.dispatchEvent(mk(a, 'touchstart')); el.dispatchEvent(mk(b, 'touchend'));
+    }, [from, to]);
+    const step = () => page.evaluate(() => window.__storyboard.step());
+    await swipe(300, 100); assert.equal(await step(), 3);
+    await swipe(100, 300); assert.equal(await step(), 2);
+    await swipe(200, 210); assert.equal(await step(), 2, 'a tiny drag is not a swipe');
+  } finally { await browser.close(); }
+});

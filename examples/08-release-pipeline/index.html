@@ -430,6 +430,16 @@ $('#pp').onclick = () => setPlaying(!S.playing);
 $('#loop').onclick = () => { S.loop = !S.loop; syncUI(); };
 $('#rate').onchange = (e) => rate(+e.target.value);
 $('#seek').oninput = (e) => { if (S.playing) setPlaying(false); seek(e.target.value / 1000 * (dur - 1)); };
+// Swipe the caption or header to change step (the picture itself keeps its own touch panning).
+let swipe = null;
+for (const area of [$('#cap'), document.querySelector('header')]) {
+  area.addEventListener('touchstart', (e) => { swipe = e.touches.length === 1 && !e.target.closest('button,select,input') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  area.addEventListener('touchend', (e) => {
+    if (!swipe) return;
+    const dx = e.changedTouches[0].clientX - swipe[0], dy = e.changedTouches[0].clientY - swipe[1]; swipe = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+}
 addEventListener('keydown', (e) => {
   if (e.target.matches('input,select')) return;
   if (e.key === 'ArrowRight') go(cur + 1);
@@ -448,7 +458,20 @@ DATA.legend.forEach((item) => {
   if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
   else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
 });
+// On a small screen the picture is wider than the stage: keep the moving packet in view.
+let lastFollow = 0;
+function follow(now) {
+  const st = $('#stage');
+  if (now - lastFollow < 250 || st.scrollWidth <= st.clientWidth + 2) return;
+  lastFollow = now;
+  const pk = [...document.querySelectorAll('#L-packets .pk')].find((g) => +getComputedStyle(g).opacity > 0.5);
+  if (!pk) return;
+  const r = pk.getBoundingClientRect(), s = st.getBoundingClientRect(), pad = s.width * 0.2;
+  if (r.left < s.left + pad) st.scrollBy({ left: r.left - s.left - s.width * 0.4, behavior: 'smooth' });
+  else if (r.right > s.right - pad) st.scrollBy({ left: r.right - s.right + s.width * 0.4, behavior: 'smooth' });
+}
 (function tick() {
+  if (S.playing) follow(performance.now());
   const t = (master && master.currentTime) || 0;
   $('#seek').value = Math.round(t / Math.max(1, dur - 1) * 1000);
   $('#clk').textContent = (t / 1000).toFixed(1) + ' s';
