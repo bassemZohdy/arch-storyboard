@@ -25,11 +25,11 @@ export function timeline(spec) {
   for (const l of spec.links) {
     const a = geo.nodes[l.from], b = geo.nodes[l.to], ay = a.y + a.h / 2, by = b.y + b.h / 2, x1 = a.x + a.w, x2 = b.x;
     if (x2 - x1 >= 24 || ay === by) { // room to leave the right edge and enter the left edge
-      const mx = (x1 + x2) / 2;
+      const mx = Math.max(x1 + 6, Math.min((x1 + x2) / 2, x2 - 22)); // keep a straight run for the arrowhead
       geo.edges[l.id] = ay === by ? [[x1, ay], [x2, by]] : [[x1, ay], [mx, ay], [mx, by], [x2, by]];
     } else { // back to back: leave the bottom of the first bar and enter the top of the second
       const down = b.y > a.y, ex = x1 - 12, ix = x2 + 12, y1 = down ? a.y + a.h : a.y, y2 = down ? b.y : b.y + b.h;
-      geo.edges[l.id] = [[ex, y1], [ex, (y1 + y2) / 2], [ix, (y1 + y2) / 2], [ix, y2]];
+      geo.edges[l.id] = [[ex, y1], [ex, y1 + (y2 - y1) * 0.4], [ix, y1 + (y2 - y1) * 0.4], [ix, y2]];
     }
   }
   return geo;

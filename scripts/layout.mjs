@@ -33,10 +33,10 @@ function dejog(pts) {
 }
 
 // An arrowhead needs a straight run of 14 px: when a route's last bend sits closer than that to the card, move the bend back.
-function lengthenEnd(pts, min = 20) {
+function lengthenEnd(pts, min = 24) {
   const n = pts.length; if (n < 4) return pts;
   const [b1, b2, end] = [pts[n - 3], pts[n - 2], pts[n - 1]], k = b2[1] === end[1] ? 0 : 1; // k: axis the last segment runs along
-  if (b2[1 - k] !== end[1 - k] || b1[k] !== b2[k] || Math.abs(b2[k] - end[k]) >= 14) return pts;
+  if (b2[1 - k] !== end[1 - k] || b1[k] !== b2[k] || Math.abs(b2[k] - end[k]) >= 20) return pts;
   const dir = Math.sign(end[k] - b2[k]) || 1, to = end[k] - dir * min;
   if (Math.sign(to - pts[n - 4][k]) === dir) { b1[k] = to; b2[k] = to; }
   return pts;

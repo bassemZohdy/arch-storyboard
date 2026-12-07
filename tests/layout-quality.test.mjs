@@ -47,14 +47,14 @@ test('a link label sits beside a short line instead of cutting a stub before the
   }
 });
 
-test('every link ends in a straight run at least as long as its arrowhead (14 px)', () => {
+test('every link ends in a straight run at least as long as its arrowhead and its corner (20 px)', () => {
   for (const name of readdirSync(join(root, 'examples'))) {
     const out = mkdtempSync(join(tmpdir(), 'asb-ar-'));
     execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), out]);
     const edges = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges;
     for (const e of edges) {
       const [p, q] = e.pts.slice(-2);
-      if (e.pts.length > 2) assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) >= 14, `${name}: link ${e.id} ends in a ${Math.hypot(q[0] - p[0], q[1] - p[1])} px segment`);
+      if (e.pts.length > 2) assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) >= 20, `${name}: link ${e.id} ends in a ${Math.hypot(q[0] - p[0], q[1] - p[1])} px segment`);
     }
   }
 });

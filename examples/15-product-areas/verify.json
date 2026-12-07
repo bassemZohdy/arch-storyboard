@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "/home/user/arch-storyboard/examples/15-product-areas/spec.json",
-  "html_kb": 39.4,
+  "html_kb": 39.5,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -14,9 +14,9 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00803
+    "resume_diff": 0.00804
   },
   "durations": [
     15.93,
@@ -25,7 +25,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.8,
-    "measured_8x_to_1x_s": 48.9,
+    "measured_8x_to_1x_s": 48.8,
     "in_45_90": true,
     "per_step_s": [
       15.9,
@@ -67,12 +67,11 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/tmp/claude-0/s/697154471076/scratchpad/tr",
   "determinism": {
-    "original": "cc8860fcf91a",
+    "original": "3fc555e9abc7",
     "rebuilds": [
-      "cc8860fcf91a",
-      "cc8860fcf91a"
+      "3fc555e9abc7",
+      "3fc555e9abc7"
     ],
     "identical": true
   },

@@ -49,3 +49,4 @@
 - [x] **FEAT-060** (feat): Deep link: `?step=N` (and `&paused&t=<seconds>`) already open a page at step N; documented in `references/visual-language.md`. Closed without a change.
 - [x] **FEAT-061** (feat): More keys: Home and End jump to the first and last step, `l` toggles the loop, `t` the theme. Check: a browser test presses each key and reads the state.
 - [x] **TASK-062** (task): SVG export of every example (all types, every step, both themes) without error and without external references. Check: a test exports each example and finds one SVG per step per theme.
+- [x] **TASK-063** (task): Raise the straight run before every arrowhead from 14 px to 20 px in all types (layered routes move their last bend back to 24 px; timeline links hop 22 px before the target). Check: the layout-quality test enforces 20 px on every example.

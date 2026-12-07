@@ -1,7 +1,7 @@
 {
-  "label": "10-project-timeline",
+  "label": "example",
   "spec": "/home/user/arch-storyboard/examples/10-project-timeline/spec.json",
-  "html_kb": 36.8,
+  "html_kb": 39.6,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -14,9 +14,9 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00725
+    "resume_diff": 0.00726
   },
   "durations": [
     14.49,
@@ -24,13 +24,13 @@
     19.027
   ],
   "loop": {
-    "sum_1x_s": 48,
-    "measured_8x_to_1x_s": 48.7,
+    "sum_1x_s": 48.0,
+    "measured_8x_to_1x_s": 48.8,
     "in_45_90": true,
     "per_step_s": [
       14.5,
       14.5,
-      19
+      19.0
     ]
   },
   "text": {
@@ -67,12 +67,11 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/home/user/arch-storyboard/examples/10-project-timeline/screenshots",
   "determinism": {
-    "original": "bec578fe1094",
+    "original": "d93493bb29ce",
     "rebuilds": [
-      "bec578fe1094",
-      "bec578fe1094"
+      "d93493bb29ce",
+      "d93493bb29ce"
     ],
     "identical": true
   },

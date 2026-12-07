@@ -1,7 +1,7 @@
 {
-  "label": "03-building-access-policy",
+  "label": "example",
   "spec": "/home/user/arch-storyboard/examples/03-building-access-policy/spec.json",
-  "html_kb": 40.4,
+  "html_kb": 43.2,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -14,9 +14,9 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01162
+    "resume_diff": 0.01154
   },
   "durations": [
     10.786,
@@ -26,7 +26,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.8,
-    "measured_8x_to_1x_s": 49,
+    "measured_8x_to_1x_s": 49.0,
     "in_45_90": true,
     "per_step_s": [
       10.8,
@@ -69,12 +69,11 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "/home/user/arch-storyboard/examples/03-building-access-policy/screenshots",
   "determinism": {
-    "original": "3bb02f6c2f0b",
+    "original": "dd53b1a5d178",
     "rebuilds": [
-      "3bb02f6c2f0b",
-      "3bb02f6c2f0b"
+      "dd53b1a5d178",
+      "dd53b1a5d178"
     ],
     "identical": true
   },
