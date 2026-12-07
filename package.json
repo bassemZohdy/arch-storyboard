@@ -2,11 +2,11 @@
   "name": "arch-storyboard",
   "version": "1.1.0",
   "type": "module",
-  "description": "Animated step-by-step diagrams as one offline HTML file: architecture, process flows, state machines and sequence diagrams",
+  "description": "Animated step-by-step diagrams as one offline HTML file: architecture, process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/bassemZohdy/arch-storyboard.git" },
   "homepage": "https://github.com/bassemZohdy/arch-storyboard#readme",
-  "keywords": ["pi-package", "architecture", "diagram", "storyboard", "sequence-diagram", "flowchart", "state-machine", "animation", "skill"],
+  "keywords": ["pi-package", "architecture", "diagram", "storyboard", "sequence-diagram", "flowchart", "state-machine", "entity-relationship", "class-diagram", "swimlane", "mind-map", "animation", "skill"],
   "bin": { "arch-storyboard": "bin/arch-storyboard.mjs" },
   "engines": { "node": ">=20" },
   "files": [

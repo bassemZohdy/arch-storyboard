@@ -82,3 +82,9 @@ test('GIF export and the editor UI stay out of scope; flows, state machines and 
   assert.match(read('docs/RESULT.md'), /GIF export and an editor UI[^\n]*out of scope/);
   for (const f of ['SKILL.md', 'skills/arch-storyboard/skills/arch-storyboard/SKILL.md']) assert.match(read(f), /state machines and sequence diagrams/);
 });
+
+test('the skill description names every diagram family, so it triggers for them', () => {
+  const d = read('SKILL.md').split('\n').find((l) => l.startsWith('description:'));
+  for (const w of ['architecture', 'state machines', 'sequence', 'timelines', 'entity-relationship', 'class', 'swimlanes', 'deployment', 'mind maps']) assert.ok(d.includes(w), w);
+  assert.ok(d.length < 1024, 'description stays under 1024 characters');
+});

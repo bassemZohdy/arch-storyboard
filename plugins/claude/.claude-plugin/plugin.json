@@ -1,6 +1,6 @@
 {
   "name": "arch-storyboard",
-  "description": "Build an offline animated diagram from a data-only spec and play it step by step: architecture (current to target), process flows, state machines and sequence diagrams, with light and dark themes, request/response packets and CHANGED/UNCHANGED states.",
+  "description": "Build an offline animated diagram from a data-only spec and play it step by step: architecture (current to target), process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams, with light and dark themes, request/response packets and CHANGED/UNCHANGED states.",
   "version": "1.0.0",
   "author": {
     "name": "Bassem Reda Zohdy"

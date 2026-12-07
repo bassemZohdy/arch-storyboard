@@ -134,7 +134,7 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 ## Scope and limits
 
 - Supported: architecture diagrams, process and activity flows, state machines and sequence diagrams, each as a stepped story; per-step SVG and PNG export.
-- Out of scope: static diagrams, class and entity-relationship diagrams, user stories, editor UIs, and video or GIF export.
+- Out of scope: static diagrams, user stories, editor UIs, and video or GIF export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720.
 - Verified in headless Chrome only. Free-form graphs beyond the examples are not claimed as verified.
