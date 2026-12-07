@@ -99,3 +99,13 @@ test('the gallery page links every example and has no external references', () =
   for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) assert.ok(html.includes(`href="${d.name}/index.html"`), d.name);
   assert.ok(!/https?:\/\//.test(html));
 });
+
+// TASK-071: building any example stays quick, so edit-and-rebuild stays interactive.
+test('every example builds in under 5 seconds', () => {
+  const root = j(import.meta.dirname, '..');
+  for (const d of ls(j(root, 'examples'), { withFileTypes: true }).filter((x) => x.isDirectory())) {
+    const out = mk(j(td(), 'asb-time-')), t0 = Date.now();
+    gx('node', [j(root, 'scripts/build.mjs'), j(root, 'examples', d.name, 'spec.json'), out]);
+    assert.ok(Date.now() - t0 < 5000, `${d.name} took ${Date.now() - t0} ms`);
+  }
+});

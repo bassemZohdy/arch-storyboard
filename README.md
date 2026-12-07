@@ -90,6 +90,9 @@ The npm package ships a CLI, so no clone is needed (Node 20 or later):
 ```bash
 npx arch-storyboard@1.1.0 validate spec.json
 npx arch-storyboard@1.1.0 build spec.json out/
+npx arch-storyboard@1.1.0 fmt spec.json [--check]   # reading-order keys, two-space indent
+npx arch-storyboard@1.1.0 diff old.json new.json   # nodes and links added, removed or changed
+npx arch-storyboard@1.1.0 types   # the diagram types and their init templates
 npx arch-storyboard@1.1.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome
 npx arch-storyboard@1.1.0 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
