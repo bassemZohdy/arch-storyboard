@@ -230,6 +230,11 @@ function drawChrome() {
   $('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
   $('#captitle').textContent = DATA.steps[cur].title;
   $('#captext').textContent = DATA.steps[cur].caption;
+  // A text outline of what the picture shows at this step, for screen readers.
+  const shown = DATA.nodes.filter((n) => (n.from || 1) <= cur + 1), name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
+  const links = DATA.edges.filter((e) => (e.from || 1) <= cur + 1 && name[e.a] && name[e.b] && shown.some((n) => n.id === e.a) && shown.some((n) => n.id === e.b));
+  $('#outline').textContent = `Shows ${shown.map((n) => n.title).join(', ')}.` + (links.length ? ` Links: ${links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}`).join('; ')}.` : '');
+  $('#svg').setAttribute('aria-label', `${DATA.title}. Step ${cur + 1} of ${N}.`);
   DATA.checklist.forEach((a) => { a.li.classList.toggle('on', cur + 1 >= a.step); a.li.classList.toggle('cur', cur + 1 === a.step); });
   syncUI();
 }

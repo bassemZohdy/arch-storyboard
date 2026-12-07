@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **fix** (layout): crossings are now found and removed at their cause for port-wired types (entity, class, deployment, tree): links of one card that cross swap ports, and a crossing between unrelated links is tried against swaps of two cards in a layer (bounded, at most 40 layouts, the best kept). The crossing count includes links that share a card.
+- **FEAT-074** (feat): screen-reader outline: hidden text lists the parts and links shown at each step, the caption announces step changes politely, and the picture's label carries the title and step.
 - **TASK-073** (docs): scope text updated everywhere: class and entity-relationship diagrams are in scope; the skill description, package keywords and plugin manifest name every diagram family (tested).
 - **FEAT-068/069, TASK-071**: `arch-storyboard fmt` (reading order, `--check`), `arch-storyboard diff` (nodes, links, step count by id); a test that every example builds in under 5 s.
 - **TASK-064/067, FEAT-065**: build check that a label may not sit on another link's line; type warnings (empty swimlane lane, a deployment group that only wraps one group, a tree over four levels); `references/types.md` generated from the registry by `scripts/types-doc.mjs` and checked by a test.
