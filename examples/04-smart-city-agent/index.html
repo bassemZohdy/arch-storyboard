@@ -81,6 +81,8 @@ text{font-family:inherit;fill:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Responsive: the diagram itself scales with its box (SVG viewBox); the page chrome adapts around it. */
+button,select{white-space:nowrap}
+@media(max-width:1180px){header{height:auto;flex:none;flex-wrap:wrap;gap:4px 10px;padding:4px 14px}h1{white-space:normal;flex:1 1 40%}#dots{flex:0 1 auto}#legbody{grid-template-columns:1fr}#legbody div{white-space:normal}}
 @media(max-width:900px){
   html,body{overflow:auto;height:auto;min-height:100%}
   header{height:auto;flex:none;flex-wrap:wrap;gap:6px 10px;padding:6px 10px}

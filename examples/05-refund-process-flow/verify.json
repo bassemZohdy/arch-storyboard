@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "/home/user/arch-storyboard/examples/05-refund-process-flow/spec.json",
-  "html_kb": 42.1,
+  "html_kb": 45.5,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -14,7 +14,7 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
     "resume_diff": 0.0099
   },
@@ -70,10 +70,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "ac450cbfadf4",
+    "original": "09e94f5ec064",
     "rebuilds": [
-      "ac450cbfadf4",
-      "ac450cbfadf4"
+      "09e94f5ec064",
+      "09e94f5ec064"
     ],
     "identical": true
   },

@@ -115,3 +115,29 @@ test('swiping the caption changes step on a touch screen', { skip: !chromium && 
     await swipe(200, 210); assert.equal(await step(), 2, 'a tiny drag is not a swipe');
   } finally { await browser.close(); }
 });
+
+test('between phone and laptop widths no legend text is cut off', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    for (const w of [700, 1000, 1100, 1280]) for (const ex of ['05-refund-process-flow', '04-smart-city-agent']) {
+      const page = await browser.newPage({ viewport: { width: w, height: 720 } });
+      await page.goto(pathToFileURL(join(root, `examples/${ex}/index.html`)).href + '?paused&step=1');
+      const cut = await page.evaluate(() => [...document.querySelectorAll('#legbody div')].filter((d) => d.scrollWidth > d.parentElement.clientWidth / (getComputedStyle(d.parentElement).gridTemplateColumns.split(' ').length) + 1).length);
+      assert.equal(cut, 0, `${ex} at ${w}px has cut-off legend items`);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
+
+test('header buttons never break their labels onto two lines at any width', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    for (const w of [390, 700, 1000, 1180, 1280]) {
+      const page = await browser.newPage({ viewport: { width: w, height: 720 } });
+      await page.goto(pathToFileURL(join(root, 'examples/05-refund-process-flow/index.html')).href + '?paused');
+      const tall = await page.evaluate(() => [...document.querySelectorAll('#ctl button')].filter((b) => b.getBoundingClientRect().height > 46).map((b) => b.id));
+      assert.deepEqual(tall, [], `${w}px: buttons wrapped`);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});

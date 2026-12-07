@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "/home/user/arch-storyboard/examples/04-smart-city-agent/spec.json",
-  "html_kb": 56.5,
+  "html_kb": 58.7,
   "steps": 6,
   "console_errors": [],
   "external_requests": [],
@@ -14,9 +14,9 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.02823
+    "resume_diff": 0.02795
   },
   "durations": [
     12.336,
@@ -28,7 +28,7 @@
   ],
   "loop": {
     "sum_1x_s": 61.5,
-    "measured_8x_to_1x_s": 62.5,
+    "measured_8x_to_1x_s": 62.4,
     "in_45_90": true,
     "per_step_s": [
       12.3,
@@ -61,7 +61,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 241
+      "mean_grey": 241.0
     },
     "dark": {
       "applied": true,
@@ -74,10 +74,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "c5a9b8a935ba",
+    "original": "7b952ade54ae",
     "rebuilds": [
-      "c5a9b8a935ba",
-      "c5a9b8a935ba"
+      "7b952ade54ae",
+      "7b952ade54ae"
     ],
     "identical": true
   },
