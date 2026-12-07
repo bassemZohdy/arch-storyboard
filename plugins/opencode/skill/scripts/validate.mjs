@@ -30,7 +30,9 @@ export function validate(s, opts = {}) {
   ok(typeof s.title === 'string' && s.title.length, '$.title', 'must be a non-empty string', 'add a title');
   for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && (s[key].length || (key === 'links' && TYPES[s.diagram]?.emptyLinks)), `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
-  const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {}, T = TYPES[s.diagram ?? 'layered'] || TYPES.layered, flat = T.flat, seq = s.diagram === 'sequence';
+  const T = TYPES[s.diagram ?? 'layered'] || TYPES.layered, flat = T.flat, seq = s.diagram === 'sequence';
+  T.prep?.(s);
+  const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {};
   ok(s.diagram === undefined || NAMES.includes(s.diagram), '$.diagram', `must be one of ${NAMES.map((x) => `"${x}"`).join(', ')}`, 'omit it for an architecture or flow diagram, or name another type');
   T.spec?.(s, ok);
   ok(s.direction === undefined || ['RIGHT', 'DOWN'].includes(s.direction), '$.direction', 'must be "RIGHT" or "DOWN"', 'use RIGHT for left-to-right or DOWN for top-to-bottom');

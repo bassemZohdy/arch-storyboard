@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-045** (feat): entity-relationship diagrams: `"diagram": "entity"`, entities with typed `fields` and PK/FK/UK keys, relationships with a `card` (`1:N`, `0..1:N`, ...) drawn with crow's-foot ends, automatic columns; example `11-shop-data-model`.
 - **TASK-044** (task): link end markers as data: `edgeKinds[k].end` and `.start` take `arrow` (default), `arrow-open`, `triangle`, `diamond`, `diamond-filled`, `one`, `many`, `zero-one`, `zero-many` or `none`; one table draws them in the page and the SVG export.
 - **TASK-043** (task): sectioned nodes: `sections: [{title?, lines}]` draw blocks of lines under the title with a rule between them; the size follows the text when none is given.
 - **FEAT-039** (feat): timeline (Gantt-style) diagrams: `"diagram": "timeline"`, task bars with `start`/`end`/`row`, a generated axis and dependency links; example `10-project-timeline`; `init timeline`.

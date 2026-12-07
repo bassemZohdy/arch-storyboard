@@ -17,7 +17,7 @@ for (const [name, s] of specs) test(`example ${name} follows the schema's fields
   const item = (key) => schema.properties[key].items;
   for (const key of ['nodes', 'links', 'steps']) s[key].forEach((o, i) => {
     known(item(key).properties, o, `${name} ${key}[${i}]`);
-    if (!(key === 'nodes' && ['sequence', 'timeline'].includes(s.diagram))) required(item(key).required, o, `${name} ${key}[${i}]`);
+    if (!(key === 'nodes' && ['sequence', 'timeline', 'entity'].includes(s.diagram))) required(item(key).required, o, `${name} ${key}[${i}]`);
   });
 });
 test('the schema is shipped and the source field is described', () => {

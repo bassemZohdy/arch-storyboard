@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "diagram": "entity",
+  "title": "Shop data model: returns, then categories",
+  "pacing": {
+    "speed": 30,
+    "minHop": 2.0,
+    "dwell": 5.0,
+    "tail": 8.0
+  },
+  "kinds": {
+    "ent": {
+      "color": "#a5b4fc"
+    }
+  },
+  "traffic": {
+    "q": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "q",
+      "label": "Join path"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "customer",
+      "kind": "ent",
+      "title": "Customer",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "kind": "ent",
+      "title": "Order",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "placed_at",
+          "type": "time"
+        }
+      ]
+    },
+    {
+      "id": "item",
+      "kind": "ent",
+      "title": "OrderItem",
+      "sub": [],
+      "fields": [
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "sku",
+          "type": "text",
+          "key": "FK"
+        },
+        {
+          "name": "qty",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "product",
+      "kind": "ent",
+      "title": "Product",
+      "sub": [],
+      "fields": [
+        {
+          "name": "sku",
+          "type": "text",
+          "key": "PK"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "type": "money"
+        }
+      ]
+    },
+    {
+      "id": "category",
+      "kind": "ent",
+      "title": "Category",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "ret",
+      "kind": "ent",
+      "title": "Return",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        }
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "c_o",
+      "from": "customer",
+      "to": "order",
+      "card": "1:N",
+      "fk": "customer_id"
+    },
+    {
+      "id": "o_i",
+      "from": "order",
+      "to": "item",
+      "card": "1:N",
+      "fk": "order_id"
+    },
+    {
+      "id": "p_i",
+      "from": "product",
+      "to": "item",
+      "card": "1:N",
+      "fk": "sku"
+    },
+    {
+      "id": "o_r",
+      "from": "order",
+      "to": "ret",
+      "card": "1:0..N",
+      "fk": "order_id",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "g_p",
+      "from": "category",
+      "to": "product",
+      "card": "1:N",
+      "from_step": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Orders, items and products",
+      "caption": "A customer places orders. Each order has items, and each item points at a product.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "customer",
+            "order",
+            "item"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "q",
+          "at": "a.end",
+          "offset": 0.4,
+          "route": [
+            "product",
+            "item"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Track returns",
+      "caption": "A return belongs to one order and an order may have none or many returns, so refunds can be traced.",
+      "badges": {
+        "order": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "customer",
+            "order",
+            "ret"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Group products by category",
+      "caption": "Each product sits in one category, so the shop can filter and report by category.",
+      "badges": {
+        "product": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "category",
+            "product",
+            "item"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Returns",
+      "step": 2
+    },
+    {
+      "label": "Categories",
+      "step": 3
+    }
+  ]
+}

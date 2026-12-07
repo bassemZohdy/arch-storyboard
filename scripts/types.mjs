@@ -8,12 +8,14 @@
 //   orphans      warn about a node with no link
 //   emptyLinks   a spec may have no links at all
 //   budget       {nodes?, links?, linkWord?} density limits that warn
+//   prep(s)      fills defaults before any check (a missing kind, a layer)
 //   spec(s, ok)  checks on the whole spec, before nodes
 //   node(n, s, p, ok)  fills defaults and checks one node (runs before the shared node checks)
 //   nodes(s, ok)       checks across all nodes
 //   link(l, s, p, ok)  checks one link
 //   expand(spec)       adds generated nodes (axis cells, lane labels) after validation, before layout
 import { barSize, unitOf, expandTimeline } from './timeline.mjs';
+import { entity } from './entity.mjs';
 
 const defaults = (n) => { n.layer ??= 0; n.ports ??= []; };
 const byId = (s, id) => s.nodes.find((x) => x.id === id);
@@ -38,6 +40,8 @@ export const TYPES = {
     },
   },
 };
+
+TYPES.entity = entity;
 
 export const NAMES = Object.keys(TYPES);
 export const typeOf = (s) => TYPES[s.diagram ?? 'layered'];

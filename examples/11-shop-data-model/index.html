@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture storyboard</title>
+<style>:root{--bg:#f3f5f9;--panel:#ffffff;--card:#ffffff;--ink:#0f172a;--mute:#4b5a73;--line:#d5dbe6;--ctl:#eef1f6;--ctlb:#b3bdcd;--hover:#e1e7f0;--dot:#ffffff;--acc:#0369a1;--acci:#ffffff;--ok:#15803d;--oki:#ffffff;--sub:#334155;--li:#eef1f6;--box:#64748b;--new:#c2410c;--newi:#ffffff;--chg:#a16207;--chgi:#ffffff;--ghi:#9a3412;--unc:#64748b;--cok:#dcfce7;--cokt:#14532d;--cwn:#fef9c3;--cwnt:#713f12;--cid:#eef1f6;--cdf:#dbeafe;--cdfs:#1d4ed8;--cdft:#1e3a8a;--k0:#64748b;--k-ent:#8490ca;--e-rel:#64748b;--e-rel_1_N:#64748b;--e-rel_1_0__N:#64748b;--t-q:#2d97c6}:root[data-theme=dark]{--bg:#0a0f1d;--panel:#111827;--card:#131c31;--ink:#e5e9f2;--mute:#9aa6bd;--line:#1e293b;--ctl:#1e293b;--ctlb:#3b4a63;--hover:#27364f;--dot:#0f172a;--acc:#38bdf8;--acci:#04121c;--ok:#4ade80;--oki:#04140a;--sub:#cbd5e1;--li:#17233a;--box:#64748b;--new:#fb923c;--newi:#1c0b00;--chg:#facc15;--chgi:#1c1500;--ghi:#fdba74;--unc:#94a3b8;--cok:#052e1a;--cokt:#bbf7d0;--cwn:#3b2a05;--cwnt:#fde68a;--cid:#1e293b;--cdf:#172554;--cdfs:#60a5fa;--cdft:#dbeafe;--k0:#94a3b8;--k-ent:#a5b4fc;--e-rel:#64748b;--e-rel_1_N:#64748b;--e-rel_1_0__N:#64748b;--t-q:#38bdf8} *{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.4 Arial,Helvetica,sans-serif}
+body{display:flex;flex-direction:column}
+header{height:36px;flex:0 0 36px;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:16px;margin:0;white-space:nowrap;font-weight:700}
+#dots{display:flex;gap:5px;flex:1;justify-content:center}
+#dots button{width:28px;height:28px;border-radius:50%;border:1px solid var(--ctlb);background:var(--dot);color:var(--mute);font:700 12px Arial;cursor:pointer;padding:0}
+#dots button[aria-current=step]{background:var(--acc);border-color:var(--acc);color:var(--acci)}
+#dots button.done{border-color:var(--ok);color:var(--ok)}
+#ctl{display:flex;gap:5px;align-items:center}
+button,select{background:var(--ctl);color:var(--ink);border:1px solid var(--ctlb);border-radius:6px;padding:5px 9px;font:700 12px Arial;cursor:pointer}
+button:hover,select:hover{background:var(--hover)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#loop[aria-pressed=false]{color:var(--mute)}
+#stage{flex:1;min-height:0;padding:4px}
+#svg{width:100%;height:100%;display:block}
+footer{height:auto;min-height:88px;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:5px 14px;border-top:1px solid var(--line);background:var(--panel)}
+footer section{min-width:0;overflow:hidden}
+h2{font-size:15px;margin:0;display:inline}
+h3{font-size:12px;line-height:12px;margin:0 0 1px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+#capmeta{display:inline;font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
+#captext{margin:1px 0 0;color:var(--sub);font-size:12px;line-height:16px;max-height:32px;overflow:hidden}
+#scrub{display:flex;gap:9px;align-items:center}
+#seek{flex:1;accent-color:var(--acc)}
+#clk{font:700 12px monospace;color:var(--mute);width:46px;text-align:right}
+#addlist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+#addlist li{display:flex;gap:7px;align-items:center;cursor:pointer;padding:0 5px;line-height:12px;border-radius:5px;font-size:12px;color:var(--mute)}
+#addlist li:hover{background:var(--li)}
+#addlist li.on{color:var(--ink)}
+#addlist li.cur{box-shadow:inset 0 0 0 1px var(--new)}
+#addlist .box{width:12px;height:12px;border:1px solid var(--box);border-radius:3px;display:grid;place-items:center;flex:none}
+#addlist li.on .box{background:var(--ok);border-color:var(--ok);color:var(--oki)}
+#addlist svg{width:10px;height:10px;opacity:0}
+#addlist li.on svg{opacity:1}
+#legbody{display:grid;grid-template-columns:1fr 1fr;gap:3px 9px;font-size:12px;color:var(--sub)}
+#legbody div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#legbody svg{flex:none;width:26px;height:15px;overflow:visible}
+text{font-family:inherit;fill:var(--ink)}
+.group rect{fill:rgba(148,163,184,.04);stroke:var(--ctlb);stroke-width:1.2;stroke-dasharray:5 4}
+.group text{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;fill:var(--mute)}
+.group use{color:var(--mute)}
+.node .card{fill:var(--card);stroke:var(--c);stroke-width:1.5}
+.node .bar{fill:var(--c)}
+.node .glow{fill:none;stroke-width:3;opacity:0}
+.node .t{font-size:13px;font-weight:700}
+.node .s{font-size:12px;fill:var(--mute)}
+.node .sh{font-size:11px;font-weight:700;fill:var(--mute);letter-spacing:.04em}
+.node .rule{stroke:var(--c);stroke-width:1;opacity:.55;fill:none}
+.node use{color:var(--c)}
+.node.changed .card{stroke:var(--chg);stroke-width:2.5}
+.node.changed .bar{fill:var(--chg)}
+.node[data-state=off],.edge[data-state=off],.group[data-state=off],.frame[data-state=off],.abar[data-state=off]{opacity:0;pointer-events:none}
+.node[data-state=ghost]{opacity:.42}
+.node[data-state=ghost] .card{stroke-dasharray:6 4}
+.edge[data-state=ghost]{opacity:.35}
+.edge path{fill:none}
+.edge .lbg{fill:var(--bg)}
+.edge .lb{font-size:12px;fill:var(--sub);text-anchor:middle}
+.node .life{fill:none;stroke:var(--ctlb);stroke-width:1.5;stroke-dasharray:4 4}
+.frame rect{fill:rgba(148,163,184,.05);stroke:var(--ctlb);stroke-width:1.2;stroke-dasharray:6 4}
+.frame .ftab{fill:rgba(148,163,184,.14);stroke:var(--ctlb);stroke-width:1.2;stroke-dasharray:none}
+.frame text{font-size:12px;font-weight:700;fill:var(--mute)}
+.abar rect{fill:var(--c);opacity:.22;stroke:var(--c);stroke-width:1.2}
+.node path.glow{stroke-width:7}
+.trail{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pk{opacity:0;offset-rotate:0deg}
+.chip rect,.bdg rect{stroke-width:1.2}
+.chip text,.bdg text{font-size:12px;font-weight:700;text-anchor:middle}
+.chip{opacity:0}.bdg{pointer-events:none}
+.chip.t-ok rect{fill:var(--cok);stroke:var(--ok)}.chip.t-ok text{fill:var(--cokt)}
+.chip.t-warn rect{fill:var(--cwn);stroke:var(--chg)}.chip.t-warn text{fill:var(--cwnt)}
+.chip.t-idle rect{fill:var(--cid);stroke:var(--box)}.chip.t-idle text{fill:var(--sub)}
+.chip.t-def rect{fill:var(--cdf);stroke:var(--cdfs)}.chip.t-def text{fill:var(--cdft)}
+.bdg.new rect{fill:var(--new)}.bdg.new text{fill:var(--newi)}
+.bdg.changed rect{fill:var(--chg)}.bdg.changed text{fill:var(--chgi)}
+.bdg.unchanged rect{fill:var(--bg);stroke:var(--unc)}.bdg.unchanged text{fill:var(--sub)}
+.bdg.ghost rect{fill:var(--bg);stroke:var(--new);stroke-dasharray:3 2}.bdg.ghost text{fill:var(--ghi)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <nav id="dots" aria-label="Storyboard steps"></nav>
+  <div id="ctl" role="group" aria-label="Playback controls">
+    <button id="back" type="button" title="Back (Left arrow)" aria-label="Previous step">&#9664; Back</button>
+    <button id="pp" type="button" title="Play or pause (Space)" aria-label="Play or pause">Pause</button>
+    <button id="next" type="button" title="Next (Right arrow)" aria-label="Next step">Next &#9654;</button>
+    <button id="loop" type="button" title="Loop through all steps" aria-label="Toggle loop" aria-pressed="true">Loop: on</button>
+    <button id="theme" type="button" title="Switch between light and dark">Dark</button>
+    <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
+  </div>
+</header>
+<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated architecture diagram">
+  <defs id="defs"><symbol id="i-robot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M2.5 12.5v3M21.5 12.5v3M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1.2"/></g><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></g></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3"/></g></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></g></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+</defs>
+  <g id="L-groups"></g><g id="L-frames"></g><g id="L-bars"></g><g id="L-edges"></g><g id="L-nodes"></g><g id="L-trail"></g><g id="L-packets"></g><g id="L-chips"></g><g id="L-badges"></g>
+  <rect id="clock" width="1" height="1" opacity="0"/>
+</svg></main>
+<footer>
+  <section id="cap"><div id="capmeta"></div><h2 id="captitle"></h2><p id="captext"></p>
+    <div id="scrub"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub within the step"><span id="clk">0.0 s</span></div></section>
+  <section id="adds"><h3>What we add</h3><ul id="addlist"></ul></section>
+  <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
+</footer>
+<script>
+const DATA={"title":"Shop data model: returns, then categories","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-ent":"#a5b4fc","--e-rel":"#64748b","--e-rel_1_N":"#64748b","--e-rel_1_0__N":"#64748b","--t-q":"#38bdf8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-ent":"#8490ca","--e-rel":"#64748b","--e-rel_1_N":"#64748b","--e-rel_1_0__N":"#64748b","--t-q":"#2d97c6"}},"kinds":{"ent":{"color":"var(--k-ent)"}},"edgeKinds":{"rel":{"color":"var(--e-rel)","width":2},"rel~1:N":{"color":"var(--e-rel_1_N)","width":2,"start":"one","end":"many"},"rel~1:0..N":{"color":"var(--e-rel_1_0__N)","width":2,"start":"one","end":"zero-many"}},"traffic":{"q":{"color":"var(--t-q)","shape":"circle","filled":true}},"legend":[{"kind":"q","label":"Join path"}],"badgeRules":[],"pacing":{"speed":30,"minHop":2,"dwell":5,"tail":8},"steps":[{"title":"Orders, items and products","caption":"A customer places orders. Each order has items, and each item points at a product.","journeys":[{"id":"a","kind":"q","at":0.4,"route":["customer","order","item"],"hops":[["c_o",1],["o_i",1]]},{"id":"b","kind":"q","at":"a.end","offset":0.4,"route":["product","item"],"hops":[["p_i",1]]}]},{"title":"Track returns","caption":"A return belongs to one order and an order may have none or many returns, so refunds can be traced.","badges":{"order":"changed"},"journeys":[{"id":"a","kind":"q","at":0.4,"route":["customer","order","ret"],"hops":[["c_o",1],["o_r",1]]}]},{"title":"Group products by category","caption":"Each product sits in one category, so the shop can filter and report by category.","badges":{"product":"changed"},"journeys":[{"id":"a","kind":"q","at":0.4,"route":["category","product","item"],"hops":[["g_p",1],["p_i",1]]}]}],"checklist":[{"label":"Returns","step":2},{"label":"Categories","step":3}],"view":[3,-3,605,235],"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"customer","kind":"ent","title":"Customer","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Customer","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"email : text","cls":"s","h":15,"y":59,"x":14},{"text":"name : text","cls":"s","h":15,"y":74,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":86,"x":11,"y":10,"w":150,"h":86},{"id":"order","kind":"ent","title":"Order","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Order","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK customer_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"placed_at : time","cls":"s","h":15,"y":74,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":293,"x":197,"y":10,"w":192,"h":86},{"id":"item","kind":"ent","title":"OrderItem","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"OrderItem","cls":"t","h":16,"y":20,"x":14},{"text":"FK order_id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK sku : text","cls":"s","h":15,"y":59,"x":14},{"text":"qty : int","cls":"s","h":15,"y":74,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":508.5,"x":425,"y":10,"w":167,"h":86},{"id":"product","kind":"ent","title":"Product","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Product","cls":"t","h":16,"y":20,"x":14},{"text":"PK sku : text","cls":"s","h":15,"y":44,"x":14},{"text":"title : text","cls":"s","h":15,"y":59,"x":14},{"text":"price : money","cls":"s","h":15,"y":74,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":293,"x":218,"y":122,"w":150,"h":86},{"id":"category","kind":"ent","title":"Category","from":3,"ghost":[1,2],"newAt":3,"badges":{},"lines":[{"text":"Category","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"name : text","cls":"s","h":15,"y":59,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":86,"x":11,"y":129,"w":150,"h":71},{"id":"ret","kind":"ent","title":"Return","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Return","cls":"t","h":16,"y":20,"x":14},{"text":"PK id : uuid","cls":"s","h":15,"y":44,"x":14},{"text":"FK order_id : uuid","cls":"s","h":15,"y":59,"x":14},{"text":"reason : text","cls":"s","h":15,"y":74,"x":14}],"rules":[27.5],"color":"var(--k-ent)","cx":508.5,"x":425,"y":122,"w":167,"h":86}],"edges":[{"id":"c_o","kind":"rel~1:N","a":"customer","b":"order","from":1,"ghost":[],"pts":[[162,53],[196,53]]},{"id":"o_i","kind":"rel~1:N","a":"order","b":"item","from":1,"ghost":[],"pts":[[390,53],[424,53]]},{"id":"p_i","kind":"rel~1:N","a":"product","b":"item","from":1,"ghost":[],"pts":[[369,165],[400,165],[400,53],[424,53]]},{"id":"o_r","kind":"rel~1:0..N","a":"order","b":"ret","from":2,"ghost":[1],"pts":[[390,53],[400,53],[400,165],[424,165]]},{"id":"g_p","kind":"rel~1:N","a":"category","b":"product","from":3,"ghost":[1,2],"pts":[[162,165],[217,165]]}],"frames":[],"bars":[]};
+// Node outlines drawn inside the same w x h box as a card, so layout and overlap checks do not change.
+// mid: text is centred and the icon is dropped; dy: text shift; fit: share of the width text may use; pad: extra side padding.
+const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
+  cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
+const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
+  database: `M0 ${r}A${w / 2} ${r} 0 0 1 ${w} ${r}V${h - r}A${w / 2} ${r} 0 0 1 0 ${h - r}ZM0 ${r}A${w / 2} ${r} 0 0 0 ${w} ${r}`,
+  queue: `M${r} 0H${w - r}A${r} ${m} 0 0 1 ${w - r} ${h}H${r}A${r} ${m} 0 0 1 ${r} 0ZM${w - r} 0A${r} ${m} 0 0 0 ${w - r} ${h}`,
+  device: `M6 0H${w - 6}Q${w} 0 ${w} 6V${h - 15}Q${w} ${h - 9} ${w - 6} ${h - 9}H6Q0 ${h - 9} 0 ${h - 15}V6Q0 0 6 0ZM${w / 2} ${h - 9}V${h - 1}M${w / 2 - 20} ${h - 1}H${w / 2 + 20}`,
+  document: `M0 0H${w}V${h - 7}Q${.75 * w} ${h - 16} ${w / 2} ${h - 7}T0 ${h - 7}Z`,
+  cloud: `M${.2 * w} ${h}C0 ${h} 0 ${.45 * h} ${.16 * w} ${.42 * h}C${.14 * w} ${.1 * h} ${.42 * w} 0 ${.52 * w} ${.2 * h}C${.66 * w} 0 ${.96 * w} ${.12 * h} ${.86 * w} ${.46 * h}C${w} ${.5 * h} ${w} ${h} ${.82 * w} ${h}Z`,
+  decision: `M${w / 2} 0L${w} ${m}L${w / 2} ${h}L0 ${m}Z`,
+  terminal: `M${m} 0H${w - m}A${m} ${m} 0 0 1 ${w - m} ${h}H${m}A${m} ${m} 0 0 1 ${m} 0Z`,
+})[s]; };
+// Link end markers, one table for the page and the SVG export. Each is drawn pointing along +x with its tip at x = w
+// (where the line meets the card), in a box w x 10 and scaled by the link's stroke width like any marker.
+// Names: arrow (default end), arrow-open, triangle (inheritance), diamond (aggregation), diamond-filled (composition),
+// one, many, zero-one, zero-many (crow's foot), none.
+const S = (c, extra = '') => `stroke="${c}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" ${extra}`;
+const foot = (x0, w, c) => `<path d="M${x0} 5L${w} 0.6M${x0} 5L${w} 5M${x0} 5L${w} 9.4" fill="none" ${S(c)}/>`;
+const MARKERS = {
+  arrow: { w: 10, draw: (c) => `<path d="M0 1l9 4-9 4z" fill="${c}"/>`, ref: 9 },
+  'arrow-open': { w: 10, draw: (c) => `<path d="M1 0.8L9.5 5L1 9.2" fill="none" ${S(c)}/>`, ref: 9.5 },
+  triangle: { w: 11, draw: (c, bg) => `<path d="M0.8 0.8L10.2 5L0.8 9.2z" fill="${bg}" ${S(c)}/>`, ref: 10.2 },
+  diamond: { w: 13, draw: (c, bg) => `<path d="M0.8 5L6.5 0.8L12.2 5L6.5 9.2z" fill="${bg}" ${S(c)}/>`, ref: 12.2 },
+  'diamond-filled': { w: 13, draw: (c) => `<path d="M0.8 5L6.5 0.8L12.2 5L6.5 9.2z" fill="${c}" ${S(c)}/>`, ref: 12.2 },
+  one: { w: 9, draw: (c) => `<path d="M3 0.6V9.4M6.5 0.6V9.4" fill="none" ${S(c)}/>`, ref: 8.5 },
+  many: { w: 10, draw: (c) => foot(0.6, 9.4, c), ref: 9.4 },
+  'zero-one': { w: 14, draw: (c, bg) => `<circle cx="4" cy="5" r="2.6" fill="${bg}" ${S(c)}/><path d="M10 0.6V9.4" fill="none" ${S(c)}/>`, ref: 13.5 },
+  'zero-many': { w: 16, draw: (c, bg) => `<circle cx="3.4" cy="5" r="2.6" fill="${bg}" ${S(c)}/>${foot(6.6, 15.4, c)}`, ref: 15.4 },
+};
+const MARKER_NAMES = [...Object.keys(MARKERS), 'none'];
+// Markup of one <marker> element. `which` is "end" or "start"; a start marker is drawn mirrored by the renderer.
+const markerMarkup = (id, name, color, bg, which = 'end') => {
+  const m = MARKERS[name];
+  return `<marker id="${id}" viewBox="0 0 ${m.w} 10" refX="${m.ref}" refY="5" markerWidth="${+(.7 * m.w).toFixed(2)}" markerHeight="7" orient="${which === 'start' ? 'auto-start-reverse' : 'auto'}">${m.draw(color, bg)}</marker>`;
+};
+const endsOf = (kind) => ({ end: kind.end ?? 'arrow', start: kind.start ?? 'none' });
+// Vanilla Web Animations player. All content and all visual semantics come from DATA; no libraries.
+(() => {
+const NS = 'http://www.w3.org/2000/svg', N = DATA.steps.length, V = DATA.view;
+const P = { speed: 330, minHop: .34, dwell: .5, tail: 1.2, ...DATA.pacing };
+const $ = (s) => document.querySelector(s), layer = (n) => $('#L-' + n);
+const el = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const html = (tag, a, parent, text) => { const e = document.createElement(tag); Object.assign(e, a); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const rnd = (v) => Math.round(v * 10) / 10, sec = (v) => Math.round(v * 1000);
+const cap = (s) => s.replace(/(^|-)(\w)/g, (_, a, c) => a + c.toUpperCase());
+$('#title').textContent = DATA.title;
+$('#svg').setAttribute('viewBox', V.join(' '));
+
+// Edge markers and packet shapes are drawn from spec data, so new kinds need no code.
+for (const [k, v] of Object.entries(DATA.edgeKinds)) {
+  const ends = endsOf(v);
+  for (const which of ['end', 'start']) if (ends[which] !== 'none') $('#defs').insertAdjacentHTML('beforeend', markerMarkup(`m-${k}-${which}`, ends[which], v.color, 'var(--bg)', which));
+}
+const markerAttrs = (k) => { const e = endsOf(DATA.edgeKinds[k]); return { ...(e.end !== 'none' ? { 'marker-end': `url(#m-${k}-end)` } : {}), ...(e.start !== 'none' ? { 'marker-start': `url(#m-${k}-start)` } : {}) }; };
+function shape(parent, kind, scale = 1) {
+  const t = DATA.traffic[kind], r = 6.5 * scale, fill = t.filled ? t.color : 'var(--bg)', a = { fill, stroke: t.color, 'stroke-width': 2 };
+  let e;
+  if (t.shape === 'circle') e = el('circle', { ...a, r }, parent);
+  else if (t.shape === 'square') e = el('rect', { ...a, x: -1.4 * r, y: -1.4 * r, width: 2.8 * r, height: 2.8 * r, rx: 3 * scale }, parent);
+  else if (t.shape === 'diamond') e = el('path', { ...a, d: `M0 ${-1.5 * r}L${1.5 * r} 0 0 ${1.5 * r} ${-1.5 * r} 0Z` }, parent);
+  else e = el('path', { ...a, d: `M0 ${-1.5 * r}L${1.4 * r} ${1.1 * r}H${-1.4 * r}Z` }, parent);
+  if (t.icon) el('use', { href: '#i-' + t.icon, x: -r, y: -r, width: 2 * r, height: 2 * r }, parent);
+  return e;
+}
+const color = (kind) => DATA.traffic[kind].color;
+const rounded = (pts, r = 8) => {
+  let d = 'M' + pts[0].join(' ');
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p, q, s] = [pts[i - 1], pts[i], pts[i + 1]];
+    const l1 = Math.hypot(q[0] - p[0], q[1] - p[1]), l2 = Math.hypot(s[0] - q[0], s[1] - q[1]), k = Math.min(r, l1 / 2, l2 / 2);
+    d += ` L${q[0] - (q[0] - p[0]) / l1 * k} ${q[1] - (q[1] - p[1]) / l1 * k} Q${q[0]} ${q[1]} ${q[0] + (s[0] - q[0]) / l2 * k} ${q[1] + (s[1] - q[1]) / l2 * k}`;
+  }
+  return d + ' L' + pts[pts.length - 1].join(' ');
+};
+const nodeById = {}, edgeById = {}, groupById = {};
+DATA.groups.forEach((g) => {
+  const e = el('g', { class: 'group', 'data-group': g.id }, layer('groups'));
+  el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+  let x = g.x + 12;
+  if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, e); x += 20; }
+  el('text', { x, y: g.titleY }, e, g.title);
+  groupById[g.id] = e;
+});
+DATA.edges.forEach((ed) => {
+  const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
+  const d = rounded(ed.pts);
+  el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...markerAttrs(ed.kind) }, e);
+  const lb = ed.label;
+  if (lb) { if (!lb.beside) el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
+  edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
+});
+DATA.nodes.forEach((n) => {
+  const g = el('g', { class: 'node', 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, layer('nodes'));
+  g.style.setProperty('--c', n.color);
+  const d = n.shape && outline(n.shape, n.w, n.h);
+  if (n.life) el('path', { class: 'life', d: `M${n.w / 2} ${n.h}v${n.life}` }, g);
+  const glow = d ? el('path', { class: 'glow', d }, g) : el('rect', { class: 'glow', x: -3, y: -3, width: n.w + 6, height: n.h + 6, rx: 11 }, g);
+  if (d) el('path', { class: 'card', d }, g);
+  else { el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g); el('rect', { class: 'bar', x: 0, y: 8, width: 4, height: n.h - 16, rx: 2 }, g); }
+  if (n.icon) el('use', { href: '#i-' + n.icon, x: 11, y: n.h / 2 - 9, width: 18, height: 18 }, g);
+  (n.rules || []).forEach((y) => el('path', { class: 'rule', d: `M0 ${y}H${n.w}` }, g));
+  n.lines.forEach((l) => el('text', { class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}) }, g, l.text));
+  const b = el('g', { class: 'bdg', opacity: 0 }, layer('badges'));
+  el('rect', { height: 16, rx: 8, y: -12 }, b); el('text', { y: 0 }, b);
+  nodeById[n.id] = { ...n, e: g, glow, b, cx: n.cx };
+});
+// Sequence frames and activation bars: drawn once from baked geometry, revealed per step in buildTimeline.
+const frameById = {}, barById = {};
+DATA.frames.forEach((f) => {
+  const g = el('g', { class: 'frame', 'data-frame': f.id }, layer('frames'));
+  el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, rx: 8 }, g);
+  el('rect', { class: 'ftab', x: f.x + 8, y: f.y + 6, width: f.tabW, height: 16, rx: 3 }, g);
+  el('text', { class: 'ftx', x: f.x + 8 + f.tabW / 2, y: f.y + 18, 'text-anchor': 'middle' }, g, f.kind + (f.label ? ' ' + f.label : ''));
+  frameById[f.id] = g;
+});
+DATA.bars.forEach((b) => {
+  const g = el('g', { class: 'abar', 'data-bar': b.id }, layer('bars'));
+  g.style.setProperty('--c', nodeById[b.node]?.color || 'var(--k0)');
+  el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }, g);
+  barById[b.id] = g;
+});
+
+const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
+// A step's own appear/ghost lists override the node's from/ghost for that step only, then its own rules resume.
+const nodeState = (n, step) => { const st = DATA.steps[step - 1];
+  return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
+const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
+  // A ghost badge only for a node-level ghost: a step-level ghost is dimmed without NOT YET.
+  return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
+  : st?.badges?.[n.id] || n.badges[step]
+  || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
+const edgeState = (ed, step) => {
+  const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
+  return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
+};
+let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [];
+const S = { playing: true, loop: true, rate: 1 };
+const resolve = (ref, off, T) => {
+  let t = 0;
+  if (typeof ref === 'number') t = ref;
+  else if (typeof ref === 'string') { const [id, k] = ref.split('.'); t = (T[id] || {})[k] || 0; }
+  return t + (off || 0);
+};
+function buildTimeline(step) {
+  const st = DATA.steps[step], tasks = [], T = {};
+  ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
+  const now = { nodes: {}, edges: {} };
+  DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
+  DATA.edges.forEach((e) => { now.edges[e.id] = edgeState(e, step + 1); });
+  DATA.nodes.forEach((n) => {
+    const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
+    o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed');
+    if (s !== 'off' && (!p || p[0] === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 });
+    if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : 'var(--chg)' })), delay: 200, dur: 1800 });
+    o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
+    if (b) {
+      const w = DATA.badgeW[b], tx = o.b.lastChild;
+      tx.textContent = DATA.badgeLabels[b]; tx.setAttribute('x', w / 2);
+      o.b.firstChild.setAttribute('width', w);
+      o.b.setAttribute('transform', `translate(${rnd(o.x + o.w - w - 6)} ${o.y})`);
+      if (!p || p[1] !== b) tasks.push({ el: o.b, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 600 });
+    }
+  });
+  DATA.edges.forEach((e) => {
+    const o = edgeById[e.id], s = now.edges[e.id], p = shown?.edges[e.id];
+    o.e.dataset.state = s;
+    if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
+  });
+  DATA.groups.forEach((g) => {
+    const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
+    if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
+    e.dataset.state = s;
+  });
+  // A frame shows from its from step; a bar from the from step of the message that activates it.
+  DATA.frames.forEach((f) => {
+    const e = frameById[f.id], s = step + 1 >= (f.from || 1) ? 'on' : 'off';
+    if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
+    e.dataset.state = s;
+  });
+  DATA.bars.forEach((b) => {
+    const e = barById[b.id], s = step + 1 >= (b.from || 1) ? 'on' : 'off';
+    if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
+    e.dataset.state = s;
+  });
+  shown = now;
+  let end = 0;
+  const hop = (h, kind, fizzle, t) => {
+    const ed = edgeById[h[0]], d = ed.d[h[1] === 1 ? 0 : 1];
+    const hd = Math.max(P.minHop, (fizzle ? ed.len * .72 : ed.len) / P.speed);
+    const pk = el('g', { class: 'pk' }, layer('packets'));
+    pk.style.offsetPath = `path("${d}")`;
+    shape(pk, kind);
+    tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: 1, offset: 0 },
+      { offsetDistance: fizzle ? '72%' : '100%', opacity: 1, offset: .93 },
+      { offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
+    const tr = el('path', { class: 'trail', d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
+    tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
+    const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
+    if (dest && !fizzle) tasks.push({ el: dest.glow, kf: [{ opacity: 0, stroke: color(kind) }, { opacity: .9, stroke: color(kind) }, { opacity: 0, stroke: color(kind) }], delay: Math.max(0, sec(t + hd) - 100), dur: 700 });
+    return t + hd + .03;
+  };
+  (st.journeys || []).forEach((j) => {
+    const t0 = resolve(j.at, j.offset, T);
+    let t = t0;
+    j.hops.forEach((h) => { t = hop(h, j.via?.[edgeById[h[0]].kind] || j.kind, j.fizzle, t); });
+    T[j.id] = { start: t0, turn: t, end: t };
+    if (j.roundTrip) {
+      t += P.dwell;
+      [...j.hops].reverse().forEach((h) => { t = hop([h[0], -h[1]], j.replyVia?.[edgeById[h[0]].kind] || j.reply || j.kind, false, t); });
+      T[j.id].end = t;
+    }
+    end = Math.max(end, t);
+  });
+  const placed = [];
+  (st.chips || []).forEach((c) => {
+    const at = resolve(c.at, c.offset, T), n = nodeById[c.node], w = DATA.chipW[c.text];
+    const slot = placed.filter((p) => p.node === c.node && at < p.to && p.from < at + c.dur).length;
+    placed.push({ node: c.node, from: at, to: at + c.dur });
+    const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
+    const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
+    el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
+    tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
+    end = Math.max(end, at + c.dur);
+  });
+  dur = sec(end + P.tail);
+  stepDurations[step] = dur;
+  tasks.forEach((k) => anims.push(k.el.animate(k.kf, { delay: k.delay, duration: k.dur,
+    endDelay: Math.max(0, dur - k.delay - k.dur), fill: 'forwards', easing: 'linear' })));
+  master = $('#clock').animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
+  anims.push(master);
+  master.onfinish = () => {
+    if (!S.playing) return;
+    if (cur < N - 1) go(cur + 1);
+    else if (S.loop) go(0);
+    else { S.playing = false; syncUI(); }
+  };
+}
+const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
+function setPlaying(p) {
+  S.playing = p;
+  if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
+  else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
+  syncUI();
+}
+function go(i) {
+  cur = Math.max(0, Math.min(N - 1, i));
+  anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
+  buildTimeline(cur);
+  anims.forEach((a) => { a.pause(); a.currentTime = 0; });
+  setPlaying(S.playing);
+  drawChrome();
+}
+const dots = $('#dots'), addlist = $('#addlist');
+DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title: `Step ${i + 1}: ${s.title}`, 'aria-label': `Go to step ${i + 1}` }, dots, i + 1); b.onclick = () => go(i); });
+if (!DATA.checklist.length) $('#adds').hidden = true; // nothing to list: no empty heading
+DATA.checklist.forEach((a) => {
+  const li = html('li', {}, addlist);
+  li.onclick = () => go(a.step - 1);
+  const bx = html('span', { className: 'box' }, li);
+  bx.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-check"/></svg>';
+  html('span', {}, li, a.label);
+  a.li = li;
+});
+function drawChrome() {
+  [...dots.children].forEach((b, i) => { b.className = i < cur ? 'done' : ''; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
+  $('#captitle').textContent = DATA.steps[cur].title;
+  $('#captext').textContent = DATA.steps[cur].caption;
+  DATA.checklist.forEach((a) => { a.li.classList.toggle('on', cur + 1 >= a.step); a.li.classList.toggle('cur', cur + 1 === a.step); });
+  syncUI();
+}
+function syncUI() {
+  $('#pp').textContent = S.playing ? 'Pause' : 'Play';
+  $('#loop').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
+  $('#loop').setAttribute('aria-pressed', S.loop);
+}
+const rate = (r) => { S.rate = r; anims.forEach((a) => a.updatePlaybackRate(r)); };
+$('#back').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);
+$('#pp').onclick = () => setPlaying(!S.playing);
+$('#loop').onclick = () => { S.loop = !S.loop; syncUI(); };
+$('#rate').onchange = (e) => rate(+e.target.value);
+$('#seek').oninput = (e) => { if (S.playing) setPlaying(false); seek(e.target.value / 1000 * (dur - 1)); };
+addEventListener('keydown', (e) => {
+  if (e.target.matches('input,select')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  else if (e.key === 'ArrowLeft') go(cur - 1);
+  else if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); }
+});
+DATA.legend.forEach((item) => {
+  const k = typeof item === 'string' ? item : item.kind, label = typeof item === 'string' ? cap(k) : item.label;
+  const d = html('div', {}, $('#legbody'));
+  html('span', {}, d, label);
+  const g = el('svg', { viewBox: '0 0 26 16' }, d, null);
+  if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
+  else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
+});
+(function tick() {
+  const t = (master && master.currentTime) || 0;
+  $('#seek').value = Math.round(t / Math.max(1, dur - 1) * 1000);
+  $('#clk').textContent = (t / 1000).toFixed(1) + ' s';
+  requestAnimationFrame(tick);
+})();
+window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
+  go, setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
+  animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };
+const q = new URLSearchParams(location.search);
+// Theme: ?theme=dark|light wins, then the system setting; light when there is no preference.
+const root = document.documentElement, tb = $('#theme');
+const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };
+setTheme(['dark', 'light'].includes(q.get('theme')) ? q.get('theme') : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+S.loop = q.get('loop') !== '0';
+S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+go((parseInt(q.get('step'), 10) || 1) - 1);
+if (q.has('paused')) { setPlaying(false); seek((parseFloat(q.get('t')) || 0) * 1000); }
+})();
+
+</script>
+</body></html>
