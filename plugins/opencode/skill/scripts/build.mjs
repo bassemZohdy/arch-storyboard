@@ -128,7 +128,7 @@ const data = {
     const r = geo.groups[g.id];
     const last = Math.max(...spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id].y + geo.nodes[n.id].h));
     // Tight bottom padding would hide the title under the last card: move it below the card and grow the box to hold it.
-    const titleY = g.spanLayers ? r.y + 18 : Math.max(r.y + r.h - 6, last + 14);
+    const titleY = g.spanLayers || g.titleTop ? r.y + 18 : Math.max(r.y + r.h - 6, last + 14);
     const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };
     return { id: g.id, title: g.title, icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY),
       ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
@@ -162,7 +162,7 @@ const html = read('template.html').replace('/*THEME*/', themeCss(vars)).replace(
   .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('markers.mjs').replace(/^export /gm, '') + read('runtime.js'));
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'index.html'), html);
-const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow, groups: geo.groups,
+const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow, groups: typeOf(spec).bands ? [] : geo.groups,
   nodeGroup: Object.fromEntries(spec.nodes.map((n) => [n.id, n.group])) });
 // verify.json is owned by verify.py; keep what it wrote and replace only the layout counts.
 const vj = join(outDir, 'verify.json'), prior = existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};

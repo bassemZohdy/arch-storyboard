@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "diagram": "swimlane",
+  "title": "Support hand-off: who does what, and when it changes hands",
+  "pacing": {
+    "speed": 30,
+    "minHop": 2.0,
+    "dwell": 5.0,
+    "tail": 8.0
+  },
+  "lanes": [
+    {
+      "id": "customer",
+      "title": "Customer"
+    },
+    {
+      "id": "agent",
+      "title": "Support agent"
+    },
+    {
+      "id": "specialist",
+      "title": "Specialist"
+    }
+  ],
+  "kinds": {
+    "cust": {
+      "color": "#38bdf8"
+    },
+    "step": {
+      "color": "#a5b4fc"
+    },
+    "dec": {
+      "color": "#fbbf24"
+    },
+    "spec": {
+      "color": "#4ade80"
+    }
+  },
+  "edgeKinds": {
+    "flow": {
+      "color": "#64748b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "work": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "work",
+      "label": "The ticket"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ask",
+      "kind": "cust",
+      "title": "Ask for help",
+      "lane": "customer",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "triage",
+      "kind": "step",
+      "title": "Triage",
+      "lane": "agent",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "known",
+      "kind": "dec",
+      "title": "Known?",
+      "lane": "agent",
+      "row": 1,
+      "shape": "decision",
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "fix",
+      "kind": "step",
+      "title": "Send the fix",
+      "lane": "agent",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "escal",
+      "kind": "spec",
+      "title": "Escalate",
+      "lane": "specialist",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "diag",
+      "kind": "spec",
+      "title": "Diagnose",
+      "lane": "specialist",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "reply",
+      "kind": "step",
+      "title": "Send answer",
+      "lane": "agent",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "done",
+      "kind": "cust",
+      "title": "Confirm",
+      "lane": "customer",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "ask",
+      "to": "triage",
+      "kind": "flow"
+    },
+    {
+      "id": "l2",
+      "from": "triage",
+      "to": "known",
+      "kind": "flow"
+    },
+    {
+      "id": "l3",
+      "from": "known",
+      "to": "fix",
+      "kind": "flow",
+      "label": "yes"
+    },
+    {
+      "id": "l4",
+      "from": "known",
+      "to": "escal",
+      "kind": "flow",
+      "label": "no"
+    },
+    {
+      "id": "l5",
+      "from": "escal",
+      "to": "diag",
+      "kind": "flow"
+    },
+    {
+      "id": "l6",
+      "from": "diag",
+      "to": "reply",
+      "kind": "flow"
+    },
+    {
+      "id": "l7",
+      "from": "fix",
+      "to": "done",
+      "kind": "flow"
+    },
+    {
+      "id": "l8",
+      "from": "reply",
+      "to": "done",
+      "kind": "flow"
+    }
+  ],
+  "steps": [
+    {
+      "title": "A customer asks for help",
+      "caption": "The ticket starts in the customer's lane and moves to the agent, who triages it.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "route": [
+            "ask",
+            "triage",
+            "known"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Known issues are fixed at once",
+      "caption": "If the agent knows the answer, the fix goes straight back, with no one else involved.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "route": [
+            "known",
+            "fix",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hard cases change hands",
+      "caption": "Otherwise the ticket goes down to a specialist, who finds the cause and hands the answer back to the agent to deliver.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "route": [
+            "known",
+            "escal",
+            "diag",
+            "reply",
+            "done"
+          ]
+        }
+      ]
+    }
+  ],
+  "gap": 44
+}

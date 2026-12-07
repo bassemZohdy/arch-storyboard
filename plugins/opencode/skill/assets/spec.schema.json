@@ -23,7 +23,8 @@
         "sequence",
         "timeline",
         "entity",
-        "class"
+        "class",
+        "swimlane"
       ]
     },
     "direction": {
@@ -312,6 +313,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "lane": {
+            "type": "string"
           }
         }
       }
@@ -493,6 +497,35 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        }
+      }
+    },
+    "gap": {
+      "type": "number",
+      "minimum": 30
+    },
+    "lanes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1
           }
         }
       }

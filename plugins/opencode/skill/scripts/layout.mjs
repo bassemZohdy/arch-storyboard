@@ -3,13 +3,14 @@ import ELK from 'elkjs/lib/elk.bundled.js';
 import { textWidth } from './metrics.mjs';
 import { timeline } from './timeline.mjs';
 import { typeOf } from './types.mjs';
+import { swimlaneLayout } from './swimlane.mjs';
 
 const SIDE = { E: 'EAST', W: 'WEST', N: 'NORTH', S: 'SOUTH' };
 const o = (k, v) => [`org.eclipse.elk.${k}`, String(v)];
 const opts = (...p) => Object.fromEntries(p);
 const ordered = (list) => [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-const labelW = (l) => textWidth(l.label, 12) + 14;
+export const labelW = (l) => textWidth(l.label, 12) + 14;
 
 // Sequence diagram: participants in a row, one message per row. No ELK; positions follow from order alone.
 // Frames and activation bars derive from the same rows: a frame reserves a 22 px tab band above its
@@ -32,7 +33,7 @@ function dejog(pts) {
 // Put a label on the longest segment of its edge. Inline (a gap cut in the line) only when at least 44 px of line
 // stays visible on each side; on a shorter segment it sits beside the line, so no stub is left before an arrowhead.
 const VISIBLE = 44; // the arrowhead takes about 10 px of it
-function centredLabel(pts, w) {
+export function centredLabel(pts, w) {
   let best = [pts[0], pts[1]];
   const len = ([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]);
   pts.slice(1).forEach((q, i) => { if (len([pts[i], q]) > len(best)) best = [pts[i], q]; });
@@ -83,7 +84,7 @@ export function sequence(spec) {
 }
 
 // A type with its own geometry (no ELK) is listed here; every other type uses the layered layout below.
-const LAYOUTS = { sequence, timeline };
+const LAYOUTS = { sequence, timeline, swimlane: swimlaneLayout };
 
 export async function layout(spec) {
   const own = LAYOUTS[spec.diagram];

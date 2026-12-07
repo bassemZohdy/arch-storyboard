@@ -16,6 +16,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 | State machine | States and labelled transitions, left to right or top to bottom | [`06`](examples/06-order-state-machine) |
 | Entity-relationship | Entities with typed fields and crow's-foot relationships, added step by step | [`11`](examples/11-shop-data-model) |
 | Class | Classes and interfaces with attribute and method blocks and UML relationships, added step by step | [`12`](examples/12-payment-classes) |
+| Swimlane | A process whose steps sit in named lanes (one per actor), with hand-offs between lanes | [`13`](examples/13-support-handoff) |
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence) |
 | Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
 
@@ -50,6 +51,7 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/10-project-timeline`](examples/10-project-timeline) | A timeline: a project plan gains a docs workstream and a security review before launch | 6 tasks, 5 dependencies, 3 steps |
 | [`examples/11-shop-data-model`](examples/11-shop-data-model) | An entity-relationship diagram: a shop data model gains returns, then categories | 6 entities, 5 relationships, 3 steps |
 | [`examples/12-payment-classes`](examples/12-payment-classes) | A class diagram: an interface, a shared base class and an audit log, with inheritance, aggregation, composition and dependency | 7 classes, 6 relationships, 3 steps |
+| [`examples/13-support-handoff`](examples/13-support-handoff) | A swimlane flow: a support ticket handed between customer, agent and specialist, with a yes/no decision | 3 lanes, 8 steps, 3 story steps |
 
 The first four are architecture stories, ordered from simplest to fullest. Start from the first one.
 

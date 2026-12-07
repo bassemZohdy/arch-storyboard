@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **FEAT-047** (feat): swimlane flows: `"diagram": "swimlane"`, `lanes` as full-width bands, each step has a `lane` (and `row` to stack two in one column), columns follow the links, hand-offs are vertical hops routed clear of cards; example `13-support-handoff`.
 - **FEAT-046** (feat): class diagrams: `"diagram": "class"`, classes and interfaces with attribute and method blocks and a stereotype, relationships `inherits`, `implements`, `association`, `aggregation`, `composition`, `dependency` drawn with UML markers, top to bottom; example `12-payment-classes`. Links of the entity and class types now attach at their own port.
 - **FEAT-045** (feat): entity-relationship diagrams: `"diagram": "entity"`, entities with typed `fields` and PK/FK/UK keys, relationships with a `card` (`1:N`, `0..1:N`, ...) drawn with crow's-foot ends, automatic columns; example `11-shop-data-model`.
 - **TASK-044** (task): link end markers as data: `edgeKinds[k].end` and `.start` take `arrow` (default), `arrow-open`, `triangle`, `diamond`, `diamond-filled`, `one`, `many`, `zero-one`, `zero-many` or `none`; one table draws them in the page and the SVG export.

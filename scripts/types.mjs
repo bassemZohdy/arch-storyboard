@@ -19,6 +19,7 @@
 import { barSize, unitOf, expandTimeline } from './timeline.mjs';
 import { entity } from './entity.mjs';
 import { classType } from './class.mjs';
+import { swimlane } from './swimlane.mjs';
 
 const defaults = (n) => { n.layer ??= 0; n.ports ??= []; };
 const byId = (s, id) => s.nodes.find((x) => x.id === id);
@@ -46,6 +47,7 @@ export const TYPES = {
 
 TYPES.entity = entity;
 TYPES.class = classType;
+TYPES.swimlane = swimlane;
 
 export const NAMES = Object.keys(TYPES);
 export const typeOf = (s) => TYPES[s.diagram ?? 'layered'];

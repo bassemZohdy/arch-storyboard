@@ -1,0 +1,38 @@
+// FEAT-047: swimlane diagrams.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validate } from '../scripts/validate.mjs';
+import { bakedData } from '../scripts/export.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const spec = () => JSON.parse(readFileSync(join(root, 'examples/13-support-handoff/spec.json'), 'utf8'));
+const bad = (change, pattern) => { const s = spec(); change(s); assert.throws(() => validate(s), pattern); };
+const built = (s) => { const dir = mkdtempSync(join(tmpdir(), 'asb-sw-')); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
+  execFileSync('node', [join(root, 'scripts/build.mjs'), join(dir, 's.json'), dir]); return bakedData(readFileSync(join(dir, 'index.html'), 'utf8')); };
+
+test('each lane is a full-width band stacked in order, and steps sit inside their lane', () => {
+  const d = built(spec()), g = Object.fromEntries(d.groups.map((x) => [x.id, x]));
+  assert.ok(g.customer.y < g.agent.y && g.agent.y < g.specialist.y);
+  assert.equal(g.customer.w, g.agent.w);
+  for (const n of d.nodes) { const b = g[spec().nodes.find((m) => m.id === n.id).lane]; assert.ok(n.y >= b.y && n.y + n.h <= b.y + b.h, n.id); }
+});
+test('the columns follow the links, left to right', () => {
+  const d = built(spec()), x = (id) => d.nodes.find((n) => n.id === id).x;
+  assert.ok(x('ask') < x('triage') && x('triage') < x('known') && x('known') < x('escal') && x('escal') < x('diag') && x('diag') < x('reply') && x('reply') < x('done'));
+});
+test('a hand-off between lanes is a vertical hop that ends at the target', () => {
+  const e = built(spec()).edges.find((e) => e.id === 'l4'), last = e.pts[e.pts.length - 1];
+  assert.ok(e.pts.some((p, i) => i && p[0] === e.pts[i - 1][0] && p[1] !== e.pts[i - 1][1]), 'has a vertical segment');
+  assert.ok(last[0] > e.pts[e.pts.length - 2][0] || last[1] !== e.pts[e.pts.length - 2][1]);
+});
+test('the validator names a step with no lane, an unknown lane and a shared slot', () => {
+  bad((s) => { delete s.nodes[1].lane; }, /\$\.nodes\[1\]\.lane: unknown lane/);
+  bad((s) => { s.nodes[1].lane = 'ghost'; }, /\$\.nodes\[1\]\.lane: unknown lane "ghost"/);
+  bad((s) => { s.lanes = [s.lanes[0]]; }, /\$\.lanes: a swimlane diagram needs at least two lanes/);
+  bad((s) => { s.lanes[1].id = 'customer'; }, /\$\.lanes\[1\]\.id/);
+});

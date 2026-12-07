@@ -1,6 +1,6 @@
 # Tests
 
-The test inputs are the twelve worked examples in `../examples/`; this folder holds only test code and one generated output folder.
+The test inputs are the thirteen worked examples in `../examples/`; this folder holds only test code and one generated output folder.
 
 - `*.test.mjs` — node tests for the validator, builder, CLI, export, packaging and docs. `examples.test.mjs` builds every example.
 - `change-test.py` — spec-only change to `04-smart-city-agent` (sixth service/proxy, seventh step), rebuilt and verified.
