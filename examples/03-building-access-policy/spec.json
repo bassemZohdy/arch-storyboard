@@ -266,7 +266,7 @@
         54
       ],
       "layer": 4,
-      "order": 1,
+      "order": 4,
       "ports": [
         "W:in",
         "E:out"

@@ -103,7 +103,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   const edges = data.edges.map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
     const ghost = s === 'ghost' ? asAttrs(cssAttrs(['.edge[data-state=ghost]'], themeVars)) : '', lb = ed.label;
-    const label = lb ? `<rect class="lbg" x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="4"${asAttrs(cssAttrs(['.edge .lbg'], themeVars))}/>` + text({ class: 'lb', x: rnd(lb.x + lb.w / 2), y: lb.y + 12, 'font-size': 12, 'text-anchor': 'middle', fill: themeVars['--sub'] }, lb.text) : '';
+    const label = lb ? (lb.beside ? '' : `<rect class="lbg" x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="4"${asAttrs(cssAttrs(['.edge .lbg'], themeVars))}/>`) + text({ class: 'lb', x: rnd(lb.x + lb.w / 2), y: lb.y + 12, 'font-size': 12, 'text-anchor': 'middle', fill: themeVars['--sub'] }, lb.text) : '';
     return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}><path d="${rounded(ed.pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} marker-end="url(#m-${esc(ed.kind)})"/>${label}</g>`;
   });
   const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off');

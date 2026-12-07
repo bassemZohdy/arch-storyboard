@@ -1,7 +1,7 @@
 {
-  "label": "example",
-  "spec": "examples/01-monolith-to-services/spec.json",
-  "html_kb": 36.4,
+  "label": "01-monolith-to-services",
+  "spec": "/home/user/arch-storyboard/examples/01-monolith-to-services/spec.json",
+  "html_kb": 38.8,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -16,7 +16,7 @@
     "frozen": true,
     "paused_diff": 0,
     "running_while_paused": 0,
-    "resume_diff": 0.02236
+    "resume_diff": 0.02233
   },
   "durations": [
     10.393,
@@ -69,12 +69,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "examples/01-monolith-to-services/screenshots",
+  "shots": "/home/user/arch-storyboard/examples/01-monolith-to-services/screenshots",
   "determinism": {
-    "original": "30dd6697877d",
+    "original": "fc7c6c4527ca",
     "rebuilds": [
-      "30dd6697877d",
-      "30dd6697877d"
+      "fc7c6c4527ca",
+      "fc7c6c4527ca"
     ],
     "identical": true
   },

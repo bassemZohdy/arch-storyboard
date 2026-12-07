@@ -35,3 +35,38 @@ test('a link running against the flow direction is counted', () => {
   const r = layoutQuality({ edges: [{ id: 'x', a: 'a', b: 'b', pts: [[100, 0], [0, 0]] }], nodeGroup: {}, groups: {} });
   assert.equal(r.againstFlow, 1);
 });
+
+test('a link label sits beside a short line instead of cutting a stub before the arrowhead', () => {
+  const out = mkdtempSync(join(tmpdir(), 'asb-lb-'));
+  execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples/05-refund-process-flow/spec.json'), out]);
+  const edges = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges.filter((e) => e.label);
+  for (const e of edges) {
+    if (e.label.beside) continue;
+    const segs = e.pts.slice(1).map((q, i) => Math.hypot(q[0] - e.pts[i][0], q[1] - e.pts[i][1]));
+    assert.ok(Math.max(...segs) >= e.label.w + 88, `link ${e.id}: an inline label leaves under 44 px of line on a side`);
+  }
+});
+
+test('every link ends in a straight run at least as long as its arrowhead (14 px)', () => {
+  for (const name of readdirSync(join(root, 'examples'))) {
+    const out = mkdtempSync(join(tmpdir(), 'asb-ar-'));
+    execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), out]);
+    const edges = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges;
+    for (const e of edges) {
+      const [p, q] = e.pts.slice(-2);
+      if (e.pts.length > 2) assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) >= 14, `${name}: link ${e.id} ends in a ${Math.hypot(q[0] - p[0], q[1] - p[1])} px segment`);
+    }
+  }
+});
+
+test('a route has no 1-5 px step left by the layout engine', async () => {
+  for (const name of readdirSync(join(root, 'examples'))) {
+    const out = mkdtempSync(join(tmpdir(), 'asb-jg-'));
+    execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), out]);
+    const edges = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges;
+    for (const e of edges) e.pts.slice(1, -1).forEach((p, i) => {
+      const q = e.pts[i + 2], d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      assert.ok(d === 0 || d >= 6 || e.pts.length <= 3, `${name}: link ${e.id} has a ${d} px step`);
+    });
+  }
+});

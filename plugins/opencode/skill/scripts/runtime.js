@@ -49,7 +49,7 @@ DATA.edges.forEach((ed) => {
   const d = rounded(ed.pts);
   el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', 'marker-end': `url(#m-${ed.kind})` }, e);
   const lb = ed.label;
-  if (lb) { el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
+  if (lb) { if (!lb.beside) el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
   edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
 });
 DATA.nodes.forEach((n) => {

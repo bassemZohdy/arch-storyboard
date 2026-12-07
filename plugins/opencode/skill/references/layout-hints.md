@@ -43,3 +43,5 @@ Each failure names the ids and says which hint to change: `layer`, `order`, port
 
 ## Free-form graphs
 Layered ELK handles cycles and non-uniform node sizes; the building access example has 9 nodes, a cycle and a layer-spanning group with mixed port sides. It is **not** a proof for arbitrary free-form graphs. If a new graph cannot pass the checks, report that rather than moving cards by hand.
+
+A link label is cut into the line only when at least 44 px of line stays visible on each side; on a shorter link it is drawn above (or beside) the line. ELK keeps 30 px between an edge and a card, so a link ends in a straight run longer than its 14 px arrowhead.

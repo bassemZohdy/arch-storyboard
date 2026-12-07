@@ -1,7 +1,7 @@
 {
-  "label": "example",
-  "spec": "C:\\Users\\Bassem\\Code\\arch-storyboard\\examples\\07-checkout-sequence\\spec.json",
-  "html_kb": 37.6,
+  "label": "07-checkout-sequence",
+  "spec": "/home/user/arch-storyboard/examples/07-checkout-sequence/spec.json",
+  "html_kb": 37.3,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -16,7 +16,7 @@
     "frozen": true,
     "paused_diff": 0,
     "running_while_paused": 0,
-    "resume_diff": 0.00641
+    "resume_diff": 0.00635
   },
   "durations": [
     16.394,
@@ -25,7 +25,7 @@
   ],
   "loop": {
     "sum_1x_s": 51.7,
-    "measured_8x_to_1x_s": 53.5,
+    "measured_8x_to_1x_s": 52,
     "in_45_90": true,
     "per_step_s": [
       16.4,
@@ -55,11 +55,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.9
+      "mean_grey": 243.1
     },
     "dark": {
       "applied": true,
-      "mean_grey": 21.6
+      "mean_grey": 21.2
     },
     "toggle": true,
     "ok": true
@@ -67,12 +67,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "C:\\Users\\Bassem\\Code\\arch-storyboard\\examples\\07-checkout-sequence\\screenshots",
+  "shots": "/home/user/arch-storyboard/examples/07-checkout-sequence/screenshots",
   "determinism": {
-    "original": "9971985cb6a4",
+    "original": "aba36d9a6ffd",
     "rebuilds": [
-      "9971985cb6a4",
-      "9971985cb6a4"
+      "aba36d9a6ffd",
+      "aba36d9a6ffd"
     ],
     "identical": true
   },

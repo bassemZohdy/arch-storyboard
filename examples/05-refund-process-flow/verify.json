@@ -1,7 +1,7 @@
 {
-  "label": "example",
-  "spec": "examples/05-refund-process-flow/spec.json",
-  "html_kb": 35.6,
+  "label": "05-refund-process-flow",
+  "spec": "/home/user/arch-storyboard/examples/05-refund-process-flow/spec.json",
+  "html_kb": 38,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -16,23 +16,23 @@
     "frozen": true,
     "paused_diff": 0,
     "running_while_paused": 0,
-    "resume_diff": 0.01008
+    "resume_diff": 0.00994
   },
   "durations": [
-    14.913,
-    14.317,
-    16.307,
-    18.287
+    15.46,
+    14.323,
+    16.853,
+    19.1
   ],
   "loop": {
-    "sum_1x_s": 63.8,
-    "measured_8x_to_1x_s": 65.2,
+    "sum_1x_s": 65.7,
+    "measured_8x_to_1x_s": 66.6,
     "in_45_90": true,
     "per_step_s": [
-      14.9,
+      15.5,
       14.3,
-      16.3,
-      18.3
+      16.9,
+      19.1
     ]
   },
   "text": {
@@ -69,12 +69,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "examples/05-refund-process-flow/screenshots",
+  "shots": "/home/user/arch-storyboard/examples/05-refund-process-flow/screenshots",
   "determinism": {
-    "original": "a26e00cbcd46",
+    "original": "c169c4011f14",
     "rebuilds": [
-      "a26e00cbcd46",
-      "a26e00cbcd46"
+      "c169c4011f14",
+      "c169c4011f14"
     ],
     "identical": true
   },

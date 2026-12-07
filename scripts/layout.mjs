@@ -13,6 +13,33 @@ const labelW = (l) => textWidth(l.label, 12) + 14;
 // Sequence diagram: participants in a row, one message per row. No ELK; positions follow from order alone.
 // Frames and activation bars derive from the same rows: a frame reserves a 22 px tab band above its
 // first message; an activation bar spans the activating message's row to the participant's last row.
+// ELK sometimes leaves a 1-5 px step in the middle of a route, which draws as a kink just before an arrowhead.
+// Replace the step by one straight line: slide the neighbouring bend onto the other line. End points never move.
+function dejog(pts) {
+  for (let i = 1; i + 2 < pts.length; i++) {
+    const [a, b] = [pts[i], pts[i + 1]];
+    const k = a[0] === b[0] ? 1 : a[1] === b[1] ? 0 : -1; // k: the coordinate the step changes
+    if (k < 0 || Math.abs(a[k] - b[k]) >= 6) continue;
+    if (i - 1 >= 1) { pts[i - 1][k] = b[k]; pts.splice(i, 2); } // earlier bend joins the later line
+    else if (i + 2 <= pts.length - 2) { pts[i + 2][k] = a[k]; pts.splice(i, 2); } // later bend joins the earlier line
+    else { pts[i + 2][k] = a[k]; pts.splice(i, 2); } // both ends are ports: nudge the last one (under 6 px) so the route is one straight line
+    i = 0; // start again: the route changed
+  }
+  return pts;
+}
+
+// Put a label on the longest segment of its edge. Inline (a gap cut in the line) only when at least 44 px of line
+// stays visible on each side; on a shorter segment it sits beside the line, so no stub is left before an arrowhead.
+const VISIBLE = 44; // the arrowhead takes about 10 px of it
+function centredLabel(pts, w) {
+  let best = [pts[0], pts[1]];
+  const len = ([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  pts.slice(1).forEach((q, i) => { if (len([pts[i], q]) > len(best)) best = [pts[i], q]; });
+  const mx = (best[0][0] + best[1][0]) / 2, my = (best[0][1] + best[1][1]) / 2, horizontal = Math.abs(best[1][1] - best[0][1]) < 1;
+  if (len(best) >= w + 2 * VISIBLE) return { x: mx - w / 2, y: my - 8, w, h: 16 };
+  return horizontal ? { x: mx - w / 2, y: my - 21, w, h: 16, beside: true } : { x: mx + 6, y: my - 8, w, h: 16, beside: true };
+}
+
 export function sequence(spec) {
   const P = ordered(spec.nodes), idx = Object.fromEntries(P.map((n, i) => [n.id, i]));
   const H = Math.max(...P.map((n) => n.size[1])), top = H + (spec.steps.some((s) => (s.chips || []).length) ? 58 : 34);
@@ -76,7 +103,7 @@ export async function layout(spec) {
   const res = await new ELK().layout({ id: 'root',
     layoutOptions: opts(o('algorithm', 'layered'), o('direction', spec.direction || 'RIGHT'), o('edgeRouting', 'ORTHOGONAL'),
       o('hierarchyHandling', 'INCLUDE_CHILDREN'), o('partitioning.activate', 'true'),
-      o('spacing.nodeNode', 26), o('spacing.edgeNodeBetweenLayers', 16), o('spacing.edgeEdgeBetweenLayers', 10),
+      o('spacing.nodeNode', 26), o('spacing.edgeNode', 30), o('spacing.edgeNodeBetweenLayers', 16), o('spacing.edgeEdgeBetweenLayers', 10),
       ['org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers', '34'],
       ['org.eclipse.elk.layered.crossingMinimization.forceNodeModelOrder', 'true'],
       ['org.eclipse.elk.layered.considerModelOrder.strategy', 'NODES_AND_EDGES'],
@@ -95,8 +122,8 @@ export async function layout(spec) {
   walk(res.children);
   for (const c of [res, ...res.children]) for (const e of c.edges || []) {
     const s = e.sections[0];
-    if (e.labels?.[0]) geo.labels[e.id] = { x: e.labels[0].x, y: e.labels[0].y, w: e.labels[0].width, h: 16 };
-    geo.edges[e.id] = [s.startPoint, ...(s.bendPoints || []), s.endPoint].map((p) => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]);
+    geo.edges[e.id] = dejog([s.startPoint, ...(s.bendPoints || []), s.endPoint].map((p) => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]));
+    if (e.labels?.[0]) geo.labels[e.id] = centredLabel(geo.edges[e.id], labelW(spec.links.find((l) => l.id === e.id)));
   }
   return geo;
 }

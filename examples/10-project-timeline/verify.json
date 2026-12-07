@@ -1,7 +1,7 @@
 {
   "label": "10-project-timeline",
   "spec": "/home/user/arch-storyboard/examples/10-project-timeline/spec.json",
-  "html_kb": 36.7,
+  "html_kb": 36.8,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -14,23 +14,23 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0.0,
+    "paused_diff": 0,
     "running_while_paused": 0,
-    "resume_diff": 0.00831
+    "resume_diff": 0.00725
   },
   "durations": [
     14.49,
     14.49,
-    18.027
+    19.027
   ],
   "loop": {
-    "sum_1x_s": 47.0,
-    "measured_8x_to_1x_s": 48.9,
+    "sum_1x_s": 48,
+    "measured_8x_to_1x_s": 48.7,
     "in_45_90": true,
     "per_step_s": [
       14.5,
       14.5,
-      18.0
+      19
     ]
   },
   "text": {
@@ -55,11 +55,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.1
+      "mean_grey": 243.4
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.6
+      "mean_grey": 21.7
     },
     "toggle": true,
     "ok": true
@@ -69,10 +69,10 @@
   "offline_ok": true,
   "shots": "/home/user/arch-storyboard/examples/10-project-timeline/screenshots",
   "determinism": {
-    "original": "bfda62b96dfa",
+    "original": "bec578fe1094",
     "rebuilds": [
-      "bfda62b96dfa",
-      "bfda62b96dfa"
+      "bec578fe1094",
+      "bec578fe1094"
     ],
     "identical": true
   },

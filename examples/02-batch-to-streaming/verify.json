@@ -1,7 +1,7 @@
 {
-  "label": "example",
-  "spec": "examples/02-batch-to-streaming/spec.json",
-  "html_kb": 36.3,
+  "label": "02-batch-to-streaming",
+  "spec": "/home/user/arch-storyboard/examples/02-batch-to-streaming/spec.json",
+  "html_kb": 38.7,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -69,12 +69,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "examples/02-batch-to-streaming/screenshots",
+  "shots": "/home/user/arch-storyboard/examples/02-batch-to-streaming/screenshots",
   "determinism": {
-    "original": "ca0ccea19524",
+    "original": "c6b6d12ee1db",
     "rebuilds": [
-      "ca0ccea19524",
-      "ca0ccea19524"
+      "c6b6d12ee1db",
+      "c6b6d12ee1db"
     ],
     "identical": true
   },

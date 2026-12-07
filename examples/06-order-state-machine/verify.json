@@ -1,7 +1,7 @@
 {
-  "label": "example",
-  "spec": "examples/06-order-state-machine/spec.json",
-  "html_kb": 33.2,
+  "label": "06-order-state-machine",
+  "spec": "/home/user/arch-storyboard/examples/06-order-state-machine/spec.json",
+  "html_kb": 35.7,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -16,7 +16,7 @@
     "frozen": true,
     "paused_diff": 0,
     "running_while_paused": 0,
-    "resume_diff": 0.01196
+    "resume_diff": 0.01195
   },
   "durations": [
     15.327,
@@ -25,7 +25,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.8,
-    "measured_8x_to_1x_s": 48.9,
+    "measured_8x_to_1x_s": 48.7,
     "in_45_90": true,
     "per_step_s": [
       15.3,
@@ -67,12 +67,12 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "examples/06-order-state-machine/screenshots",
+  "shots": "/home/user/arch-storyboard/examples/06-order-state-machine/screenshots",
   "determinism": {
-    "original": "872055fede19",
+    "original": "270539d48bab",
     "rebuilds": [
-      "872055fede19",
-      "872055fede19"
+      "270539d48bab",
+      "270539d48bab"
     ],
     "identical": true
   },
