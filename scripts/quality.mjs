@@ -11,7 +11,7 @@ const through = ([p, q], r) => { // segment passes through the box interior (sam
 };
 
 // edges: [{id, a, b, pts}], nodes: {id: {group}}, groups: {id: box}, dir: ELK direction
-export function layoutQuality({ edges, nodeGroup, groups, direction = 'RIGHT', sequence = false }) {
+export function layoutQuality({ edges, nodeGroup, groups, direction = 'RIGHT', flow = true }) {
   let crossings = 0;
   for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
     const [e, f] = [edges[i], edges[j]];
@@ -19,10 +19,10 @@ export function layoutQuality({ edges, nodeGroup, groups, direction = 'RIGHT', s
     for (const s of segs(e.pts)) for (const t of segs(f.pts)) if (cross(s, t)) crossings++;
   }
   const axis = direction === 'DOWN' || direction === 'UP' ? 1 : 0, sign = direction === 'LEFT' || direction === 'UP' ? -1 : 1;
-  const againstFlow = sequence ? 0 : edges.filter((e) => e.a !== e.b && (e.pts.at(-1)[axis] - e.pts[0][axis]) * sign < -1).length;
+  const againstFlow = !flow ? 0 : edges.filter((e) => e.a !== e.b && (e.pts.at(-1)[axis] - e.pts[0][axis]) * sign < -1).length;
   const bends = edges.reduce((n, e) => n + Math.max(0, e.pts.length - 2), 0);
   // A link passes through a group box when a segment runs through its interior and neither end card belongs to that group.
-  const groupPass = sequence ? 0 : edges.filter((e) => Object.entries(groups).some(([g, box]) =>
+  const groupPass = !flow ? 0 : edges.filter((e) => Object.entries(groups).some(([g, box]) =>
     nodeGroup[e.a] !== g && nodeGroup[e.b] !== g && segs(e.pts).some((s) => through(s, box)))).length;
   return { crossings, againstFlow, bends, groupPass };
 }

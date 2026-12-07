@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { textWidth } from './metrics.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
-import { barSize, unitOf } from './timeline.mjs';
+import { TYPES, NAMES } from './types.mjs';
 import { verdict, failure } from './verdict.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -26,11 +26,11 @@ export function validate(s, opts = {}) {
   ok(obj(s), '$', 'expected a JSON object', 'write a JSON object with version, title, nodes, links and steps');
   ok(s.version === 1, '$.version', 'must be 1', 'set "version": 1');
   ok(typeof s.title === 'string' && s.title.length, '$.title', 'must be a non-empty string', 'add a title');
-  for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && (s[key].length || (key === 'links' && s.diagram === 'timeline')), `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
+  for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && (s[key].length || (key === 'links' && TYPES[s.diagram]?.emptyLinks)), `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
-  const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {}, seq = s.diagram === 'sequence', tl = s.diagram === 'timeline', flat = seq || tl;
-  ok(s.diagram === undefined || s.diagram === 'layered' || seq || tl, '$.diagram', 'must be "layered", "sequence" or "timeline"', 'omit it for an architecture or flow diagram, or use "sequence" or "timeline"');
-  ok(!tl || s.unit === undefined || (typeof s.unit === 'number' && s.unit >= 20), '$.unit', 'must be a number of at least 20', 'give the pixel width of one time unit, or omit it');
+  const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {}, T = TYPES[s.diagram ?? 'layered'] || TYPES.layered, flat = T.flat, seq = s.diagram === 'sequence';
+  ok(s.diagram === undefined || NAMES.includes(s.diagram), '$.diagram', `must be one of ${NAMES.map((x) => `"${x}"`).join(', ')}`, 'omit it for an architecture or flow diagram, or name another type');
+  T.spec?.(s, ok);
   ok(s.direction === undefined || ['RIGHT', 'DOWN'].includes(s.direction), '$.direction', 'must be "RIGHT" or "DOWN"', 'use RIGHT for left-to-right or DOWN for top-to-bottom');
   const checkShape = (path, name) => ok(name === undefined || name === 'card' || NODE_SHAPES[name], path, `unknown shape "${name}"`, `use card, ${Object.keys(NODE_SHAPES).join(', ')}`);
   const checkIcon = (path, name) => ok(name === undefined || ICONS.has(name), path, `unknown icon "${name}"`, `use one of ${[...ICONS].join(', ')}`);
@@ -71,12 +71,7 @@ export function validate(s, opts = {}) {
     ok(!Object.keys(kinds).length || kinds[n.kind], `${p}.kind`, `unknown node kind "${n.kind}"`, `use one of ${Object.keys(kinds).join(', ')} or add it to kinds`);
     checkIcon(`${p}.icon`, n.icon); checkShape(`${p}.shape`, n.shape);
     checkSource(`${p}.source`, n.source);
-    if (seq) { n.layer ??= 0; n.ports ??= []; }
-    if (tl) {
-      ok(typeof n.start === 'number' && typeof n.end === 'number' && n.end > n.start, `${p}.end`, 'start and end must be numbers with end after start', 'give start and end in time units, such as weeks');
-      ok(Number.isInteger(n.row) && n.row >= 0, `${p}.row`, 'must be a non-negative integer', 'set the row (0 is the first line under the axis)');
-      n.layer ??= 0; n.ports ??= []; n.sub ??= []; n.size ??= barSize(n, s);
-    }
+    T.node?.(n, s, p, ok);
     ok(typeof n.title === 'string' && n.title.length, `${p}.title`, 'must be a non-empty string', 'add a short title');
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
     ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0), `${p}.size`, 'must be [width, height]', 'give a positive [w,h] size hint');
@@ -89,8 +84,7 @@ export function validate(s, opts = {}) {
     n.sub.forEach((t, j) => ok(textWidth(t, 12) <= avail, `${p}.sub[${j}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node'));
     ok(16 + 15 * n.sub.length <= n.size[1] - 8, `${p}.size`, 'text is taller than the card', 'increase height or remove a sub-line');
   });
-  if (tl) s.nodes.forEach((n, i) => s.nodes.slice(i + 1).forEach((m, j) => ok(n.row !== m.row || n.end <= m.start || m.end <= n.start,
-    `$.nodes[${i + 1 + j}].row`, `tasks "${n.id}" and "${m.id}" overlap in row ${n.row}`, 'move one to another row or change its dates')));
+  T.nodes?.(s, ok);
   const portOf = (ref) => { if (flat) return s.nodes.some((x) => x.id === ref) ? ref : null; const [id, pn] = String(ref).split('.'); const n = s.nodes.find((x) => x.id === id); return n && n.ports.some((p) => p === pn || p.endsWith(':' + pn)) ? id : null; };
   const pairs = new Set();
   const linkIds = new Set();
@@ -100,21 +94,17 @@ export function validate(s, opts = {}) {
     ok(typeof l.id === 'string' && !linkIds.has(l.id), `${p}.id`, 'missing or duplicate link id', 'use a unique string id');
     checkSource(`${p}.source`, l.source);
     linkIds.add(l.id);
-    const where = tl ? 'use a task id from nodes[]' : seq ? 'use a participant id from nodes[]' : 'use an existing node.port from nodes[].ports';
-    ok(portOf(l.from), `${p}.from`, tl ? `unknown task "${l.from}"` : seq ? `unknown participant "${l.from}"` : `unknown port "${l.from}"`, where);
-    ok(portOf(l.to), `${p}.to`, tl ? `unknown task "${l.to}"` : seq ? `unknown participant "${l.to}"` : `unknown port "${l.to}"`, where);
+    const where = flat ? `use a ${T.noun} id from nodes[]` : 'use an existing node.port from nodes[].ports';
+    ok(portOf(l.from), `${p}.from`, flat ? `unknown ${T.noun} "${l.from}"` : `unknown port "${l.from}"`, where);
+    ok(portOf(l.to), `${p}.to`, flat ? `unknown ${T.noun} "${l.to}"` : `unknown port "${l.to}"`, where);
     ok(l.label === undefined || (typeof l.label === 'string' && textWidth(l.label, 12) <= 220), `${p}.label`, 'must be a short string', 'use at most about 28 characters');
     ok(edgeKinds[l.kind], `${p}.kind`, 'unknown edge kind', `add it to edgeKinds or use ${Object.keys(edgeKinds).join(', ')}`);
     const declared = `${l.from}>${l.to}>${l.kind}`;
     ok(seq || !linkKeys.has(declared), p, `link ${l.from} -> ${l.to} (${l.kind}) is declared more than once`, 'delete the repeat, or give it another kind if it means something else');
     linkKeys.add(declared);
-    if (tl) {
-      const a = s.nodes.find((x) => x.id === l.from), b = s.nodes.find((x) => x.id === l.to);
-      ok(l.label === undefined, `${p}.label`, 'a timeline draws no link labels', 'remove the label');
-      ok(b.start >= a.end, p, `task "${l.to}" starts before "${l.from}" ends`, 'a dependency must run forward in time: move the start or the link');
-    }
+    T.link?.(l, s, p, ok);
     const acts = Array.isArray(l.activate) ? l.activate : l.activate !== undefined ? [l.activate] : [];
-    acts.forEach((a, k) => ok(ids.has(a), `${p}.activate${Array.isArray(l.activate) ? `[${k}]` : ''}`, `unknown participant "${a}"`, 'use a participant id from nodes[]'));
+    acts.forEach((a, k) => ok(ids.has(a), `${p}.activate${Array.isArray(l.activate) ? `[${k}]` : ''}`, `unknown ${T.noun} "${a}"`, `use a ${T.noun} id from nodes[]`));
     pairs.add([portOf(l.from), portOf(l.to)].sort().join('~'));
   });
   const frameIds = new Set();
@@ -195,12 +185,12 @@ export function validate(s, opts = {}) {
   (s.checklist || []).forEach((c, i) => ok(c.step >= 1 && c.step <= s.steps.length, `$.checklist[${i}].step`, 'step out of range', 'use a step number between 1 and the number of steps'));
   const warnings = [], warn = (path, problem, fix) => warnings.push({ path, problem, fix });
   // Density budgets and unused definitions: advice only, never a failure.
-  const budget = seq ? { links: 12 } : tl ? { nodes: 30, links: 30 } : { nodes: 24, links: 40 };
+  const budget = T.budget;
   if (budget.nodes && s.nodes.length > budget.nodes) warn('$.nodes', `${s.nodes.length} nodes is more than ${budget.nodes}; the picture gets hard to read`, 'split the story into two diagrams, or group nodes');
-  if (s.links.length > budget.links) warn('$.links', `${s.links.length} ${seq ? 'messages' : 'links'} is more than ${budget.links}${seq ? ' that fit' : ''}`, 'split the diagram or drop minor links');
+  if (s.links.length > budget.links) warn('$.links', `${s.links.length} ${budget.linkWord || 'links'} is more than ${budget.links}${budget.linkWord ? ' that fit' : ''}`, 'split the diagram or drop minor links');
   if (s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
   const linked = new Set(s.links.flatMap((l) => [portOf(l.from), portOf(l.to)]));
-  s.nodes.forEach((n, i) => { if (!tl && !linked.has(n.id)) warn(`$.nodes[${i}]`, `node "${n.id}" has no link`, 'connect it or delete it'); });
+  s.nodes.forEach((n, i) => { if (T.orphans && !linked.has(n.id)) warn(`$.nodes[${i}]`, `node "${n.id}" has no link`, 'connect it or delete it'); });
   const used = { kinds: new Set(s.nodes.map((n) => n.kind)), edgeKinds: new Set(s.links.map((l) => l.kind)),
     traffic: new Set(s.steps.flatMap((st) => (st.journeys || []).flatMap((j) => [j.kind, j.reply, ...Object.values(j.via || {}), ...Object.values(j.replyVia || {})]))) };
   for (const [group, set] of Object.entries(used)) for (const k of Object.keys(s[group] || {}))

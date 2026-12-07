@@ -7,7 +7,7 @@ import { textWidth } from './metrics.mjs';
 import { layout } from './layout.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
-import { expandTimeline } from './timeline.mjs';
+import { typeOf } from './types.mjs';
 import { layoutQuality } from './quality.mjs';
 import { verdict, failure } from './verdict.mjs';
 
@@ -21,7 +21,7 @@ const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); 
 const t0 = performance.now();
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
 const warnings = validate(spec);
-if (spec.diagram === 'timeline') expandTimeline(spec);
+typeOf(spec).expand?.(spec);
 if ((spec.legend || []).length > 6) die(`legend has ${spec.legend.length} entries but the 88 px footer fits 6 (3 rows x 2)`, 'keep at most 6 legend keys, preferring traffic kinds over edge kinds');
 const geo = await layout(spec);
 const rnd = (v) => Math.round(v * 10) / 10;
@@ -162,7 +162,7 @@ const html = read('template.html').replace('/*THEME*/', themeCss(vars)).replace(
   .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('runtime.js'));
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'index.html'), html);
-const quality = layoutQuality({ edges, direction: spec.direction, sequence: spec.diagram !== undefined && spec.diagram !== 'layered', groups: geo.groups,
+const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow, groups: geo.groups,
   nodeGroup: Object.fromEntries(spec.nodes.map((n) => [n.id, n.group])) });
 // verify.json is owned by verify.py; keep what it wrote and replace only the layout counts.
 const vj = join(outDir, 'verify.json'), prior = existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};

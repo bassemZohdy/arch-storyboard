@@ -1,0 +1,43 @@
+// Diagram types: what differs from one type to the next, in one table. validate.mjs, build.mjs, layout.mjs and
+// quality.mjs read this instead of testing the type by hand. This file never imports ELK, so validation stays light.
+//
+// Entry fields (all optional except noun):
+//   noun         what a node is called in messages ("task", "participant")
+//   flat         no ports: a link names a node id, not node.port
+//   flow         links have a direction of travel worth checking (false: sequence rows, timelines)
+//   orphans      warn about a node with no link
+//   emptyLinks   a spec may have no links at all
+//   budget       {nodes?, links?, linkWord?} density limits that warn
+//   spec(s, ok)  checks on the whole spec, before nodes
+//   node(n, s, p, ok)  fills defaults and checks one node (runs before the shared node checks)
+//   nodes(s, ok)       checks across all nodes
+//   link(l, s, p, ok)  checks one link
+//   expand(spec)       adds generated nodes (axis cells, lane labels) after validation, before layout
+import { barSize, unitOf, expandTimeline } from './timeline.mjs';
+
+const defaults = (n) => { n.layer ??= 0; n.ports ??= []; };
+const byId = (s, id) => s.nodes.find((x) => x.id === id);
+
+export const TYPES = {
+  layered: { noun: 'node', flat: false, flow: true, orphans: true, budget: { nodes: 24, links: 40 } },
+  sequence: { noun: 'participant', flat: true, flow: false, orphans: true, budget: { links: 12, linkWord: 'messages' }, node: defaults },
+  timeline: {
+    noun: 'task', flat: true, flow: false, orphans: false, emptyLinks: true, budget: { nodes: 30, links: 30 }, expand: expandTimeline,
+    spec: (s, ok) => ok(s.unit === undefined || (typeof s.unit === 'number' && s.unit >= 20), '$.unit', 'must be a number of at least 20', 'give the pixel width of one time unit, or omit it'),
+    node: (n, s, p, ok) => {
+      ok(typeof n.start === 'number' && typeof n.end === 'number' && n.end > n.start, `${p}.end`, 'start and end must be numbers with end after start', 'give start and end in time units, such as weeks');
+      ok(Number.isInteger(n.row) && n.row >= 0, `${p}.row`, 'must be a non-negative integer', 'set the row (0 is the first line under the axis)');
+      defaults(n); n.sub ??= []; n.size ??= barSize(n, s);
+    },
+    nodes: (s, ok) => s.nodes.forEach((n, i) => s.nodes.slice(i + 1).forEach((m, j) => ok(n.row !== m.row || n.end <= m.start || m.end <= n.start,
+      `$.nodes[${i + 1 + j}].row`, `tasks "${n.id}" and "${m.id}" overlap in row ${n.row}`, 'move one to another row or change its dates'))),
+    link: (l, s, p, ok) => {
+      const a = byId(s, l.from), b = byId(s, l.to);
+      ok(l.label === undefined, `${p}.label`, 'a timeline draws no link labels', 'remove the label');
+      ok(b.start >= a.end, p, `task "${l.to}" starts before "${l.from}" ends`, 'a dependency must run forward in time: move the start or the link');
+    },
+  },
+};
+
+export const NAMES = Object.keys(TYPES);
+export const typeOf = (s) => TYPES[s.diagram ?? 'layered'];

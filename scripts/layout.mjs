@@ -81,9 +81,12 @@ export function sequence(spec) {
   return geo;
 }
 
+// A type with its own geometry (no ELK) is listed here; every other type uses the layered layout below.
+const LAYOUTS = { sequence, timeline };
+
 export async function layout(spec) {
-  if (spec.diagram === 'sequence') return sequence(spec);
-  if (spec.diagram === 'timeline') return timeline(spec);
+  const own = LAYOUTS[spec.diagram];
+  if (own) return own(spec);
   const mkNode = (n) => {
     const ports = n.ports.map((p) => {
       const [side, name] = p.split(':');
