@@ -93,9 +93,9 @@
     {
       "id": "user",
       "kind": "dev",
-      "title": "Web browser",
+      "title": "Browser",
       "size": [
-        112,
+        100,
         40
       ]
     },
@@ -105,17 +105,17 @@
       "title": "Balancer",
       "group": "eu",
       "size": [
-        112,
+        100,
         40
       ]
     },
     {
       "id": "api",
       "kind": "svc",
-      "title": "Orders API",
+      "title": "API",
       "group": "eu_k",
       "size": [
-        112,
+        100,
         40
       ]
     },
@@ -126,7 +126,7 @@
       "group": "eu_d",
       "shape": "database",
       "size": [
-        112,
+        100,
         40
       ]
     },
@@ -137,30 +137,30 @@
       "group": "us",
       "from": 2,
       "size": [
-        112,
+        100,
         40
       ]
     },
     {
       "id": "api2",
       "kind": "svc",
-      "title": "Orders API",
+      "title": "API",
       "group": "us_k",
       "from": 2,
       "size": [
-        112,
+        100,
         40
       ]
     },
     {
       "id": "db2",
       "kind": "db",
-      "title": "Replica DB",
+      "title": "Replica",
       "group": "us_d",
       "shape": "database",
       "from": 2,
       "size": [
-        112,
+        100,
         40
       ]
     }

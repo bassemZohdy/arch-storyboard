@@ -30,6 +30,16 @@ function dejog(pts) {
   return pts;
 }
 
+// An arrowhead needs a straight run of 14 px: when a route's last bend sits closer than that to the card, move the bend back.
+function lengthenEnd(pts, min = 20) {
+  const n = pts.length; if (n < 4) return pts;
+  const [b1, b2, end] = [pts[n - 3], pts[n - 2], pts[n - 1]], k = b2[1] === end[1] ? 0 : 1; // k: axis the last segment runs along
+  if (b2[1 - k] !== end[1 - k] || b1[k] !== b2[k] || Math.abs(b2[k] - end[k]) >= 14) return pts;
+  const dir = Math.sign(end[k] - b2[k]) || 1, to = end[k] - dir * min;
+  if (Math.sign(to - pts[n - 4][k]) === dir) { b1[k] = to; b2[k] = to; }
+  return pts;
+}
+
 // Put a label on the longest segment of its edge. Inline (a gap cut in the line) only when at least 44 px of line
 // stays visible on each side; on a shorter segment it sits beside the line, so no stub is left before an arrowhead.
 const VISIBLE = 44; // the arrowhead takes about 10 px of it
@@ -128,7 +138,7 @@ export async function layout(spec) {
   walk(res.children);
   for (const c of [res, ...res.children]) for (const e of c.edges || []) {
     const s = e.sections[0];
-    geo.edges[e.id] = dejog([s.startPoint, ...(s.bendPoints || []), s.endPoint].map((p) => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]));
+    geo.edges[e.id] = lengthenEnd(dejog([s.startPoint, ...(s.bendPoints || []), s.endPoint].map((p) => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10])));
     if (e.labels?.[0]) geo.labels[e.id] = centredLabel(geo.edges[e.id], labelW(spec.links.find((l) => l.id === e.id)));
   }
   return geo;

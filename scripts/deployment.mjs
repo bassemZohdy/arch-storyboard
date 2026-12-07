@@ -10,7 +10,7 @@ export const chainOf = (groups, id) => { // the group and its parents, innermost
 };
 
 export const deployment = {
-  noun: 'component', flat: true, flow: true, orphans: true, nested: true, bands: true, budget: { nodes: 24, links: 30 },
+  noun: 'component', flat: true, flow: true, orphans: true, nested: true, bands: true, layerGap: 56, budget: { nodes: 24, links: 30 },
   prep(s) {
     if (!Array.isArray(s.nodes) || !Array.isArray(s.links)) return;
     s.nodes.forEach((n) => { if (n && typeof n === 'object') { n.sub ??= []; n.ports ??= []; n.size ??= [140, 44]; } });

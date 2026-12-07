@@ -21,7 +21,7 @@ Fourteen examples, each rebuilt and run through `scripts/verify.py` in headless 
 | 11-shop-data-model | Entity | 37.3 KB | 49.8 s | 12 px | 0 px | 0.0 |
 | 12-payment-classes | Class | 38.5 KB | 57.7 s | 12 px | 0 px | 0.0 |
 | 13-support-handoff | Swimlane | 37.4 KB | 71.3 s | 12 px | 0 px | 0.0 |
-| 14-deployment-regions | Deployment | 37.6 KB | 81.9 s | 12 px | 0 px | 0.0 |
+| 14-deployment-regions | Deployment | 37.5 KB | 83.9 s | 12 px | 0 px | 0.0 |
 | change test (04 plus a sixth service and a seventh step) | Architecture | 51.7 KB | 82.1 s | 12 px | 0 px | 0.0 |
 
 On all fifteen: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; three rebuilds are byte-identical; both themes apply from the URL and the button switches. Text is 12 px at 1920 px as well.
