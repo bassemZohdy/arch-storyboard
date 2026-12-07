@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **fix** (layout): crossings are now found and removed at their cause for port-wired types (entity, class, deployment, tree): links of one card that cross swap ports, and a crossing between unrelated links is tried against swaps of two cards in a layer (bounded, at most 40 layouts, the best kept). The crossing count includes links that share a card.
+- **FEAT-061, TASK-062**: Home, End, `l` and `t` keys; every example exports one clean SVG per step in both themes (tested). `?step=N` already existed.
 - **FEAT-058** (feat): `node scripts/gallery.mjs` builds `docs/gallery.html`, an offline page listing every example with its type, size and loop time.
 - **FEAT-055/056/057, TASK-059**: `init mindmap`; `arch-storyboard types` lists every type with its templates from the registry; a caption over 220 characters warns; tests fail when a type or template is missing from the registry table, the README or the CLI usage.
 - **FEAT-054** (feat): two-sided mind map: tree option `"side": "both"` puts alternate first-level branches left of the root (a node's `side` overrides); each half is laid out as a tree and the left one mirrored; example `16-mind-map`.

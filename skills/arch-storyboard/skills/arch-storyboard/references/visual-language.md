@@ -39,5 +39,6 @@ Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `
 - Buttons have aria labels; step dots expose `aria-current="step"`; the SVG has a role/label; checklist items are clickable buttons in disguise (`li` with pointer cursor).
 - Keyboard: Space toggles play/pause; ← and → navigate steps. Focus rings are visible.
 - `prefers-reduced-motion` starts paused; the user can still play explicitly.
+- Keys: Left and Right (step), Home and End (first and last step), Space (play or pause), `l` (loop), `t` (theme).
 - `?step=N` and `?step=N&paused&t=<seconds>` make screenshots and tests repeatable.
 - Light and dark: the page follows the system setting and opens light when there is none; the Dark/Light button switches, and `?theme=light|dark` fixes it. Write spec colours for the dark theme. The build derives the light variant of each kind, edge and traffic colour by darkening it until it has 3:1 contrast on a white card; set `light` on a kind to choose it yourself.

@@ -46,3 +46,6 @@
 - [x] **FEAT-057** (feat): Caption length warning: a step caption over 220 characters warns (it wraps past the footer at 1280 px). Check: warning names the step path; `--strict` fails on it; all examples stay warning-free.
 - [x] **FEAT-058** (feat): Examples gallery page `docs/gallery.html` (`node scripts/gallery.mjs`) built by a script from each example's `spec.json` title and `verify.json` loop time, linking every `index.html`. Check: a test finds every example directory in the gallery and the page loads offline.
 - [x] **TASK-059** (task): Per-type CLI usage text and `references/` index in one table generated from the registry, so adding a type touches one file for docs. Check: a test fails when a registered type lacks a usage row or a README row.
+- [x] **FEAT-060** (feat): Deep link: `?step=N` (and `&paused&t=<seconds>`) already open a page at step N; documented in `references/visual-language.md`. Closed without a change.
+- [x] **FEAT-061** (feat): More keys: Home and End jump to the first and last step, `l` toggles the loop, `t` the theme. Check: a browser test presses each key and reads the state.
+- [x] **TASK-062** (task): SVG export of every example (all types, every step, both themes) without error and without external references. Check: a test exports each example and finds one SVG per step per theme.

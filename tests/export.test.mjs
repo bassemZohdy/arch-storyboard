@@ -205,3 +205,18 @@ test('export draws shapes, link labels and lifelines with resolved colours', () 
   assert.match(s, /<path class="life"/, 'lifeline missing');
   for (const svg of [f, s]) { assert.ok(wellFormed(svg)); assert.ok(!/="[^"]*var\(/.test(svg.replace(/<style>[\s\S]*?<\/style>/, ''))); }
 });
+
+// TASK-062: every example, whatever its type, exports one clean SVG per step in both themes.
+for (const dir of readdirSync(join(root, 'examples'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+  test(`TASK-062 ${dir} exports every step in both themes without external references`, () => {
+    for (const theme of ['light', 'dark']) {
+      const { steps, files, read } = exportExample(dir, '--theme', theme);
+      assert.equal(files.length, steps, `${theme}: one SVG per step`);
+      for (const f of files) {
+        const svg = read(f);
+        assert.ok(wellFormed(svg), `${dir} ${theme} ${f}`);
+        assert.doesNotMatch(svg, /<script|@import|(?:href|src)="(?!#)|url\(\s*['"]?(?!#)/i, `${dir} ${theme} ${f}`);
+      }
+    }
+  });
+}

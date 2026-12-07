@@ -249,6 +249,10 @@ addEventListener('keydown', (e) => {
   if (e.target.matches('input,select')) return;
   if (e.key === 'ArrowRight') go(cur + 1);
   else if (e.key === 'ArrowLeft') go(cur - 1);
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(N - 1);
+  else if (e.key === 'l') { S.loop = !S.loop; syncUI(); }
+  else if (e.key === 't') $('#theme').click();
   else if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); }
 });
 DATA.legend.forEach((item) => {
