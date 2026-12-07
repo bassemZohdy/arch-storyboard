@@ -5,6 +5,7 @@ import { timeline } from './timeline.mjs';
 import { typeOf } from './types.mjs';
 import { segs, cross } from './quality.mjs';
 import { swimlaneLayout } from './swimlane.mjs';
+import { mindLayout } from './mindmap.mjs';
 
 const SIDE = { E: 'EAST', W: 'WEST', N: 'NORTH', S: 'SOUTH' };
 const o = (k, v) => [`org.eclipse.elk.${k}`, String(v)];
@@ -110,6 +111,7 @@ const LAYOUTS = { sequence, timeline, swimlane: swimlaneLayout };
 export async function layout(spec) {
   const own = LAYOUTS[spec.diagram];
   if (own) return own(spec);
+  if (spec.diagram === 'tree' && spec.side === 'both') return mindLayout(spec, layout);
   // Lay out, then untangle: links of one card that cross swap their ports and are laid out again.
   const settle = async () => {
     let best = await elkLayout(spec), count = tangles(best, spec);

@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "diagram": "tree",
+  "side": "both",
+  "title": "Launch plan: four workstreams around one goal",
+  "pacing": {
+    "speed": 30,
+    "minHop": 3.5,
+    "dwell": 12.0,
+    "tail": 12.0
+  },
+  "kinds": {
+    "root": {
+      "color": "#fbbf24"
+    },
+    "area": {
+      "color": "#a5b4fc"
+    },
+    "leaf": {
+      "color": "#38bdf8"
+    }
+  },
+  "traffic": {
+    "look": {
+      "color": "#fbbf24",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "look",
+      "label": "Where we are looking"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "root",
+      "title": "Launch plan",
+      "size": [
+        120,
+        34
+      ],
+      "from": 1
+    },
+    {
+      "id": "mk",
+      "kind": "area",
+      "title": "Marketing",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "root",
+      "from": 1
+    },
+    {
+      "id": "en",
+      "kind": "area",
+      "title": "Engineering",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "root",
+      "from": 1
+    },
+    {
+      "id": "sp",
+      "kind": "area",
+      "title": "Support",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "root",
+      "from": 1
+    },
+    {
+      "id": "lg",
+      "kind": "area",
+      "title": "Legal",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "root",
+      "from": 1
+    },
+    {
+      "id": "web",
+      "kind": "leaf",
+      "title": "Website",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "mk",
+      "from": 2
+    },
+    {
+      "id": "ads",
+      "kind": "leaf",
+      "title": "Ads",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "mk",
+      "from": 2
+    },
+    {
+      "id": "pr",
+      "kind": "leaf",
+      "title": "Press",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "mk",
+      "from": 2
+    },
+    {
+      "id": "api",
+      "kind": "leaf",
+      "title": "API",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "en",
+      "from": 2
+    },
+    {
+      "id": "app",
+      "kind": "leaf",
+      "title": "Mobile app",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "en",
+      "from": 2
+    },
+    {
+      "id": "inf",
+      "kind": "leaf",
+      "title": "Infra",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "en",
+      "from": 2
+    },
+    {
+      "id": "doc",
+      "kind": "leaf",
+      "title": "Help docs",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "sp",
+      "from": 3
+    },
+    {
+      "id": "rot",
+      "kind": "leaf",
+      "title": "On-call",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "sp",
+      "from": 3
+    },
+    {
+      "id": "tos",
+      "kind": "leaf",
+      "title": "Terms",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "lg",
+      "from": 3
+    },
+    {
+      "id": "prv",
+      "kind": "leaf",
+      "title": "Privacy",
+      "size": [
+        120,
+        34
+      ],
+      "parent": "lg",
+      "from": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "Four workstreams",
+      "caption": "Marketing and Support sit on one side of the goal, Engineering and Legal on the other.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "root",
+            "mk"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Each one has its parts",
+      "caption": "Every workstream lists the parts that must be ready for launch day.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "root",
+            "en",
+            "api"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Legal and support close the loop",
+      "caption": "Terms and privacy are signed off, and the help docs and on-call rota are ready before anyone is invited.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "root",
+            "lg",
+            "prv"
+          ]
+        }
+      ]
+    }
+  ]
+}

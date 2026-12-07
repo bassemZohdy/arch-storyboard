@@ -21,6 +21,7 @@ export const tree = {
   },
   expand(spec) { wirePorts(spec); return spec; }, // one port per link end
   spec(s, ok) {
+    ok(s.side === undefined || ['right', 'both'].includes(s.side), '$.side', `unknown side "${s.side}"`, 'use "right" (all branches to the right) or "both" (alternate sides of the root)');
     const byId = Object.fromEntries(s.nodes.map((n) => [n.id, n]));
     s.nodes.forEach((n, i) => {
       const p = `$.nodes[${i}].parent`;

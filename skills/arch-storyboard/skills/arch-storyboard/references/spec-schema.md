@@ -182,3 +182,6 @@ In a `"diagram": "sequence"` spec, `phases: [{id, title, messages: [link ids], f
 
 ## Tree diagrams
 Set `"diagram": "tree"`. Every node but the root names its `parent`; no `links` are needed (they are derived, kind `branch`, and may be omitted). Exactly one root; a parent cycle fails with its path (`a > b > a`). Levels read left to right, and a topic appears at step depth + 1 unless it sets `from` (so give `steps` that match the levels, or set `from` yourself). Journeys follow parent-child links. About 16 topics of 130 x 34 px fit 1280 x 720 at 12 px. See `examples/15-product-areas`.
+
+## Mind maps
+In a `"diagram": "tree"` spec, `"side": "both"` puts the first-level branches alternately right and left of the root (a first-level node may set `"side": "left"` or `"right"`; its descendants follow it). Each half is laid out as a normal tree and the left half is mirrored, so the picture is about half as tall. See `examples/16-mind-map`.

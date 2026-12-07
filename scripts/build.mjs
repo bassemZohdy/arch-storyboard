@@ -163,7 +163,7 @@ const html = read('template.html').replace('/*THEME*/', themeCss(vars)).replace(
   .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('markers.mjs').replace(/^export /gm, '') + read('runtime.js'));
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'index.html'), html);
-const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow, groups: typeOf(spec).bands ? [] : geo.groups,
+const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow && spec.side !== 'both', groups: typeOf(spec).bands ? [] : geo.groups,
   nodeGroup: Object.fromEntries(spec.nodes.map((n) => [n.id, n.group])) });
 // verify.json is owned by verify.py; keep what it wrote and replace only the layout counts.
 const vj = join(outDir, 'verify.json'), prior = existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};

@@ -30,3 +30,11 @@ test('the validator names an unknown parent, two roots and a cycle with its path
   bad((s) => { delete s.nodes[1].parent; }, /2 roots \(root, cat\); a tree has one/);
   bad((s) => { s.nodes[0].parent = 'cards'; }, /parents form a cycle: root > cards > pay > chk > root|parents form a cycle/);
 });
+
+test('a two-sided mind map puts branches on both sides of the root, with no link against the picture', () => {
+  const s = JSON.parse(readFileSync(join(root, 'examples/16-mind-map/spec.json'), 'utf8')), d = built(s);
+  const x = (id) => { const n = d.nodes.find((m) => m.id === id); return n.x + n.w / 2; }, r = x('root');
+  assert.ok(x('mk') > r && x('en') < r && x('web') > x('mk') && x('api') < x('en'));
+  assert.equal(d.edges.length, 14);
+  assert.throws(() => validate({ ...s, side: 'up' }), /\$\.side: unknown side "up"/);
+});
