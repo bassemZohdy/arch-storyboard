@@ -45,6 +45,8 @@ Every command runs the package through npx (Node 20 or later), found where it al
 - Request and response must differ by shape or fill, not colour alone.
 - Shapes: set `shape` on a kind or a node — `database`, `queue`, `device`, `document`, `cloud` (external system), `decision`, `terminal` (start, end or state); the default is a card. A shape is drawn in the same box, so hints work the same. `cloud`, `decision` and `terminal` centre their text and show no icon.
 - Flows and state machines: add `label` to a link ("yes", "no", an event name) and set `"direction": "DOWN"` for top-to-bottom. When two links join the same pair of nodes, give a journey `links` (link ids) in place of `route`. Two nodes joined by a link cannot share a layer.
+- Wire each relationship once: two links running the same direction between one pair of nodes warn as overwired — keep one, or route the second hop through another node (a way back is its own link in the other direction).
+- Ports are optional on a layered spec: when no node lists ports, the build gives every link end its own port, and links that cross at a card are untangled by swapping those ports; list ports by hand only when a side or an order matters.
 - Sequence diagrams: set `"diagram": "sequence"`. Nodes are participants (left to right by `order`; no `layer` or `ports`), links are messages in top-to-bottom order with `from`/`to` as participant ids and a `label`, and journeys use `links`. About 12 messages fit.
 - Steps hold captions, appearance/ghost state, badges and status chips. Journeys are ordered node `route`s; the build resolves them to baked hops. Timing can be seconds or `"journeyId.start|turn|end"` with `offset`.
 

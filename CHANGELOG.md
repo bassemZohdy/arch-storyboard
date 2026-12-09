@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **fix** (layout): the untangle pass now also runs for layered specs: a spec that names no ports (and no `spread`) gets one port per link end automatically, and any spec whose links all end at ports can swap the ports of a card whose links cross. The swap loop tries every tangle of a round instead of giving up after the first swap that does not pay off (still bounded, at most 40 re-layouts).
+- **warn** (validate): two links running the same direction between one pair of nodes warn as overwired (advice only; sequence messages between two participants are excluded, and an identical repeat already fails). Fix text: keep one link, or route the second hop through another node.
 - **fix** (layout): crossings are now found and removed at their cause for port-wired types (entity, class, deployment, tree): links of one card that cross swap ports, and a crossing between unrelated links is tried against swaps of two cards in a layer (bounded, at most 40 layouts, the best kept). The crossing count includes links that share a card.
 - **FEAT-081** (fix): at 900-1180 px the header wraps cleanly, button labels stay on one line and the legend items are no longer cut off.
 - **FEAT-080** (feat): swipe the caption or header left or right to change step on a touch screen.

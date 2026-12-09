@@ -34,6 +34,16 @@ test('build prints the warnings and build --json carries them without failing', 
   const j = JSON.parse(run('--json').stdout); assert.equal(j.ok, true); assert.equal(j.warnings[0].path, '$.edgeKinds.extra');
 });
 
+test('two links running the same way between one pair warn as overwired; sequence messages do not', () => {
+  const s = spec();
+  s.edgeKinds.alt = { color: '#334455' };
+  s.links.push({ ...s.links[0], id: 'twin', kind: 'alt' });
+  const w = validate(s);
+  assert.ok(w.some((x) => x.path === `$.links[${s.links.length - 1}]` && /overwired/.test(x.problem) && x.problem.includes(s.links[0].id)), 'the second of the pair warns');
+  const q = spec('07-checkout-sequence');
+  assert.ok(validate(q).every((x) => !/overwired/.test(x.problem)), 'a sequence may repeat a pair in one direction');
+});
+
 test('a caption over 220 characters warns with its step path', async () => {
   const { validate: v } = await import('../scripts/validate.mjs');
   const { readFileSync: r } = await import('node:fs');

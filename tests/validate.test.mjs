@@ -97,6 +97,16 @@ test('TASK-006.2.2 the reverse direction or another kind is not a repeat', () =>
   assert.doesNotThrow(() => validate(spec));
 });
 
+test('TASK-006.2.2 a node that lists no ports takes plain link ids; a ported node still needs node.port', () => {
+  const free = example('01-monolith-to-services');
+  free.nodes.forEach((n) => { delete n.ports; });
+  free.links.forEach((l) => { l.from = l.from.split('.')[0]; l.to = l.to.split('.')[0]; });
+  assert.doesNotThrow(() => validate(free)); // the build gives every link end its own port
+  const mixed = example('01-monolith-to-services');
+  mixed.links[0].from = mixed.links[0].from.split('.')[0]; // plain id at a node that lists ports
+  invalidAt(mixed, '$.links[0].from');
+});
+
 // TASK-006.2.3: a node must exist at the step that uses it; a ghosted node counts as present.
 test('TASK-006.2.3 a journey through a node that is not there yet fails at the route entry', () => {
   const spec = example('04-smart-city-agent');

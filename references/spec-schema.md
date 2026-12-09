@@ -70,7 +70,11 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 {"id":"a_g","from":"agent.out_gw","to":"gw.in_agent","kind":"agent","from_step":3,"ghost":[2]}
 ```
 
-`from`/`to` are `nodeId.portName` (the side prefix is optional in the name). `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility. `source` (optional) works as on a node, and is skipped when `from_step` is above 1. `label` (optional, short) is drawn on the link: "yes"/"no" on a decision, an event on a transition, a message name.
+`from`/`to` are `nodeId.portName` (the side prefix is optional in the name); a node that lists no ports also accepts the plain node id. `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility. `source` (optional) works as on a node, and is skipped when `from_step` is above 1. `label` (optional, short) is drawn on the link: "yes"/"no" on a decision, an event on a transition, a message name.
+
+Ports are optional on a layered spec: when no node lists a port, the build gives every link end its own port (`E:o_<id>` on the source, `W:i_<id>` on the target; `S`/`N` in `direction: DOWN`), and links that cross at a card are untangled by swapping those ports. The same treatment applies to a spec with hand-authored ports once every link names a port.
+
+Two links running the same direction between one pair of nodes warn as **overwired** (advice only, never a failure; sequence messages between the same two participants are normal): the pair reads as one wire drawn twice. Keep one link, or route the second hop through another node; when both must stay, journeys name them with `links`.
 
 ## Sequence diagram (`"diagram": "sequence"`)
 

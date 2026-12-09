@@ -85,7 +85,8 @@ export function validate(s, opts = {}) {
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
     ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0), `${p}.size`, 'must be [width, height]', 'give a positive [w,h] size hint');
     ok(Number.isInteger(n.layer) && n.layer >= 0, `${p}.layer`, 'must be a non-negative integer', 'set the layout intent layer (column) as 0, 1, 2, ...');
-    ok(Array.isArray(n.ports) && n.ports.every((v) => /^[EWNS]:[\w-]+$/.test(v)), `${p}.ports`, 'ports must be "SIDE:name"', 'list ports like ["W:in", "E:out"]');
+    n.ports ??= []; // ports are optional: a layered spec that names none gets one per link end at build time
+    ok(n.ports.every((v) => /^[EWNS]:[\w-]+$/.test(v)), `${p}.ports`, 'ports must be "SIDE:name"', 'list ports like ["W:in", "E:out"]');
     ok(new Set(n.ports).size === n.ports.length, `${p}.ports`, 'duplicate port', 'give each port a unique name');
     const sx = NODE_SHAPES[n.shape || kinds[n.kind]?.shape] || {}, icon = !sx.mid && (n.icon || kinds[n.kind]?.icon);
     const avail = Math.floor((n.size[0] - 20 - (icon ? 20 : 0) - (sx.pad || 0)) * (sx.fit || 1));
@@ -95,7 +96,14 @@ export function validate(s, opts = {}) {
     ok(contentHeight(n) <= n.size[1] - 8, `${p}.size`, 'text is taller than the card', 'increase height or remove a sub-line');
   });
   T.nodes?.(s, ok);
-  const portOf = (ref) => { if (flat) return s.nodes.some((x) => x.id === ref) ? ref : null; const [id, pn] = String(ref).split('.'); const n = s.nodes.find((x) => x.id === id); return n && n.ports.some((p) => p === pn || p.endsWith(':' + pn)) ? id : null; };
+  const portOf = (ref) => {
+    if (flat) return s.nodes.some((x) => x.id === ref) ? ref : null;
+    const [id, pn] = String(ref).split('.');
+    const n = s.nodes.find((x) => x.id === id);
+    if (!n) return null;
+    if (!pn) return n.ports.length ? null : id; // a node that lists no ports takes plain ids; the build wires the ports
+    return n.ports.some((p) => p === pn || p.endsWith(':' + pn)) ? id : null;
+  };
   const pairs = new Set();
   const linkIds = new Set();
   const linkKeys = new Set();
@@ -104,7 +112,7 @@ export function validate(s, opts = {}) {
     ok(typeof l.id === 'string' && !linkIds.has(l.id), `${p}.id`, 'missing or duplicate link id', 'use a unique string id');
     checkSource(`${p}.source`, l.source);
     linkIds.add(l.id);
-    const where = flat ? `use a ${T.noun} id from nodes[]` : 'use an existing node.port from nodes[].ports';
+    const where = flat ? `use a ${T.noun} id from nodes[]` : 'use an existing node.port from nodes[].ports, or a plain node id when the node lists no ports';
     ok(portOf(l.from), `${p}.from`, flat ? `unknown ${T.noun} "${l.from}"` : `unknown port "${l.from}"`, where);
     ok(portOf(l.to), `${p}.to`, flat ? `unknown ${T.noun} "${l.to}"` : `unknown port "${l.to}"`, where);
     ok(l.label === undefined || (typeof l.label === 'string' && textWidth(l.label, 12) <= 220), `${p}.label`, 'must be a short string', 'use at most about 28 characters');
@@ -201,6 +209,17 @@ export function validate(s, opts = {}) {
   if (s.links.length > budget.links) warn('$.links', `${s.links.length} ${budget.linkWord || 'links'} is more than ${budget.links}${budget.linkWord ? ' that fit' : ''}`, 'split the diagram or drop minor links');
   if (s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
   s.steps.forEach((st, i) => { if (st.caption.length > 220) warn(`$.steps[${i}].caption`, `caption is ${st.caption.length} characters; over 220 it wraps past the footer`, 'shorten it, or move detail into a later step'); });
+  // Overwiring: the same pair drawn as several same-direction wires reads as one wire drawn twice. (An identical
+  // from>to>kind repeat already failed above; a sequence exchanges several messages between two participants, and
+  // both directions between one pair make a round trip, so sequence diagrams are excluded.)
+  if (!seq) {
+    const seen = new Map();
+    s.links.forEach((l, i) => {
+      const k = `${portOf(l.from)}>${portOf(l.to)}`, j = seen.get(k);
+      if (j) warn(`$.links[${i}]`, `links "${j.id}" and "${l.id}" both run from "${portOf(l.from)}" to "${portOf(l.to)}"; the pair is overwired`, 'keep one link, or route the second hop through another node');
+      else seen.set(k, l);
+    });
+  }
   const linked = new Set(s.links.flatMap((l) => [portOf(l.from), portOf(l.to)]));
   s.nodes.forEach((n, i) => { if (T.orphans && !linked.has(n.id)) warn(`$.nodes[${i}]`, `node "${n.id}" has no link`, 'connect it or delete it'); });
   const used = { kinds: new Set(s.nodes.map((n) => n.kind)), edgeKinds: new Set(s.links.map((l) => l.kind)),

@@ -28,6 +28,7 @@ Root settings: `layered` / `RIGHT` / `ORTHOGONAL`, partition activation, `edgeNo
 - A compound node spanning several layers **breaks layering**. ELK ignores the root partitions for its children and invents extra layers. Compute that group's box from its member cards, padded, in the build.
 - **Do not put nodes that must sit below a layer-spanning group into a separate ELK compound.** They stay at the top of their partition and the computed group box will overlap them. Leave them as root nodes and use `order` + `gap` instead.
 - `spacing.portPort` and generic `margins` were ignored. Use `DISTRIBUTED` alignment plus a height sized to the neighbour pitch.
+- A layered spec that names no ports gets one port per link end at build time (`E`/`W`, or `S`/`N` when `direction: DOWN`), so the untangle pass can swap the two ports of a card whose links cross. A spec with any hand-authored port, a port-qualified link end or a `spread` node is left exactly as written.
 - Port coordinates were double-counted once when converting ELK output. With `json.shapeCoords: ROOT` and `json.edgeCoords: ROOT`, take `sections[0].startPoint/bendPoints/endPoint` verbatim.
 - Use `offset-rotate: 0deg` on packets; use `endDelay` on **every** WAAPI effect so all effects in a step finish together and pause/seek is exact.
 

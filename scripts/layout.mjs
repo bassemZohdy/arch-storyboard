@@ -106,23 +106,53 @@ export function sequence(spec) {
 // A type with its own geometry (no ELK) is listed here; every other type uses the layered layout below.
 const LAYOUTS = { sequence, timeline, swimlane: swimlaneLayout };
 
-// Types that give every link end its own port (wirePorts) can fix a tangle: when two links of one card cross, swap their
-// two ports and lay out again, so the links leave the card in the order of where they go. Tries a few times, keeps the best.
+// A layered spec usually leaves attachment to ELK: links name plain node ids and nodes carry no ports. When nothing
+// is hand-authored (no node ports, no port-qualified link ends, no spread alignment), give every link end its own port
+// the way the wired types do in their expand(): then the untangle pass below can swap the two ports of a card whose
+// links cross, so the links leave the card in the order of where they go. A spec with any hand-authored port or a
+// spread-aligned node is left exactly as written.
+export function autoPorts(spec) {
+  if (LAYOUTS[spec.diagram] || typeOf(spec).wired) return;
+  if (spec.nodes.some((n) => n.spread) || spec.nodes.some((n) => (n.ports || []).length)) return;
+  if (spec.links.some((l) => String(l.from).includes('.') || String(l.to).includes('.'))) return;
+  const down = (spec.direction || 'RIGHT') === 'DOWN', byId = Object.fromEntries(spec.nodes.map((n) => [n.id, n]));
+  for (const l of spec.links) {
+    const a = byId[l.from], b = byId[l.to];
+    if (!a || !b) continue;
+    a.ports ??= []; b.ports ??= [];
+    a.ports.push(`${down ? 'S' : 'E'}:o_${l.id}`); b.ports.push(`${down ? 'N' : 'W'}:i_${l.id}`);
+    l.from = `${l.from}.o_${l.id}`; l.to = `${l.to}.i_${l.id}`;
+  }
+}
+
+// Any type that ends up with a port on every link end (the wired types via wirePorts, a layered spec via ports or
+// autoPorts) can fix a tangle: when two links of one card cross, swap their two ports and lay out again, so the links
+// leave the card in the order of where they go. Tries every tangle of a round, keeps any swap that lowers the total
+// crossing count, and stops when a round helps nowhere (at most 40 re-layouts).
 export async function layout(spec) {
   const own = LAYOUTS[spec.diagram];
   if (own) return own(spec);
   if (spec.diagram === 'tree' && spec.side === 'both') return mindLayout(spec, layout);
+  spec.nodes.forEach((n) => { n.ports ??= []; }); // every card carries the array, linked or not
+  autoPorts(spec);
   // Lay out, then untangle: links of one card that cross swap their ports and are laid out again.
   const settle = async () => {
-    let best = await elkLayout(spec), count = tangles(best, spec);
-    for (let round = 0; round < 6 && count.length; round++) {
-      const [x, ea, eb] = count[0], n = spec.nodes.find((m) => m.id === x);
-      const portOf = (id) => { const l = spec.links.find((k) => k.id === id), end = l.from.split('.')[0] === x ? l.from : l.to; return end.split('.')[1]; };
-      const [pa, pb] = [portOf(ea), portOf(eb)], [ia, ib] = [n.ports.findIndex((p) => p.endsWith(':' + pa)), n.ports.findIndex((p) => p.endsWith(':' + pb))];
-      if (ia < 0 || ib < 0 || n.ports[ia][0] !== n.ports[ib][0]) break;
-      [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]];
-      const next = await elkLayout(spec), left = tangles(next, spec);
-      if (total(next, spec) < total(best, spec)) { best = next; count = left; } else { [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]]; break; }
+    let best = await elkLayout(spec), count = tangles(best, spec), tries = 0;
+    for (let round = 0; round < 6 && count.length && tries < 40; round++) {
+      let improved = false;
+      for (const [x, ea, eb] of count) {
+        if (tries >= 40) break;
+        tries++;
+        const n = spec.nodes.find((m) => m.id === x);
+        const portOf = (id) => { const l = spec.links.find((k) => k.id === id), end = l.from.split('.')[0] === x ? l.from : l.to; return end.split('.')[1]; };
+        const [pa, pb] = [portOf(ea), portOf(eb)], [ia, ib] = [n.ports.findIndex((p) => p.endsWith(':' + pa)), n.ports.findIndex((p) => p.endsWith(':' + pb))];
+        if (ia < 0 || ib < 0 || n.ports[ia][0] !== n.ports[ib][0]) continue; // different sides cannot swap: try the next tangle
+        [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]];
+        const next = await elkLayout(spec);
+        if (total(next, spec) < total(best, spec)) { best = next; count = tangles(next, spec); improved = true; break; }
+        [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]]; // no better: put the ports back and try the next tangle
+      }
+      if (!improved) break;
     }
     return best;
   };
@@ -149,8 +179,10 @@ export async function layout(spec) {
 }
 const total = (geo, spec) => spec.links.reduce((n, a, i) => n + spec.links.slice(i + 1).filter((b) => segs(geo.edges[a.id]).some((s) => segs(geo.edges[b.id]).some((t) => cross(s, t)))).length, 0);
 // Pairs of links that share a card and cross each other: [card id, link id, link id].
+// Only a spec where every link end names a port has ports to swap; the own-geometry types have none.
 function tangles(geo, spec) {
-  if (!typeOf(spec).wired) return [];
+  if (LAYOUTS[spec.diagram]) return [];
+  if (!spec.links.every((l) => String(l.from).includes('.') && String(l.to).includes('.'))) return [];
   const ends = (l) => [l.from.split('.')[0], l.to.split('.')[0]], out = [];
   for (let i = 0; i < spec.links.length; i++) for (let j = i + 1; j < spec.links.length; j++) {
     const [a, b] = [spec.links[i], spec.links[j]], shared = ends(a).find((x) => ends(b).includes(x));
