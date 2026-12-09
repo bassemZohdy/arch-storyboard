@@ -17,6 +17,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #loop[aria-pressed=false]{color:var(--mute)}
 #stage{flex:1;min-height:0;padding:4px}
 #svg{width:100%;height:100%;display:block}
+/* Two picture modes at every width: the default scales the whole picture into the stage (the Fit overview);
+   html.natural shows it at readable size with scrolling on both axes. The page picks the start mode. */
+html.natural #stage{overflow:auto;-webkit-overflow-scrolling:touch}
+html.natural #svg{width:max(100%,calc(var(--vw)*1px));height:auto;aspect-ratio:var(--vw)/var(--vh)}
 footer{height:auto;min-height:88px;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:5px 14px;border-top:1px solid var(--line);background:var(--panel)}
 footer section{min-width:0;overflow:hidden}
 h2{font-size:15px;margin:0;display:inline}
@@ -42,6 +46,12 @@ text{font-family:inherit;fill:var(--ink)}
 .group rect{fill:rgba(148,163,184,.04);stroke:var(--ctlb);stroke-width:1.2;stroke-dasharray:5 4}
 .group text{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;fill:var(--mute)}
 .group use{color:var(--mute)}
+.group .hit{fill:transparent;stroke:none;cursor:pointer}
+.group .hit:focus{outline:none}
+.group .hit:focus-visible{stroke:var(--acc);stroke-width:1.5}
+.group .fold{fill:var(--mute);transition:transform .15s}
+.group .gcount{font-size:11px;fill:var(--mute);letter-spacing:0;text-transform:none}
+.group[data-state=off] .hit{pointer-events:none}
 .node .card{fill:var(--card);stroke:var(--c);stroke-width:1.5}
 .node .bar{fill:var(--c)}
 .node .glow{fill:none;stroke-width:3;opacity:0}
@@ -89,11 +99,6 @@ button,select{white-space:nowrap}
   h1{white-space:normal;font-size:15px;flex:1 1 100%}
   #dots{flex:1 1 auto;justify-content:flex-start;flex-wrap:wrap}
   #ctl{flex-wrap:wrap}
-  #stage{flex:none;height:auto;overflow:auto;-webkit-overflow-scrolling:touch}
-  #fit{display:inline-block}
-  #fit[hidden]{display:inline-block}
-  html.fit #svg{width:100%}
-  #svg{width:max(100%,calc(var(--vw)*1px));height:auto;aspect-ratio:var(--vw)/var(--vh)} /* natural size: text stays readable, pan sideways */
   footer{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
   footer section{overflow:visible}
   #captext{max-height:none}
@@ -114,7 +119,7 @@ button,select{white-space:nowrap}
     <button id="pp" type="button" title="Play or pause (Space)" aria-label="Play or pause">Pause</button>
     <button id="next" type="button" title="Next (Right arrow)" aria-label="Next step">Next &#9654;</button>
     <button id="loop" type="button" title="Loop through all steps" aria-label="Toggle loop" aria-pressed="true">Loop: on</button>
-    <button id="fit" type="button" title="Fit the whole picture on screen, or show it at readable size" aria-label="Toggle fit to screen" aria-pressed="false" hidden>Fit</button>
+    <button id="fit" type="button" title="Fit the whole picture on screen, or show it at readable size" aria-label="Toggle between the fit overview and natural-size scrolling" aria-pressed="false">Fit</button>
     <button id="theme" type="button" title="Switch between light and dark">Dark</button>
     <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
@@ -142,7 +147,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Building access: entry, policy loop and incident replay","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-client":"#38bdf8","--k-gateway":"#a5b4fc","--k-identity":"#818cf8","--k-access":"#2dd4bf","--k-policy":"#fb923c","--k-audit":"#facc15","--k-device":"#94a3b8","--e-front":"#64748b","--e-loop":"#fb923c","--e-signal":"#facc15","--t-request":"#38bdf8","--t-response":"#4ade80","--t-policy-check":"#fb923c","--t-alarm":"#f472b6"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-client":"#2d97c6","--k-gateway":"#8490ca","--k-identity":"#7b85ec","--k-access":"#229f8f","--k-policy":"#d57c33","--k-audit":"#af8f0f","--k-device":"#8593a6","--e-front":"#64748b","--e-loop":"#d57c33","--e-signal":"#af8f0f","--t-request":"#2d97c6","--t-response":"#37a660","--t-policy-check":"#d57c33","--t-alarm":"#dc67a4"}},"kinds":{"client":{"color":"var(--k-client)","icon":"phone"},"gateway":{"color":"var(--k-gateway)","icon":"shield"},"identity":{"color":"var(--k-identity)","icon":"key"},"access":{"color":"var(--k-access)","icon":"lock"},"policy":{"color":"var(--k-policy)","icon":"robot"},"audit":{"color":"var(--k-audit)","icon":"eye"},"device":{"color":"var(--k-device)"}},"edgeKinds":{"front":{"color":"var(--e-front)","width":2},"loop":{"color":"var(--e-loop)","dash":"5 4","width":2},"signal":{"color":"var(--e-signal)","dash":"2 3","width":2}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"response":{"color":"var(--t-response)","shape":"circle","filled":false},"policy-check":{"color":"var(--t-policy-check)","shape":"diamond","filled":true,"icon":"robot"},"alarm":{"color":"var(--t-alarm)","shape":"triangle","filled":false}},"legend":[{"kind":"request","label":"Entry request"},{"kind":"response","label":"Response"},{"kind":"policy-check","label":"Policy check"},{"kind":"alarm","label":"Incident alarm"}],"badgeRules":[{"from":2,"kinds":["identity","device"],"badge":"unchanged"}],"pacing":{"speed":220,"minHop":0.5,"dwell":0.7,"tail":1.2},"steps":[{"title":"Normal entry","caption":"A resident taps the app. Identity and access decide, the broker opens the door, and the response returns along the same path.","journeys":[{"id":"a","kind":"request","reply":"response","roundTrip":true,"at":0.4,"route":["resident","gateway","identity","access","broker","door"],"hops":[["r_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]},{"id":"b","kind":"request","reply":"response","roundTrip":true,"at":"a.start","offset":2.4,"route":["resident","gateway","identity","access","broker","door"],"hops":[["r_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]}],"chips":[{"node":"resident","text":"tap to enter","at":"a.start","dur":1.8},{"node":"door","text":"door opens","at":"a.turn","dur":1.8,"tone":"ok"},{"node":"identity","text":"token valid","at":"b.turn","dur":1.6,"tone":"ok"}]},{"title":"Policy control loop","caption":"The access service asks the policy engine, gets a scoped answer, and writes the decision to the audit trail. Identity and devices are unchanged.","badges":{"access":"changed","policy":"changed"},"journeys":[{"id":"e","kind":"request","reply":"response","roundTrip":true,"at":0.3,"route":["resident","gateway","identity","access","broker","door"],"hops":[["r_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]},{"id":"p1","kind":"policy-check","roundTrip":true,"at":"e.turn","offset":0.2,"route":["access","policy"],"hops":[["p_a",-1]]},{"id":"p2","kind":"policy-check","roundTrip":true,"at":"p1.end","offset":0.9,"route":["access","policy"],"hops":[["p_a",-1]]},{"id":"log","kind":"alarm","at":"p2.end","offset":0.3,"route":["access","audit"],"hops":[["a_audit",1]]}],"chips":[{"node":"policy","text":"rule 12 allows","at":"p1.turn","dur":1.8,"tone":"ok"},{"node":"policy","text":"window 07-19","at":"p2.turn","dur":1.8},{"node":"audit","text":"decision logged","at":"log.end","dur":2}]},{"title":"Visitor exception","caption":"A visitor has no resident token. The kiosk request reaches the same access service; policy allows a short, escorted pass.","journeys":[{"id":"v","kind":"request","reply":"response","roundTrip":true,"at":0.4,"route":["visitor","gateway","identity","access","broker","door"],"hops":[["v_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]},{"id":"p","kind":"policy-check","roundTrip":true,"at":"v.turn","offset":0.3,"route":["access","policy"],"hops":[["p_a",-1]]},{"id":"log","kind":"alarm","at":"p.end","offset":0.2,"route":["access","audit"],"hops":[["a_audit",1]]}],"chips":[{"node":"visitor","text":"temporary pass","at":"v.start","dur":2},{"node":"policy","text":"escort required","at":"p.turn","dur":1.8,"tone":"warn"},{"node":"door","text":"pass for 2h","at":"v.end","dur":1.8,"tone":"ok"}]},{"title":"Incident replay","caption":"An incident is replayed from the audit trail through policy and access. The same loop explains what happened without touching the door.","journeys":[{"id":"r1","kind":"alarm","at":0.3,"route":["audit","policy"],"hops":[["audit_p",1]]},{"id":"r2","kind":"policy-check","roundTrip":true,"at":"r1.end","offset":0.3,"route":["policy","access"],"hops":[["p_a",1]]},{"id":"r3","kind":"alarm","at":"r2.end","offset":0.4,"route":["access","audit"],"hops":[["a_audit",1]]},{"id":"r4","kind":"request","reply":"response","roundTrip":true,"at":"r3.end","offset":0.5,"route":["resident","gateway","identity","access","broker","door"],"hops":[["r_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]}],"chips":[{"node":"audit","text":"replay event 42","at":"r1.start","dur":2,"tone":"warn"},{"node":"policy","text":"same rule, old data","at":"r1.end","dur":2},{"node":"access","text":"decision explained","at":"r2.turn","dur":1.8,"tone":"ok"}]}],"checklist":[{"label":"Policy control loop","step":2},{"label":"Visitor exception","step":3},{"label":"Incident replay","step":4}],"view":[2,2,1095,328],"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{"tap to enter":93,"door opens":86,"token valid":88,"rule 12 allows":113,"window 07-19":114,"decision logged":115,"temporary pass":111,"escort required":110,"pass for 2h":92,"replay event 42":119,"same rule, old data":141,"decision explained":132},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[{"id":"loop","title":"Control loop","icon":"robot","from":2,"spanLayers":true,"titleY":98,"x":352,"y":80,"w":556,"h":148}],"nodes":[{"id":"resident","kind":"client","icon":"phone","title":"Resident app","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Resident app","cls":"t","h":16,"y":20.5,"x":34},{"text":"phone + card","cls":"s","h":15,"y":35.5,"x":34}],"color":"var(--k-client)","cx":78,"x":10,"y":10,"w":136,"h":48},{"id":"visitor","kind":"client","icon":"globe","title":"Visitor kiosk","from":3,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Visitor kiosk","cls":"t","h":16,"y":20.5,"x":34},{"text":"temporary pass","cls":"s","h":15,"y":35.5,"x":34}],"color":"var(--k-client)","cx":78,"x":10,"y":98,"w":136,"h":48},{"id":"gateway","kind":"gateway","icon":"shield","title":"API gateway","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"API gateway","cls":"t","h":16,"y":23.5,"x":34},{"text":"one front door","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-gateway)","cx":255,"x":182,"y":16,"w":146,"h":54},{"id":"identity","kind":"identity","icon":"key","title":"Identity service","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Identity service","cls":"t","h":16,"y":23.5,"x":34},{"text":"token + role","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-identity)","cx":439,"x":364,"y":16,"w":150,"h":54},{"id":"access","kind":"access","icon":"lock","title":"Access service","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Access service","cls":"t","h":16,"y":26.5,"x":34},{"text":"decides admission","cls":"s","h":15,"y":41.5,"x":34}],"color":"var(--k-access)","cx":630,"x":550,"y":156,"w":160,"h":60},{"id":"policy","kind":"policy","icon":"robot","title":"Policy engine","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Policy engine","cls":"t","h":16,"y":24.5,"x":34},{"text":"rules + window","cls":"s","h":15,"y":39.5,"x":34}],"color":"var(--k-policy)","cx":439,"x":364,"y":160,"w":150,"h":56},{"id":"audit","kind":"audit","icon":"eye","shape":"document","title":"Audit trail","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Audit trail","cls":"t","h":16,"y":20.5,"x":34},{"text":"append-only log","cls":"s","h":15,"y":35.5,"x":34}],"color":"var(--k-audit)","cx":821,"x":746,"y":106,"w":150,"h":56},{"id":"broker","kind":"device","shape":"queue","title":"Device broker","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Device broker","cls":"t","h":16,"y":23.5,"x":14},{"text":"queue + retries","cls":"s","h":15,"y":38.5,"x":14}],"color":"var(--k-device)","cx":820.5,"x":748.5,"y":252,"w":144,"h":54},{"id":"door","kind":"device","shape":"device","title":"Door controller","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Door controller","cls":"t","h":16,"y":18.5,"x":14},{"text":"relay + sensor","cls":"s","h":15,"y":33.5,"x":14}],"color":"var(--k-device)","cx":1006,"x":931,"y":252,"w":150,"h":54}],"edges":[{"id":"r_g","kind":"front","a":"resident","b":"gateway","from":1,"ghost":[],"pts":[[147,34],[181,34]]},{"id":"v_g","kind":"front","a":"visitor","b":"gateway","from":1,"ghost":[],"pts":[[147,122],[157,122],[157,52],[181,52]]},{"id":"g_i","kind":"front","a":"gateway","b":"identity","from":1,"ghost":[],"pts":[[329,43],[363,43]]},{"id":"i_a","kind":"front","a":"identity","b":"access","from":1,"ghost":[],"pts":[[515,43],[525,43],[525,176],[549,176]]},{"id":"a_p","kind":"loop","a":"access","b":"policy","from":2,"ghost":[],"pts":[[711,196],[721,196],[721,246],[339,246],[339,188],[363,188]]},{"id":"p_a","kind":"loop","a":"policy","b":"access","from":2,"ghost":[],"pts":[[515,188],[525,188],[525,196],[549,196]]},{"id":"a_audit","kind":"signal","a":"access","b":"audit","from":2,"ghost":[],"pts":[[630,155],[630,125],[745,125]]},{"id":"audit_p","kind":"loop","a":"audit","b":"policy","from":4,"ghost":[],"pts":[[745,144],[721,144],[721,246],[339,246],[339,188],[363,188]]},{"id":"a_b","kind":"front","a":"access","b":"broker","from":1,"ghost":[],"pts":[[711,176],[723.5,176],[723.5,279],[747.5,279]]},{"id":"b_d","kind":"front","a":"broker","b":"door","from":1,"ghost":[],"pts":[[893.5,279],[930,279]]}],"frames":[],"bars":[]};
+const DATA={"title":"Building access: entry, policy loop and incident replay","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-client":"#38bdf8","--k-gateway":"#a5b4fc","--k-identity":"#818cf8","--k-access":"#2dd4bf","--k-policy":"#fb923c","--k-audit":"#facc15","--k-device":"#94a3b8","--e-front":"#64748b","--e-loop":"#fb923c","--e-signal":"#facc15","--t-request":"#38bdf8","--t-response":"#4ade80","--t-policy-check":"#fb923c","--t-alarm":"#f472b6"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-client":"#2d97c6","--k-gateway":"#8490ca","--k-identity":"#7b85ec","--k-access":"#229f8f","--k-policy":"#d57c33","--k-audit":"#af8f0f","--k-device":"#8593a6","--e-front":"#64748b","--e-loop":"#d57c33","--e-signal":"#af8f0f","--t-request":"#2d97c6","--t-response":"#37a660","--t-policy-check":"#d57c33","--t-alarm":"#dc67a4"}},"kinds":{"client":{"color":"var(--k-client)","icon":"phone"},"gateway":{"color":"var(--k-gateway)","icon":"shield"},"identity":{"color":"var(--k-identity)","icon":"key"},"access":{"color":"var(--k-access)","icon":"lock"},"policy":{"color":"var(--k-policy)","icon":"robot"},"audit":{"color":"var(--k-audit)","icon":"eye"},"device":{"color":"var(--k-device)"}},"edgeKinds":{"front":{"color":"var(--e-front)","width":2},"loop":{"color":"var(--e-loop)","dash":"5 4","width":2},"signal":{"color":"var(--e-signal)","dash":"2 3","width":2}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"response":{"color":"var(--t-response)","shape":"circle","filled":false},"policy-check":{"color":"var(--t-policy-check)","shape":"diamond","filled":true,"icon":"robot"},"alarm":{"color":"var(--t-alarm)","shape":"triangle","filled":false}},"legend":[{"kind":"request","label":"Entry request"},{"kind":"response","label":"Response"},{"kind":"policy-check","label":"Policy check"},{"kind":"alarm","label":"Incident alarm"}],"badgeRules":[{"from":2,"kinds":["identity","device"],"badge":"unchanged"}],"pacing":{"speed":220,"minHop":0.5,"dwell":0.7,"tail":1.2},"steps":[{"title":"Normal entry","caption":"A resident taps the app. Identity and access decide, the broker opens the door, and the response returns along the same path.","journeys":[{"id":"a","kind":"request","reply":"response","roundTrip":true,"at":0.4,"route":["resident","gateway","identity","access","broker","door"],"hops":[["r_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]},{"id":"b","kind":"request","reply":"response","roundTrip":true,"at":"a.start","offset":2.4,"route":["resident","gateway","identity","access","broker","door"],"hops":[["r_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]}],"chips":[{"node":"resident","text":"tap to enter","at":"a.start","dur":1.8},{"node":"door","text":"door opens","at":"a.turn","dur":1.8,"tone":"ok"},{"node":"identity","text":"token valid","at":"b.turn","dur":1.6,"tone":"ok"}]},{"title":"Policy control loop","caption":"The access service asks the policy engine, gets a scoped answer, and writes the decision to the audit trail. Identity and devices are unchanged.","badges":{"access":"changed","policy":"changed"},"journeys":[{"id":"e","kind":"request","reply":"response","roundTrip":true,"at":0.3,"route":["resident","gateway","identity","access","broker","door"],"hops":[["r_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]},{"id":"p1","kind":"policy-check","roundTrip":true,"at":"e.turn","offset":0.2,"route":["access","policy"],"hops":[["p_a",-1]]},{"id":"p2","kind":"policy-check","roundTrip":true,"at":"p1.end","offset":0.9,"route":["access","policy"],"hops":[["p_a",-1]]},{"id":"log","kind":"alarm","at":"p2.end","offset":0.3,"route":["access","audit"],"hops":[["a_audit",1]]}],"chips":[{"node":"policy","text":"rule 12 allows","at":"p1.turn","dur":1.8,"tone":"ok"},{"node":"policy","text":"window 07-19","at":"p2.turn","dur":1.8},{"node":"audit","text":"decision logged","at":"log.end","dur":2}]},{"title":"Visitor exception","caption":"A visitor has no resident token. The kiosk request reaches the same access service; policy allows a short, escorted pass.","journeys":[{"id":"v","kind":"request","reply":"response","roundTrip":true,"at":0.4,"route":["visitor","gateway","identity","access","broker","door"],"hops":[["v_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]},{"id":"p","kind":"policy-check","roundTrip":true,"at":"v.turn","offset":0.3,"route":["access","policy"],"hops":[["p_a",-1]]},{"id":"log","kind":"alarm","at":"p.end","offset":0.2,"route":["access","audit"],"hops":[["a_audit",1]]}],"chips":[{"node":"visitor","text":"temporary pass","at":"v.start","dur":2},{"node":"policy","text":"escort required","at":"p.turn","dur":1.8,"tone":"warn"},{"node":"door","text":"pass for 2h","at":"v.end","dur":1.8,"tone":"ok"}]},{"title":"Incident replay","caption":"An incident is replayed from the audit trail through policy and access. The same loop explains what happened without touching the door.","journeys":[{"id":"r1","kind":"alarm","at":0.3,"route":["audit","policy"],"hops":[["audit_p",1]]},{"id":"r2","kind":"policy-check","roundTrip":true,"at":"r1.end","offset":0.3,"route":["policy","access"],"hops":[["p_a",1]]},{"id":"r3","kind":"alarm","at":"r2.end","offset":0.4,"route":["access","audit"],"hops":[["a_audit",1]]},{"id":"r4","kind":"request","reply":"response","roundTrip":true,"at":"r3.end","offset":0.5,"route":["resident","gateway","identity","access","broker","door"],"hops":[["r_g",1],["g_i",1],["i_a",1],["a_b",1],["b_d",1]]}],"chips":[{"node":"audit","text":"replay event 42","at":"r1.start","dur":2,"tone":"warn"},{"node":"policy","text":"same rule, old data","at":"r1.end","dur":2},{"node":"access","text":"decision explained","at":"r2.turn","dur":1.8,"tone":"ok"}]}],"checklist":[{"label":"Policy control loop","step":2},{"label":"Visitor exception","step":3},{"label":"Incident replay","step":4}],"view":[2,2,1095,328],"scale":1.1616438356164382,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{"tap to enter":93,"door opens":86,"token valid":88,"rule 12 allows":113,"window 07-19":114,"decision logged":115,"temporary pass":111,"escort required":110,"pass for 2h":92,"replay event 42":119,"same rule, old data":141,"decision explained":132},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[{"id":"loop","title":"Control loop","icon":"robot","from":2,"spanLayers":true,"titleY":98,"members":["access","policy","audit"],"kids":[],"x":352,"y":80,"w":556,"h":148}],"nodes":[{"id":"resident","kind":"client","icon":"phone","title":"Resident app","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Resident app","cls":"t","h":16,"y":20.5,"x":34},{"text":"phone + card","cls":"s","h":15,"y":35.5,"x":34}],"color":"var(--k-client)","cx":78,"x":10,"y":10,"w":136,"h":48},{"id":"visitor","kind":"client","icon":"globe","title":"Visitor kiosk","from":3,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Visitor kiosk","cls":"t","h":16,"y":20.5,"x":34},{"text":"temporary pass","cls":"s","h":15,"y":35.5,"x":34}],"color":"var(--k-client)","cx":78,"x":10,"y":98,"w":136,"h":48},{"id":"gateway","kind":"gateway","icon":"shield","title":"API gateway","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"API gateway","cls":"t","h":16,"y":23.5,"x":34},{"text":"one front door","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-gateway)","cx":255,"x":182,"y":16,"w":146,"h":54},{"id":"identity","kind":"identity","icon":"key","title":"Identity service","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Identity service","cls":"t","h":16,"y":23.5,"x":34},{"text":"token + role","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-identity)","cx":439,"x":364,"y":16,"w":150,"h":54},{"id":"access","kind":"access","icon":"lock","title":"Access service","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Access service","cls":"t","h":16,"y":26.5,"x":34},{"text":"decides admission","cls":"s","h":15,"y":41.5,"x":34}],"color":"var(--k-access)","cx":630,"x":550,"y":156,"w":160,"h":60},{"id":"policy","kind":"policy","icon":"robot","title":"Policy engine","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Policy engine","cls":"t","h":16,"y":24.5,"x":34},{"text":"rules + window","cls":"s","h":15,"y":39.5,"x":34}],"color":"var(--k-policy)","cx":439,"x":364,"y":160,"w":150,"h":56},{"id":"audit","kind":"audit","icon":"eye","shape":"document","title":"Audit trail","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Audit trail","cls":"t","h":16,"y":20.5,"x":34},{"text":"append-only log","cls":"s","h":15,"y":35.5,"x":34}],"color":"var(--k-audit)","cx":821,"x":746,"y":106,"w":150,"h":56},{"id":"broker","kind":"device","shape":"queue","title":"Device broker","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Device broker","cls":"t","h":16,"y":23.5,"x":14},{"text":"queue + retries","cls":"s","h":15,"y":38.5,"x":14}],"color":"var(--k-device)","cx":820.5,"x":748.5,"y":252,"w":144,"h":54},{"id":"door","kind":"device","shape":"device","title":"Door controller","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Door controller","cls":"t","h":16,"y":18.5,"x":14},{"text":"relay + sensor","cls":"s","h":15,"y":33.5,"x":14}],"color":"var(--k-device)","cx":1006,"x":931,"y":252,"w":150,"h":54}],"edges":[{"id":"r_g","kind":"front","a":"resident","b":"gateway","from":1,"ghost":[],"pts":[[147,34],[181,34]]},{"id":"v_g","kind":"front","a":"visitor","b":"gateway","from":1,"ghost":[],"pts":[[147,122],[157,122],[157,52],[181,52]]},{"id":"g_i","kind":"front","a":"gateway","b":"identity","from":1,"ghost":[],"pts":[[329,43],[363,43]]},{"id":"i_a","kind":"front","a":"identity","b":"access","from":1,"ghost":[],"pts":[[515,43],[525,43],[525,176],[549,176]]},{"id":"a_p","kind":"loop","a":"access","b":"policy","from":2,"ghost":[],"pts":[[711,196],[721,196],[721,246],[339,246],[339,188],[363,188]]},{"id":"p_a","kind":"loop","a":"policy","b":"access","from":2,"ghost":[],"pts":[[515,188],[525,188],[525,196],[549,196]]},{"id":"a_audit","kind":"signal","a":"access","b":"audit","from":2,"ghost":[],"pts":[[630,155],[630,125],[745,125]]},{"id":"audit_p","kind":"loop","a":"audit","b":"policy","from":4,"ghost":[],"pts":[[745,144],[721,144],[721,246],[339,246],[339,188],[363,188]]},{"id":"a_b","kind":"front","a":"access","b":"broker","from":1,"ghost":[],"pts":[[711,176],[723.5,176],[723.5,279],[747.5,279]]},{"id":"b_d","kind":"front","a":"broker","b":"door","from":1,"ghost":[],"pts":[[893.5,279],[930,279]]}],"frames":[],"bars":[]};
 // Node outlines drawn inside the same w x h box as a card, so layout and overlap checks do not change.
 // mid: text is centred and the icon is dropped; dy: text shift; fit: share of the width text may use; pad: extra side padding.
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
@@ -186,7 +191,9 @@ const NS = 'http://www.w3.org/2000/svg', N = DATA.steps.length, V = DATA.view;
 const P = { speed: 330, minHop: .34, dwell: .5, tail: 1.2, ...DATA.pacing };
 const $ = (s) => document.querySelector(s), layer = (n) => $('#L-' + n);
 const el = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
-const html = (tag, a, parent, text) => { const e = document.createElement(tag); Object.assign(e, a); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const html = (tag, a, parent, text) => { const e = document.createElement(tag);
+  for (const k in a) if (k.includes('-')) e.setAttribute(k, a[k]); else e[k] = a[k]; // dashed keys are attributes, not properties
+  if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const rnd = (v) => Math.round(v * 10) / 10, sec = (v) => Math.round(v * 1000);
 const cap = (s) => s.replace(/(^|-)(\w)/g, (_, a, c) => a + c.toUpperCase());
 $('#title').textContent = DATA.title;
@@ -219,14 +226,62 @@ const rounded = (pts, r = 8) => {
   return d + ' L' + pts[pts.length - 1].join(' ');
 };
 const nodeById = {}, edgeById = {}, groupById = {};
+// Collapsible boundaries: a group with cards folds to its title row, hiding the cards, their badges and
+// chips, and the wires that end inside (nested groups fold with their parent). Phases have no cards and
+// never fold. The export and the verifier always draw the expanded picture.
+const collapsed = new Set(), membersOf = {}, kidsOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {};
+const hiddenNode = (id) => { for (const k of collapsed) if (membersOf[k].includes(id)) return true; return false; };
+const hiddenEdge = (ed) => hiddenNode(ed.a) || hiddenNode(ed.b);
 DATA.groups.forEach((g) => {
   const e = el('g', { class: 'group', 'data-group': g.id }, layer('groups'));
-  el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+  boxOf[g.id] = el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
   let x = g.x + 12;
   if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, e); x += 20; }
   el('text', { x, y: g.titleY }, e, g.title);
   groupById[g.id] = e;
+  membersOf[g.id] = g.members || [], kidsOf[g.id] = g.kids || [];
+  if (membersOf[g.id].length) {
+    stripOf[g.id] = Math.max(g.y + 1, g.titleY - 17);
+    foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, e);
+    countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, e, '+' + membersOf[g.id].length);
+    countOf[g.id].style.display = 'none';
+    const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
+      role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title} boundary` }, e);
+    hit.addEventListener('click', () => toggleGroup(g.id));
+    hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleGroup(g.id); } });
+  }
 });
+// Fold or unfold one boundary: swap the boxes and visibility in place, then rebuild this step's animation
+// at the same time position, so packets and chips respect the hidden cards and wires.
+function toggleGroup(id) {
+  collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
+  applyCollapse();
+  const t = Math.min(master?.currentTime || 0, Math.max(0, dur - 1));
+  document.getAnimations().forEach((a) => a.pause()); // hold the frame while the pieces change
+  anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
+  buildTimeline(cur);
+  anims.forEach((a) => a.pause());
+  seek(t);
+  if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
+  syncUI();
+}
+function applyCollapse() {
+  DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
+  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdge(ed) ? 'none' : ''; });
+  DATA.groups.forEach((g) => {
+    const e = groupById[g.id], on = collapsed.has(g.id);
+    if (stripOf[g.id]) {
+      boxOf[g.id].setAttribute('y', on ? stripOf[g.id] : g.y);
+      boxOf[g.id].setAttribute('height', on ? 24 : g.h);
+      foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (on ? ' rotate(-90)' : ''));
+      countOf[g.id].style.display = on ? '' : 'none';
+      const hit = e.querySelector('.hit');
+      hit.setAttribute('aria-expanded', String(!on));
+      hit.setAttribute('aria-label', `${on ? 'Expand' : 'Collapse'} ${g.title} boundary`);
+    }
+    e.style.display = [...collapsed].some((k) => kidsOf[k]?.includes(g.id)) ? 'none' : '';
+  });
+}
 DATA.edges.forEach((ed) => {
   const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
   const d = rounded(ed.pts);
@@ -336,10 +391,12 @@ function buildTimeline(step) {
     const pk = el('g', { class: 'pk' }, layer('packets'));
     pk.style.offsetPath = `path("${d}")`;
     shape(pk, kind);
+    if (hiddenEdge(ed)) pk.style.display = 'none'; // the packet travels a wire folded into a collapsed boundary
     tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: 1, offset: 0 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: 1, offset: .93 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
     const tr = el('path', { class: 'trail', d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
+    if (hiddenEdge(ed)) tr.style.display = 'none';
     tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
     const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
     if (dest && !fizzle) tasks.push({ el: dest.glow, kf: [{ opacity: 0, stroke: color(kind) }, { opacity: .9, stroke: color(kind) }, { opacity: 0, stroke: color(kind) }], delay: Math.max(0, sec(t + hd) - 100), dur: 700 });
@@ -364,6 +421,7 @@ function buildTimeline(step) {
     placed.push({ node: c.node, from: at, to: at + c.dur });
     const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
     const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
+    if (hiddenNode(c.node)) g.style.display = 'none'; // a chip on a card folded into a collapsed boundary
     el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
     tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
     end = Math.max(end, at + c.dur);
@@ -390,6 +448,7 @@ function setPlaying(p) {
 }
 function go(i) {
   cur = Math.max(0, Math.min(N - 1, i));
+  manualScroll = false; // a new step re-arms the animation following after a manual scroll
   anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
   buildTimeline(cur);
   anims.forEach((a) => { a.pause(); a.currentTime = 0; });
@@ -443,7 +502,7 @@ for (const area of [$('#cap'), document.querySelector('header')]) {
   }, { passive: true });
 }
 addEventListener('keydown', (e) => {
-  if (e.target.matches('input,select')) return;
+  if (e.target.matches('input,select')) return; // a fold button stops Space/Enter itself before this sees it
   if (e.key === 'ArrowRight') go(cur + 1);
   else if (e.key === 'ArrowLeft') go(cur - 1);
   else if (e.key === 'Home') go(0);
@@ -460,17 +519,33 @@ DATA.legend.forEach((item) => {
   if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
   else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
 });
-// On a small screen the picture is wider than the stage: keep the moving packet in view.
-let lastFollow = 0;
+// In natural mode the picture scrolls on both axes: keep the moving packet in view on both. A manual scroll,
+// touch or pointer press wins for the rest of the step (a new step re-arms), and reduced motion never
+// auto-scrolls. The fit overview shows the whole picture and needs no following.
+let lastFollow = 0, manualScroll = false;
+const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
+stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
+stage.addEventListener('pointerdown', () => { manualScroll = true; });
 function follow(now) {
-  const st = $('#stage');
-  if (now - lastFollow < 250 || st.scrollWidth <= st.clientWidth + 2) return;
+  if (reducedMotion.matches || manualScroll || !document.documentElement.classList.contains('natural')) return;
+  if (now - lastFollow < 250 || (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2)) return;
   lastFollow = now;
-  const pk = [...document.querySelectorAll('#L-packets .pk')].find((g) => +getComputedStyle(g).opacity > 0.5);
+  const s = stage.getBoundingClientRect(), pw = s.width * 0.2, ph = s.height * 0.2;
+  // Several packets may fly at once: chase the one that sticks out of the stage furthest, not the first in the DOM.
+  let pk = null, worst = 0;
+  for (const c of document.querySelectorAll('#L-packets .pk')) {
+    if (+getComputedStyle(c).opacity <= 0.5) continue;
+    const r = c.getBoundingClientRect();
+    const out = Math.max(s.top - r.top, r.bottom - s.bottom, s.left - r.left, r.right - s.right);
+    if (out > worst) { worst = out; pk = c; }
+  }
   if (!pk) return;
-  const r = pk.getBoundingClientRect(), s = st.getBoundingClientRect(), pad = s.width * 0.2;
-  if (r.left < s.left + pad) st.scrollBy({ left: r.left - s.left - s.width * 0.4, behavior: 'smooth' });
-  else if (r.right > s.right - pad) st.scrollBy({ left: r.right - s.right + s.width * 0.4, behavior: 'smooth' });
+  const r = pk.getBoundingClientRect();
+  if (r.left < s.left + pw) stage.scrollBy({ left: r.left - s.left - s.width * 0.4, behavior: 'smooth' });
+  else if (r.right > s.right - pw) stage.scrollBy({ left: r.right - s.right + s.width * 0.4, behavior: 'smooth' });
+  if (r.top < s.top + ph) stage.scrollBy({ top: r.top - s.top - s.height * 0.4, behavior: 'smooth' });
+  else if (r.bottom > s.bottom - ph) stage.scrollBy({ top: r.bottom - s.bottom + s.height * 0.4, behavior: 'smooth' });
 }
 (function tick() {
   if (S.playing) follow(performance.now());
@@ -483,16 +558,27 @@ function follow(now) {
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
-  go, setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
-  animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };
+  go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
+  mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
+  toggleGroup, collapsed: () => [...collapsed],
+  animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
 const q = new URLSearchParams(location.search);
+applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry
 // Theme: ?theme=dark|light wins, then the system setting; light when there is no preference.
 const root = document.documentElement, tb = $('#theme');
 const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };
 setTheme(['dark', 'light'].includes(q.get('theme')) ? q.get('theme') : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-const fitBtn = $('#fit'), setFit = (on) => { document.documentElement.classList.toggle('fit', on); fitBtn.setAttribute('aria-pressed', on); fitBtn.textContent = on ? 'Natural size' : 'Fit'; };
-fitBtn.onclick = () => setFit(!document.documentElement.classList.contains('fit'));
-if (q.has('fit')) setFit(true);
+// Picture mode: 'fit' scales the whole view into the stage, 'natural' shows it at readable size with two-axis
+// scrolling. A large picture (the build says its scale at 1280x720 is under 1) and a small screen open natural;
+// `?fit` forces the overview. The Fit button toggles at every size.
+const fitBtn = $('#fit'), setMode = (natural) => {
+  document.documentElement.classList.toggle('natural', natural);
+  fitBtn.setAttribute('aria-pressed', String(!natural));
+  fitBtn.textContent = natural ? 'Fit' : 'Natural size';
+  manualScroll = false;
+};
+fitBtn.onclick = () => setMode(!document.documentElement.classList.contains('natural'));
+setMode(!q.has('fit') && ((DATA.scale ?? 1) < 1 || matchMedia('(max-width:900px)').matches));
 tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;

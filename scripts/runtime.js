@@ -4,7 +4,9 @@ const NS = 'http://www.w3.org/2000/svg', N = DATA.steps.length, V = DATA.view;
 const P = { speed: 330, minHop: .34, dwell: .5, tail: 1.2, ...DATA.pacing };
 const $ = (s) => document.querySelector(s), layer = (n) => $('#L-' + n);
 const el = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
-const html = (tag, a, parent, text) => { const e = document.createElement(tag); Object.assign(e, a); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const html = (tag, a, parent, text) => { const e = document.createElement(tag);
+  for (const k in a) if (k.includes('-')) e.setAttribute(k, a[k]); else e[k] = a[k]; // dashed keys are attributes, not properties
+  if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const rnd = (v) => Math.round(v * 10) / 10, sec = (v) => Math.round(v * 1000);
 const cap = (s) => s.replace(/(^|-)(\w)/g, (_, a, c) => a + c.toUpperCase());
 $('#title').textContent = DATA.title;
@@ -259,6 +261,7 @@ function setPlaying(p) {
 }
 function go(i) {
   cur = Math.max(0, Math.min(N - 1, i));
+  manualScroll = false; // a new step re-arms the animation following after a manual scroll
   anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
   buildTimeline(cur);
   anims.forEach((a) => { a.pause(); a.currentTime = 0; });
@@ -329,17 +332,33 @@ DATA.legend.forEach((item) => {
   if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
   else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
 });
-// On a small screen the picture is wider than the stage: keep the moving packet in view.
-let lastFollow = 0;
+// In natural mode the picture scrolls on both axes: keep the moving packet in view on both. A manual scroll,
+// touch or pointer press wins for the rest of the step (a new step re-arms), and reduced motion never
+// auto-scrolls. The fit overview shows the whole picture and needs no following.
+let lastFollow = 0, manualScroll = false;
+const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
+stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
+stage.addEventListener('pointerdown', () => { manualScroll = true; });
 function follow(now) {
-  const st = $('#stage');
-  if (now - lastFollow < 250 || st.scrollWidth <= st.clientWidth + 2) return;
+  if (reducedMotion.matches || manualScroll || !document.documentElement.classList.contains('natural')) return;
+  if (now - lastFollow < 250 || (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2)) return;
   lastFollow = now;
-  const pk = [...document.querySelectorAll('#L-packets .pk')].find((g) => +getComputedStyle(g).opacity > 0.5);
+  const s = stage.getBoundingClientRect(), pw = s.width * 0.2, ph = s.height * 0.2;
+  // Several packets may fly at once: chase the one that sticks out of the stage furthest, not the first in the DOM.
+  let pk = null, worst = 0;
+  for (const c of document.querySelectorAll('#L-packets .pk')) {
+    if (+getComputedStyle(c).opacity <= 0.5) continue;
+    const r = c.getBoundingClientRect();
+    const out = Math.max(s.top - r.top, r.bottom - s.bottom, s.left - r.left, r.right - s.right);
+    if (out > worst) { worst = out; pk = c; }
+  }
   if (!pk) return;
-  const r = pk.getBoundingClientRect(), s = st.getBoundingClientRect(), pad = s.width * 0.2;
-  if (r.left < s.left + pad) st.scrollBy({ left: r.left - s.left - s.width * 0.4, behavior: 'smooth' });
-  else if (r.right > s.right - pad) st.scrollBy({ left: r.right - s.right + s.width * 0.4, behavior: 'smooth' });
+  const r = pk.getBoundingClientRect();
+  if (r.left < s.left + pw) stage.scrollBy({ left: r.left - s.left - s.width * 0.4, behavior: 'smooth' });
+  else if (r.right > s.right - pw) stage.scrollBy({ left: r.right - s.right + s.width * 0.4, behavior: 'smooth' });
+  if (r.top < s.top + ph) stage.scrollBy({ top: r.top - s.top - s.height * 0.4, behavior: 'smooth' });
+  else if (r.bottom > s.bottom - ph) stage.scrollBy({ top: r.bottom - s.bottom + s.height * 0.4, behavior: 'smooth' });
 }
 (function tick() {
   if (S.playing) follow(performance.now());
@@ -352,18 +371,27 @@ function follow(now) {
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
-  go, setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
+  go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
+  mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
   toggleGroup, collapsed: () => [...collapsed],
-  animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };
+  animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
 const q = new URLSearchParams(location.search);
 applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry
 // Theme: ?theme=dark|light wins, then the system setting; light when there is no preference.
 const root = document.documentElement, tb = $('#theme');
 const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };
 setTheme(['dark', 'light'].includes(q.get('theme')) ? q.get('theme') : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-const fitBtn = $('#fit'), setFit = (on) => { document.documentElement.classList.toggle('fit', on); fitBtn.setAttribute('aria-pressed', on); fitBtn.textContent = on ? 'Natural size' : 'Fit'; };
-fitBtn.onclick = () => setFit(!document.documentElement.classList.contains('fit'));
-if (q.has('fit')) setFit(true);
+// Picture mode: 'fit' scales the whole view into the stage, 'natural' shows it at readable size with two-axis
+// scrolling. A large picture (the build says its scale at 1280x720 is under 1) and a small screen open natural;
+// `?fit` forces the overview. The Fit button toggles at every size.
+const fitBtn = $('#fit'), setMode = (natural) => {
+  document.documentElement.classList.toggle('natural', natural);
+  fitBtn.setAttribute('aria-pressed', String(!natural));
+  fitBtn.textContent = natural ? 'Fit' : 'Natural size';
+  manualScroll = false;
+};
+fitBtn.onclick = () => setMode(!document.documentElement.classList.contains('natural'));
+setMode(!q.has('fit') && ((DATA.scale ?? 1) < 1 || matchMedia('(max-width:900px)').matches));
 tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;

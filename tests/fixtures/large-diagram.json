@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "title": "Large diagram",
+  "direction": "DOWN",
+  "pacing": { "speed": 330, "minHop": 0.34, "dwell": 0.5, "tail": 1.2 },
+  "kinds": { "box": { "color": "#38bdf8" } },
+  "edgeKinds": { "wire": { "color": "#64748b", "width": 2 } },
+  "traffic": { "flow": { "color": "#38bdf8", "shape": "circle", "filled": true } },
+  "nodes": [
+    { "id": "a", "kind": "box", "title": "Start", "sub": [], "size": [140, 44], "layer": 0 },
+    { "id": "b", "kind": "box", "title": "Relay", "sub": [], "size": [140, 44], "layer": 1 },
+    { "id": "hub", "kind": "box", "title": "Switch", "sub": [], "size": [140, 44], "layer": 2 },
+    { "id": "l0", "kind": "box", "title": "Branch 0", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "l1", "kind": "box", "title": "Branch 1", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "l2", "kind": "box", "title": "Branch 2", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "l3", "kind": "box", "title": "Branch 3", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "l4", "kind": "box", "title": "Branch 4", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "l5", "kind": "box", "title": "Branch 5", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "l6", "kind": "box", "title": "Branch 6", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "l7", "kind": "box", "title": "Branch 7", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "l8", "kind": "box", "title": "Branch 8", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "l9", "kind": "box", "title": "Branch 9", "sub": [], "size": [140, 44], "layer": 3 },
+    { "id": "c4", "kind": "box", "title": "Merge", "sub": [], "size": [140, 44], "layer": 4 },
+    { "id": "m1", "kind": "box", "title": "Relay 1", "sub": [], "size": [140, 44], "layer": 5 },
+    { "id": "m2", "kind": "box", "title": "Relay 2", "sub": [], "size": [140, 44], "layer": 6 },
+    { "id": "m3", "kind": "box", "title": "Relay 3", "sub": [], "size": [140, 44], "layer": 7 },
+    { "id": "c5", "kind": "box", "title": "End A", "sub": [], "size": [140, 44], "layer": 8 },
+    { "id": "c6", "kind": "box", "title": "End B", "sub": [], "size": [140, 44], "layer": 9 }
+  ],
+  "links": [
+    { "id": "a_b", "from": "a", "to": "b", "kind": "wire" },
+    { "id": "b_h", "from": "b", "to": "hub", "kind": "wire" },
+    { "id": "h_l0", "from": "hub", "to": "l0", "kind": "wire" },
+    { "id": "h_l1", "from": "hub", "to": "l1", "kind": "wire" },
+    { "id": "h_l2", "from": "hub", "to": "l2", "kind": "wire" },
+    { "id": "h_l3", "from": "hub", "to": "l3", "kind": "wire" },
+    { "id": "h_l4", "from": "hub", "to": "l4", "kind": "wire" },
+    { "id": "h_l5", "from": "hub", "to": "l5", "kind": "wire" },
+    { "id": "h_l6", "from": "hub", "to": "l6", "kind": "wire" },
+    { "id": "h_l7", "from": "hub", "to": "l7", "kind": "wire" },
+    { "id": "h_l8", "from": "hub", "to": "l8", "kind": "wire" },
+    { "id": "h_l9", "from": "hub", "to": "l9", "kind": "wire" },
+    { "id": "l0_c", "from": "l0", "to": "c4", "kind": "wire" },
+    { "id": "l9_c", "from": "l9", "to": "c4", "kind": "wire" },
+    { "id": "c4_m", "from": "c4", "to": "m1", "kind": "wire" },
+    { "id": "m1_m", "from": "m1", "to": "m2", "kind": "wire" },
+    { "id": "m2_m", "from": "m2", "to": "m3", "kind": "wire" },
+    { "id": "m3_a", "from": "m3", "to": "c5", "kind": "wire" },
+    { "id": "c4_b", "from": "c4", "to": "c6", "kind": "wire" }
+  ],
+  "steps": [
+    { "title": "Flow", "caption": "Packets travel the long way round.",
+      "journeys": [
+        { "id": "j", "kind": "flow", "at": 0.4, "route": ["a", "b", "hub", "l0", "c4", "m1", "m2", "m3", "c5"], "hops": [] },
+        { "id": "k", "kind": "flow", "at": "j.start", "offset": 0.6, "route": ["hub", "l9", "c4", "c6"], "hops": [] }
+      ] }
+  ]
+}

@@ -14,7 +14,7 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0.0,
+    "paused_diff": 0,
     "running_while_paused": 0,
     "resume_diff": 0.01707
   },
@@ -78,9 +78,9 @@
     "identical": true
   },
   "layout": {
-    "crossings": 2,
+    "crossings": 1,
     "againstFlow": 0,
-    "bends": 10,
+    "bends": 8,
     "groupPass": 0
   }
 }

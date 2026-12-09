@@ -17,6 +17,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #loop[aria-pressed=false]{color:var(--mute)}
 #stage{flex:1;min-height:0;padding:4px}
 #svg{width:100%;height:100%;display:block}
+/* Two picture modes at every width: the default scales the whole picture into the stage (the Fit overview);
+   html.natural shows it at readable size with scrolling on both axes. The page picks the start mode. */
+html.natural #stage{overflow:auto;-webkit-overflow-scrolling:touch}
+html.natural #svg{width:max(100%,calc(var(--vw)*1px));height:auto;aspect-ratio:var(--vw)/var(--vh)}
 footer{height:auto;min-height:88px;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:5px 14px;border-top:1px solid var(--line);background:var(--panel)}
 footer section{min-width:0;overflow:hidden}
 h2{font-size:15px;margin:0;display:inline}
@@ -42,6 +46,12 @@ text{font-family:inherit;fill:var(--ink)}
 .group rect{fill:rgba(148,163,184,.04);stroke:var(--ctlb);stroke-width:1.2;stroke-dasharray:5 4}
 .group text{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;fill:var(--mute)}
 .group use{color:var(--mute)}
+.group .hit{fill:transparent;stroke:none;cursor:pointer}
+.group .hit:focus{outline:none}
+.group .hit:focus-visible{stroke:var(--acc);stroke-width:1.5}
+.group .fold{fill:var(--mute);transition:transform .15s}
+.group .gcount{font-size:11px;fill:var(--mute);letter-spacing:0;text-transform:none}
+.group[data-state=off] .hit{pointer-events:none}
 .node .card{fill:var(--card);stroke:var(--c);stroke-width:1.5}
 .node .bar{fill:var(--c)}
 .node .glow{fill:none;stroke-width:3;opacity:0}
@@ -89,11 +99,6 @@ button,select{white-space:nowrap}
   h1{white-space:normal;font-size:15px;flex:1 1 100%}
   #dots{flex:1 1 auto;justify-content:flex-start;flex-wrap:wrap}
   #ctl{flex-wrap:wrap}
-  #stage{flex:none;height:auto;overflow:auto;-webkit-overflow-scrolling:touch}
-  #fit{display:inline-block}
-  #fit[hidden]{display:inline-block}
-  html.fit #svg{width:100%}
-  #svg{width:max(100%,calc(var(--vw)*1px));height:auto;aspect-ratio:var(--vw)/var(--vh)} /* natural size: text stays readable, pan sideways */
   footer{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
   footer section{overflow:visible}
   #captext{max-height:none}
@@ -114,7 +119,7 @@ button,select{white-space:nowrap}
     <button id="pp" type="button" title="Play or pause (Space)" aria-label="Play or pause">Pause</button>
     <button id="next" type="button" title="Next (Right arrow)" aria-label="Next step">Next &#9654;</button>
     <button id="loop" type="button" title="Loop through all steps" aria-label="Toggle loop" aria-pressed="true">Loop: on</button>
-    <button id="fit" type="button" title="Fit the whole picture on screen, or show it at readable size" aria-label="Toggle fit to screen" aria-pressed="false" hidden>Fit</button>
+    <button id="fit" type="button" title="Fit the whole picture on screen, or show it at readable size" aria-label="Toggle between the fit overview and natural-size scrolling" aria-pressed="false">Fit</button>
     <button id="theme" type="button" title="Switch between light and dark">Dark</button>
     <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
@@ -142,7 +147,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Support hand-off: who does what, and when it changes hands","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-cust":"#38bdf8","--k-step":"#a5b4fc","--k-dec":"#fbbf24","--k-spec":"#4ade80","--e-flow":"#64748b","--t-work":"#38bdf8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-cust":"#2d97c6","--k-step":"#8490ca","--k-dec":"#b08619","--k-spec":"#37a660","--e-flow":"#64748b","--t-work":"#2d97c6"}},"kinds":{"cust":{"color":"var(--k-cust)"},"step":{"color":"var(--k-step)"},"dec":{"color":"var(--k-dec)"},"spec":{"color":"var(--k-spec)"}},"edgeKinds":{"flow":{"color":"var(--e-flow)","width":2}},"traffic":{"work":{"color":"var(--t-work)","shape":"circle","filled":true}},"legend":[{"kind":"work","label":"The ticket"}],"badgeRules":[],"pacing":{"speed":30,"minHop":2,"dwell":5,"tail":8},"steps":[{"title":"A customer asks for help","caption":"The ticket starts in the customer's lane and moves to the agent, who triages it.","journeys":[{"id":"a","kind":"work","at":0.4,"route":["ask","triage","known"],"hops":[["l1",1],["l2",1]]}]},{"title":"Known issues are fixed at once","caption":"If the agent knows the answer, the fix goes straight back, with no one else involved.","journeys":[{"id":"a","kind":"work","at":0.4,"route":["known","fix","done"],"hops":[["l3",1],["l7",1]]}]},{"title":"Hard cases change hands","caption":"Otherwise the ticket goes down to a specialist, who finds the cause and hands the answer back to the agent to deliver. If it is not solved, it goes back to the agent.","journeys":[{"id":"a","kind":"work","at":0.4,"route":["known","escal","diag","reply","done"],"hops":[["l4",1],["l5",1],["l6",1],["l9",-1]]}]}],"checklist":[],"view":[-8,-8,1240,386],"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[{"id":"customer","title":"Customer","from":1,"spanLayers":false,"titleY":18,"x":0,"y":0,"w":1216,"h":94},{"id":"agent","title":"Support agent","from":1,"spanLayers":false,"titleY":118,"x":0,"y":100,"w":1216,"h":154},{"id":"specialist","title":"Specialist","from":1,"spanLayers":false,"titleY":278,"x":0,"y":260,"w":1216,"h":94}],"nodes":[{"id":"ask","kind":"cust","title":"Ask for help","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Ask for help","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-cust)","cx":74,"x":14,"y":36,"w":120,"h":44},{"id":"triage","kind":"step","title":"Triage","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Triage","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-step)","cx":252,"x":192,"y":136,"w":120,"h":44},{"id":"known","kind":"dec","shape":"decision","mid":1,"title":"Known?","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Known?","cls":"t","h":16,"y":26,"x":60}],"color":"var(--k-dec)","cx":430,"x":370,"y":196,"w":120,"h":44},{"id":"fix","kind":"step","title":"Send the fix","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Send the fix","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-step)","cx":608,"x":548,"y":136,"w":120,"h":44},{"id":"escal","kind":"spec","title":"Escalate","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Escalate","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-spec)","cx":608,"x":548,"y":296,"w":120,"h":44},{"id":"diag","kind":"spec","title":"Diagnose","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Diagnose","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-spec)","cx":786,"x":726,"y":296,"w":120,"h":44},{"id":"reply","kind":"step","title":"Send answer","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Send answer","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-step)","cx":964,"x":904,"y":136,"w":120,"h":44},{"id":"done","kind":"cust","title":"Confirm","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Confirm","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-cust)","cx":1142,"x":1082,"y":36,"w":120,"h":44}],"edges":[{"id":"l1","kind":"flow","a":"ask","b":"triage","from":1,"ghost":[],"pts":[[134,58],[162,58],[162,158],[192,158]]},{"id":"l2","kind":"flow","a":"triage","b":"known","from":1,"ghost":[],"pts":[[312,158],[340,158],[340,218],[370,218]]},{"id":"l3","kind":"flow","a":"known","b":"fix","from":1,"ghost":[],"pts":[[490,218],[500,218],[500,158],[548,158]],"label":{"text":"yes","x":506,"y":180,"w":37,"h":16,"beside":true}},{"id":"l4","kind":"flow","a":"known","b":"escal","from":1,"ghost":[],"pts":[[490,218],[518,218],[518,318],[548,318]],"label":{"text":"no","x":524,"y":260,"w":30,"h":16,"beside":true}},{"id":"l5","kind":"flow","a":"escal","b":"diag","from":1,"ghost":[],"pts":[[668,318],[726,318]]},{"id":"l6","kind":"flow","a":"diag","b":"reply","from":1,"ghost":[],"pts":[[846,318],[856,318],[856,158],[904,158]]},{"id":"l7","kind":"flow","a":"fix","b":"done","from":1,"ghost":[],"pts":[[668,158],[678,158],[678,58],[1082,58]]},{"id":"l8","kind":"flow","a":"reply","b":"done","from":1,"ghost":[],"pts":[[1024,158],[1052,158],[1052,58],[1082,58]]},{"id":"l9","kind":"flow","a":"done","b":"reply","from":3,"ghost":[],"pts":[[1154,80],[1154,210],[952,210],[952,180]],"label":{"text":"not solved","x":1013.5,"y":202,"w":79,"h":16}}],"frames":[],"bars":[]};
+const DATA={"title":"Support hand-off: who does what, and when it changes hands","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-cust":"#38bdf8","--k-step":"#a5b4fc","--k-dec":"#fbbf24","--k-spec":"#4ade80","--e-flow":"#64748b","--t-work":"#38bdf8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-cust":"#2d97c6","--k-step":"#8490ca","--k-dec":"#b08619","--k-spec":"#37a660","--e-flow":"#64748b","--t-work":"#2d97c6"}},"kinds":{"cust":{"color":"var(--k-cust)"},"step":{"color":"var(--k-step)"},"dec":{"color":"var(--k-dec)"},"spec":{"color":"var(--k-spec)"}},"edgeKinds":{"flow":{"color":"var(--e-flow)","width":2}},"traffic":{"work":{"color":"var(--t-work)","shape":"circle","filled":true}},"legend":[{"kind":"work","label":"The ticket"}],"badgeRules":[],"pacing":{"speed":30,"minHop":2,"dwell":5,"tail":8},"steps":[{"title":"A customer asks for help","caption":"The ticket starts in the customer's lane and moves to the agent, who triages it.","journeys":[{"id":"a","kind":"work","at":0.4,"route":["ask","triage","known"],"hops":[["l1",1],["l2",1]]}]},{"title":"Known issues are fixed at once","caption":"If the agent knows the answer, the fix goes straight back, with no one else involved.","journeys":[{"id":"a","kind":"work","at":0.4,"route":["known","fix","done"],"hops":[["l3",1],["l7",1]]}]},{"title":"Hard cases change hands","caption":"Otherwise the ticket goes down to a specialist, who finds the cause and hands the answer back to the agent to deliver. If it is not solved, it goes back to the agent.","journeys":[{"id":"a","kind":"work","at":0.4,"route":["known","escal","diag","reply","done"],"hops":[["l4",1],["l5",1],["l6",1],["l9",-1]]}]}],"checklist":[],"view":[-8,-8,1240,386],"scale":1.0258064516129033,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[{"id":"customer","title":"Customer","from":1,"spanLayers":false,"titleY":18,"members":["ask","done"],"kids":[],"x":0,"y":0,"w":1216,"h":94},{"id":"agent","title":"Support agent","from":1,"spanLayers":false,"titleY":118,"members":["triage","known","fix","reply"],"kids":[],"x":0,"y":100,"w":1216,"h":154},{"id":"specialist","title":"Specialist","from":1,"spanLayers":false,"titleY":278,"members":["escal","diag"],"kids":[],"x":0,"y":260,"w":1216,"h":94}],"nodes":[{"id":"ask","kind":"cust","title":"Ask for help","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Ask for help","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-cust)","cx":74,"x":14,"y":36,"w":120,"h":44},{"id":"triage","kind":"step","title":"Triage","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Triage","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-step)","cx":252,"x":192,"y":136,"w":120,"h":44},{"id":"known","kind":"dec","shape":"decision","mid":1,"title":"Known?","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Known?","cls":"t","h":16,"y":26,"x":60}],"color":"var(--k-dec)","cx":430,"x":370,"y":196,"w":120,"h":44},{"id":"fix","kind":"step","title":"Send the fix","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Send the fix","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-step)","cx":608,"x":548,"y":136,"w":120,"h":44},{"id":"escal","kind":"spec","title":"Escalate","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Escalate","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-spec)","cx":608,"x":548,"y":296,"w":120,"h":44},{"id":"diag","kind":"spec","title":"Diagnose","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Diagnose","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-spec)","cx":786,"x":726,"y":296,"w":120,"h":44},{"id":"reply","kind":"step","title":"Send answer","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Send answer","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-step)","cx":964,"x":904,"y":136,"w":120,"h":44},{"id":"done","kind":"cust","title":"Confirm","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Confirm","cls":"t","h":16,"y":26,"x":14}],"color":"var(--k-cust)","cx":1142,"x":1082,"y":36,"w":120,"h":44}],"edges":[{"id":"l1","kind":"flow","a":"ask","b":"triage","from":1,"ghost":[],"pts":[[134,58],[162,58],[162,158],[192,158]]},{"id":"l2","kind":"flow","a":"triage","b":"known","from":1,"ghost":[],"pts":[[312,158],[340,158],[340,218],[370,218]]},{"id":"l3","kind":"flow","a":"known","b":"fix","from":1,"ghost":[],"pts":[[490,218],[500,218],[500,158],[548,158]],"label":{"text":"yes","x":506,"y":180,"w":37,"h":16,"beside":true}},{"id":"l4","kind":"flow","a":"known","b":"escal","from":1,"ghost":[],"pts":[[490,218],[518,218],[518,318],[548,318]],"label":{"text":"no","x":524,"y":260,"w":30,"h":16,"beside":true}},{"id":"l5","kind":"flow","a":"escal","b":"diag","from":1,"ghost":[],"pts":[[668,318],[726,318]]},{"id":"l6","kind":"flow","a":"diag","b":"reply","from":1,"ghost":[],"pts":[[846,318],[856,318],[856,158],[904,158]]},{"id":"l7","kind":"flow","a":"fix","b":"done","from":1,"ghost":[],"pts":[[668,158],[678,158],[678,58],[1082,58]]},{"id":"l8","kind":"flow","a":"reply","b":"done","from":1,"ghost":[],"pts":[[1024,158],[1052,158],[1052,58],[1082,58]]},{"id":"l9","kind":"flow","a":"done","b":"reply","from":3,"ghost":[],"pts":[[1154,80],[1154,210],[952,210],[952,180]],"label":{"text":"not solved","x":1013.5,"y":202,"w":79,"h":16}}],"frames":[],"bars":[]};
 // Node outlines drawn inside the same w x h box as a card, so layout and overlap checks do not change.
 // mid: text is centred and the icon is dropped; dy: text shift; fit: share of the width text may use; pad: extra side padding.
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
@@ -186,7 +191,9 @@ const NS = 'http://www.w3.org/2000/svg', N = DATA.steps.length, V = DATA.view;
 const P = { speed: 330, minHop: .34, dwell: .5, tail: 1.2, ...DATA.pacing };
 const $ = (s) => document.querySelector(s), layer = (n) => $('#L-' + n);
 const el = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
-const html = (tag, a, parent, text) => { const e = document.createElement(tag); Object.assign(e, a); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const html = (tag, a, parent, text) => { const e = document.createElement(tag);
+  for (const k in a) if (k.includes('-')) e.setAttribute(k, a[k]); else e[k] = a[k]; // dashed keys are attributes, not properties
+  if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const rnd = (v) => Math.round(v * 10) / 10, sec = (v) => Math.round(v * 1000);
 const cap = (s) => s.replace(/(^|-)(\w)/g, (_, a, c) => a + c.toUpperCase());
 $('#title').textContent = DATA.title;
@@ -219,14 +226,62 @@ const rounded = (pts, r = 8) => {
   return d + ' L' + pts[pts.length - 1].join(' ');
 };
 const nodeById = {}, edgeById = {}, groupById = {};
+// Collapsible boundaries: a group with cards folds to its title row, hiding the cards, their badges and
+// chips, and the wires that end inside (nested groups fold with their parent). Phases have no cards and
+// never fold. The export and the verifier always draw the expanded picture.
+const collapsed = new Set(), membersOf = {}, kidsOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {};
+const hiddenNode = (id) => { for (const k of collapsed) if (membersOf[k].includes(id)) return true; return false; };
+const hiddenEdge = (ed) => hiddenNode(ed.a) || hiddenNode(ed.b);
 DATA.groups.forEach((g) => {
   const e = el('g', { class: 'group', 'data-group': g.id }, layer('groups'));
-  el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+  boxOf[g.id] = el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
   let x = g.x + 12;
   if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, e); x += 20; }
   el('text', { x, y: g.titleY }, e, g.title);
   groupById[g.id] = e;
+  membersOf[g.id] = g.members || [], kidsOf[g.id] = g.kids || [];
+  if (membersOf[g.id].length) {
+    stripOf[g.id] = Math.max(g.y + 1, g.titleY - 17);
+    foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, e);
+    countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, e, '+' + membersOf[g.id].length);
+    countOf[g.id].style.display = 'none';
+    const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
+      role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title} boundary` }, e);
+    hit.addEventListener('click', () => toggleGroup(g.id));
+    hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleGroup(g.id); } });
+  }
 });
+// Fold or unfold one boundary: swap the boxes and visibility in place, then rebuild this step's animation
+// at the same time position, so packets and chips respect the hidden cards and wires.
+function toggleGroup(id) {
+  collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
+  applyCollapse();
+  const t = Math.min(master?.currentTime || 0, Math.max(0, dur - 1));
+  document.getAnimations().forEach((a) => a.pause()); // hold the frame while the pieces change
+  anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
+  buildTimeline(cur);
+  anims.forEach((a) => a.pause());
+  seek(t);
+  if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
+  syncUI();
+}
+function applyCollapse() {
+  DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
+  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdge(ed) ? 'none' : ''; });
+  DATA.groups.forEach((g) => {
+    const e = groupById[g.id], on = collapsed.has(g.id);
+    if (stripOf[g.id]) {
+      boxOf[g.id].setAttribute('y', on ? stripOf[g.id] : g.y);
+      boxOf[g.id].setAttribute('height', on ? 24 : g.h);
+      foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (on ? ' rotate(-90)' : ''));
+      countOf[g.id].style.display = on ? '' : 'none';
+      const hit = e.querySelector('.hit');
+      hit.setAttribute('aria-expanded', String(!on));
+      hit.setAttribute('aria-label', `${on ? 'Expand' : 'Collapse'} ${g.title} boundary`);
+    }
+    e.style.display = [...collapsed].some((k) => kidsOf[k]?.includes(g.id)) ? 'none' : '';
+  });
+}
 DATA.edges.forEach((ed) => {
   const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
   const d = rounded(ed.pts);
@@ -336,10 +391,12 @@ function buildTimeline(step) {
     const pk = el('g', { class: 'pk' }, layer('packets'));
     pk.style.offsetPath = `path("${d}")`;
     shape(pk, kind);
+    if (hiddenEdge(ed)) pk.style.display = 'none'; // the packet travels a wire folded into a collapsed boundary
     tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: 1, offset: 0 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: 1, offset: .93 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
     const tr = el('path', { class: 'trail', d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
+    if (hiddenEdge(ed)) tr.style.display = 'none';
     tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
     const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
     if (dest && !fizzle) tasks.push({ el: dest.glow, kf: [{ opacity: 0, stroke: color(kind) }, { opacity: .9, stroke: color(kind) }, { opacity: 0, stroke: color(kind) }], delay: Math.max(0, sec(t + hd) - 100), dur: 700 });
@@ -364,6 +421,7 @@ function buildTimeline(step) {
     placed.push({ node: c.node, from: at, to: at + c.dur });
     const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
     const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
+    if (hiddenNode(c.node)) g.style.display = 'none'; // a chip on a card folded into a collapsed boundary
     el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
     tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
     end = Math.max(end, at + c.dur);
@@ -390,6 +448,7 @@ function setPlaying(p) {
 }
 function go(i) {
   cur = Math.max(0, Math.min(N - 1, i));
+  manualScroll = false; // a new step re-arms the animation following after a manual scroll
   anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
   buildTimeline(cur);
   anims.forEach((a) => { a.pause(); a.currentTime = 0; });
@@ -443,7 +502,7 @@ for (const area of [$('#cap'), document.querySelector('header')]) {
   }, { passive: true });
 }
 addEventListener('keydown', (e) => {
-  if (e.target.matches('input,select')) return;
+  if (e.target.matches('input,select')) return; // a fold button stops Space/Enter itself before this sees it
   if (e.key === 'ArrowRight') go(cur + 1);
   else if (e.key === 'ArrowLeft') go(cur - 1);
   else if (e.key === 'Home') go(0);
@@ -460,17 +519,33 @@ DATA.legend.forEach((item) => {
   if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
   else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
 });
-// On a small screen the picture is wider than the stage: keep the moving packet in view.
-let lastFollow = 0;
+// In natural mode the picture scrolls on both axes: keep the moving packet in view on both. A manual scroll,
+// touch or pointer press wins for the rest of the step (a new step re-arms), and reduced motion never
+// auto-scrolls. The fit overview shows the whole picture and needs no following.
+let lastFollow = 0, manualScroll = false;
+const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
+stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
+stage.addEventListener('pointerdown', () => { manualScroll = true; });
 function follow(now) {
-  const st = $('#stage');
-  if (now - lastFollow < 250 || st.scrollWidth <= st.clientWidth + 2) return;
+  if (reducedMotion.matches || manualScroll || !document.documentElement.classList.contains('natural')) return;
+  if (now - lastFollow < 250 || (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2)) return;
   lastFollow = now;
-  const pk = [...document.querySelectorAll('#L-packets .pk')].find((g) => +getComputedStyle(g).opacity > 0.5);
+  const s = stage.getBoundingClientRect(), pw = s.width * 0.2, ph = s.height * 0.2;
+  // Several packets may fly at once: chase the one that sticks out of the stage furthest, not the first in the DOM.
+  let pk = null, worst = 0;
+  for (const c of document.querySelectorAll('#L-packets .pk')) {
+    if (+getComputedStyle(c).opacity <= 0.5) continue;
+    const r = c.getBoundingClientRect();
+    const out = Math.max(s.top - r.top, r.bottom - s.bottom, s.left - r.left, r.right - s.right);
+    if (out > worst) { worst = out; pk = c; }
+  }
   if (!pk) return;
-  const r = pk.getBoundingClientRect(), s = st.getBoundingClientRect(), pad = s.width * 0.2;
-  if (r.left < s.left + pad) st.scrollBy({ left: r.left - s.left - s.width * 0.4, behavior: 'smooth' });
-  else if (r.right > s.right - pad) st.scrollBy({ left: r.right - s.right + s.width * 0.4, behavior: 'smooth' });
+  const r = pk.getBoundingClientRect();
+  if (r.left < s.left + pw) stage.scrollBy({ left: r.left - s.left - s.width * 0.4, behavior: 'smooth' });
+  else if (r.right > s.right - pw) stage.scrollBy({ left: r.right - s.right + s.width * 0.4, behavior: 'smooth' });
+  if (r.top < s.top + ph) stage.scrollBy({ top: r.top - s.top - s.height * 0.4, behavior: 'smooth' });
+  else if (r.bottom > s.bottom - ph) stage.scrollBy({ top: r.bottom - s.bottom + s.height * 0.4, behavior: 'smooth' });
 }
 (function tick() {
   if (S.playing) follow(performance.now());
@@ -483,16 +558,27 @@ function follow(now) {
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
-  go, setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
-  animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };
+  go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
+  mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
+  toggleGroup, collapsed: () => [...collapsed],
+  animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
 const q = new URLSearchParams(location.search);
+applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry
 // Theme: ?theme=dark|light wins, then the system setting; light when there is no preference.
 const root = document.documentElement, tb = $('#theme');
 const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };
 setTheme(['dark', 'light'].includes(q.get('theme')) ? q.get('theme') : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-const fitBtn = $('#fit'), setFit = (on) => { document.documentElement.classList.toggle('fit', on); fitBtn.setAttribute('aria-pressed', on); fitBtn.textContent = on ? 'Natural size' : 'Fit'; };
-fitBtn.onclick = () => setFit(!document.documentElement.classList.contains('fit'));
-if (q.has('fit')) setFit(true);
+// Picture mode: 'fit' scales the whole view into the stage, 'natural' shows it at readable size with two-axis
+// scrolling. A large picture (the build says its scale at 1280x720 is under 1) and a small screen open natural;
+// `?fit` forces the overview. The Fit button toggles at every size.
+const fitBtn = $('#fit'), setMode = (natural) => {
+  document.documentElement.classList.toggle('natural', natural);
+  fitBtn.setAttribute('aria-pressed', String(!natural));
+  fitBtn.textContent = natural ? 'Fit' : 'Natural size';
+  manualScroll = false;
+};
+fitBtn.onclick = () => setMode(!document.documentElement.classList.contains('natural'));
+setMode(!q.has('fit') && ((DATA.scale ?? 1) < 1 || matchMedia('(max-width:900px)').matches));
 tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;

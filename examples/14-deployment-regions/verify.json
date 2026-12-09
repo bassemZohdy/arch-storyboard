@@ -14,7 +14,7 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0.0,
+    "paused_diff": 0,
     "running_while_paused": 0,
     "resume_diff": 0.00519
   },
@@ -55,7 +55,7 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 244.0
+      "mean_grey": 244
     },
     "dark": {
       "applied": true,

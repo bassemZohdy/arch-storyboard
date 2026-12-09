@@ -65,6 +65,11 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 - On the page a boundary folds: its title row is a button that hides the member cards, their badges and chips and the wires that end inside, and shrinks the box to the title (a nested group folds with its parent). Sequence phases have no cards and never fold. The fold is page-only state; the export and the verifier draw the expanded picture.
 - `from` is the first visible step.
 
+### Large diagrams and evidence discipline
+
+- A large diagram (more than about 16 nodes or 24 links) must still pass the build checks; split it into two diagrams or group components into boundaries rather than shrinking text. The page shows large pictures at natural size, with scrolling and a Fit overview button.
+- Every node and link must trace to the confirmed inventory; an undocumented detail is either omitted or explicitly marked undefined (chip/caption wording). Layout crossings the build reports go to the user, never hidden.
+
 ## Link
 
 ```json

@@ -126,13 +126,19 @@ const view = [rnd(Math.min(...boxes.map((b) => b.x)) - 8), rnd(Math.min(...boxes
   rnd(Math.max(...boxes.map((b) => b.x + b.w)) + 16 - (Math.min(...boxes.map((b) => b.x)) - 8)),
   rnd(Math.max(...boxes.map((b) => b.y + b.h)) + 24 - (Math.min(...boxes.map((b) => b.y)) - 8))];
 const scale = Math.min(1272 / view[2], 588 / view[3]);
-if (scale < 1) die(`effective 12 px text would render at ${(12 * scale).toFixed(1)} px at 1280x720 (drawing ${view[2]}x${view[3]})`, 
-  'reflow: reduce tall boxes/gaps or group padding, or split into more columns; never lower font size');
+// A picture that does not fit 1280x720 at readable size no longer fails: the page opens it at natural size
+// (12 px text, scrolling on both axes) and the Fit button gives the scaled overview. Only a picture that
+// would need excessive scrolling still fails — split it instead of shipping an unreadable sprawl.
+if (scale < 0.6) die(`the picture draws ${view[2]}x${view[3]}; even at natural size it takes ${(1 / scale).toFixed(1)} screens at 1280x720`,
+  'split the story into two diagrams, or group nodes into boundaries; never lower font size');
 const vars = palettes(spec), refs = (p, o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, { ...v, color: ref(p, k) }]));
+// The page picks its start mode from this: under 1 the picture cannot fit 1280x720 at readable size, so it
+// opens at natural size with two-axis scrolling and the Fit button gives the scaled overview.
+const pageScale = scale;
 const kinds = refs('k', spec.kinds);
 const data = {
   title: spec.title, vars, kinds, edgeKinds: refs('e', spec.edgeKinds), traffic: refs('t', spec.traffic), legend: spec.legend || [], badgeRules: spec.badgeRules || [],
-  pacing: spec.pacing || {}, steps: spec.steps, checklist: spec.checklist || [], view,
+  pacing: spec.pacing || {}, steps: spec.steps, checklist: spec.checklist || [], view, scale: pageScale,
   badgeW, chipW, badgeLabels: BADGES,
   groups: (spec.groups || []).map((g) => {
     const r = geo.groups[g.id];

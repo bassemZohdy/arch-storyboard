@@ -2,6 +2,15 @@
 
 Use this at workflow step 1, before any JSON. A brief that says "show how X changes" leaves most of the story open, and every open point becomes a guess in the spec. Ask what the brief and the code do not already answer, in one message of at most five questions; where the user cannot say, propose a default, build with it and list it as a guess in your reply.
 
+## Inventory before you write
+
+- Before any JSON, inventory every component and every relationship from the material the user pointed at (code, docs, interviews): each node (id, title, kind) and each connection (from, to, what carries it). The spec may only contain items from that inventory.
+- Use the sources the user confirmed, in the order they confirmed them. When two sources disagree about a component or connection, ask which wins; never merge both silently into one node or wire.
+- Never silently combine components: two documented systems stay two nodes even when one wraps the other; show the wrapper as a group/boundary instead. Never invent a connection to make the layout work; a missing wire stays missing.
+- Undocumented details are undefined: a sub-line, a flow direction, an owner that nothing documents is left out or marked as such (a chip or caption like "ownership undefined"), never guessed.
+
+→ `nodes` (from the inventory), `links` (only inventory'd relationships), `groups` for wrappers (`spanLayers`), `chips[].text` for undefined marks.
+
 ## 0. Which diagram
 
 - What is the story about: a system's parts (architecture), the steps of a procedure (process or activity flow), the states one thing moves through (state machine), or who calls whom in what order (sequence)?

@@ -16,7 +16,7 @@ node scripts/validate.mjs examples/01-monolith-to-services/spec.json
 node scripts/build.mjs   examples/01-monolith-to-services/spec.json examples/01-monolith-to-services
 python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01-monolith-to-services --shots examples/01-monolith-to-services/screenshots
 ```
-`verify.py` needs Python Playwright, Pillow, NumPy and Chrome (`CHROME_PATH` overrides the default path). It writes `verify.json` in the output folder.
+`verify.py` needs Python Playwright, Pillow, NumPy and Chrome (`CHROME_PATH` overrides the default path). It writes `verify.json` in the output folder. It verifies the page that is already in the output folder — rebuild (`node scripts/build.mjs`) after a runtime change or it verifies stale HTML.
 
 ## Layout quality counts
 
@@ -30,7 +30,11 @@ python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01
 - 0 console/page errors and 0 external requests from a `file://` load.
 - Pause freezes motion: two screenshots 2.2 s apart are pixel-identical (<0.0005 differing pixels) and 0 animations are running; resume moves again.
 - Back, Next and jumps to step 2 / last step work **while playing**.
-- Text size on the last step **after 11 s of playback** (not on a paused step), at 1280 px and 1920 px: ≥12 px effective for every character; scroll need at 1280×720 is 0 px.
+- Text size on the last step **after 11 s of playback** (not on a paused step), at 1280 px and 1920 px: ≥12 px effective for every character; scroll need at 1280×720 is 0 px for a picture that fits.
+- Picture mode: which mode the page opened in (fit / natural, from the baked `scale`), and the ≥12 px gate re-measured in **both** modes — for a large picture (scale under 1) the fit overview is a scaled map, so its smaller text is reported, not failed.
+- Boundaries: every foldable group folds from its title row (box shrinks, member cards and their wires hide) and expands again.
+- Following: in natural mode the stage follows the packet on both axes while playing (`followed_to`), and a manual wheel scroll wins for the rest of the step (`manual_respected`). Reported as `applies: false` when the picture fits with no scrolling.
+- Navigation: the step dots are a labelled group of labelled buttons with exactly one `aria-current=step`, and the arrow keys move a step (`nav_ok`, `arrow_next`).
 - Loop length: sum of step durations and an observed wrap at 8× playback; target 45–90 s at 1× for the example.
 - Determinism: two independent rebuilds must hash identically to the delivered HTML.
 - Themes: `?theme=light` and `?theme=dark` both apply, the button switches, and the light page is visibly lighter.

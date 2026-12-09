@@ -58,10 +58,96 @@ def controls(pg, N):
     pg.locator('#back').click()
     s2 = await_step(pg, lambda s: s != s1)
     out['back'] = s2 == ((s1 - 2) % N) + 1
-    for target in (2, N):
+    s0 = pg.evaluate('__storyboard.step()')
+    pg.keyboard.press('ArrowRight')
+    s3 = await_step(pg, lambda s: s != s0)
+    out['arrow_next'] = s3 == (s0 % N) + 1
+    for target in sorted({t for t in (2, N) if 1 < t <= N}):
         pg.locator('#dots button').nth(target - 1).click()
         out[f'jump{target}'] = await_step(pg, lambda s: s == target) == target
     out['while_playing'] = pg.evaluate('__storyboard.playing()')
+    # Accessible navigation: a labelled step group of labelled buttons, exactly one marked current.
+    out['nav'] = pg.evaluate("""() => { const n = document.getElementById('dots'), bs = [...n.children];
+      return { label: n.getAttribute('aria-label'), labelled: bs.every((b) => (b.getAttribute('aria-label') || '').length > 3),
+        current: bs.filter((b) => b.getAttribute('aria-current') === 'step').length }; }""")
+    out['nav_ok'] = bool(out['nav']['label'] and out['nav']['labelled'] and out['nav']['current'] == 1)
+    return out
+
+
+def boundaries_check(pg):
+    """Each foldable boundary collapses from its title row (cards and their wires hide, box shrinks to the title)
+    and expands again; the fold is page state, so the shots and the export always see the expanded picture."""
+    names = pg.evaluate("() => [...document.querySelectorAll('.group .hit')].map(h => h.closest('.group').dataset.group)")
+    out = {'groups': pg.evaluate("() => document.querySelectorAll('.group').length"), 'foldable': len(names), 'folds': []}
+    for name in names[:3]:
+        def state():
+            return pg.evaluate(f"""() => {{
+              const g = document.querySelector('.group[data-group="{name}"]');
+              return {{ h: +g.querySelector('rect').getAttribute('height'), expanded: g.querySelector('.hit').getAttribute('aria-expanded'),
+                hidden: [...document.querySelectorAll('.node')].filter(n => n.style.display === 'none').length,
+                hiddenEdges: [...document.querySelectorAll('.edge')].filter(e => e.style.display === 'none').length }}; }}""")
+        was = state()
+        pg.click(f'.group[data-group="{name}"] .hit')
+        pg.wait_for_timeout(150)
+        now = state()
+        out['folds'].append({'group': name, 'expanded_px': was['h'], 'folded_px': now['h'],
+                             'expanded': was['expanded'] == 'true', 'folded': now['expanded'] == 'false',
+                             'cards_hidden': now['hidden'] - was['hidden'], 'edges_hidden': now['hiddenEdges'] - was['hiddenEdges']})
+        pg.click(f'.group[data-group="{name}"] .hit')  # expand again for the checks that follow
+        pg.wait_for_timeout(150)
+    out['ok'] = all(f['folded'] and f['cards_hidden'] > 0 and f['folded_px'] < f['expanded_px'] for f in out['folds'])
+    return out
+
+
+def follow_check(pg):
+    """In natural mode the stage scrolls on both axes and the playing picture keeps the packet in view;
+    a manual scroll wins for the rest of the step. A picture that fits in fit mode has nothing to follow."""
+    out = {'scrollable_px': pg.evaluate("""() => { const s = document.getElementById('stage');
+      return [s.scrollWidth - s.clientWidth, s.scrollHeight - s.clientHeight]; }""")}
+    if out['scrollable_px'][0] < 40 and out['scrollable_px'][1] < 40:
+        out['applies'] = False
+        return out
+    out['applies'] = True
+    pg.evaluate("() => document.getElementById('stage').scrollTo(0, 0)")
+    playing(pg, True)
+    moved = None
+    for _ in range(12):
+        pg.wait_for_timeout(500)
+        sc = pg.evaluate("() => [document.getElementById('stage').scrollLeft, document.getElementById('stage').scrollTop]")
+        if sc[0] > 40 or sc[1] > 20:
+            moved = sc
+            break
+    out['followed_to'] = moved
+    out['follows'] = bool(moved)
+    top = pg.evaluate("() => document.getElementById('stage').scrollTop")
+    pg.mouse.move(640, 360)
+    pg.mouse.wheel(0, 300)
+    pg.wait_for_timeout(400)
+    user = pg.evaluate("() => document.getElementById('stage').scrollTop")
+    pg.wait_for_timeout(1500)
+    after = pg.evaluate("() => document.getElementById('stage').scrollTop")
+    out['manual_scroll_kept'] = [user, after]
+    out['manual_respected'] = after == user
+    playing(pg, True)
+    return out
+
+
+def mode_check(pg, initial):
+    """Natural-size mode stays readable at 1280. The fit overview must too when the picture fits (scale >= 1);
+    for a large picture the overview is a scaled map, so its smaller text is reported, not failed."""
+    out = {'initial': initial}
+    view = pg.evaluate('window.__storyboard.view()')
+    out['baked_scale'] = round(min(1272 / view[2], 588 / view[3]), 2)
+    for target in ('natural', 'fit'):
+        if pg.evaluate('window.__storyboard.mode()') != target:
+            pg.click('#fit')
+            pg.wait_for_timeout(500)
+        out['readable_' + target] = pg.evaluate(JS_TEXT)
+    if pg.evaluate('window.__storyboard.mode()') != initial:
+        pg.click('#fit')
+        pg.wait_for_timeout(400)
+    out['ok'] = out['readable_natural']['pct_under_12'] == 0 and \
+        (out['baked_scale'] >= 1 and out['readable_fit']['pct_under_12'] == 0 or out['baked_scale'] < 1)
     return out
 
 
@@ -99,7 +185,7 @@ def durations(pg, N):
 def loop_check(pg, N, durs):
     total = sum(durs)
     # Actual wrap observation at 8x, reported back as equivalent 1x seconds.
-    pg.evaluate("""()=>{const s=window.__storyboard; s.setPaused(false); s.go(0); s.setRate(8); s.setPaused(true);}""")
+    pg.evaluate("""()=>{const s=window.__storyboard; s.play(); s.go(0); s.setRate(8);}""")
     t0 = time.time(); seen_n = False; obs = None
     while time.time() - t0 < min(40, total / 8 + 12):
         pg.wait_for_timeout(200)
@@ -181,12 +267,16 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
         pg.goto(URL + '?step=1', wait_until='load'); pg.wait_for_timeout(700)
         N = pg.evaluate('__storyboard.total()')
         r['steps'] = N
+        initial_mode = pg.evaluate('window.__storyboard.mode()')
         r['console_errors'] = errs[:3]; r['external_requests'] = ext[:3]
         r['controls_playing'] = controls(pg, N)
         r['pause'] = pause_check(pg)
         r['durations'] = durations(pg, N)
         r['loop'] = loop_check(pg, N, r['durations'])
+        r['boundaries'] = boundaries_check(pg)
+        r['follow'] = follow_check(pg)
         r['text'] = text_check(pg, N)
+        r['mode'] = mode_check(pg, initial_mode)
         r['themes'] = theme_check(pg)
         r['console_errors_end'] = errs[:3]; r['external_requests_end'] = ext[:3]
         r['offline_ok'] = not errs and not ext
