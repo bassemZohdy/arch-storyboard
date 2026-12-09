@@ -106,27 +106,19 @@ export function sequence(spec) {
 // A type with its own geometry (no ELK) is listed here; every other type uses the layered layout below.
 const LAYOUTS = { sequence, timeline, swimlane: swimlaneLayout };
 
-// A layered spec usually leaves attachment to ELK: links name plain node ids and nodes carry no ports. When nothing
-// is hand-authored (no node ports, no port-qualified link ends, no spread alignment), give every link end its own port
-// the way the wired types do in their expand(): then the untangle pass below can swap the two ports of a card whose
-// links cross, so the links leave the card in the order of where they go. A spec with any hand-authored port or a
-// spread-aligned node is left exactly as written.
-export function autoPorts(spec) {
-  if (LAYOUTS[spec.diagram] || typeOf(spec).wired) return;
-  if (spec.nodes.some((n) => n.spread) || spec.nodes.some((n) => (n.ports || []).length)) return;
-  if (spec.links.some((l) => String(l.from).includes('.') || String(l.to).includes('.'))) return;
-  const down = (spec.direction || 'RIGHT') === 'DOWN', byId = Object.fromEntries(spec.nodes.map((n) => [n.id, n]));
-  for (const l of spec.links) {
-    const a = byId[l.from], b = byId[l.to];
-    if (!a || !b) continue;
-    a.ports ??= []; b.ports ??= [];
-    a.ports.push(`${down ? 'S' : 'E'}:o_${l.id}`); b.ports.push(`${down ? 'N' : 'W'}:i_${l.id}`);
-    l.from = `${l.from}.o_${l.id}`; l.to = `${l.to}.i_${l.id}`;
-  }
+// A layered spec usually leaves attachment to ELK: links name plain node ids and nodes carry no ports. Those specs
+// draw bundled wires: ELK merges the links that leave one card (or arrive at one) into a trunk that splits near the
+// ends, so a fan-out or fan-in reads as one wire, not several parallel ones. A spec with any hand-authored port, a
+// port-qualified link end or a spread-aligned node keeps its ports instead: every link end gets its own port, and the
+// untangle pass below can swap the two ports of a card whose links cross.
+export function bundled(spec) {
+  if (LAYOUTS[spec.diagram] || typeOf(spec).wired) return false;
+  if (spec.nodes.some((n) => n.spread) || spec.nodes.some((n) => (n.ports || []).length)) return false;
+  return !spec.links.some((l) => String(l.from).includes('.') || String(l.to).includes('.'));
 }
 
-// Any type that ends up with a port on every link end (the wired types via wirePorts, a layered spec via ports or
-// autoPorts) can fix a tangle: when two links of one card cross, swap their two ports and lay out again, so the links
+// Any type that ends up with a port on every link end (the wired types via wirePorts, a layered spec via ports)
+// can fix a tangle: when two links of one card cross, swap their two ports and lay out again, so the links
 // leave the card in the order of where they go. Tries every tangle of a round, keeps any swap that lowers the total
 // crossing count, and stops when a round helps nowhere (at most 40 re-layouts).
 export async function layout(spec) {
@@ -134,7 +126,6 @@ export async function layout(spec) {
   if (own) return own(spec);
   if (spec.diagram === 'tree' && spec.side === 'both') return mindLayout(spec, layout);
   spec.nodes.forEach((n) => { n.ports ??= []; }); // every card carries the array, linked or not
-  autoPorts(spec);
   // Lay out, then untangle: links of one card that cross swap their ports and are laid out again.
   const settle = async () => {
     let best = await elkLayout(spec), count = tangles(best, spec), tries = 0;
@@ -200,7 +191,9 @@ async function elkLayout(spec) {
         layoutOptions: opts(o('port.side', SIDE[side]), o('port.index', side === 'W' || side === 'S' ? 100 - idx : idx)) };
     });
     return { id: n.id, width: n.size[0], height: n.size[1], ports,
-      layoutOptions: opts(o('portConstraints', 'FIXED_ORDER'), o('partitioning.partition', n.layer),
+      // FIXED_ORDER only means something with ports to order; a port-free card leaves attachment to ELK so its
+      // links can share a bundled trunk (mergeEdges cannot merge edges pinned to their own ports).
+      layoutOptions: opts(...(ports.length ? [o('portConstraints', 'FIXED_ORDER')] : []), o('partitioning.partition', n.layer),
         ...(n.gap ? [o('spacing.individual', `org.eclipse.elk.spacing.nodeNode:${n.gap}`)] : []),
         ...(n.spread ? [o('portAlignment.default', 'DISTRIBUTED')] : [])) };
   };
@@ -212,6 +205,7 @@ async function elkLayout(spec) {
   const res = await new ELK().layout({ id: 'root',
     layoutOptions: opts(o('algorithm', 'layered'), o('direction', spec.direction || 'RIGHT'), o('edgeRouting', 'ORTHOGONAL'),
       o('hierarchyHandling', 'INCLUDE_CHILDREN'), o('partitioning.activate', typeOf(spec).nested ? 'false' : 'true'),
+      ...(bundled(spec) ? [o('layered.mergeEdges', 'true')] : []),
       o('spacing.nodeNode', 26), o('spacing.edgeNode', 30), o('spacing.edgeNodeBetweenLayers', 16), o('spacing.edgeEdgeBetweenLayers', 10),
       ['org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers', String(typeOf(spec).layerGap ?? 34)],
       ['org.eclipse.elk.layered.crossingMinimization.forceNodeModelOrder', 'true'],
