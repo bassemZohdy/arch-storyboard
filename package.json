@@ -9,6 +9,9 @@
   "keywords": ["pi-package", "architecture", "diagram", "storyboard", "sequence-diagram", "flowchart", "state-machine", "entity-relationship", "class-diagram", "swimlane", "mind-map", "animation", "skill"],
   "bin": { "arch-storyboard": "bin/arch-storyboard.mjs" },
   "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
   "files": [
     "bin",
     "SKILL.md",

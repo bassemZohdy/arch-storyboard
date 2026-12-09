@@ -125,6 +125,15 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 - Pi package: root `package.json` with `pi.skills: ["./"]` and the `pi-package` keyword.
 - Regenerate all committed artifacts with `node scripts/package-plugins.mjs` after editing the root skill.
 
+## Releasing (CI)
+
+CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 20 and 22, regenerates the plugin copies and fails on drift. A release is a tag:
+
+1. Bump `version` in `package.json` **and** `plugins/opencode/package.json` (they must match), move the `CHANGELOG.md` `[Unreleased]` notes into a `## [<version>] - <date>` section, commit, then `git tag v<version> && git push --tags`.
+2. The release workflow (`.github/workflows/release.yml`) re-runs the tests and the drift check, publishes both npm packages (`arch-storyboard`, `opencode-arch-storyboard`) with provenance, and creates a GitHub release whose notes are the changelog section (`scripts/release-notes.mjs`).
+3. One-time setup: put an npm automation token in the repository secret `NPM_TOKEN`. The Claude marketplace plugin needs no publishing — it installs from this repository.
+4. The browser and PNG test steps skip themselves when Python and Chrome are absent; run `python3 tests/change-test.py` and `scripts/verify.py` locally for the full gates before tagging.
+
 ## Licensing and dependencies
 
 - MIT (`LICENSE`), author Bassem Reda Zohdy.

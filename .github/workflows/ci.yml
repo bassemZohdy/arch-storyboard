@@ -1,0 +1,33 @@
+# Test on every push to main and every pull request, on both supported Node lines.
+# Also guards the generated provider artifacts: regenerating the plugin copies must produce no drift.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Regenerate the plugin copies and fail on drift
+        run: |
+          node scripts/package-plugins.mjs
+          git diff --exit-code
+      - name: Tests (browser and PNG steps skip themselves without Python and Chrome)
+        run: npm test
