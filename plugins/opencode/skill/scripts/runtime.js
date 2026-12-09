@@ -37,14 +37,62 @@ const rounded = (pts, r = 8) => {
   return d + ' L' + pts[pts.length - 1].join(' ');
 };
 const nodeById = {}, edgeById = {}, groupById = {};
+// Collapsible boundaries: a group with cards folds to its title row, hiding the cards, their badges and
+// chips, and the wires that end inside (nested groups fold with their parent). Phases have no cards and
+// never fold. The export and the verifier always draw the expanded picture.
+const collapsed = new Set(), membersOf = {}, kidsOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {};
+const hiddenNode = (id) => { for (const k of collapsed) if (membersOf[k].includes(id)) return true; return false; };
+const hiddenEdge = (ed) => hiddenNode(ed.a) || hiddenNode(ed.b);
 DATA.groups.forEach((g) => {
   const e = el('g', { class: 'group', 'data-group': g.id }, layer('groups'));
-  el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+  boxOf[g.id] = el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
   let x = g.x + 12;
   if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, e); x += 20; }
   el('text', { x, y: g.titleY }, e, g.title);
   groupById[g.id] = e;
+  membersOf[g.id] = g.members || [], kidsOf[g.id] = g.kids || [];
+  if (membersOf[g.id].length) {
+    stripOf[g.id] = Math.max(g.y + 1, g.titleY - 17);
+    foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, e);
+    countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, e, '+' + membersOf[g.id].length);
+    countOf[g.id].style.display = 'none';
+    const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
+      role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title} boundary` }, e);
+    hit.addEventListener('click', () => toggleGroup(g.id));
+    hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleGroup(g.id); } });
+  }
 });
+// Fold or unfold one boundary: swap the boxes and visibility in place, then rebuild this step's animation
+// at the same time position, so packets and chips respect the hidden cards and wires.
+function toggleGroup(id) {
+  collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
+  applyCollapse();
+  const t = Math.min(master?.currentTime || 0, Math.max(0, dur - 1));
+  document.getAnimations().forEach((a) => a.pause()); // hold the frame while the pieces change
+  anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
+  buildTimeline(cur);
+  anims.forEach((a) => a.pause());
+  seek(t);
+  if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
+  syncUI();
+}
+function applyCollapse() {
+  DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
+  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdge(ed) ? 'none' : ''; });
+  DATA.groups.forEach((g) => {
+    const e = groupById[g.id], on = collapsed.has(g.id);
+    if (stripOf[g.id]) {
+      boxOf[g.id].setAttribute('y', on ? stripOf[g.id] : g.y);
+      boxOf[g.id].setAttribute('height', on ? 24 : g.h);
+      foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (on ? ' rotate(-90)' : ''));
+      countOf[g.id].style.display = on ? '' : 'none';
+      const hit = e.querySelector('.hit');
+      hit.setAttribute('aria-expanded', String(!on));
+      hit.setAttribute('aria-label', `${on ? 'Expand' : 'Collapse'} ${g.title} boundary`);
+    }
+    e.style.display = [...collapsed].some((k) => kidsOf[k]?.includes(g.id)) ? 'none' : '';
+  });
+}
 DATA.edges.forEach((ed) => {
   const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
   const d = rounded(ed.pts);
@@ -154,10 +202,12 @@ function buildTimeline(step) {
     const pk = el('g', { class: 'pk' }, layer('packets'));
     pk.style.offsetPath = `path("${d}")`;
     shape(pk, kind);
+    if (hiddenEdge(ed)) pk.style.display = 'none'; // the packet travels a wire folded into a collapsed boundary
     tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: 1, offset: 0 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: 1, offset: .93 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
     const tr = el('path', { class: 'trail', d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
+    if (hiddenEdge(ed)) tr.style.display = 'none';
     tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
     const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
     if (dest && !fizzle) tasks.push({ el: dest.glow, kf: [{ opacity: 0, stroke: color(kind) }, { opacity: .9, stroke: color(kind) }, { opacity: 0, stroke: color(kind) }], delay: Math.max(0, sec(t + hd) - 100), dur: 700 });
@@ -182,6 +232,7 @@ function buildTimeline(step) {
     placed.push({ node: c.node, from: at, to: at + c.dur });
     const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
     const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
+    if (hiddenNode(c.node)) g.style.display = 'none'; // a chip on a card folded into a collapsed boundary
     el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
     tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
     end = Math.max(end, at + c.dur);
@@ -261,7 +312,7 @@ for (const area of [$('#cap'), document.querySelector('header')]) {
   }, { passive: true });
 }
 addEventListener('keydown', (e) => {
-  if (e.target.matches('input,select')) return;
+  if (e.target.matches('input,select')) return; // a fold button stops Space/Enter itself before this sees it
   if (e.key === 'ArrowRight') go(cur + 1);
   else if (e.key === 'ArrowLeft') go(cur - 1);
   else if (e.key === 'Home') go(0);
@@ -302,8 +353,10 @@ addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
   go, setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
+  toggleGroup, collapsed: () => [...collapsed],
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };
 const q = new URLSearchParams(location.search);
+applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry
 // Theme: ?theme=dark|light wins, then the system setting; light when there is no preference.
 const root = document.documentElement, tb = $('#theme');
 const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };

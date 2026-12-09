@@ -136,11 +136,15 @@ const data = {
   badgeW, chipW, badgeLabels: BADGES,
   groups: (spec.groups || []).map((g) => {
     const r = geo.groups[g.id];
+    // members: the cards the boundary holds, its nested groups' cards included; kids: the nested groups themselves —
+    // both let the page fold the boundary (hide the cards and the wires that end inside, shrink the box to its title).
+    const members = spec.nodes.filter((n) => chainOf(spec.groups, n.group).includes(g.id)).map((n) => n.id);
+    const kids = spec.groups.filter((c) => c.id !== g.id && chainOf(spec.groups, c.id).includes(g.id)).map((c) => c.id);
     const last = Math.max(r.y, ...spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id].y + geo.nodes[n.id].h));
     // Tight bottom padding would hide the title under the last card: move it below the card and grow the box to hold it.
     const titleY = g.spanLayers || g.titleTop ? r.y + 18 : Math.max(r.y + r.h - 6, last + 14);
     const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };
-    return { id: g.id, title: g.title, icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY),
+    return { id: g.id, title: g.title, icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY), members, kids,
       ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
   }),
   nodes: spec.nodes.map((n) => {

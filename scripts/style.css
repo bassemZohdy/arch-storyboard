@@ -39,6 +39,12 @@ text{font-family:inherit;fill:var(--ink)}
 .group rect{fill:rgba(148,163,184,.04);stroke:var(--ctlb);stroke-width:1.2;stroke-dasharray:5 4}
 .group text{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;fill:var(--mute)}
 .group use{color:var(--mute)}
+.group .hit{fill:transparent;stroke:none;cursor:pointer}
+.group .hit:focus{outline:none}
+.group .hit:focus-visible{stroke:var(--acc);stroke-width:1.5}
+.group .fold{fill:var(--mute);transition:transform .15s}
+.group .gcount{font-size:11px;fill:var(--mute);letter-spacing:0;text-transform:none}
+.group[data-state=off] .hit{pointer-events:none}
 .node .card{fill:var(--card);stroke:var(--c);stroke-width:1.5}
 .node .bar{fill:var(--c)}
 .node .glow{fill:none;stroke-width:3;opacity:0}

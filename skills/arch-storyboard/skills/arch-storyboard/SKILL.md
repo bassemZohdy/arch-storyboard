@@ -63,6 +63,6 @@ Screenshot every step (`verify --shots`), look at the images, then fix only spec
 ## Defaults you can rely on
 - Output: one HTML file, typically 30–60 KB; build well under 3 s.
 - Loop target: 45–90 s at 1×; durations come from path length and `pacing.speed`.
-- URLs: `?step=N` starts at step N; `?step=N&paused&t=3.2` freezes a repeatable frame for screenshots/tests. Keyboard: Space, ←, →. `prefers-reduced-motion` starts paused.
+- URLs: `?step=N` starts at step N; `?step=N&paused&t=3.2` freezes a repeatable frame for screenshots/tests. Keyboard: Space, ←, →. Clicking a boundary's title folds or unfolds it (its cards, chips and the wires that end inside hide; nested boundaries fold with the parent) — page-only: the export and the verifier draw the expanded picture. `prefers-reduced-motion` starts paused.
 - Dependency: `elkjs` (EPL-2.0) is a **build-time dependency only** and is not in the HTML. Document this to users; no runtime licences are shipped.
 - Claim only what the non-lane-aligned building access example and the verifier actually demonstrate. Headless Chrome at 1280/1920 px is the tested browser/viewport; other browsers and smaller viewports are not tested.
