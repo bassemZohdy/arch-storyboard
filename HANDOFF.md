@@ -24,8 +24,8 @@ Validation state at handoff: `npm test` — 281 pass / 0 fail (with Chrome avail
 
 Tasks 1–5 of the original list are done (session of 2026-12-09, commit `65542d7`): all 16 `verify.json` files carry the new sections (`scripts/verify-all.py` refreshes them in one run), verify.py's docstring is current, the large fixture runs through verify.py in `tests/build-mode.test.mjs`, the README has a "Watching the page" section, and the authoring-doc numbers cite the real budgets (24 nodes / 40 links layered).
 
-1. **Optional CI verify job**: the browser-dependent tests and `verify.py` self-skip without Python deps and Chrome; consider a CI job that installs them and verifies one example per push (costs minutes per run).
-2. **npm release**: still unpublished — bump `package.json` + `plugins/opencode/package.json` together (1.2.0 suggested), move the CHANGELOG `[Unreleased]` notes into a `## [1.2.0] - <date>` section, commit, tag `v1.2.0`, push the tag. The release workflow publishes both npm packages (needs the `NPM_TOKEN` secret first).
+1. **CI verify job**: done (commit `7f81acd`) — `ci.yml` now has a `verify` job that installs a Python venv (playwright, pillow, numpy), drives the runner's Google Chrome, and runs `verify.py` on a worked example and on the large fixture per push. Watch its first run on GitHub Actions.
+2. **npm release**: prepared and committed (`7f81acd`) — version 1.2.0 is in `package.json`, `plugins/opencode/package.json`, the marketplace `plugin.json`, every npx pin and `CHANGELOG.md` (`[1.2.0] - 2026-12-09`). Remaining: add the `NPM_TOKEN` secret (GitHub → Settings → Secrets and variables → Actions, an npm automation token), then `git tag v1.2.0 && git push origin v1.2.0` — the release workflow publishes both packages and cuts the GitHub release. Do not push the tag before the secret exists; the workflow would fail at the publish step.
 
 ## Gotchas learned this session
 
