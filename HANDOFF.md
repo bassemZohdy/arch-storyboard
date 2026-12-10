@@ -22,13 +22,10 @@ Validation state at handoff: `npm test` — 281 pass / 0 fail (with Chrome avail
 
 ## Next tasks (in order)
 
-1. **Re-run verify.py over all 16 examples** (`python3 scripts/verify.py examples/<n>/spec.json examples/<n>`) so every `verify.json` carries the new `mode`/`boundaries`/`follow` sections; only 03 is re-run today. Commit the refreshed `verify.json`s.
-2. **Finish the verify docstring** in `scripts/verify.py` (it still says the old section list).
-3. **Fold the large fixture into a verify-driven test**: `tests/fixtures/large-diagram.json` is used ad hoc in `scripts/_dbg.py` history; wire it into `tests/build-mode.test.mjs` (or a new verify smoke test) so the `follow`/`mode` verify sections are asserted from node, not only manually.
-4. **README**: the "Light and dark"/interaction sections predate picture modes — document Fit overview vs natural scrolling, boundary folding, and the two-screen build limit in the user-facing sections.
-5. **Authoring docs sweep**: read the two reference additions (interview.md, spec-schema.md) end to end against the actual spec fields; the sub-agent that wrote them was constrained to those two files only. Cross-check the "about 16 nodes / 24 links" numbers against the real validator budgets (24 nodes / 40 links layered) and correct.
-6. **Playwright/Pillow note for CI**: the browser-dependent tests self-skip in CI; consider a CI job that installs Python deps + Chrome to run `verify.py` on one example per push (optional, costs minutes).
-7. **npm release**: still unpublished — bump `package.json` + `plugins/opencode/package.json` together, move CHANGELOG `[Unreleased]` into a dated section, tag `vx.y.z`; the release workflow publishes both npm packages (needs the `NPM_TOKEN` secret).
+Tasks 1–5 of the original list are done (session of 2026-12-09, commit `65542d7`): all 16 `verify.json` files carry the new sections (`scripts/verify-all.py` refreshes them in one run), verify.py's docstring is current, the large fixture runs through verify.py in `tests/build-mode.test.mjs`, the README has a "Watching the page" section, and the authoring-doc numbers cite the real budgets (24 nodes / 40 links layered).
+
+1. **Optional CI verify job**: the browser-dependent tests and `verify.py` self-skip without Python deps and Chrome; consider a CI job that installs them and verifies one example per push (costs minutes per run).
+2. **npm release**: still unpublished — bump `package.json` + `plugins/opencode/package.json` together (1.2.0 suggested), move the CHANGELOG `[Unreleased]` notes into a `## [1.2.0] - <date>` section, commit, tag `v1.2.0`, push the tag. The release workflow publishes both npm packages (needs the `NPM_TOKEN` secret first).
 
 ## Gotchas learned this session
 
