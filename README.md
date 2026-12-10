@@ -98,13 +98,13 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 The npm package ships a CLI, so no clone is needed (Node 20 or later):
 
 ```bash
-npx arch-storyboard@1.1.0 validate spec.json
-npx arch-storyboard@1.1.0 build spec.json out/
-npx arch-storyboard@1.1.0 fmt spec.json [--check]   # reading-order keys, two-space indent
-npx arch-storyboard@1.1.0 diff old.json new.json   # nodes and links added, removed or changed
-npx arch-storyboard@1.1.0 types   # the diagram types and their init templates
-npx arch-storyboard@1.1.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome
-npx arch-storyboard@1.1.0 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
+npx arch-storyboard@1.2.0 validate spec.json
+npx arch-storyboard@1.2.0 build spec.json out/
+npx arch-storyboard@1.2.0 fmt spec.json [--check]   # reading-order keys, two-space indent
+npx arch-storyboard@1.2.0 diff old.json new.json   # nodes and links added, removed or changed
+npx arch-storyboard@1.2.0 types   # the diagram types and their init templates
+npx arch-storyboard@1.2.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome
+npx arch-storyboard@1.2.0 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
 ## Install the Claude Code plugin
@@ -113,7 +113,7 @@ npx arch-storyboard@1.1.0 export spec.json svg/ [--png] [--theme light|dark]   #
 /plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard
 ```
 
-The plugin lives in `skills/arch-storyboard/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx arch-storyboard@1.1.0` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 20 or later; the HTML it builds works offline.
+The plugin lives in `skills/arch-storyboard/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx arch-storyboard@1.2.0` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 20 or later; the HTML it builds works offline.
 
 ## Provider packages
 

@@ -31,3 +31,27 @@ jobs:
           git diff --exit-code
       - name: Tests (browser and PNG steps skip themselves without Python and Chrome)
         run: npm test
+
+  # Full headless verification on one example and on the large fixture: the unit tests self-skip the
+  # browser and Python steps, so this job is where the real-page checks run per push.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Python deps (Playwright drives the runner's preinstalled Google Chrome)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet playwright pillow numpy
+      - name: Verify a worked example end to end
+        run: |
+          node scripts/build.mjs examples/01-monolith-to-services/spec.json /tmp/asb-example
+          .venv/bin/python scripts/verify.py examples/01-monolith-to-services/spec.json /tmp/asb-example
+      - name: Verify the large fixture (natural mode, two-axis following)
+        run: |
+          node scripts/build.mjs tests/fixtures/large-diagram.json /tmp/asb-large
+          .venv/bin/python scripts/verify.py tests/fixtures/large-diagram.json /tmp/asb-large

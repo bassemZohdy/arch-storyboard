@@ -17,26 +17,26 @@ One HTML file, no network, no runtime libraries. The `arch-storyboard` npm packa
 
 Every command runs the package through npx (Node 20 or later), found where it already is, once, before the first command. Read the project's root `package.json` first.
 
-- **The project's own.** When `package.json` lists arch-storyboard, run that one: write each command with `arch-storyboard` for `arch-storyboard@1.1.0`, and `--no --offline` for `--yes`. When it is older than `1.0.1`, say so, with the project's own command to upgrade (`npm install --save-dev arch-storyboard@1.1.0`), and stop. If npx says it is missing, ask the user to install the project's dependencies, and stop.
+- **The project's own.** When `package.json` lists arch-storyboard, run that one: write each command with `arch-storyboard` for `arch-storyboard@1.2.0`, and `--no --offline` for `--yes`. When it is older than `1.0.1`, say so, with the project's own command to upgrade (`npm install --save-dev arch-storyboard@1.2.0`), and stop. If npx says it is missing, ask the user to install the project's dependencies, and stop.
 - **This version, already on the machine:**
 
   ```bash
-  npx --no --offline --loglevel=error arch-storyboard@1.1.0 --version
+  npx --no --offline --loglevel=error arch-storyboard@1.2.0 --version
   ```
 
-  It uses no network. When it prints `1.1.0`, run the commands as written.
-- **Not there: ask before downloading.** Say what and from where: the npm package `arch-storyboard@1.1.0` and its one dependency `elkjs` (the layout engine, used only at build time), about 8 MB unpacked, from the npm registry. Offer to install it into the project (`npm install --save-dev arch-storyboard@1.1.0`) or to let npx fetch it once, and run neither until the user picks one.
+  It uses no network. When it prints `1.2.0`, run the commands as written.
+- **Not there: ask before downloading.** Say what and from where: the npm package `arch-storyboard@1.2.0` and its one dependency `elkjs` (the layout engine, used only at build time), about 8 MB unpacked, from the npm registry. Offer to install it into the project (`npm install --save-dev arch-storyboard@1.2.0`) or to let npx fetch it once, and run neither until the user picks one.
 
 ## Workflow
 1. **Gather** the nodes, connections and story from the user, or from the code/docs they point to. Settle the open story questions first with `references/interview.md`. Decide layout *intent* yourself: `layer`, `order`, `ports`, `group`, `size`, `spread`, `gap`.
 2. **Write** `spec.json` (data only — never coordinates or routes as x/y). See `references/spec-schema.md`.
-3. **Validate**: `npx --yes --loglevel=error arch-storyboard@1.1.0 validate spec.json` — names the failing JSON path and the fix.
-4. **Build**: `npx --yes --loglevel=error arch-storyboard@1.1.0 build spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`.
-5. **Verify** (optional): `npx --yes --loglevel=error arch-storyboard@1.1.0 verify spec.json out/ --shots shots/` — headless Chrome at 1280 px; see `references/quality-gates.md`. It needs Python 3 with Pillow, numpy and playwright, and Chrome. Ask before installing any of them, and skip the step when the user declines; report that the build passed its own geometry and text checks but was not verified in a browser.
+3. **Validate**: `npx --yes --loglevel=error arch-storyboard@1.2.0 validate spec.json` — names the failing JSON path and the fix.
+4. **Build**: `npx --yes --loglevel=error arch-storyboard@1.2.0 build spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`.
+5. **Verify** (optional): `npx --yes --loglevel=error arch-storyboard@1.2.0 verify spec.json out/ --shots shots/` — headless Chrome at 1280 px; see `references/quality-gates.md`. It needs Python 3 with Pillow, numpy and playwright, and Chrome. Ask before installing any of them, and skip the step when the user declines; report that the build passed its own geometry and text checks but was not verified in a browser.
 6. **Deliver** `out/index.html` (copy it to the caller's requested path) plus the spec. Never patch generated HTML to hide a defect: fix the spec, a hint or the runtime, then rebuild.
 
 ## Export (optional)
-`npx --yes --loglevel=error arch-storyboard@1.1.0 export spec.json svg/` writes one standalone SVG per step (`step-1.svg`, `step-2.svg`, ...) for documents and slides; the files carry their own styling and make no external request. Add `--png` for a PNG per step: it needs Python 3 with playwright and Chrome, so ask before installing either, and deliver the SVGs when the user declines.
+`npx --yes --loglevel=error arch-storyboard@1.2.0 export spec.json svg/` writes one standalone SVG per step (`step-1.svg`, `step-2.svg`, ...) for documents and slides; the files carry their own styling and make no external request. Add `--png` for a PNG per step: it needs Python 3 with playwright and Chrome, so ask before installing either, and deliver the SVGs when the user declines.
 
 ## Authoring rules
 - Nodes carry `size`, `layer`, `order`, `port sides`, `kind` and optional group membership. ELK decides positions and routes. A group that spans layers uses `"spanLayers": true`; its box is computed from its member cards at build time.

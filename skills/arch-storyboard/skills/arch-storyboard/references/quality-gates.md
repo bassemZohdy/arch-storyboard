@@ -11,9 +11,9 @@ Alternatives rejected: headless-browser measurement (browser/font-version depend
 
 ## Commands
 ```bash
-npx arch-storyboard@1.1.0 validate spec.json
-npx arch-storyboard@1.1.0 build spec.json out/
-npx arch-storyboard@1.1.0 verify spec.json out/ --shots shots/
+npx arch-storyboard@1.2.0 validate spec.json
+npx arch-storyboard@1.2.0 build spec.json out/
+npx arch-storyboard@1.2.0 verify spec.json out/ --shots shots/
 ```
 `verify` needs Python Playwright, Pillow, NumPy and Chrome (`CHROME_PATH` overrides the default path). It writes `verify.json` in the output folder. It verifies the page that is already in the output folder — rebuild (`arch-storyboard build`) after a runtime change or it verifies stale HTML.
 
