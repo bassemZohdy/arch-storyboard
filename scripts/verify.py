@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Headless-Chrome verification ported from evidence/measure/measure.py.
-Checks console/network, pause, controls, text size, scroll, loop length, determinism; optional per-step screenshots.
+Checks console/network (offline), pause freeze, controls and navigation a11y, picture mode and readability in
+both modes, boundary folding, two-axis animation following (and manual-scroll respect), text size, scroll,
+loop length, themes and determinism; optional per-step screenshots.
 Usage: python3 scripts/verify.py SPEC OUT [--shots DIR] [--label NAME] [--no-determinism]
 """
 import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time

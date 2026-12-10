@@ -154,3 +154,23 @@ test('a large picture: natural default, fit overview, two-axis following that yi
   browserCase('big', big(), true));
 test('a small example keeps the fit default and the button toggles; step controls are labelled',
   browserCase('small', JSON.parse(readFileSync(join(root, 'examples/01-monolith-to-services/spec.json'), 'utf8')), false));
+
+test('scripts/verify.py covers the large picture: mode, follow, determinism', (t) => {
+  if (!python) return t.skip('python deps missing');
+  const dir = mkdtempSync(join(tmpdir(), 'asb-vfy-'));
+  const spec = join(root, 'tests/fixtures/large-diagram.json');
+  execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), spec, dir], { stdio: 'pipe' });
+  const r = spawnSync(python, [join(root, 'scripts/verify.py'), spec, dir], { encoding: 'utf8' });
+  if (r.status !== 0) {
+    const err = (r.stderr || '') + (r.stdout || '');
+    if (/ModuleNotFoundError/.test(err)) return t.skip('python deps missing');
+    if (/[Cc]hrome/i.test(err) && /Error|error/.test(err)) return t.skip('no Chrome available');
+    assert.fail(err.slice(-500));
+  }
+  const v = JSON.parse(readFileSync(join(dir, 'verify.json'), 'utf8'));
+  assert.equal(v.steps, 1);
+  assert.ok(v.mode.ok && v.mode.initial === 'natural', v.mode);
+  assert.ok(v.follow.applies && v.follow.follows && v.follow.manual_respected, v.follow);
+  assert.ok(v.determinism.identical, v.determinism);
+  assert.ok(v.offline_ok);
+});

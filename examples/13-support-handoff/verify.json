@@ -1,22 +1,29 @@
 {
   "label": "example",
-  "spec": "/home/user/arch-storyboard/examples/13-support-handoff/spec.json",
-  "html_kb": 42.5,
+  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/13-support-handoff/spec.json",
+  "html_kb": 48.8,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
   "controls_playing": {
     "next": true,
     "back": true,
+    "arrow_next": true,
     "jump2": true,
     "jump3": true,
-    "while_playing": true
+    "while_playing": true,
+    "nav": {
+      "label": "Storyboard steps",
+      "labelled": true,
+      "current": 1
+    },
+    "nav_ok": true
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00494
+    "resume_diff": 0.00501
   },
   "durations": [
     17.66,
@@ -25,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 82.3,
-    "measured_8x_to_1x_s": 83.6,
+    "measured_8x_to_1x_s": 83.4,
     "in_45_90": true,
     "per_step_s": [
       17.7,
@@ -33,24 +40,84 @@
       35.1
     ]
   },
+  "boundaries": {
+    "groups": 3,
+    "foldable": 3,
+    "folds": [
+      {
+        "group": "customer",
+        "expanded_px": 94,
+        "folded_px": 24,
+        "expanded": true,
+        "folded": true,
+        "cards_hidden": 2,
+        "edges_hidden": 4
+      },
+      {
+        "group": "agent",
+        "expanded_px": 154,
+        "folded_px": 24,
+        "expanded": true,
+        "folded": true,
+        "cards_hidden": 4,
+        "edges_hidden": 8
+      },
+      {
+        "group": "specialist",
+        "expanded_px": 94,
+        "folded_px": 24,
+        "expanded": true,
+        "folded": true,
+        "cards_hidden": 2,
+        "edges_hidden": 3
+      }
+    ],
+    "ok": true
+  },
+  "follow": {
+    "scrollable_px": [
+      0,
+      0
+    ],
+    "applies": false
+  },
   "text": {
     "after_11s_step": 3,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 752,
+      "chars": 764,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 26
+      "elements": 27
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 752,
+      "chars": 764,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 26
+      "elements": 27
     }
+  },
+  "mode": {
+    "initial": "fit",
+    "baked_scale": 1.03,
+    "readable_natural": {
+      "chars": 755,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 27
+    },
+    "readable_fit": {
+      "chars": 764,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 27
+    },
+    "ok": true
   },
   "themes": {
     "light": {
@@ -59,7 +126,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 23
+      "mean_grey": 24.0
     },
     "toggle": true,
     "ok": true
@@ -68,10 +135,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "639873db4567",
+    "original": "07b6c5ca5267",
     "rebuilds": [
-      "639873db4567",
-      "639873db4567"
+      "07b6c5ca5267",
+      "07b6c5ca5267"
     ],
     "identical": true
   },

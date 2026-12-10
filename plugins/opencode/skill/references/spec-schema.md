@@ -67,7 +67,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 
 ### Large diagrams and evidence discipline
 
-- A large diagram (more than about 16 nodes or 24 links) must still pass the build checks; split it into two diagrams or group components into boundaries rather than shrinking text. The page shows large pictures at natural size, with scrolling and a Fit overview button.
+- A diagram may exceed the density warnings (24 nodes, 40 links on the layered types; less on others — the `Warning at $.nodes` / `$.links` lines name the exact budget) only when it still passes the build checks; prefer splitting it into two diagrams or grouping components into boundaries. A picture that does not fit 1280×720 at readable size opens at natural size with two-axis scrolling and the Fit overview button; past about two screens (baked `scale` under 0.6) the build fails and asks you to split.
 - Every node and link must trace to the confirmed inventory; an undocumented detail is either omitted or explicitly marked undefined (chip/caption wording). Layout crossings the build reports go to the user, never hidden.
 
 ## Link

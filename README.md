@@ -69,6 +69,16 @@ The first four are architecture stories, ordered from simplest to fullest. Start
 
 ![A sequence diagram](examples/07-checkout-sequence/screenshots/step-2.png)
 
+## Watching the page
+
+The picture fits the stage by default: it scales down so you see all of it, and text never renders below 12 px effective when the whole picture fits the 1280×720 stage. A larger picture opens at **natural size** — readable text, scrolled with wheel, trackpad or touch on both axes — and the always-visible **Fit** button (top right) switches to the scaled overview and back; `?fit` forces the overview.
+
+While playing, the stage follows the moving packet on both axes. Scroll or drag yourself and the page stops following for the rest of the step (the next step re-arms it); with `prefers-reduced-motion` the page never auto-scrolls.
+
+Boundaries (group boxes) collapse: click a boundary's title row to fold it to a pill — its cards, chips and the wires that end inside hide, and a `+N` shows how many cards folded — and click again to expand. Nested boundaries fold with their parent. Folding is page-only state: exports and verifier screenshots always show the expanded picture.
+
+Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, speed, the seek slider in the footer, and the arrow keys; the caption and the checklist are announced to screen readers.
+
 ## Light and dark
 
 Pages follow the viewer's system theme and open light when there is none. The Dark/Light button switches, and `?theme=light` or `?theme=dark` in the URL fixes it. A spec's colours are written once, for dark; the build derives the light variants.

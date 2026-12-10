@@ -1,22 +1,29 @@
 {
   "label": "example",
-  "spec": "/home/user/arch-storyboard/examples/12-payment-classes/spec.json",
-  "html_kb": 43.4,
+  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/12-payment-classes/spec.json",
+  "html_kb": 49.6,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
   "controls_playing": {
     "next": true,
     "back": true,
+    "arrow_next": true,
     "jump2": true,
     "jump3": true,
-    "while_playing": true
+    "while_playing": true,
+    "nav": {
+      "label": "Storyboard steps",
+      "labelled": true,
+      "current": 1
+    },
+    "nav_ok": true
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00718
+    "resume_diff": 0.0072
   },
   "durations": [
     14.63,
@@ -25,41 +32,73 @@
   ],
   "loop": {
     "sum_1x_s": 54.2,
-    "measured_8x_to_1x_s": 55.9,
+    "measured_8x_to_1x_s": 55.6,
     "in_45_90": true,
     "per_step_s": [
       14.6,
-      24,
+      24.0,
       15.6
     ]
+  },
+  "boundaries": {
+    "groups": 0,
+    "foldable": 0,
+    "folds": [],
+    "ok": true
+  },
+  "follow": {
+    "scrollable_px": [
+      0,
+      0
+    ],
+    "applies": false
   },
   "text": {
     "after_11s_step": 3,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 850,
+      "chars": 862,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 42
+      "elements": 43
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 850,
+      "chars": 862,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 42
+      "elements": 43
     }
+  },
+  "mode": {
+    "initial": "fit",
+    "baked_scale": 1.04,
+    "readable_natural": {
+      "chars": 853,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 43
+    },
+    "readable_fit": {
+      "chars": 862,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 43
+    },
+    "ok": true
   },
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.5
+      "mean_grey": 243.0
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.4
+      "mean_grey": 23.2
     },
     "toggle": true,
     "ok": true
@@ -68,10 +107,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "f034a1b9b56a",
+    "original": "cb5e8879f8e3",
     "rebuilds": [
-      "f034a1b9b56a",
-      "f034a1b9b56a"
+      "cb5e8879f8e3",
+      "cb5e8879f8e3"
     ],
     "identical": true
   },
