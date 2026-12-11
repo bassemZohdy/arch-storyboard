@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **chore**: `repository.url` uses the `git+https` form npm normalises to; `actions/checkout` and `actions/setup-node` move to v5 (v4 runs on the deprecated Node 20 runtime).
 - **fix** (page): Space presses a header button that was reached with Tab, as a keyboard user expects; before, it always toggled play or pause and only Enter pressed the button. After a mouse click or a touch on a button, Space is still play or pause.
 - **chore**: dev dependency `@opencode/plugin` 2.4.2 to 2.5.1 (dev-only audit advisories 20 to 16, none critical left).
+- **chore**: `elkjs` 0.12.0 to 0.12.2. Every example and the change test rebuild byte-identical to the 0.12.0 pages, so no picture moved.
 
 ### Documentation
 

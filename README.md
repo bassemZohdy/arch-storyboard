@@ -175,7 +175,7 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 20 and
 ## Licensing and dependencies
 
 - MIT (`LICENSE`), author Bassem Reda Zohdy.
-- `elkjs@0.12.0` is EPL-2.0. It is the package's one dependency and runs at build time only; it is **not** in the generated HTML.
+- `elkjs@0.12.2` is EPL-2.0. It is the package's one dependency and runs at build time only; it is **not** in the generated HTML.
 - No D3, GSAP, CDN, framework or runtime layout library.
 
 ## Scope and limits
