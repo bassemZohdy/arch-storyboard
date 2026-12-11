@@ -61,7 +61,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 path, big = sys.argv[1], sys.argv[2] == 'big'
 with sync_playwright() as p:
-    candidates = [os.environ.get('CHROME_PATH'), shutil.which('google-chrome'), shutil.which('chrome')]
+    candidates = [os.environ.get('CHROME_PATH'), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', shutil.which('google-chrome'), shutil.which('chrome')]
     try:
         candidates.append(p.chromium.executable_path)
     except Exception:
@@ -109,12 +109,13 @@ with sync_playwright() as p:
                 break
         assert moved, ('following moved both axes', sc)
         # a manual wheel stops the following for the step: the stage keeps the user's position
-        top = pg.evaluate("() => document.getElementById('stage').scrollTop")
+        pg.evaluate("() => document.getElementById('stage').scrollTo(0, 0)")  # wheel down from the top: always movable
+        pg.wait_for_timeout(300)
         pg.mouse.move(640, 360)
         pg.mouse.wheel(0, 260)
         pg.wait_for_timeout(300)
         user_top = pg.evaluate("() => document.getElementById('stage').scrollTop")
-        assert user_top > top, ('wheel scrolled', top, user_top)
+        assert user_top > 0, ('wheel scrolled', user_top)
         pg.wait_for_timeout(2200)
         after = pg.evaluate("() => document.getElementById('stage').scrollTop")
         assert after == user_top, ('following yielded to the manual scroll', user_top, after)
@@ -169,8 +170,8 @@ test('scripts/verify.py covers the large picture: mode, follow, determinism', (t
   }
   const v = JSON.parse(readFileSync(join(dir, 'verify.json'), 'utf8'));
   assert.equal(v.steps, 1);
-  assert.ok(v.mode.ok && v.mode.initial === 'natural', v.mode);
-  assert.ok(v.follow.applies && v.follow.follows && v.follow.manual_respected, v.follow);
+  assert.ok(v.mode.ok && v.mode.initial === 'natural', JSON.stringify(v.mode));
+  assert.ok(v.follow.applies && v.follow.follows && v.follow.manual_respected, JSON.stringify(v.follow));
   assert.ok(v.determinism.identical, v.determinism);
   assert.ok(v.offline_ok);
 });

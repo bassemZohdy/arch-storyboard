@@ -22,7 +22,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 path = sys.argv[1]
 with sync_playwright() as p:
-    candidates = [os.environ.get('CHROME_PATH'), shutil.which('google-chrome'), shutil.which('chrome')]
+    candidates = [os.environ.get('CHROME_PATH'), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', shutil.which('google-chrome'), shutil.which('chrome')]
     try:
         candidates.append(p.chromium.executable_path)
     except Exception:

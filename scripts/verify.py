@@ -52,22 +52,25 @@ def playing(pg, yes):
 
 def controls(pg, N):
     out = {}
-    playing(pg, True)
-    s0 = pg.evaluate('__storyboard.step()')
-    pg.locator('#next').click()
-    s1 = await_step(pg, lambda s: s != s0)
-    out['next'] = s1 == (s0 % N) + 1
-    pg.locator('#back').click()
-    s2 = await_step(pg, lambda s: s != s1)
-    out['back'] = s2 == ((s1 - 2) % N) + 1
-    s0 = pg.evaluate('__storyboard.step()')
-    pg.keyboard.press('ArrowRight')
-    s3 = await_step(pg, lambda s: s != s0)
-    out['arrow_next'] = s3 == (s0 % N) + 1
-    for target in sorted({t for t in (2, N) if 1 < t <= N}):
-        pg.locator('#dots button').nth(target - 1).click()
-        out[f'jump{target}'] = await_step(pg, lambda s: s == target) == target
-    out['while_playing'] = pg.evaluate('__storyboard.playing()')
+    if N == 1:
+        out['movement'] = 'n/a (single step)'  # next/back/arrows cannot move; the jump loop below handles N == 1 too
+    else:
+        playing(pg, True)
+        s0 = pg.evaluate('__storyboard.step()')
+        pg.locator('#next').click()
+        s1 = await_step(pg, lambda s: s != s0)
+        out['next'] = s1 == (s0 % N) + 1
+        pg.locator('#back').click()
+        s2 = await_step(pg, lambda s: s != s1)
+        out['back'] = s2 == ((s1 - 2) % N) + 1
+        s0 = pg.evaluate('__storyboard.step()')
+        pg.keyboard.press('ArrowRight')
+        s3 = await_step(pg, lambda s: s != s0)
+        out['arrow_next'] = s3 == (s0 % N) + 1
+        for target in sorted({t for t in (2, N) if 1 < t <= N}):
+            pg.locator('#dots button').nth(target - 1).click()
+            out[f'jump{target}'] = await_step(pg, lambda s: s == target) == target
+        out['while_playing'] = pg.evaluate('__storyboard.playing()')
     # Accessible navigation: a labelled step group of labelled buttons, exactly one marked current.
     out['nav'] = pg.evaluate("""() => { const n = document.getElementById('dots'), bs = [...n.children];
       return { label: n.getAttribute('aria-label'), labelled: bs.every((b) => (b.getAttribute('aria-label') || '').length > 3),
@@ -79,7 +82,10 @@ def controls(pg, N):
 def boundaries_check(pg):
     """Each foldable boundary collapses from its title row (cards and their wires hide, box shrinks to the title)
     and expands again; the fold is page state, so the shots and the export always see the expanded picture."""
-    names = pg.evaluate("() => [...document.querySelectorAll('.group .hit')].map(h => h.closest('.group').dataset.group)")
+    # Only boundaries that have appeared (a not-yet-visible group has data-state=off and pointer-events:none).
+    names = pg.evaluate("() => [...document.querySelectorAll('.group[data-state=on] .hit')].map(h => h.closest('.group').dataset.group)")
+    if pg.locator('#loop').get_attribute('aria-pressed') == 'true':
+        pg.locator('#loop').click()  # a wrap would go(0) and reset the fold-adjacent state mid-check
     out = {'groups': pg.evaluate("() => document.querySelectorAll('.group').length"), 'foldable': len(names), 'folds': []}
     for name in names[:3]:
         def state():
@@ -110,6 +116,10 @@ def follow_check(pg):
         out['applies'] = False
         return out
     out['applies'] = True
+    if pg.locator('#loop').get_attribute('aria-pressed') == 'true':
+        pg.locator('#loop').click()  # a wrap would go(0) mid-wait and re-arm the following, faking manual scrolls
+    pg.evaluate('window.__storyboard.setRate(1)')  # loop_check may have left 8x: at 8x a step ends inside the wait below
+    pg.evaluate("() => window.__storyboard.go(0)")  # start the step fresh: with loop off an arbitrary position may be past its last packet
     pg.evaluate("() => document.getElementById('stage').scrollTo(0, 0)")
     playing(pg, True)
     moved = None
@@ -197,6 +207,7 @@ def loop_check(pg, N, durs):
         elif seen_n and s == 1:
             obs = (time.time() - t0) * 8
             break
+    pg.evaluate('window.__storyboard.setRate(1)')  # do not leak the 8x rate into the checks that follow
     return {'sum_1x_s': round(total, 1), 'measured_8x_to_1x_s': round(obs, 1) if obs else None,
             'in_45_90': 45 <= total <= 90, 'per_step_s': [round(x, 1) for x in durs]}
 

@@ -85,7 +85,8 @@ export function validate(s, opts = {}) {
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
     ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0), `${p}.size`, 'must be [width, height]', 'give a positive [w,h] size hint');
     ok(Number.isInteger(n.layer) && n.layer >= 0, `${p}.layer`, 'must be a non-negative integer', 'set the layout intent layer (column) as 0, 1, 2, ...');
-    n.ports ??= []; // ports are optional: a layered spec that names none gets one per link end at build time
+    ok(n.ports === undefined || Array.isArray(n.ports), `${p}.ports`, 'must be an array of "SIDE:name" strings', 'list ports like ["W:in", "E:out"] or omit them');
+    n.ports ??= []; // ports are optional: a layered spec that names none gets bundled wires at build time
     ok(n.ports.every((v) => /^[EWNS]:[\w-]+$/.test(v)), `${p}.ports`, 'ports must be "SIDE:name"', 'list ports like ["W:in", "E:out"]');
     ok(new Set(n.ports).size === n.ports.length, `${p}.ports`, 'duplicate port', 'give each port a unique name');
     const sx = NODE_SHAPES[n.shape || kinds[n.kind]?.shape] || {}, icon = !sx.mid && (n.icon || kinds[n.kind]?.icon);
@@ -215,7 +216,9 @@ export function validate(s, opts = {}) {
   if (!seq) {
     const seen = new Map();
     s.links.forEach((l, i) => {
-      const k = `${portOf(l.from)}>${portOf(l.to)}`, j = seen.get(k);
+      // Port-qualified ends make the key: two relationships at distinct ports (a state transition and its other
+      // event) are different wires; two at the same attachment really do draw on top of each other.
+      const k = `${l.from}>${l.to}`, j = seen.get(k);
       if (j) warn(`$.links[${i}]`, `links "${j.id}" and "${l.id}" both run from "${portOf(l.from)}" to "${portOf(l.to)}"; the pair is overwired`, 'keep one link, or route the second hop through another node');
       else seen.set(k, l);
     });

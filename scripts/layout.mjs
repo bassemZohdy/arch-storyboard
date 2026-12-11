@@ -133,11 +133,11 @@ export async function layout(spec) {
       let improved = false;
       for (const [x, ea, eb] of count) {
         if (tries >= 40) break;
-        tries++;
         const n = spec.nodes.find((m) => m.id === x);
         const portOf = (id) => { const l = spec.links.find((k) => k.id === id), end = l.from.split('.')[0] === x ? l.from : l.to; return end.split('.')[1]; };
         const [pa, pb] = [portOf(ea), portOf(eb)], [ia, ib] = [n.ports.findIndex((p) => p.endsWith(':' + pa)), n.ports.findIndex((p) => p.endsWith(':' + pb))];
-        if (ia < 0 || ib < 0 || n.ports[ia][0] !== n.ports[ib][0]) continue; // different sides cannot swap: try the next tangle
+        if (ia < 0 || ib < 0 || n.ports[ia][0] !== n.ports[ib][0]) continue; // different sides cannot swap: try the next tangle (no re-layout spent)
+        tries++; // the budget counts re-layouts, not tangles examined
         [n.ports[ia], n.ports[ib]] = [n.ports[ib], n.ports[ia]];
         const next = await elkLayout(spec);
         if (total(next, spec) < total(best, spec)) { best = next; count = tangles(next, spec); improved = true; break; }
