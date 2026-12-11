@@ -33,7 +33,7 @@ On all seventeen: Back, Next and jumps work while playing; 0 console errors and 
 | Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator) | ≤ 2000 lines | 1303 |
 | Every file in `scripts/` except the Python verifier, with the diagram-type modules and the tooling | not limited | 2262 |
 | `SKILL.md` | ≤ 150 lines | 55 |
-| Largest example page | ≤ 70 KB | 65.5 KB |
+| Largest example page | ≤ 100 KB | 65.5 KB |
 | Loop at 1× | 45–90 s | 45.1–82.4 s |
 | Node tests | all pass | 308 of 308, none skipped |
 

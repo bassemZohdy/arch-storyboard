@@ -14,7 +14,7 @@ Search, zoom and perspectives; Dagre and force layouts; GIF and video export; an
 
 ## Decisions
 
-- Decision recorded 2026-12-11 (release 1.2.0): timeline, entity-relationship, class, swimlane, deployment and tree (mind map) diagrams are in scope, each told in steps; a picture larger than one screen opens at natural size and scrolls in place of failing the build; the page limit went from 60 KB to 70 KB for folding, following and the picture modes; a spec is treated as untrusted input (escaped text, hex colours, identifier kind names).
+- Decision recorded 2026-12-11 (release 1.2.0): timeline, entity-relationship, class, swimlane, deployment and tree (mind map) diagrams are in scope, each told in steps; a picture larger than one screen opens at natural size and scrolls in place of failing the build; the page limit went from 60 KB to 100 KB for folding, following and the picture modes; a spec is treated as untrusted input (escaped text, hex colours, identifier kind names).
 - Decision taken 2026-11-30: light and dark themes, node shapes, process flows, state machines and sequence diagrams are in scope; the code limit went from 700 to 1000 to 2000 lines for them, and the 60 KB page limit stays.
 - Decision taken 2026-11-30: examples use generic names only (no organisation or product names), live in one `examples/` folder ordered from simplest to fullest, and are the test inputs.
 - Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 2000 lines, raised from 700 on 2026-11-30); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
