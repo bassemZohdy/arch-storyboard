@@ -18,7 +18,7 @@ Large diagrams need: natural-size scrolling + a Fit overview at every width, acc
 - **Docs**: `references/interview.md` (inventory-before-you-write, source precedence, no silent merges/invented wires, undocumented = undefined), `references/spec-schema.md` (large-diagram + evidence-discipline block), `references/quality-gates.md` (new verify sections + rebuild warning), `SKILL.md` defaults line, CHANGELOG `FEAT-084`.
 - **Examples**: all 16 committed `index.html` rebuilt with the new runtime (fit default unchanged for small pictures). `examples/03-building-access-policy/verify.json` was re-run through the new verify (all sections ok).
 
-Validation state at handoff: `npm test` — 281 pass / 0 fail (with Chrome available; browser tests self-skip without Python+Chrome; set `CHROME_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`). verify.py runs on example 03 (small) and the large fixture both green.
+Validation state at handoff: `npm test` — 289 pass / 0 fail (with Chrome available; browser tests self-skip without Python+Chrome; set `CHROME_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`). verify.py runs on example 03 (small) and the large fixture both green. A fresh-eyes review of the session diff (`eab0c4c`) fixed the two reproduced runtime defects in `follow()` (per-axis scrollBy calls aborting each other; chasing packets folded into hidden boundaries), the `ports` TypeError in validate, an 8×-rate leak in verify.py, a flaky wheel test, and the smaller findings — nothing from the review remains open.
 
 ## Next tasks (in order)
 
