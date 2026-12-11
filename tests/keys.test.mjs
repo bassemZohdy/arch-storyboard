@@ -141,3 +141,23 @@ test('header buttons never break their labels onto two lines at any width', { sk
     }
   } finally { await browser.close(); }
 });
+
+test('Space presses a button the keyboard focused, and plays or pauses everywhere else', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(join(root, 'examples/05-refund-process-flow/index.html')).href + '?paused&theme=light');
+    const step = () => page.evaluate(() => window.__storyboard.step());
+    const playing = () => page.evaluate(() => document.getAnimations().some((a) => a.playState === 'running'));
+    // Keyboard focus: Tab to a control, then Space presses it and playback stays paused.
+    await page.focus('#back'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'next');
+    await page.keyboard.press(' '); assert.equal(await step(), 2); assert.equal(await playing(), false);
+    // Mouse focus: after a click on Next, Space is still play/pause and the step stays.
+    await page.click('#next'); assert.equal(await step(), 3);
+    await page.keyboard.press(' '); assert.equal(await step(), 3); assert.equal(await playing(), true);
+    // With no control focused, Space toggles back.
+    await page.evaluate(() => document.activeElement.blur());
+    await page.keyboard.press(' '); assert.equal(await playing(), false);
+  } finally { await browser.close(); }
+});

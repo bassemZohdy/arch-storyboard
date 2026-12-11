@@ -1,12 +1,12 @@
 {
-  "started_utc": "2026-12-11T04:52:31+00:00",
+  "started_utc": "2026-12-11T07:25:42+00:00",
   "minutes": 0.6,
   "spec_lines_added": 235,
   "spec_lines_removed": 12,
   "spec_lines_changed": 247,
   "code_files_changed": 0,
-  "build_output": "tests/change-test-output/spec.json -> tests/change-test-output/index.html: 68.6 KB, view 1234x577, scale 1.02, layout 0 crossings / 0 against flow / 40 bends / 1 through groups, 291 ms",
-  "verify_output_tail": "   },\n    \"toggle\": true,\n    \"ok\": true\n  },\n  \"console_errors_end\": [],\n  \"external_requests_end\": [],\n  \"offline_ok\": true,\n  \"determinism\": {\n    \"original\": \"08ebc94101e7\",\n    \"rebuilds\": [\n      \"08ebc94101e7\",\n      \"08ebc94101e7\"\n    ],\n    \"identical\": true\n  },\n  \"failed\": [],\n  \"ok\": true,\n  \"layout\": {\n    \"crossings\": 0,\n    \"againstFlow\": 0,\n    \"bends\": 40,\n    \"groupPass\": 1\n  }\n}",
+  "build_output": "tests/change-test-output/spec.json -> tests/change-test-output/index.html: 69.1 KB, view 1234x577, scale 1.02, layout 0 crossings / 0 against flow / 40 bends / 1 through groups, 299 ms",
+  "verify_output_tail": "   },\n    \"toggle\": true,\n    \"ok\": true\n  },\n  \"console_errors_end\": [],\n  \"external_requests_end\": [],\n  \"offline_ok\": true,\n  \"determinism\": {\n    \"original\": \"051c106d0501\",\n    \"rebuilds\": [\n      \"051c106d0501\",\n      \"051c106d0501\"\n    ],\n    \"identical\": true\n  },\n  \"failed\": [],\n  \"ok\": true,\n  \"layout\": {\n    \"crossings\": 0,\n    \"againstFlow\": 0,\n    \"bends\": 40,\n    \"groupPass\": 1\n  }\n}",
   "checks": {
     "offline_ok": true,
     "controls": true,

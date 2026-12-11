@@ -94,7 +94,7 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 | `l` | loop on or off |
 | `t` | light or dark |
 
-A key pressed with Ctrl, Cmd or Alt is left to the browser.
+A key pressed with Ctrl, Cmd or Alt is left to the browser. On a button reached with Tab, Space presses that button, as Enter does.
 
 | URL | Does |
 |---|---|

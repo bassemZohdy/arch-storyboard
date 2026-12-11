@@ -8,23 +8,23 @@ Sixteen examples, each rebuilt and run through `scripts/verify.py` in headless C
 
 | Example | Diagram | HTML | Loop at 1× | Smallest text | Scroll | Pause diff |
 |---|---|---|---|---|---|---|
-| 01-monolith-to-services | Architecture | 53.0 KB | 45.1 s | 12 px | 0 px | 0.0 |
-| 02-batch-to-streaming | Architecture | 52.9 KB | 47.4 s | 12 px | 0 px | 0.0 |
-| 03-building-access-policy | Architecture | 54.6 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 04-smart-city-agent | Architecture | 65.5 KB | 61.5 s | 12 px | 0 px | 0.0 |
-| 05-refund-process-flow | Process flow | 52.2 KB | 65.7 s | 12 px | 0 px | 0.0 |
-| 06-order-state-machine | State machine | 49.9 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 07-checkout-sequence | Sequence | 51.5 KB | 51.7 s | 12 px | 0 px | 0.0 |
-| 08-release-pipeline | Architecture | 49.3 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 09-retry-sequence | Sequence | 51.2 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 10-project-timeline | Timeline | 51.0 KB | 48.0 s | 12 px | 0 px | 0.0 |
-| 11-shop-data-model | Entity | 48.9 KB | 46.5 s | 12 px | 0 px | 0.0 |
-| 12-payment-classes | Class | 50.1 KB | 54.2 s | 12 px | 0 px | 0.0 |
-| 13-support-handoff | Swimlane | 49.3 KB | 82.3 s | 12 px | 0 px | 0.0 |
-| 14-deployment-regions | Deployment | 49.2 KB | 82.4 s | 12 px | 0 px | 0.0 |
-| 15-product-areas | Tree | 50.9 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 16-mind-map | Mind map | 50.4 KB | 56.3 s | 12 px | 0 px | 0.0 |
-| change test (04 plus a sixth service and a seventh step) | Architecture | 68.6 KB | 78.0 s | 12 px | 0 px | 0.0 |
+| 01-monolith-to-services | Architecture | 53.5 KB | 45.1 s | 12 px | 0 px | 0.0 |
+| 02-batch-to-streaming | Architecture | 53.4 KB | 47.4 s | 12 px | 0 px | 0.0 |
+| 03-building-access-policy | Architecture | 55.2 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 04-smart-city-agent | Architecture | 66.1 KB | 61.5 s | 12 px | 0 px | 0.0 |
+| 05-refund-process-flow | Process flow | 52.8 KB | 65.7 s | 12 px | 0 px | 0.0 |
+| 06-order-state-machine | State machine | 50.4 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 07-checkout-sequence | Sequence | 52.0 KB | 51.7 s | 12 px | 0 px | 0.0 |
+| 08-release-pipeline | Architecture | 49.8 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 09-retry-sequence | Sequence | 51.7 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 10-project-timeline | Timeline | 51.6 KB | 48.0 s | 12 px | 0 px | 0.0 |
+| 11-shop-data-model | Entity | 49.4 KB | 46.5 s | 12 px | 0 px | 0.0 |
+| 12-payment-classes | Class | 50.6 KB | 54.2 s | 12 px | 0 px | 0.0 |
+| 13-support-handoff | Swimlane | 49.9 KB | 82.3 s | 12 px | 0 px | 0.0 |
+| 14-deployment-regions | Deployment | 49.8 KB | 82.4 s | 12 px | 0 px | 0.0 |
+| 15-product-areas | Tree | 51.4 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 16-mind-map | Mind map | 50.9 KB | 56.3 s | 12 px | 0 px | 0.0 |
+| change test (04 plus a sixth service and a seventh step) | Architecture | 69.1 KB | 78.0 s | 12 px | 0 px | 0.0 |
 
 On all seventeen: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL and the button switches; every foldable boundary folds and expands. Text is 12 px at 1920 px as well. All sixteen examples fit the stage and open scaled to fit; the natural-size mode and two-axis following are verified on `tests/fixtures/large-diagram.json`, in CI on every push.
 
@@ -33,9 +33,9 @@ On all seventeen: Back, Next and jumps work while playing; 0 console errors and 
 | Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator) | ≤ 2000 lines | 1303 |
 | Every file in `scripts/` except the Python verifier, with the diagram-type modules and the tooling | not limited | 2262 |
 | `SKILL.md` | ≤ 150 lines | 55 |
-| Largest example page | ≤ 100 KB | 65.5 KB |
+| Largest example page | ≤ 100 KB | 66.1 KB |
 | Loop at 1× | 45–90 s | 45.1–82.4 s |
-| Node tests | all pass | 308 of 308, none skipped |
+| Node tests | all pass | 309 of 309, none skipped |
 
 The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB.
 

@@ -6,15 +6,15 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 - `main` is green in CI (Node 20, Node 22 and the `verify` job) and holds everything.
 - Released: `arch-storyboard@1.2.0` and `opencode-arch-storyboard@1.2.0` on npm, tag `v1.2.0`.
-- `[Unreleased]` in `CHANGELOG.md` holds what landed after the tag: a re-runnable release workflow, a leaner npm package, actions v5.
+- `[Unreleased]` in `CHANGELOG.md` holds what landed after the tag: a re-runnable release workflow, a leaner npm package, actions v5, the documentation update and the Space-key fix. No release is planned for these alone; they go out with the next one.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Open
 
 1. **GitHub release notes for v1.2.0 are empty.** The release was created by hand to make the tag, and the workflow step that fills the notes failed on it. Paste the `[1.2.0]` section of `CHANGELOG.md` into https://github.com/bassemZohdy/arch-storyboard/releases/tag/v1.2.0. That release run stays red in the Actions history; do not re-run it (it uses the workflow file from the tag and would fail at the publish step).
 2. **`NPM_TOKEN` expires.** It is a granular npm token with write access to both packages. When a publish fails with `E404 Not Found - PUT`, the token is expired or lacks access: generate a new one and update the repository secret.
-3. **Dev-only `npm audit` advisories** in `tar`, pulled in by the dev dependency `@opencode/plugin`. `npm audit --omit=dev` is clean and nothing of it ships; `npm audit fix` does not resolve it. Revisit when `@opencode/plugin` updates.
-4. **Space on a focused header button** toggles play/pause instead of activating the button (Enter activates it). It is a deliberate global shortcut; changing it alters what Space does after a mouse click, so it needs a decision.
+3. **Dev-only `npm audit` advisories** (16, none critical) in `tar` and `glob`, pulled in by the dev dependency `@opencode/plugin` (2.5.1, the latest). `npm audit --omit=dev` is clean and nothing of it ships; `npm audit fix` does not resolve it. Revisit when `@opencode/plugin` updates.
+4. **`elkjs` is pinned at 0.12.0; 0.12.2 is out.** A layout engine update can move every picture, so take it as its own change: bump, rebuild every example, compare the layout counts and screenshots, re-verify.
 
 ## Working rules
 
