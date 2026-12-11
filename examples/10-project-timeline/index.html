@@ -531,7 +531,7 @@ DATA.legend.forEach((item) => {
 // In natural mode the picture scrolls on both axes: keep the moving packet in view on both. A manual scroll,
 // touch or pointer press wins for the rest of the step (a new step re-arms), and reduced motion never
 // auto-scrolls. The fit overview shows the whole picture and needs no following.
-let lastFollow = 0, manualScroll = false;
+let lastFollow = 0, manualScroll = false, chased = null;
 const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
@@ -541,16 +541,18 @@ function follow(now) {
   if (now - lastFollow < 250 || (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2)) return;
   lastFollow = now;
   const s = stage.getBoundingClientRect(), pw = s.width * 0.2, ph = s.height * 0.2;
-  // Several packets may fly at once: chase the one that sticks out of the stage furthest, not the first in the DOM.
-  let pk = null, worst = 0;
-  for (const c of document.querySelectorAll('#L-packets .pk')) {
-    // A packet folded into a collapsed boundary reports opacity 1 but renders nothing at (0,0).
-    if (c.style.display === 'none' || +getComputedStyle(c).opacity <= 0.5) continue;
-    const b = c.getBoundingClientRect();
-    if (b.width === 0 && b.height === 0) continue;
+  // Several packets may fly at once. Stay with the one being chased while it is still flying; only then pick
+  // the one that sticks out of the stage furthest. Re-picking every tick made the stage swing between two
+  // packets at opposite edges.
+  const flying = (c) => { if (c.style.display === 'none' || +getComputedStyle(c).opacity <= 0.5) return null; // folded into a collapsed boundary, or faded
+    const b = c.getBoundingClientRect(); return b.width || b.height ? b : null; };
+  let pk = chased && chased.isConnected && flying(chased) ? chased : null, worst = 0;
+  if (!pk) for (const c of document.querySelectorAll('#L-packets .pk')) {
+    const b = flying(c); if (!b) continue;
     const out = Math.max(s.top - b.top, b.bottom - s.bottom, s.left - b.left, b.right - s.right);
     if (out > worst) { worst = out; pk = c; }
   }
+  chased = pk;
   if (!pk) return;
   const r = pk.getBoundingClientRect();
   // One scrollBy for both axes: a second smooth scroll on the stage would abort the first.

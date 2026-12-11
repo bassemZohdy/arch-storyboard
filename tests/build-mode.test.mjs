@@ -100,29 +100,33 @@ with sync_playwright() as p:
         # playing moves the stage toward the packet on both axes
         pg.evaluate("() => { document.getElementById('stage').scrollTo(0, 0); }")
         pg.evaluate("() => window.__storyboard.play()")
-        moved = None
-        for _ in range(14):  # the packet reaches the right and bottom edges partway through the step
-            pg.wait_for_timeout(500)
-            sc = pg.evaluate("() => [document.getElementById('stage').scrollLeft, document.getElementById('stage').scrollTop]")
-            if sc[0] > 40 and sc[1] > 20:
-                moved = sc
+        # The packet leaves the right edge and later the bottom edge, at different moments of the step, so record
+        # the furthest scroll on each axis over the whole step; one sample never shows both.
+        POS = "() => [document.getElementById('stage').scrollLeft, document.getElementById('stage').scrollTop]"
+        far = [0, 0]
+        for _ in range(48):  # up to 12 s; the step is about 11 s
+            pg.wait_for_timeout(250)
+            sc = pg.evaluate(POS)
+            far = [max(far[0], sc[0]), max(far[1], sc[1])]
+            if far[0] > 40 and far[1] > 20:
                 break
-        assert moved, ('following moved both axes', sc)
-        # a manual wheel stops the following for the step: the stage keeps the user's position
-        pg.evaluate("() => document.getElementById('stage').scrollTo(0, 0)")  # wheel down from the top: always movable
-        pg.wait_for_timeout(300)
+        assert far[0] > 40 and far[1] > 20, ('following moved both axes', far)
+        # a manual wheel stops the following for the step: the stage keeps the user's position.
+        # Restart the step first, so the wait below cannot run into the loop's wrap (a new step re-arms).
+        pg.evaluate("() => { window.__storyboard.go(0); document.getElementById('stage').scrollTo({ left: 0, top: 0, behavior: 'instant' }); }")
+        pg.wait_for_timeout(200)
         pg.mouse.move(640, 360)
         pg.mouse.wheel(0, 260)
         pg.wait_for_timeout(300)
-        user_top = pg.evaluate("() => document.getElementById('stage').scrollTop")
-        assert user_top > 0, ('wheel scrolled', user_top)
-        pg.wait_for_timeout(2200)
-        after = pg.evaluate("() => document.getElementById('stage').scrollTop")
-        assert after == user_top, ('following yielded to the manual scroll', user_top, after)
+        user = pg.evaluate(POS)
+        assert user[1] > 0, ('wheel scrolled', user)
+        pg.wait_for_timeout(3600)  # past the moment the packet leaves the right edge
+        after = pg.evaluate(POS)
+        assert after == user, ('following yielded to the manual scroll', user, after)
         # the next step re-arms the following
         pg.keyboard.press('ArrowRight')
-        pg.wait_for_timeout(2600)
-        assert pg.evaluate("() => document.getElementById('stage').scrollTop") != after, 'following re-arms on a new step'
+        pg.wait_for_timeout(3600)
+        assert pg.evaluate(POS) != after, 'following re-arms on a new step'
         # reduced motion never auto-scrolls
         # switch the preference first: a follow tick between play() and the emulation would start a scroll
         pg.emulate_media(reduced_motion='reduce')

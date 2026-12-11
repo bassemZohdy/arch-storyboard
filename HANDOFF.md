@@ -6,7 +6,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 - `main` is green in CI (Node 20, Node 22 and the `verify` job) and holds everything.
 - Released: `arch-storyboard@1.2.0` and `opencode-arch-storyboard@1.2.0` on npm, tag `v1.2.0`.
-- `[Unreleased]` in `CHANGELOG.md` holds what landed after the tag: a re-runnable release workflow, a leaner npm package, actions v5, the documentation update, the Space-key fix and `elkjs` 0.12.2. No release is planned for these alone; they go out with the next one.
+- `[Unreleased]` in `CHANGELOG.md` holds what landed after the tag: a re-runnable release workflow, a leaner npm package, actions v5, the documentation update, the Space-key fix, steadier packet following and `elkjs` 0.12.2. No release is planned for these alone; they go out with the next one.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Open

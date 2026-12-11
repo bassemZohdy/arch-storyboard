@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **fix** (page): Space presses a header button that was reached with Tab, as a keyboard user expects; before, it always toggled play or pause and only Enter pressed the button. After a mouse click or a touch on a button, Space is still play or pause.
 - **chore**: dev dependency `@opencode/plugin` 2.4.2 to 2.5.1 (dev-only audit advisories 20 to 16, none critical left).
 - **chore**: `elkjs` 0.12.0 to 0.12.2. Every example and the change test rebuild byte-identical to the 0.12.0 pages, so no picture moved.
+- **fix** (page): while following, the stage stays with one packet until it lands. With two packets flying at opposite edges of a large picture it re-picked every quarter second and swung left and right.
+- **fix** (test): the large-picture following test sampled the scroll position for one moment when both axes had moved, which the page only passes through briefly, so it failed about one run in ten. It now records the furthest scroll on each axis over the whole step, and restarts the step before the manual-scroll check.
 
 ### Documentation
 
