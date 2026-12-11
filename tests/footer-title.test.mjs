@@ -91,6 +91,7 @@ test('FIX-019: all four checklist rows are visible without shrinking 12 px text 
   assert.match(html, /footer\{height:auto;min-height:88px;flex:0 0 auto/, 'the footer must grow with its content');
   assert.equal(bakedData(html).checklist.length, s.checklist.length);
   const m = measure(t, file);
+  if (!m) return; // skipped: no Python or no Chrome (Node 20 fails a skipped test that then throws)
   assert.equal(m.items.length, s.checklist.length);
   assert.ok(m.items.every((i) => i.visible), JSON.stringify(m.items));
   assert.equal(m.pct_under_12, 0, '12 px text gate');
@@ -116,6 +117,7 @@ test('FIX-026: a 12 px group bottom padding keeps the title below the last card'
     assert.equal(Number(found[1]), g.titleY, `${g.id}: SVG title does not use the baked titleY`);
   }
   const m = measure(t, file);
+  if (!m) return; // skipped: no Python or no Chrome (Node 20 fails a skipped test that then throws)
   for (const g of m.groups) assert.deepEqual(g.overlap, [], `${g.group} title is covered by a card`);
   assert.ok(m.groups.every((g) => g.inside), 'title must stay inside its group box');
 });
