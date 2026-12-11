@@ -152,9 +152,9 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 20 and
 
 ## Scope and limits
 
-- Supported: architecture diagrams, process and activity flows, state machines and sequence diagrams, each as a stepped story; per-step SVG and PNG export.
+- Supported: architecture diagrams, process and activity flows, state machines, sequence, timeline, entity-relationship, class, swimlane, deployment and tree (mind map) diagrams, each as a stepped story; per-step SVG and PNG export.
 - Out of scope: static diagrams, user stories, editor UIs, and video or GIF export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
-- A top-to-bottom diagram fits about four rows at 1280×720.
+- A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.
 - Verified in headless Chrome only. Free-form graphs beyond the examples are not claimed as verified.
 - Open items are in [`TODO.md`](TODO.md).

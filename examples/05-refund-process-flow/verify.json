@@ -1,7 +1,7 @@
 {
   "label": "example",
-  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/05-refund-process-flow/spec.json",
-  "html_kb": 51.7,
+  "spec": "spec.json",
+  "html_kb": 52.2,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01016
+    "resume_diff": 0.00989
   },
   "durations": [
     15.447,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 65.7,
-    "measured_8x_to_1x_s": 66.4,
+    "measured_8x_to_1x_s": 66.9,
     "in_45_90": true,
     "per_step_s": [
       15.4,
@@ -96,11 +96,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.1
+      "mean_grey": 243.5
     },
     "dark": {
       "applied": true,
-      "mean_grey": 21.1
+      "mean_grey": 20.5
     },
     "toggle": true,
     "ok": true
@@ -109,13 +109,15 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "bfadd06d0698",
+    "original": "52f01439dfeb",
     "rebuilds": [
-      "bfadd06d0698",
-      "bfadd06d0698"
+      "52f01439dfeb",
+      "52f01439dfeb"
     ],
     "identical": true
   },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 1,
     "againstFlow": 0,

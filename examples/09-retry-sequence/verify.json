@@ -1,7 +1,7 @@
 {
   "label": "example",
-  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/09-retry-sequence/spec.json",
-  "html_kb": 50.7,
+  "spec": "spec.json",
+  "html_kb": 51.2,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00701
+    "resume_diff": 0.00679
   },
   "durations": [
     10.821,
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.0,
-    "measured_8x_to_1x_s": 47.7,
+    "measured_8x_to_1x_s": 48.9,
     "in_45_90": true,
     "per_step_s": [
       10.8,
@@ -98,7 +98,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 23.0
+      "mean_grey": 22.1
     },
     "toggle": true,
     "ok": true
@@ -107,13 +107,15 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "138ec4924f46",
+    "original": "e07140125dd3",
     "rebuilds": [
-      "138ec4924f46",
-      "138ec4924f46"
+      "e07140125dd3",
+      "e07140125dd3"
     ],
     "identical": true
   },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 0,
     "againstFlow": 0,

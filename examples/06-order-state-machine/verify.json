@@ -1,7 +1,7 @@
 {
   "label": "example",
-  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/06-order-state-machine/spec.json",
-  "html_kb": 49.4,
+  "spec": "spec.json",
+  "html_kb": 49.9,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01197
+    "resume_diff": 0.01192
   },
   "durations": [
     15.327,
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.8,
-    "measured_8x_to_1x_s": 49.3,
+    "measured_8x_to_1x_s": 48.8,
     "in_45_90": true,
     "per_step_s": [
       15.3,
@@ -94,11 +94,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.9
+      "mean_grey": 244.2
     },
     "dark": {
       "applied": true,
-      "mean_grey": 20.4
+      "mean_grey": 19.9
     },
     "toggle": true,
     "ok": true
@@ -107,13 +107,15 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "811272e6ec86",
+    "original": "854592901c7c",
     "rebuilds": [
-      "811272e6ec86",
-      "811272e6ec86"
+      "854592901c7c",
+      "854592901c7c"
     ],
     "identical": true
   },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 0,
     "againstFlow": 1,

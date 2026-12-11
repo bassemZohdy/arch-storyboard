@@ -91,7 +91,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     let tx = g.x + 12, icon = '';
     if (g.icon) { icon = useIcon(g.icon, `x="${tx}" y="${rnd(g.y + 5)}" width="15" height="15"${asAttrs(cssAttrs(['.group use'], themeVars))}`); tx += 20; }
     const ty = rnd(g.titleY ?? (g.spanLayers ? g.y + 18 : g.y + g.h - 6));
-    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(cssAttrs(['.group rect'], themeVars))}/>${icon}${text({ x: tx, y: ty, 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, g.title.toUpperCase())}</g>`;
+    return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(cssAttrs(['.group rect'], themeVars))}/>${icon}${text({ x: tx, y: ty, 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, (g.title || '').toUpperCase())}</g>`;
   });
   const frames = (data.frames || []).filter((f) => step >= (f.from || 1)).map((f) => {
     const tab = f.kind + (f.label ? ' ' + f.label : '');
@@ -155,8 +155,8 @@ export function exportSteps(specPath, outDir, theme = 'dark') {
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
-import { pathToFileURL } from 'node:url';
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+import { isMain } from './main.mjs';
+if (isMain(import.meta.url)) {
   const [spec, out, ...rest] = process.argv.slice(2);
   if (!spec || !out) { process.stderr.write('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark]\n'); process.exit(2); }
   const files = exportSteps(spec, out, rest[rest.indexOf('--theme') + 1] === 'light' ? 'light' : 'dark');

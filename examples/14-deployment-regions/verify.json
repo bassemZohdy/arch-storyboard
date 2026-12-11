@@ -1,7 +1,7 @@
 {
   "label": "example",
-  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/14-deployment-regions/spec.json",
-  "html_kb": 48.7,
+  "spec": "spec.json",
+  "html_kb": 49.2,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00525
+    "resume_diff": 0.00519
   },
   "durations": [
     14.857,
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 82.4,
-    "measured_8x_to_1x_s": 83.4,
+    "measured_8x_to_1x_s": 83.0,
     "in_45_90": true,
     "per_step_s": [
       14.9,
@@ -42,7 +42,7 @@
   },
   "boundaries": {
     "groups": 6,
-    "foldable": 6,
+    "foldable": 3,
     "folds": [
       {
         "group": "eu",
@@ -54,16 +54,16 @@
         "edges_hidden": 4
       },
       {
-        "group": "us",
-        "expanded_px": 159,
+        "group": "eu_k",
+        "expanded_px": 94,
         "folded_px": 24,
         "expanded": true,
         "folded": true,
-        "cards_hidden": 3,
-        "edges_hidden": 4
+        "cards_hidden": 1,
+        "edges_hidden": 2
       },
       {
-        "group": "eu_k",
+        "group": "eu_d",
         "expanded_px": 94,
         "folded_px": 24,
         "expanded": true,
@@ -122,11 +122,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.6
+      "mean_grey": 243.9
     },
     "dark": {
       "applied": true,
-      "mean_grey": 20.4
+      "mean_grey": 19.8
     },
     "toggle": true,
     "ok": true
@@ -135,13 +135,15 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "d7450a396a38",
+    "original": "821bdb379ff2",
     "rebuilds": [
-      "d7450a396a38",
-      "d7450a396a38"
+      "821bdb379ff2",
+      "821bdb379ff2"
     ],
     "identical": true
   },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 0,
     "againstFlow": 0,

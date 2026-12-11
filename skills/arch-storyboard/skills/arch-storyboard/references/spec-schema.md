@@ -13,10 +13,10 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `theme` | no | `{bg, panel, card, ink, muted}` hex colours for the dark theme |
 | `lightTheme` | no | the same keys for the light theme |
 | `pacing` | no | `{speed, minHop, dwell, tail}`; defaults 330 px/s, 0.34 s, 0.5 s, 1.2 s |
-| `kinds` | no | node kind → `{color, icon, shape?, light?}`; `color` is for the dark theme and `light` overrides the derived light colour (also on `edgeKinds` and `traffic`); icon names come from `assets/icons.txt` |
+| `kinds` | no | node kind → `{color, icon, shape?, light?}`; `color` is for the dark theme and `light` overrides the derived light colour (also on `edgeKinds` and `traffic`); icon names come from `assets/icons.txt`. A kind name (here and in `edgeKinds`, `traffic`) uses only letters, digits, `-` and `_`; every colour is `#rrggbb` |
 | `edgeKinds` | yes in practice | edge kind → `{color, dash?, width?}`; `dash` is a CSS dash string |
 | `traffic` | yes in practice | traffic kind → `{color, shape, filled, icon?, trail?}`; shape is `circle|square|diamond|triangle` |
-| `legend` | no | list of traffic/edge kind keys, or `{kind, label}` objects |
+| `legend` | no | list of traffic/edge kind keys, or `{kind, label}` objects; each must name a declared kind (at most 6) |
 | `groups` | no | group definitions (see below) |
 | `badgeRules` | no | `[{from: step, kinds: [...], badge: '…'}]` applies badges from a step onward |
 | `nodes` | yes | cards |

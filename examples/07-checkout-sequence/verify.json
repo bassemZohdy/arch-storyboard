@@ -1,7 +1,7 @@
 {
   "label": "example",
-  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/07-checkout-sequence/spec.json",
-  "html_kb": 51.0,
+  "spec": "spec.json",
+  "html_kb": 51.5,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00655
+    "resume_diff": 0.00638
   },
   "durations": [
     16.394,
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 51.7,
-    "measured_8x_to_1x_s": 52.5,
+    "measured_8x_to_1x_s": 52.0,
     "in_45_90": true,
     "per_step_s": [
       16.4,
@@ -94,11 +94,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.6
+      "mean_grey": 243.0
     },
     "dark": {
       "applied": true,
-      "mean_grey": 21.9
+      "mean_grey": 21.3
     },
     "toggle": true,
     "ok": true
@@ -107,13 +107,15 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "84a6e6f70714",
+    "original": "55bd5008ceb0",
     "rebuilds": [
-      "84a6e6f70714",
-      "84a6e6f70714"
+      "55bd5008ceb0",
+      "55bd5008ceb0"
     ],
     "identical": true
   },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 0,
     "againstFlow": 0,

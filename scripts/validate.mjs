@@ -1,5 +1,5 @@
 // Hand-written spec validator: every failure names the JSON path and the fix.
-import { pathToFileURL } from 'node:url';
+import { isMain } from './main.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { textWidth } from './metrics.mjs';
@@ -29,6 +29,33 @@ export function validate(s, opts = {}) {
   ok(s.version === 1, '$.version', 'must be 1', 'set "version": 1');
   ok(typeof s.title === 'string' && s.title.length, '$.title', 'must be a non-empty string', 'add a title');
   const T = TYPES[s.diagram ?? 'layered'] || TYPES.layered;
+  // Shapes first, so every later check (and every type hook) can read fields without a raw TypeError.
+  const list = (v, p, what) => { ok(v === undefined || Array.isArray(v), p, 'must be an array', `write ${p.replace(/^.*[.]/, '')} as a JSON array`);
+    (v || []).forEach((x, i) => ok(!what || (what === 'object' ? obj(x) : typeof x === what), `${p}[${i}]`, `must be ${what === 'object' ? 'an object' : `a ${what}`}`, `replace it with ${what === 'object' ? 'a JSON object' : `a ${what}`} or delete it`)); };
+  const stepNo = (v, p) => ok(v === undefined || (Number.isInteger(v) && v >= 1), p, 'must be a step number', 'use a whole step number from 1 upward or omit it');
+  const stepList = (v, p) => { ok(v === undefined || Array.isArray(v), p, 'must be an array of step numbers', 'list step numbers like [1, 2] or omit it'); (v || []).forEach((x, i) => stepNo(x ?? null, `${p}[${i}]`)); };
+  for (const key of ['nodes', 'links', 'steps', 'groups', 'frames', 'phases', 'badgeRules', 'checklist']) list(s[key], `$.${key}`, 'object');
+  (s.nodes || []).forEach((n, i) => ok(n.sub === undefined || (Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string')), `$.nodes[${i}].sub`, 'must be an array of strings', 'use [] or short single-line strings'));
+  list(s.legend, '$.legend');
+  for (const key of ['kinds', 'edgeKinds', 'traffic']) {
+    ok(s[key] === undefined || obj(s[key]), `$.${key}`, 'must be an object', 'map each kind name to its settings');
+    for (const [k, v] of Object.entries(s[key] || {})) {
+      // A kind name becomes an SVG marker id and a CSS variable name in the page.
+      ok(/^[A-Za-z0-9_-]+$/.test(k), `$.${key}.${k}`, 'a kind name may only use letters, digits, - and _', 'rename the kind, for example "read-model"');
+      ok(obj(v), `$.${key}.${k}`, 'must be an object', 'give the kind at least a color');
+      ok(v.light === undefined || hex(v.light), `$.${key}.${k}.light`, 'must be #rrggbb', 'use a six-digit hex colour or omit it');
+    }
+  }
+  for (const key of ['theme', 'lightTheme']) {
+    ok(s[key] === undefined || obj(s[key]), `$.${key}`, 'must be an object', 'use {bg, panel, card, ink, muted} hex colours or omit it');
+    for (const [k, v] of Object.entries(s[key] || {})) ok(hex(v), `$.${key}.${k}`, 'must be #rrggbb', 'use a six-digit hex colour');
+  }
+  ok(s.pacing === undefined || obj(s.pacing), '$.pacing', 'must be an object', 'use {speed, minHop, dwell, tail} or omit it');
+  (s.steps || []).forEach((st, i) => {
+    for (const key of ['journeys', 'chips']) list(st[key], `$.steps[${i}].${key}`, 'object');
+    for (const key of ['appear', 'ghost']) list(st[key], `$.steps[${i}].${key}`, 'string');
+    ok(st.badges === undefined || obj(st.badges), `$.steps[${i}].badges`, 'must be an object', 'map node ids to badge names or omit it');
+  });
   T.prep?.(s); // defaults first: a type may derive its links
   for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && (s[key].length || (key === 'links' && TYPES[s.diagram]?.emptyLinks)), `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
@@ -44,23 +71,29 @@ export function validate(s, opts = {}) {
     ok(hex(v.color), `$.edgeKinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
     ok(v.dash === undefined || typeof v.dash === 'string', `$.edgeKinds.${k}.dash`, 'must be a string', 'use a CSS dash array like "7 4" or omit it');
     for (const which of ['start', 'end']) ok(v[which] === undefined || MARKER_NAMES.includes(v[which]), `$.edgeKinds.${k}.${which}`, `unknown marker "${v[which]}"`, `use one of ${MARKER_NAMES.join(', ')}`);
-    ok(v.width === undefined || typeof v.width === 'number', `$.edgeKinds.${k}.width`, 'must be a number', 'use a stroke width number or omit it');
+    ok(v.width === undefined || (typeof v.width === 'number' && v.width > 0), `$.edgeKinds.${k}.width`, 'must be a positive number', 'use a stroke width number or omit it');
   }
   for (const [k, v] of Object.entries(traffic)) {
     checkIcon(`$.traffic.${k}.icon`, v.icon);
     ok(hex(v.color), `$.traffic.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour');
     ok(SHAPES.includes(v.shape), `$.traffic.${k}.shape`, `must be one of ${SHAPES.join(', ')}`, 'choose a listed shape');
     ok(typeof v.filled === 'boolean', `$.traffic.${k}.filled`, 'must be a boolean', 'set filled true or false');
+    ok(v.trail === undefined || (typeof v.trail === 'number' && v.trail > 0), `$.traffic.${k}.trail`, 'must be a positive number', 'use a trail width number or omit it');
   }
   if (traffic.request && traffic.response) ok(traffic.request.shape !== traffic.response.shape || traffic.request.filled !== traffic.response.filled,
     '$.traffic', 'request and response must differ by shape or fill, not colour alone', 'set response.filled=false or give it a different shape');
+  (s.legend || []).forEach((item, i) => {
+    const p = `$.legend[${i}]`, k = typeof item === 'string' ? item : obj(item) ? item.kind : undefined;
+    ok(typeof item === 'string' || (obj(item) && typeof item.label === 'string'), p, 'must be a kind name or {kind, label}', 'name a traffic or edge kind, or use {"kind": "...", "label": "..."}');
+    ok(typeof k === 'string' && (Object.hasOwn(traffic, k) || Object.hasOwn(edgeKinds, k)), typeof item === 'string' ? p : `${p}.kind`, `unknown kind "${k}"`, `use a key from traffic or edgeKinds: ${[...Object.keys(traffic), ...Object.keys(edgeKinds)].join(', ')}`);
+  });
   const pacing = s.pacing || {};
   for (const k of ['speed', 'minHop', 'dwell', 'tail']) ok(pacing[k] === undefined || (typeof pacing[k] === 'number' && pacing[k] > 0), `$.pacing.${k}`, 'must be a positive number', 'use a positive number or omit it');
   (s.badgeRules || []).forEach((r, i) => {
     const p = `$.badgeRules[${i}]`;
     ok(Number.isInteger(r.from) && r.from >= 1, `${p}.from`, 'must be a step number', 'use a step number from 1 upward');
     ok(Array.isArray(r.kinds) && r.kinds.every((k) => kinds[k]), `${p}.kinds`, 'unknown node kind', 'use keys from kinds');
-    ok(BADGES[r.badge], `${p}.badge`, 'unknown badge', `use ${Object.keys(BADGES).join(', ')}`);
+    ok(Object.hasOwn(BADGES, r.badge), `${p}.badge`, 'unknown badge', `use ${Object.keys(BADGES).join(', ')}`);
   });
 
   const checkSource = (path, v) => ok(v === undefined || (typeof v === 'string' && SOURCE.test(v)), path, 'must be a repository path (optionally #L<n>) or a URL', 'use a path like src/api.js#L10 or https://…, or omit it');
@@ -77,6 +110,12 @@ export function validate(s, opts = {}) {
     ok(!Object.keys(kinds).length || kinds[n.kind], `${p}.kind`, `unknown node kind "${n.kind}"`, `use one of ${Object.keys(kinds).join(', ')} or add it to kinds`);
     checkIcon(`${p}.icon`, n.icon); checkShape(`${p}.shape`, n.shape);
     checkSource(`${p}.source`, n.source);
+    stepNo(n.from, `${p}.from`); stepNo(n.newAt, `${p}.newAt`); stepList(n.ghost, `${p}.ghost`);
+    ok(n.badges === undefined || obj(n.badges), `${p}.badges`, 'must be an object', 'map step numbers to badge names, like {"2": "changed"}, or omit it');
+    for (const [k, b] of Object.entries(n.badges || {})) {
+      ok(/^[1-9]\d*$/.test(k), `${p}.badges.${k}`, 'the key must be a step number', 'use a step number from 1 upward as the key');
+      ok(Object.hasOwn(BADGES, b), `${p}.badges.${k}`, `unknown badge "${b}"`, `use ${Object.keys(BADGES).join(', ')}`);
+    }
     T.node?.(n, s, p, ok);
     ok(n.sections === undefined || (Array.isArray(n.sections) && n.sections.every((x) => obj(x) && Array.isArray(x.lines) && x.lines.every((t) => typeof t === 'string') && (x.title === undefined || typeof x.title === 'string'))),
       `${p}.sections`, 'must be an array of {title?, lines: [strings]}', 'give each section a lines array of short strings');
@@ -112,6 +151,7 @@ export function validate(s, opts = {}) {
     const p = `$.links[${i}]`;
     ok(typeof l.id === 'string' && !linkIds.has(l.id), `${p}.id`, 'missing or duplicate link id', 'use a unique string id');
     checkSource(`${p}.source`, l.source);
+    stepNo(l.from_step, `${p}.from_step`); stepList(l.ghost, `${p}.ghost`);
     linkIds.add(l.id);
     const where = flat ? `use a ${T.noun} id from nodes[]` : 'use an existing node.port from nodes[].ports, or a plain node id when the node lists no ports';
     ok(portOf(l.from), `${p}.from`, flat ? `unknown ${T.noun} "${l.from}"` : `unknown port "${l.from}"`, where);
@@ -142,6 +182,8 @@ export function validate(s, opts = {}) {
     const p = `$.groups[${i}]`;
     ok(typeof g.id === 'string', `${p}.id`, 'must be a string', 'add a unique group id');
     checkIcon(`${p}.icon`, g.icon);
+    ok(g.title === undefined || typeof g.title === 'string', `${p}.title`, 'must be a string', 'use a short title or omit it');
+    stepNo(g.from, `${p}.from`);
     ok(!seenGroups.has(g.id), `${p}.id`, `duplicate group id "${g.id}"`, 'give each group its own id');
     seenGroups.add(g.id);
     ok(!g.spanLayers || g.layer === undefined, `${p}.layer`, 'a layer-spanning group needs no layer', 'remove layer or set spanLayers false');
@@ -184,13 +226,15 @@ export function validate(s, opts = {}) {
         ok(m && jids.has(m[1]), `${q}.${where}`, `bad timing reference "${x}"`, 'use seconds or an earlier journey id plus .start/.turn/.end');
       };
       ref(j.at, 'at');
+      ok(j.offset === undefined || Number.isFinite(j.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
     });
     (st.chips || []).forEach((c, k) => {
       const q = `${p}.chips[${k}]`;
       ok(ids.has(c.node), `${q}.node`, 'unknown node', 'use an id from nodes[]');
       ok(present(c.node), `${q}.node`, ...absent(c.node));
       ok(typeof c.text === 'string' && textWidth(c.text, 12) <= 240, `${q}.text`, 'chip text is too long for a status pill', 'shorten it to at most about 30 characters');
-      ok(typeof c.dur === 'number' && c.dur > 0, `${q}.dur`, 'must be a positive number', 'set a duration in seconds');
+      ok(c.offset === undefined || Number.isFinite(c.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
+      ok(Number.isFinite(c.dur) && c.dur > 0, `${q}.dur`, 'must be a positive number', 'set a duration in seconds');
       const m = typeof c.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(c.at);
       ok(typeof c.at === 'number' || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
     });
@@ -198,10 +242,13 @@ export function validate(s, opts = {}) {
     for (const [id, b] of Object.entries(st.badges || {})) {
       ok(ids.has(id), `${p}.badges.${id}`, 'unknown node', 'use an id from nodes[]');
       ok(present(id), `${p}.badges.${id}`, ...absent(id));
-      ok(BADGES[b], `${p}.badges.${id}`, `unknown badge "${b}"`, `use ${Object.keys(BADGES).join(', ')}`);
+      ok(Object.hasOwn(BADGES, b), `${p}.badges.${id}`, `unknown badge "${b}"`, `use ${Object.keys(BADGES).join(', ')}`);
     }
   });
-  (s.checklist || []).forEach((c, i) => ok(c.step >= 1 && c.step <= s.steps.length, `$.checklist[${i}].step`, 'step out of range', 'use a step number between 1 and the number of steps'));
+  (s.checklist || []).forEach((c, i) => {
+    ok(Number.isInteger(c.step) && c.step >= 1 && c.step <= s.steps.length, `$.checklist[${i}].step`, 'step out of range', 'use a step number between 1 and the number of steps');
+    ok(typeof c.label === 'string' && c.label.length, `$.checklist[${i}].label`, 'must be a non-empty string', 'say in a few words what the step adds');
+  });
   const warnings = [], warn = (path, problem, fix) => warnings.push({ path, problem, fix });
   T.after?.(s, warn);
   // Density budgets and unused definitions: advice only, never a failure.
@@ -241,7 +288,7 @@ export function validate(s, opts = {}) {
   return warnings;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2), json = argv.includes('--json'), ri = argv.indexOf('--root');
   const root = ri >= 0 ? argv[ri + 1] : undefined, file = argv.find((a, i) => !a.startsWith('--') && (ri < 0 || i !== ri + 1));
   try {

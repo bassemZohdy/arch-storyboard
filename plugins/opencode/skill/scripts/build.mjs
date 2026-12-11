@@ -150,7 +150,7 @@ const data = {
     // Tight bottom padding would hide the title under the last card: move it below the card and grow the box to hold it.
     const titleY = g.spanLayers || g.titleTop ? r.y + 18 : Math.max(r.y + r.h - 6, last + 14);
     const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };
-    return { id: g.id, title: g.title, icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY), members, kids,
+    return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY), members, kids,
       ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
   }),
   nodes: spec.nodes.map((n) => {
@@ -177,8 +177,9 @@ const data = {
   }),
 };
 const read = (f) => readFileSync(join(dir, f), 'utf8');
-const html = read('template.html').replace('/*THEME*/', themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
-  .replace('<!--ICONS-->', () => read('../assets/icons.txt')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data) + ';')
+// Spec text is data: `<` is written as \u003c so a caption can never close the inline script or open a comment.
+const html = read('template.html').replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
+  .replace('<!--ICONS-->', () => read('../assets/icons.txt')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')
   .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('markers.mjs').replace(/^export /gm, '') + read('runtime.js'));
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'index.html'), html);
@@ -186,7 +187,8 @@ const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(s
   nodeGroup: Object.fromEntries(spec.nodes.map((n) => [n.id, n.group])) });
 // verify.json is owned by verify.py; keep what it wrote and replace only the layout counts.
 const vj = join(outDir, 'verify.json'), prior = existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};
-writeFileSync(vj, JSON.stringify({ ...prior, layout: quality }, null, 2));
+// Unchanged counts leave the file alone, so a rebuild does not reformat what verify.py wrote.
+if (JSON.stringify(prior.layout) !== JSON.stringify(quality)) writeFileSync(vj, JSON.stringify({ ...prior, layout: quality }, null, 2));
 if (json) console.log(JSON.stringify(verdict({ warnings, out: join(outDir, 'index.html'), kb: +(html.length / 1024).toFixed(1), layout: quality }), null, 2));
 else for (const w of warnings) console.log(`Warning at ${w.path}: ${w.problem}. Fix: ${w.fix}`);
 if (!json) console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, layout ${quality.crossings} crossings / ${quality.againstFlow} against flow / ${quality.bends} bends / ${quality.groupPass} through groups, ${(performance.now() - t0).toFixed(0)} ms`);

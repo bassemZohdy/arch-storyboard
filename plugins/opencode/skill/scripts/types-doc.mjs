@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMain } from './main.mjs';
 import { ABOUT, TYPES, TEMPLATES } from './types.mjs';
 
 export const typesDoc = () => `# Diagram types
@@ -15,7 +16,7 @@ ${Object.keys(TYPES).map((t) => `| ${t === 'layered' ? '(omit)' : `\`${t}\``} | 
 
 Field details are in \`spec-schema.md\`.
 `;
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const out = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), '..', 'references', 'types.md');
   writeFileSync(out, typesDoc()); console.log(`wrote ${out}`);
 }

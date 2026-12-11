@@ -1,7 +1,7 @@
 {
   "label": "example",
-  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/13-support-handoff/spec.json",
-  "html_kb": 48.8,
+  "spec": "spec.json",
+  "html_kb": 49.3,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00501
+    "resume_diff": 0.00492
   },
   "durations": [
     17.66,
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 82.3,
-    "measured_8x_to_1x_s": 83.4,
+    "measured_8x_to_1x_s": 82.9,
     "in_45_90": true,
     "per_step_s": [
       17.7,
@@ -122,11 +122,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 241.7
+      "mean_grey": 241.5
     },
     "dark": {
       "applied": true,
-      "mean_grey": 24.0
+      "mean_grey": 23.1
     },
     "toggle": true,
     "ok": true
@@ -135,13 +135,15 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "07b6c5ca5267",
+    "original": "54a196cade9a",
     "rebuilds": [
-      "07b6c5ca5267",
-      "07b6c5ca5267"
+      "54a196cade9a",
+      "54a196cade9a"
     ],
     "identical": true
   },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 0,
     "againstFlow": 1,

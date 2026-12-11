@@ -1,7 +1,7 @@
 {
   "label": "example",
-  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/03-building-access-policy/spec.json",
-  "html_kb": 54.1,
+  "spec": "spec.json",
+  "html_kb": 54.6,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -21,9 +21,9 @@
   },
   "pause": {
     "frozen": true,
-    "paused_diff": 0,
+    "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01195
+    "resume_diff": 0.01153
   },
   "durations": [
     10.786,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.8,
-    "measured_8x_to_1x_s": 49.1,
+    "measured_8x_to_1x_s": 48.7,
     "in_45_90": true,
     "per_step_s": [
       10.8,
@@ -44,18 +44,8 @@
   },
   "boundaries": {
     "groups": 1,
-    "foldable": 1,
-    "folds": [
-      {
-        "group": "loop",
-        "expanded_px": 148,
-        "folded_px": 24,
-        "expanded": true,
-        "folded": true,
-        "cards_hidden": 3,
-        "edges_hidden": 6
-      }
-    ],
+    "foldable": 0,
+    "folds": [],
     "ok": true
   },
   "follow": {
@@ -86,6 +76,7 @@
   },
   "mode": {
     "initial": "fit",
+    "baked_scale": 1.16,
     "readable_natural": {
       "chars": 1124,
       "small": 0,
@@ -105,11 +96,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.6
+      "mean_grey": 243.1
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.5
+      "mean_grey": 21.7
     },
     "toggle": true,
     "ok": true
@@ -117,6 +108,16 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
+  "determinism": {
+    "original": "982fac99aae9",
+    "rebuilds": [
+      "982fac99aae9",
+      "982fac99aae9"
+    ],
+    "identical": true
+  },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 1,
     "againstFlow": 2,

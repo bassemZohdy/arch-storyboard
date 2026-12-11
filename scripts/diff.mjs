@@ -1,6 +1,7 @@
 // `arch-storyboard diff <old.json> <new.json>`: what changed between two specs, by node and link id. Exit 0 when the
 // two describe the same parts, 1 when they differ. Useful for a current-to-target story: the new spec's NEW parts.
 import { readFileSync } from 'node:fs';
+import { isMain } from './main.mjs';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function diffSpecs(a, b) {
@@ -18,7 +19,7 @@ export function diffSpecs(a, b) {
   return out;
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+if (isMain(import.meta.url)) {
   const [x, y] = process.argv.slice(2);
   if (!x || !y) { console.error('Usage: arch-storyboard diff <old.json> <new.json>'); process.exit(2); }
   let lines;

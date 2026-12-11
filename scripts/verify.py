@@ -4,6 +4,7 @@ Checks console/network (offline), pause freeze, controls and navigation a11y, pi
 both modes, boundary folding, two-axis animation following (and manual-scroll respect), text size, scroll,
 loop length, themes and determinism; optional per-step screenshots.
 Usage: python3 scripts/verify.py SPEC OUT [--shots DIR] [--label NAME] [--no-determinism]
+Exit code 1 when a hard gate fails; verify.json then lists the gates under "failed".
 """
 import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -13,8 +14,10 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-CHROME = (os.environ.get('CHROME_PATH') or shutil.which('google-chrome') or shutil.which('chrome')
-          or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+# CHROME_PATH wins, then an installed Chrome or Chromium; None lets Playwright start its own Chromium.
+CHROME = next((c for c in (os.environ.get('CHROME_PATH'), shutil.which('google-chrome'), shutil.which('google-chrome-stable'),
+                           shutil.which('chrome'), shutil.which('chromium'), shutil.which('chromium-browser'),
+                           '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') if c and Path(c).is_file()), None)
 
 JS_TEXT = """()=>{
   let total=0, small=0, minpx=1e9, n=0;
@@ -269,7 +272,8 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
     spec, outdir = Path(spec).resolve(), Path(outdir).resolve()
     html_path = outdir / 'index.html'
     URL = html_path.as_uri()
-    r = {'label': label, 'spec': str(spec), 'html_kb': round(html_path.stat().st_size / 1024, 1)}
+    # Paths are written relative to the output folder: verify.json is committed and must not name a home directory.
+    r = {'label': label, 'spec': os.path.relpath(spec, outdir).replace(os.sep, '/'), 'html_kb': round(html_path.stat().st_size / 1024, 1)}
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         pg = b.new_page(viewport={'width': 1280, 'height': 720})
@@ -309,9 +313,11 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
                     Image.open(f).quantize(128).save(f, optimize=True)  # flat colours: about a third of the size
                 contact_sheet(files, folder / 'contact.png')
             b.close()
-        r['shots'] = str(shots)
+        r['shots'] = os.path.relpath(shots, outdir).replace(os.sep, '/')
     if do_det:
         r['determinism'] = determinism(spec, html_path)
+    r['failed'] = failed_checks(r)
+    r['ok'] = not r['failed']
     prior = outdir / 'verify.json'  # build.mjs writes the layout counts here; keep them
     if prior.exists():
         lay = json.loads(prior.read_text()).get('layout')
@@ -320,10 +326,31 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
     return r
 
 
+def failed_checks(r):
+    """Names of the hard gates this run failed. The loop length and the text size at 1920 are targets for the
+    worked examples and stay report-only: a short story or a deliberately large picture is not a broken page."""
+    c = r['controls_playing']
+    gates = {
+        'offline': r['offline_ok'],
+        'pause': r['pause']['frozen'],
+        'controls': all(v for k, v in c.items() if isinstance(v, bool)),
+        'boundaries': r['boundaries'].get('ok', True) if r['boundaries'].get('foldable') else True,
+        'follow': (r['follow'].get('follows', False) and r['follow'].get('manual_respected', False)) if r['follow']['applies'] else True,
+        'mode': r['mode']['ok'],
+        'themes': r['themes']['ok'],
+        'determinism': r['determinism']['identical'] if 'determinism' in r else True,
+    }
+    return [name for name, passed in gates.items() if not passed]
+
+
 if __name__ == '__main__':
     a = argparse.ArgumentParser()
     a.add_argument('spec'); a.add_argument('out')
     a.add_argument('--shots'); a.add_argument('--label', default='example')
     a.add_argument('--no-determinism', action='store_true')
     x = a.parse_args()
-    print(json.dumps(verify(x.spec, x.out, x.shots, x.label, not x.no_determinism), indent=2))
+    result = verify(x.spec, x.out, x.shots, x.label, not x.no_determinism)
+    print(json.dumps(result, indent=2))
+    if result['failed']:
+        print('verify: failed ' + ', '.join(result['failed']), file=sys.stderr)
+        sys.exit(1)

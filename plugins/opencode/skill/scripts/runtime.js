@@ -59,7 +59,7 @@ DATA.groups.forEach((g) => {
     countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, e, '+' + membersOf[g.id].length);
     countOf[g.id].style.display = 'none';
     const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
-      role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title} boundary` }, e);
+      role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title || g.id} boundary` }, e);
     hit.addEventListener('click', () => toggleGroup(g.id));
     hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleGroup(g.id); } });
   }
@@ -90,7 +90,7 @@ function applyCollapse() {
       countOf[g.id].style.display = on ? '' : 'none';
       const hit = e.querySelector('.hit');
       hit.setAttribute('aria-expanded', String(!on));
-      hit.setAttribute('aria-label', `${on ? 'Expand' : 'Collapse'} ${g.title} boundary`);
+      hit.setAttribute('aria-label', `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
     }
     e.style.display = [...collapsed].some((k) => kidsOf[k]?.includes(g.id)) ? 'none' : '';
   });
@@ -184,6 +184,8 @@ function buildTimeline(step) {
     const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
     if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
     e.dataset.state = s;
+    const hit = e.querySelector('.hit');
+    if (hit) hit.setAttribute('tabindex', s === 'on' ? '0' : '-1'); // a boundary that has not appeared is not foldable yet
   });
   // A frame shows from its from step; a bar from the from step of the message that activates it.
   DATA.frames.forEach((f) => {
@@ -315,7 +317,8 @@ for (const area of [$('#cap'), document.querySelector('header')]) {
   }, { passive: true });
 }
 addEventListener('keydown', (e) => {
-  if (e.target.matches('input,select')) return; // a fold button stops Space/Enter itself before this sees it
+  // A fold button stops Space/Enter itself before this sees it. Browser shortcuts (Ctrl+L, Cmd+T, Alt+Left) are not ours.
+  if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'ArrowRight') go(cur + 1);
   else if (e.key === 'ArrowLeft') go(cur - 1);
   else if (e.key === 'Home') go(0);
@@ -339,7 +342,7 @@ let lastFollow = 0, manualScroll = false;
 const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
-stage.addEventListener('pointerdown', () => { manualScroll = true; });
+stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit')) manualScroll = true; }); // a fold click is not a scroll intent
 function follow(now) {
   if (reducedMotion.matches || manualScroll || !document.documentElement.classList.contains('natural')) return;
   if (now - lastFollow < 250 || (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2)) return;
@@ -348,17 +351,19 @@ function follow(now) {
   // Several packets may fly at once: chase the one that sticks out of the stage furthest, not the first in the DOM.
   let pk = null, worst = 0;
   for (const c of document.querySelectorAll('#L-packets .pk')) {
-    if (+getComputedStyle(c).opacity <= 0.5) continue;
-    const r = c.getBoundingClientRect();
-    const out = Math.max(s.top - r.top, r.bottom - s.bottom, s.left - r.left, r.right - s.right);
+    // A packet folded into a collapsed boundary reports opacity 1 but renders nothing at (0,0).
+    if (c.style.display === 'none' || +getComputedStyle(c).opacity <= 0.5) continue;
+    const b = c.getBoundingClientRect();
+    if (b.width === 0 && b.height === 0) continue;
+    const out = Math.max(s.top - b.top, b.bottom - s.bottom, s.left - b.left, b.right - s.right);
     if (out > worst) { worst = out; pk = c; }
   }
   if (!pk) return;
   const r = pk.getBoundingClientRect();
-  if (r.left < s.left + pw) stage.scrollBy({ left: r.left - s.left - s.width * 0.4, behavior: 'smooth' });
-  else if (r.right > s.right - pw) stage.scrollBy({ left: r.right - s.right + s.width * 0.4, behavior: 'smooth' });
-  if (r.top < s.top + ph) stage.scrollBy({ top: r.top - s.top - s.height * 0.4, behavior: 'smooth' });
-  else if (r.bottom > s.bottom - ph) stage.scrollBy({ top: r.bottom - s.bottom + s.height * 0.4, behavior: 'smooth' });
+  // One scrollBy for both axes: a second smooth scroll on the stage would abort the first.
+  const dx = r.left < s.left + pw ? r.left - s.left - s.width * 0.4 : r.right > s.right - pw ? r.right - s.right + s.width * 0.4 : 0;
+  const dy = r.top < s.top + ph ? r.top - s.top - s.height * 0.4 : r.bottom > s.bottom - ph ? r.bottom - s.bottom + s.height * 0.4 : 0;
+  if (dx || dy) stage.scrollBy({ left: dx, top: dy, behavior: 'smooth' });
 }
 (function tick() {
   if (S.playing) follow(performance.now());

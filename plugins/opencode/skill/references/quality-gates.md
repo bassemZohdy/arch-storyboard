@@ -16,7 +16,7 @@ node scripts/validate.mjs examples/01-monolith-to-services/spec.json
 node scripts/build.mjs   examples/01-monolith-to-services/spec.json examples/01-monolith-to-services
 python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01-monolith-to-services --shots examples/01-monolith-to-services/screenshots
 ```
-`verify.py` needs Python Playwright, Pillow, NumPy and Chrome (`CHROME_PATH` overrides the default path). It writes `verify.json` in the output folder. It verifies the page that is already in the output folder — rebuild (`node scripts/build.mjs`) after a runtime change or it verifies stale HTML.
+`verify.py` needs Python Playwright, Pillow, NumPy and a browser: `CHROME_PATH` wins, then an installed Chrome or Chromium, then Playwright's own Chromium. It writes `verify.json` in the output folder (paths in it are relative to that folder) and exits 1 when a hard gate fails, listing the gates under `failed`: `offline`, `pause`, `controls`, `boundaries`, `follow`, `mode`, `themes`, `determinism`. The loop length and the text size at 1920 px are targets and stay report-only. `verify-all.py` (next to it) runs it over every example and exits 1 when any fails. It verifies the page that is already in the output folder — rebuild (`node scripts/build.mjs`) after a runtime change or it verifies stale HTML.
 
 ## Layout quality counts
 

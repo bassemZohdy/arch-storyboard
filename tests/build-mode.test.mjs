@@ -124,8 +124,9 @@ with sync_playwright() as p:
         pg.wait_for_timeout(2600)
         assert pg.evaluate("() => document.getElementById('stage').scrollTop") != after, 'following re-arms on a new step'
         # reduced motion never auto-scrolls
-        pg.evaluate("() => { document.getElementById('stage').scrollTo(0, 0); window.__storyboard.play(); }")
+        # switch the preference first: a follow tick between play() and the emulation would start a scroll
         pg.emulate_media(reduced_motion='reduce')
+        pg.evaluate("() => { document.getElementById('stage').scrollTo({ left: 0, top: 0, behavior: 'instant' }); window.__storyboard.play(); }")
         pg.wait_for_timeout(2600)
         rm = pg.evaluate("() => [document.getElementById('stage').scrollLeft, document.getElementById('stage').scrollTop]")
         assert rm[0] < 40 and rm[1] < 20, ('reduced motion does not auto-scroll', rm)
@@ -174,4 +175,6 @@ test('scripts/verify.py covers the large picture: mode, follow, determinism', (t
   assert.ok(v.follow.applies && v.follow.follows && v.follow.manual_respected, JSON.stringify(v.follow));
   assert.ok(v.determinism.identical, v.determinism);
   assert.ok(v.offline_ok);
+  assert.deepEqual(v.failed, [], 'no hard gate failed'); assert.equal(v.ok, true);
+  assert.doesNotMatch(v.spec, /^\//, 'verify.json records the spec relative to the output folder');
 });

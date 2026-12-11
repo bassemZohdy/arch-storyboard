@@ -148,3 +148,14 @@ test('TASK-003 README has the marketplace install line', () => {
 test('TASK-003 no README still points at the retired marketplace/plugins copy', () => {
   for (const p of docs) assert.ok(!doc(p).includes('marketplace/plugins'), `${p} still mentions marketplace/plugins`);
 });
+
+// CI regenerates the provider copies and fails on drift; this is the same check for a local `npm test`,
+// so a stale copy is caught before the push (run `node scripts/package-plugins.mjs` after any root skill edit).
+test('the OpenCode skill copy is byte-identical to the root skill', () => {
+  const copy = join(root, 'plugins/opencode/skill');
+  const files = (base) => ['SKILL.md', ...['references', 'scripts', 'assets'].flatMap((d) => walk(join(base, d)).map((p) => relative(base, p).split(sep).join('/')))]
+    .filter((f) => !f.includes('__pycache__') && !f.endsWith('.pyc')).sort();
+  assert.deepEqual(files(copy), files(root), 'the copy holds a different set of files: run node scripts/package-plugins.mjs');
+  const drifted = files(root).filter((f) => !readFileSync(join(root, f)).equals(readFileSync(join(copy, f))));
+  assert.deepEqual(drifted, [], 'stale copies: run node scripts/package-plugins.mjs');
+});

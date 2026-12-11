@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'examples/04-smart-city-agent/spec.json'
 OUT = ROOT / 'tests/change-test-output'
+REL = OUT.relative_to(ROOT)
 
 
 def patch(s):
@@ -83,14 +84,14 @@ if __name__ == '__main__':
     added = sum(1 for l in diff if l.startswith('+') and not l.startswith('+++'))
     removed = sum(1 for l in diff if l.startswith('-') and not l.startswith('---'))
     cmds = [
-        ['node', str(ROOT / 'scripts/build.mjs'), str(OUT / 'spec.json'), str(OUT)],
-        ['python3', '-u', str(ROOT / 'scripts/verify.py'), str(OUT / 'spec.json'), str(OUT),
+        ['node', 'scripts/build.mjs', str(REL / 'spec.json'), str(REL)],
+        [sys.executable, '-u', 'scripts/verify.py', str(REL / 'spec.json'), str(REL),
          '--label', 'change-test-output'],
     ]
     failures = []
     outputs = []
     for cmd in cmds:
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)  # relative paths: the result is committed
         outputs.append((r.stdout + r.stderr).strip()[-1200:])
         if r.returncode:
             failures.append(' '.join(cmd[:2]))

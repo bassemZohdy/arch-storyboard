@@ -1,7 +1,7 @@
 {
   "label": "example",
-  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/02-batch-to-streaming/spec.json",
-  "html_kb": 52.4,
+  "spec": "spec.json",
+  "html_kb": 52.9,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.0176
+    "resume_diff": 0.01754
   },
   "durations": [
     11.11,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 47.4,
-    "measured_8x_to_1x_s": 49.1,
+    "measured_8x_to_1x_s": 48.9,
     "in_45_90": true,
     "per_step_s": [
       11.1,
@@ -96,11 +96,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 242.7
+      "mean_grey": 243.1
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.4
+      "mean_grey": 21.7
     },
     "toggle": true,
     "ok": true
@@ -109,13 +109,15 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "15c2eee3057d",
+    "original": "84502d200438",
     "rebuilds": [
-      "15c2eee3057d",
-      "15c2eee3057d"
+      "84502d200438",
+      "84502d200438"
     ],
     "identical": true
   },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 1,
     "againstFlow": 0,

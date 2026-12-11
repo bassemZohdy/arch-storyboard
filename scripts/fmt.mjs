@@ -1,8 +1,9 @@
 // `arch-storyboard fmt <spec.json> [--check]`: writes a spec with its top-level keys in reading order, `id` first in
 // every item, two-space indent and a final newline. `--check` changes nothing and exits 1 when the file would change.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { isMain } from './main.mjs';
 
-const ORDER = ['version', 'diagram', 'title', 'direction', 'side', 'gap', 'unit', 'pacing', 'theme', 'kinds', 'edgeKinds', 'traffic', 'legend',
+const ORDER = ['version', 'diagram', 'title', 'direction', 'side', 'gap', 'unit', 'pacing', 'theme', 'lightTheme', 'kinds', 'edgeKinds', 'traffic', 'legend',
   'lanes', 'groups', 'nodes', 'links', 'frames', 'phases', 'steps', 'checklist', 'badgeRules'];
 const FIRST = ['id', 'kind', 'title', 'from', 'to'];
 const rank = (k, list) => { const i = list.indexOf(k); return i < 0 ? list.length : i; };
@@ -14,7 +15,7 @@ export function format(text) {
   return JSON.stringify(spec, null, 2) + '\n';
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+if (isMain(import.meta.url)) {
   const [file, flag] = process.argv.slice(2);
   if (!file) { console.error('Usage: arch-storyboard fmt <spec.json> [--check]'); process.exit(2); }
   let out;

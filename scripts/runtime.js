@@ -59,7 +59,7 @@ DATA.groups.forEach((g) => {
     countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, e, '+' + membersOf[g.id].length);
     countOf[g.id].style.display = 'none';
     const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
-      role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title} boundary` }, e);
+      role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title || g.id} boundary` }, e);
     hit.addEventListener('click', () => toggleGroup(g.id));
     hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleGroup(g.id); } });
   }
@@ -90,7 +90,7 @@ function applyCollapse() {
       countOf[g.id].style.display = on ? '' : 'none';
       const hit = e.querySelector('.hit');
       hit.setAttribute('aria-expanded', String(!on));
-      hit.setAttribute('aria-label', `${on ? 'Expand' : 'Collapse'} ${g.title} boundary`);
+      hit.setAttribute('aria-label', `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
     }
     e.style.display = [...collapsed].some((k) => kidsOf[k]?.includes(g.id)) ? 'none' : '';
   });
@@ -317,7 +317,8 @@ for (const area of [$('#cap'), document.querySelector('header')]) {
   }, { passive: true });
 }
 addEventListener('keydown', (e) => {
-  if (e.target.matches('input,select')) return; // a fold button stops Space/Enter itself before this sees it
+  // A fold button stops Space/Enter itself before this sees it. Browser shortcuts (Ctrl+L, Cmd+T, Alt+Left) are not ours.
+  if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'ArrowRight') go(cur + 1);
   else if (e.key === 'ArrowLeft') go(cur - 1);
   else if (e.key === 'Home') go(0);

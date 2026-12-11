@@ -1,7 +1,7 @@
 {
   "label": "example",
-  "spec": "/Users/dda500553/Workspace/arch-storyboard/examples/10-project-timeline/spec.json",
-  "html_kb": 50.5,
+  "spec": "spec.json",
+  "html_kb": 51.0,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00734
+    "resume_diff": 0.00708
   },
   "durations": [
     14.49,
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 48.0,
-    "measured_8x_to_1x_s": 49.4,
+    "measured_8x_to_1x_s": 48.8,
     "in_45_90": true,
     "per_step_s": [
       14.5,
@@ -94,11 +94,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.0
+      "mean_grey": 243.3
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.4
+      "mean_grey": 21.8
     },
     "toggle": true,
     "ok": true
@@ -107,13 +107,15 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "db6e13bc27c6",
+    "original": "82f03f51385f",
     "rebuilds": [
-      "db6e13bc27c6",
-      "db6e13bc27c6"
+      "82f03f51385f",
+      "82f03f51385f"
     ],
     "identical": true
   },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 0,
     "againstFlow": 0,

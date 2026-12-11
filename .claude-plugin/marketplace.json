@@ -1,6 +1,6 @@
 {
   "name": "arch-storyboard",
-  "description": "Animated step-by-step diagrams as one offline HTML file: architecture, process flows, state machines and sequence diagrams",
+  "description": "Animated step-by-step diagrams as one offline HTML file: architecture, process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams",
   "owner": {
     "name": "Bassem Reda Zohdy",
     "url": "https://github.com/bassemZohdy"
@@ -9,7 +9,7 @@
     {
       "name": "arch-storyboard",
       "source": "./skills/arch-storyboard",
-      "description": "Build an offline animated diagram from a data-only spec and play it step by step: architecture (current to target), process flows, state machines and sequence diagrams, with light and dark themes, request/response packets and CHANGED/UNCHANGED states."
+      "description": "Build an offline animated diagram from a data-only spec and play it step by step: architecture (current to target), process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams, with light and dark themes, request/response packets and CHANGED/UNCHANGED states."
     }
   ]
 }
