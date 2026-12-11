@@ -20,8 +20,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
           cache: npm
@@ -42,20 +42,29 @@ jobs:
         run: |
           test "$(node -p "require('./plugins/opencode/package.json').version")" = "$VERSION" \
             || { echo "plugins/opencode/package.json is not at $VERSION; bump it with package.json and CHANGELOG"; exit 1; }
+      # A version already on npm is skipped, so a failed run can be re-run without tripping over what it published.
       - name: Publish arch-storyboard to npm
-        run: npm publish --provenance
+        run: |
+          if [ "$(npm view "arch-storyboard@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then echo "arch-storyboard@$VERSION is already on npm; skipping"
+          else npm publish --provenance; fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Publish opencode-arch-storyboard to npm
         run: |
           cd plugins/opencode
-          npm publish --provenance
+          if [ "$(npm view "opencode-arch-storyboard@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then echo "opencode-arch-storyboard@$VERSION is already on npm; skipping"
+          else npm publish --provenance; fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: Create the GitHub release from the changelog
+      # A release made by hand (to create the tag from the GitHub UI) gets its notes filled in instead of failing the run.
+      - name: Create the GitHub release from the changelog, or fill in an existing one
         run: |
           node scripts/release-notes.mjs "$VERSION" > release-notes.md
-          gh release create "${GITHUB_REF_NAME}" --verify-tag \
-            --title "arch-storyboard ${VERSION}" --notes-file release-notes.md
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release edit "${GITHUB_REF_NAME}" --title "arch-storyboard ${VERSION}" --notes-file release-notes.md
+          else
+            gh release create "${GITHUB_REF_NAME}" --verify-tag \
+              --title "arch-storyboard ${VERSION}" --notes-file release-notes.md
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

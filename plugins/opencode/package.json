@@ -4,7 +4,7 @@
   "type": "module",
   "description": "OpenCode plugin exposing the arch-storyboard skill as /arch-storyboard",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/bassemZohdy/arch-storyboard.git", "directory": "plugins/opencode" },
+  "repository": { "type": "git", "url": "git+https://github.com/bassemZohdy/arch-storyboard.git", "directory": "plugins/opencode" },
   "keywords": ["opencode-plugin", "architecture", "storyboard"],
   "files": ["index.js", "skill"],
   "exports": { ".": "./index.js" },

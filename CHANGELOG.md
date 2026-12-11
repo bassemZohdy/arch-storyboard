@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **fix** (release): the release workflow can be re-run after a partial failure: a version already on npm is skipped, and a GitHub release that already exists (made by hand to create the tag) gets its title and notes filled in instead of failing the run.
+- **fix** (package): the `arch-storyboard` npm package no longer ships a second copy of the skill under `plugins/opencode/` (119 files / 696 kB unpacked down to 69 files / 433 kB); `opencode-arch-storyboard` carries that copy itself.
+- **chore**: `repository.url` uses the `git+https` form npm normalises to; `actions/checkout` and `actions/setup-node` move to v5 (v4 runs on the deprecated Node 20 runtime).
+
 ## [1.2.0] - 2026-12-11
 
 ### Fixed
