@@ -1,16 +1,17 @@
 # Handoff — full-project review (session of 2026-12-11), on top of the large-diagram workstream
 
-Where things stand when you pick this up. The large-diagram work below is on `main`. The review of 2026-12-11 sits on branch `claude/laughing-albattani-trfsgl` and is **not merged**: merge it (or open a pull request) to get its fixes and to turn CI green. Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`).
+Where things stand when you pick this up. Everything below is on `main`, including the review of 2026-12-11 (commits `4a2d0da` and `176e5e2`); CI on `main` is green on Node 20, Node 22 and the verify job. Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`).
 
-## Review of 2026-12-11 (branch `claude/laughing-albattani-trfsgl`)
+## Review of 2026-12-11
 
 Found by running the whole suite with a real Chromium, mutating every field of every example (50,085 specs through the validator, 720 valid ones through the build and the live page) and reading the CI logs. Details per item are in `CHANGELOG.md` and `TODO.md` (FIX-085 to FIX-088).
 
-- **CI was red on every push to `main`** since `95bb35c`: the committed `plugins/opencode/skill/` copy was stale, so the "regenerate and fail on drift" step failed. The copies are regenerated on this branch, and `tests/plugin-folder.test.mjs` now runs the same check locally. Rule: run `node scripts/package-plugins.mjs` after any edit under `SKILL.md`, `references/`, `scripts/` or `assets/`.
+- **CI was red on every push to `main`** since `95bb35c`: the committed `plugins/opencode/skill/` copy was stale, so the "regenerate and fail on drift" step failed. The copies are regenerated, and `tests/plugin-folder.test.mjs` now runs the same check locally. Rule: run `node scripts/package-plugins.mjs` after any edit under `SKILL.md`, `references/`, `scripts/` or `assets/`.
 - **FIX-085**: `</script>` in any spec text closed the page's script and injected HTML; unvalidated `light`/`theme` colours did the same through the stylesheet. Fixed in `build.mjs` (escape) and `validate.mjs` (hex colours, identifier-only kind names).
 - **FIX-086**: malformed specs crashed with a raw `TypeError` or built a page that died on load (for example a legend entry naming an undeclared kind). All fail with a JSON path now.
 - **FIX-087**: `verify.py` always exited 0, so the CI `verify` job could not fail; it exits 1 with a `failed` list now. `verify.json` held the author's absolute home path; paths are relative now and all 16 files are refreshed. `verify-all.py` forced the macOS Chrome path; `verify.py` finds Chrome, Chromium or Playwright's own browser.
 - **FIX-088**: through the symlinked install, `validate.mjs` (and `export`, `fmt`, `diff`) printed nothing and exited 0, so an invalid spec looked valid. `scripts/main.mjs` (`isMain`) fixes it; `fmt`/`diff` also did nothing on Windows.
+- Once the drift was gone, Node 20 failed on two `tests/footer-title.test.mjs` cases that skipped themselves without Python and then ran on and threw; they return after the skip now.
 - Two browser tests that only run with Node Playwright or Python Playwright installed were failing: a stale Fit-button expectation and a race in the reduced-motion check. Both fixed (test-only; the runtime was right).
 - Page: Ctrl/Cmd/Alt key combinations no longer trigger the `l`, `t`, arrow and Space shortcuts.
 - Docs: marketplace and plugin manifests and the README scope list name all ten diagram families; `lightTheme` is in the JSON schema; `plugins/claude` manifest is at 1.2.0.
@@ -41,8 +42,8 @@ Validation state at the 2026-12-09 handoff: `npm test` — 289 pass / 0 fail (wi
 
 Tasks 1–5 of the original list are done (session of 2026-12-09, commit `65542d7`): all 16 `verify.json` files carry the new sections (`scripts/verify-all.py` refreshes them in one run), verify.py's docstring is current, the large fixture runs through verify.py in `tests/build-mode.test.mjs`, the README has a "Watching the page" section, and the authoring-doc numbers cite the real budgets (24 nodes / 40 links layered).
 
-1. **CI verify job**: done (commit `7f81acd`). Its first runs were watched on 2026-12-11: the `verify` job passed, the `test` jobs failed on plugin-copy drift (fixed on the review branch, see above). After merging the review branch, confirm the first green run on `main`.
-2. **npm release — deferred by choice (2026-12-09)**: fully staged at `7f81acd` — version 1.2.0 is in `package.json`, `plugins/opencode/package.json`, the marketplace `plugin.json`, every npx pin and `CHANGELOG.md` (`[1.2.0] - 2026-12-11`, which now also holds the review fixes). Nothing is published yet; tag from a commit that contains the review branch; the pinned `npx arch-storyboard@1.2.0` flow 404s until the tag lands. To release later: add the `NPM_TOKEN` secret (GitHub → Settings → Secrets and variables → Actions, an npm automation token; `gh` is authenticated as `bassemZohdy` so `gh secret set NPM_TOKEN --repo bassemZohdy/arch-storyboard` works, but npm is not logged in on this machine), then `git tag v1.2.0 && git push origin v1.2.0` — the release workflow publishes both packages and cuts the GitHub release. Do not push the tag before the secret exists.
+1. **CI verify job**: done (commit `7f81acd`). Its first runs were watched on 2026-12-11: the `verify` job passed, the `test` jobs failed on plugin-copy drift (fixed, see above). First green run on `main`: `176e5e2`.
+2. **npm release — deferred by choice (2026-12-09)**: fully staged at `7f81acd` — version 1.2.0 is in `package.json`, `plugins/opencode/package.json`, the marketplace `plugin.json`, every npx pin and `CHANGELOG.md` (`[1.2.0] - 2026-12-11`, which now also holds the review fixes). Nothing is published yet; the pinned `npx arch-storyboard@1.2.0` flow 404s until the tag lands. To release later: add the `NPM_TOKEN` secret (GitHub → Settings → Secrets and variables → Actions, an npm automation token; `gh` is authenticated as `bassemZohdy` so `gh secret set NPM_TOKEN --repo bassemZohdy/arch-storyboard` works, but npm is not logged in on this machine), then `git tag v1.2.0 && git push origin v1.2.0` — the release workflow publishes both packages and cuts the GitHub release. Do not push the tag before the secret exists.
 
 ## Gotchas learned this session
 
