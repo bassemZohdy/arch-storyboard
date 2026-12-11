@@ -1,6 +1,6 @@
 # Provider wrappers
 
-The authored skill stays at the repository root. Development wrappers are thin and reference it; do not copy skill instructions into these files. `node scripts/package-plugins.mjs` materialises self-contained installable copies: `skills/arch-storyboard` (committed, Markdown only, for the Claude marketplace: it runs `npx arch-storyboard@1.2.0` and needs Node 20 or later), `plugins/opencode/skill/` (committed, for npm), and `dist/` (gitignored, for local validation). Regenerate those after any root skill edit.
+The authored skill stays at the repository root. Development wrappers are thin and reference it; do not copy skill instructions into these files. `node scripts/package-plugins.mjs` materialises self-contained installable copies: `skills/arch-storyboard` (committed, Markdown only, for the Claude marketplace: it runs `npx arch-storyboard@1.2.0` and needs Node 20 or later), `plugins/opencode/skill/` (committed, published to npm as `opencode-arch-storyboard`; the main `arch-storyboard` package does not carry it), and `dist/` (gitignored, for local validation). Regenerate those after any root skill edit; CI fails when a committed copy has drifted. The Claude plugin's own `SKILL.md` (`skills/arch-storyboard/skills/arch-storyboard/SKILL.md`) is written by hand, because it runs the npm package where the root skill runs local scripts: change it together with the root `SKILL.md`.
 
 ## Pi
 

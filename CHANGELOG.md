@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **fix** (package): the `arch-storyboard` npm package no longer ships a second copy of the skill under `plugins/opencode/` (119 files / 696 kB unpacked down to 69 files / 433 kB); `opencode-arch-storyboard` carries that copy itself.
 - **chore**: `repository.url` uses the `git+https` form npm normalises to; `actions/checkout` and `actions/setup-node` move to v5 (v4 runs on the deprecated Node 20 runtime).
 
+### Documentation
+
+- **docs**: every document checked against the code and brought up to date. `README.md` gains the key and URL tables, the full CLI (`init`, `--json`, `--strict`, `--root`), exit codes and the current release steps; both `SKILL.md` files name all twelve templates and every diagram type (the Claude plugin's still said class, entity-relationship and Gantt diagrams were out of scope); `references/` describes the picture modes in place of the old "scale at least 1" rule, the full warning list, link end markers and the hardened validator; `docs/RESULT.md` has the figures measured at 1.2.0; `tests/README.md` says how to run the browser tests; `docs/plans/PROJECT.md`, the plugin READMEs and `PRIVACY.md` match the shipped scope. The example page target is 70 KB (was 60 KB; the largest example is 65.5 KB).
+- **docs**: examples 13 to 16 now have their step screenshots, light and dark, like the other twelve.
+
 ## [1.2.0] - 2026-12-11
 
 Released on 2026-12-11 from tag `v1.2.0`: `arch-storyboard@1.2.0` and `opencode-arch-storyboard@1.2.0` on npm, both with provenance. The release followed a full-project review (the whole suite in a real browser, every field of every example mutated through the validator, the build and the live page), whose findings are the `FIX-085` to `FIX-088` entries below.

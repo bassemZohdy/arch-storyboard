@@ -1,42 +1,45 @@
 # RESULT — arch-storyboard skill
 
-This file has two parts: the current state, measured on 2026-11-30 after the last change, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
+This file has two parts: the current state, measured on 2026-12-11 at version 1.2.0, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
 
-## Current state (2026-11-30)
+## Current state (2026-12-11, version 1.2.0)
 
-Sixteen examples, each rebuilt and run through `scripts/verify.py` in headless Chrome at 1280 px, in the light and the dark theme.
+Sixteen examples, each rebuilt and run through `scripts/verify.py` in headless Chrome at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`).
 
 | Example | Diagram | HTML | Loop at 1× | Smallest text | Scroll | Pause diff |
 |---|---|---|---|---|---|---|
-| 01-monolith-to-services | Architecture | 36.4 KB | 45.1 s | 12 px | 0 px | 0.0 |
-| 02-batch-to-streaming | Architecture | 36.3 KB | 47.5 s | 12 px | 0 px | 0.0 |
-| 03-building-access-policy | Architecture | 38.0 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 04-smart-city-agent | Architecture | 48.7 KB | 61.5 s | 12 px | 0 px | 0.0 |
-| 05-refund-process-flow | Process flow | 35.6 KB | 65.7 s | 12 px | 0 px | 0.0 |
-| 06-order-state-machine | State machine | 33.2 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 07-checkout-sequence | Sequence | 34.5 KB | 51.7 s | 12 px | 0 px | 0.0 |
-| 08-release-pipeline | Architecture | 34.9 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 09-retry-sequence | Sequence | 39.6 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 10-project-timeline | Timeline | 36.7 KB | 48.0 s | 12 px | 0 px | 0.0 |
-| 11-shop-data-model | Entity | 37.3 KB | 46.5 s | 12 px | 0 px | 0.0 |
-| 12-payment-classes | Class | 38.5 KB | 54.2 s | 12 px | 0 px | 0.0 |
-| 13-support-handoff | Swimlane | 37.7 KB | 82.3 s | 12 px | 0 px | 0.0 |
-| 14-deployment-regions | Deployment | 37.5 KB | 82.4 s | 12 px | 0 px | 0.0 |
-| 15-product-areas | Tree | 39.3 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 16-mind-map | Tree | 38.8 KB | 56.3 s | 12 px | 0 px | 0.0 |
-| change test (04 plus a sixth service and a seventh step) | Architecture | 51.7 KB | 82.1 s | 12 px | 0 px | 0.0 |
+| 01-monolith-to-services | Architecture | 53.0 KB | 45.1 s | 12 px | 0 px | 0.0 |
+| 02-batch-to-streaming | Architecture | 52.9 KB | 47.4 s | 12 px | 0 px | 0.0 |
+| 03-building-access-policy | Architecture | 54.6 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 04-smart-city-agent | Architecture | 65.5 KB | 61.5 s | 12 px | 0 px | 0.0 |
+| 05-refund-process-flow | Process flow | 52.2 KB | 65.7 s | 12 px | 0 px | 0.0 |
+| 06-order-state-machine | State machine | 49.9 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 07-checkout-sequence | Sequence | 51.5 KB | 51.7 s | 12 px | 0 px | 0.0 |
+| 08-release-pipeline | Architecture | 49.3 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 09-retry-sequence | Sequence | 51.2 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 10-project-timeline | Timeline | 51.0 KB | 48.0 s | 12 px | 0 px | 0.0 |
+| 11-shop-data-model | Entity | 48.9 KB | 46.5 s | 12 px | 0 px | 0.0 |
+| 12-payment-classes | Class | 50.1 KB | 54.2 s | 12 px | 0 px | 0.0 |
+| 13-support-handoff | Swimlane | 49.3 KB | 82.3 s | 12 px | 0 px | 0.0 |
+| 14-deployment-regions | Deployment | 49.2 KB | 82.4 s | 12 px | 0 px | 0.0 |
+| 15-product-areas | Tree | 50.9 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 16-mind-map | Mind map | 50.4 KB | 56.3 s | 12 px | 0 px | 0.0 |
+| change test (04 plus a sixth service and a seventh step) | Architecture | 68.6 KB | 78.0 s | 12 px | 0 px | 0.0 |
 
-On all seventeen: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; three rebuilds are byte-identical; both themes apply from the URL and the button switches. Text is 12 px at 1920 px as well.
+On all seventeen: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL and the button switches; every foldable boundary folds and expands. Text is 12 px at 1920 px as well. All sixteen examples fit the stage and open scaled to fit; the natural-size mode and two-axis following are verified on `tests/fixtures/large-diagram.json`, in CI on every push.
 
 | Limit | Target | Now |
 |---|---|---|
-| Build and runtime code | ≤ 2000 lines | 764 |
-| `SKILL.md` | ≤ 150 lines | 50 |
-| Largest example page | ≤ 60 KB | 48.7 KB |
-| Loop at 1× | 45–90 s | 45.1–63.8 s |
-| Node tests | all pass | 97 of 97 |
+| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator) | ≤ 2000 lines | 1303 |
+| Every file in `scripts/` except the Python verifier, with the diagram-type modules and the tooling | not limited | 2262 |
+| `SKILL.md` | ≤ 150 lines | 55 |
+| Largest example page | ≤ 70 KB | 65.5 KB |
+| Loop at 1× | 45–90 s | 45.1–82.4 s |
+| Node tests | all pass | 308 of 308, none skipped |
 
-The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG.
+The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB.
+
+Since the figures of 2026-11-30 the verifier gained an exit code and a `failed` list, and the validator a structural pass: 50,085 mutated specs produced no crash, and 720 mutated specs that were still valid all built and loaded with no page error.
 
 Evidence: `examples/*/verify.json`, `examples/*/screenshots/` (light) and `screenshots/dark/`, `tests/change-test-output/`.
 
@@ -145,11 +148,11 @@ Same five-line clinic-reminders brief, fresh `worker` agents with no conversatio
 
 ## Not tested / not claimed
 
-- Firefox, Safari, viewports below 1280 px, real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).
+- Firefox, Safari, a text-size gate below 1280 px (narrower widths have layout tests for the controls only), real 1× wall-clock loop (loop length is summed and cross-checked at 8×), full frame-by-frame visual review (one frozen time per step was inspected).
 - Text contrast in the light theme is not measured by the verifier; only the derived kind, link and packet colours are tested for 3:1.
 - Shapes are checked for text width by the validator, not for text overflowing a curved edge. `cloud` and `document` are used in one example each.
 - Sequence diagrams have no notes. Activation bars and alt/loop/opt frames were added after this run (`FEAT-027`), with the verifier and tests as their evidence.
 - Arbitrary free-form graphs beyond the examples; the building access example is evidence for a cycle, a group and mixed ports, not proof for every graph.
 - The earlier open defects (step-level `appear`/`ghost` ignored, a clipped fourth checklist row, a group title hidden by tight `padBottom`) were fixed after this run and are covered by `tests/step-appear-ghost.test.mjs` and `tests/footer-title.test.mjs`; they are no longer in `TODO.md`.
-- GIF export and an editor UI — out of scope and not added. Class and entity-relationship diagrams are out of scope too. Per-step SVG and PNG export and the provider plugin wrappers are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
+- GIF export and an editor UI — out of scope and not added. Class, entity-relationship, swimlane, deployment, tree and timeline diagrams were added after the original run, each with its own example and tests. Per-step SVG and PNG export and the provider plugin wrappers are covered by `tests/export.test.mjs` and `tests/plugin-folder.test.mjs`, not by the measurements above.
 - The source report had one run per option and a more prescriptive hybrid brief; its ranking is treated as a direction, not proof.

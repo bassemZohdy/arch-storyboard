@@ -1,6 +1,6 @@
 # Spec schema (arch-storyboard/1)
 
-The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. It is JSON; the packaged validator is a small hand-written validator that reports `Invalid spec at $.path: problem. Fix: …`.
+The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. It is JSON; the packaged validator is a small hand-written validator that reports `Invalid spec at $.path: problem. Fix: …`. It checks the shape of every field first (a list where a list belongs, a number where a number belongs), so a malformed spec gets a path and a fix and never a stack trace.
 
 ## Top level
 
@@ -14,8 +14,8 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `lightTheme` | no | the same keys for the light theme |
 | `pacing` | no | `{speed, minHop, dwell, tail}`; defaults 330 px/s, 0.34 s, 0.5 s, 1.2 s |
 | `kinds` | no | node kind → `{color, icon, shape?, light?}`; `color` is for the dark theme and `light` overrides the derived light colour (also on `edgeKinds` and `traffic`); icon names come from `assets/icons.txt`. A kind name (here and in `edgeKinds`, `traffic`) uses only letters, digits, `-` and `_`; every colour is `#rrggbb` |
-| `edgeKinds` | yes in practice | edge kind → `{color, dash?, width?}`; `dash` is a CSS dash string |
-| `traffic` | yes in practice | traffic kind → `{color, shape, filled, icon?, trail?}`; shape is `circle|square|diamond|triangle` |
+| `edgeKinds` | yes in practice | edge kind → `{color, dash?, width?, start?, end?}`; `dash` is a CSS dash string, `width` is above 0, `start`/`end` are link end markers (see below) |
+| `traffic` | yes in practice | traffic kind → `{color, shape, filled, icon?, trail?}`; shape is `circle|square|diamond|triangle`; `trail` is above 0 |
 | `legend` | no | list of traffic/edge kind keys, or `{kind, label}` objects; each must name a declared kind (at most 6) |
 | `groups` | no | group definitions (see below) |
 | `badgeRules` | no | `[{from: step, kinds: [...], badge: '…'}]` applies badges from a step onward |
@@ -99,7 +99,7 @@ Two links running the same direction between one pair of nodes warn as **overwir
 - `frames` (optional): `[{id, kind, label?, messages: [linkId, ...], from_step?}]` draws a dashed rounded box around the listed messages with a tab holding the kind and label. `kind` is `alt`, `loop` or `opt`; the listed messages may sit anywhere between the participants (nested calls). The frame shows from its `from_step`, or from the earliest `from_step` among its messages when omitted.
 - `links[].activate` (optional): a participant id, or an array of ids, draws a slim activation bar under each of them, from the message's row to the last row where that participant sends or receives. A bar shows from the activating message's `from_step`, so it reveals with the call.
 - Journeys use `links`, one message each, chained with `at: "previous.end"`. There is no `roundTrip`: a reply is its own message.
-- Not drawn: notes. About 12 messages fit at 1280×720; the build fails with the text size it would reach when there are too many.
+- Not drawn: notes. About 12 messages fit at 1280×720; more warn, the page then opens at natural size and scrolls, and past about two screens the build fails.
 
 ## Step, journey and chip
 
@@ -170,7 +170,7 @@ Build-stage failures (not validator failures) name the geometry or readability p
 Set `"diagram": "timeline"`. A node is a task bar: `start` and `end` in your own time units (weeks, say), and `row` (0 is the first line under the axis). Its width is `(end - start) * unit` (`unit` is optional, default 44 px per time unit) and its height is fixed, so the title must fit the bar. Two tasks in one row may not overlap. The axis is drawn for you, one cell per unit; `axis.labels` (optional) names the cells, such as `["W1", "W2"]`. A link is a dependency: `from` and `to` are task ids, the target may not start before the source ends, and a link has no label. Steps, badges, `from`, `ghost`, `newAt`, chips and journeys (by `links`) work as in the other diagrams. See `examples/10-project-timeline`.
 
 ## Entity-relationship and class diagrams
-Entity-relationship diagrams have their own type, `"diagram": "entity"` (next section). Class diagrams have their own type, `"diagram": "class"`. List fields or methods as the node's `sub` lines (`id PK`, `charge()`), put the cardinality or relation on the link `label` (`1 : N`, `implements`), and use a dashed `edgeKinds` entry for inheritance. Keep to about 150 px wide nodes and five lines each, so a six-entity model fits 1280 px. Tested with a four-entity data model and a four-class model; arrow heads show direction only, with no UML or crow's-foot ends.
+Entity-relationship diagrams have their own type, `"diagram": "entity"` (next section). Class diagrams have their own type, `"diagram": "class"`. Prefer those two types: they draw the field and method blocks and the crow's-foot and UML link ends for you. A plain layered spec can still sketch one: list fields or methods as the node's `sub` lines (`id PK`, `charge()`), put the cardinality or relation on the link `label` (`1 : N`, `implements`), and give the `edgeKinds` entry a dash and the link end markers below. Keep to about 150 px wide nodes and five lines each, so a six-entity model fits 1280 px.
 
 ## Link end markers
 An `edgeKinds` entry may set `end` (default `arrow`) and `start` (default `none`) to one of: `arrow`, `arrow-open`, `triangle` (inheritance), `diamond` (aggregation), `diamond-filled` (composition), `one`, `many`, `zero-one`, `zero-many` (crow's foot), `none`. The legend line for a kind shows its markers when it sets either. The marker belongs to the kind, so one kind per relationship type (`inherits`, `one-to-many`) keeps a spec readable.

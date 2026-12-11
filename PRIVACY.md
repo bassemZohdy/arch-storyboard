@@ -4,7 +4,8 @@ arch-storyboard collects no data. It has no server, no account, no analytics and
 
 ## What it does with your data
 
-- `validate`, `build` and `export` read the spec file you name and write local files (an HTML page, SVG files). They make no network request.
+- `validate`, `build` and `export` read the spec file you name and write local files (an HTML page, SVG files). `init` writes a starter spec, `fmt` rewrites the spec you name, and `diff` and `types` only print. None of them makes a network request.
+- `validate --root DIR` checks whether the files named in the spec's `source` fields exist under `DIR`. It does not read them.
 - The HTML file it writes is self-contained. It loads nothing from the network and sends nothing.
 - `verify` and `export --png` open your own build in a headless Chrome on your machine, through Python and Playwright. They do not send the page anywhere.
 - Nothing is stored beyond the files you ask it to write.

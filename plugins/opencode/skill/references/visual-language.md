@@ -19,7 +19,7 @@ No colour or shape lives in the runtime source. `style.css` is structural; every
 Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `check`, `bolt`, `shield`, `clock`, `key`, `lock`, `eye`. Use them for node `icon`, kind `icon` or packet `icon`; add an icon to the asset file if none fits.
 
 ## Edges, nodes, badges, chips
-- `edgeKinds`: `{color, dash, width}`; markers are generated per kind from the same colour.
+- `edgeKinds`: `{color, dash, width, start, end}`; markers are generated per kind from the same colour. `end` defaults to an arrow and `start` to none; the other markers (open arrow, triangle, diamonds, crow's foot) are listed in `references/spec-schema.md`.
 - `kinds`: `{color, icon, shape}`. A node's `icon` and `shape` override its kind's.
 - Shapes: `database` (cylinder), `queue` (pipe), `device` (screen on a stand), `document` (wavy bottom edge), `cloud` (external system), `decision` (diamond), `terminal` (pill: start, end or state). Each is drawn inside the card's box and keeps the kind's colour. A card has a coloured bar on its left edge; a shape does not. `cloud`, `decision` and `terminal` centre their text and show no icon.
 - Link labels: 12 px text on a background patch, placed on the link by the layout; the build fails if a label touches a card.
@@ -38,9 +38,9 @@ Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `
 
 ## Accessibility and repetition
 - Buttons have aria labels; step dots expose `aria-current="step"`; the SVG has a role/label; checklist items are clickable buttons in disguise (`li` with pointer cursor).
-- Keyboard: Space toggles play/pause; ← and → navigate steps. Focus rings are visible.
+- Focus rings are visible on every control.
 - `prefers-reduced-motion` starts paused; the user can still play explicitly.
 - Responsive: above 900 px the picture scales to fit with no page scroll (checked at 1280x720 and 1920x1080); the controls grow 1.2x from 1800 px and 1.6x from 2400 px wide. At 900 px or less the header wraps, the footer stacks, and the picture keeps its natural size inside a stage you pan sideways, so text stays 12 px or larger. While it plays, the stage scrolls to keep the moving packet in view. Swiping the caption or header left or right changes step. The Fit button, offered at every width, (or `?fit`) shows the whole picture on screen instead; a picture too large for 1280x720 opens at natural size on a wide screen too. Touch screens get 40 px buttons.
-- Keys: Left and Right (step), Home and End (first and last step), Space (play or pause), `l` (loop), `t` (theme).
+- Keys: Left and Right (step), Home and End (first and last step), Space (play or pause), `l` (loop), `t` (theme). A key pressed with Ctrl, Cmd or Alt is left to the browser.
 - `?step=N` and `?step=N&paused&t=<seconds>` make screenshots and tests repeatable.
 - Light and dark: the page follows the system setting and opens light when there is none; the Dark/Light button switches, and `?theme=light|dark` fixes it. Write spec colours for the dark theme. The build derives the light variant of each kind, edge and traffic colour by darkening it until it has 3:1 contrast on a white card; set `light` on a kind to choose it yourself.

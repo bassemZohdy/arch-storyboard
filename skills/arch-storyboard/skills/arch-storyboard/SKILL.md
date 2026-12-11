@@ -1,6 +1,6 @@
 ---
 name: arch-storyboard
-description: Build a self-contained animated diagram as one offline HTML file that plays a story step by step, in light or dark. Covers architecture diagrams (current to target), process and activity flows, state machines and sequence diagrams, with shapes for databases, queues, devices, documents and external systems. Use when asked to animate a transition, compare current vs target, walk through an architecture, a process, a state model or a call sequence step by step, show request/response or agent flows, or mark CHANGED/UNCHANGED parts. Do not use for static diagrams, class or entity-relationship diagrams, Gantt charts, or user stories.
+description: Build a self-contained animated diagram as one offline HTML file that plays a story step by step, in light or dark. Covers architecture diagrams (current to target), process and activity flows, state machines and sequence diagrams, plus project timelines, entity-relationship and class diagrams, swimlanes, deployment views and trees or mind maps, with shapes for databases, queues, devices, documents and external systems. Use when asked to animate a transition, compare current vs target, walk through an architecture, a process, a state model, a call sequence or a project timeline step by step, show request/response or agent flows, or mark CHANGED/UNCHANGED parts. Do not use for static diagrams or user stories.
 license: MIT
 compatibility: Requires Node 20 or later, with npx. The optional verify step also needs Python 3 with Pillow, numpy and playwright, and Chrome.
 ---
@@ -10,8 +10,8 @@ compatibility: Requires Node 20 or later, with npx. The optional verify step als
 One HTML file, no network, no runtime libraries. The `arch-storyboard` npm package runs ELK once at build time; the file it writes holds a vanilla Web Animations player that reads the baked geometry and the spec data.
 
 ## When to use / not use
-- Use: an architecture that changes over time; current → target; step-by-step walkthrough; request/response and agent flows; CHANGED/UNCHANGED parts; a process or activity flow, a state machine or a call sequence told in steps.
-- Do not use: static diagrams, class or entity-relationship diagrams, Gantt charts, user stories, editable diagrams.
+- Use: an architecture that changes over time; current → target; step-by-step walkthrough; request/response and agent flows; CHANGED/UNCHANGED parts; a process or activity flow, a state machine, a call sequence or a project timeline told in steps; a data model, a class model, a swimlane process, a deployment view, a tree or a mind map built up step by step.
+- Do not use: static diagrams, user stories, editable diagrams.
 
 ## Find arch-storyboard
 
@@ -29,10 +29,10 @@ Every command runs the package through npx (Node 20 or later), found where it al
 
 ## Workflow
 1. **Gather** the nodes, connections and story from the user, or from the code/docs they point to. Settle the open story questions first with `references/interview.md`. Decide layout *intent* yourself: `layer`, `order`, `ports`, `group`, `size`, `spread`, `gap`.
-2. **Write** `spec.json` (data only — never coordinates or routes as x/y). See `references/spec-schema.md`.
-3. **Validate**: `npx --yes --loglevel=error arch-storyboard@1.2.0 validate spec.json` — names the failing JSON path and the fix.
-4. **Build**: `npx --yes --loglevel=error arch-storyboard@1.2.0 build spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`.
-5. **Verify** (optional): `npx --yes --loglevel=error arch-storyboard@1.2.0 verify spec.json out/ --shots shots/` — headless Chrome at 1280 px; see `references/quality-gates.md`. It needs Python 3 with Pillow, numpy and playwright, and Chrome. Ask before installing any of them, and skip the step when the user declines; report that the build passed its own geometry and text checks but was not verified in a browser.
+2. **Write** `spec.json` (data only — never coordinates or routes as x/y). `npx --yes --loglevel=error arch-storyboard@1.2.0 init <template> spec.json` writes a worked spec to start from, and `npx --yes --loglevel=error arch-storyboard@1.2.0 types` lists the twelve templates, one per diagram type. See `references/spec-schema.md`.
+3. **Validate**: `npx --yes --loglevel=error arch-storyboard@1.2.0 validate spec.json` — names the failing JSON path and the fix. `--json` prints one verdict for a program to read, `--strict` makes warnings fail, and `--root DIR` checks each `source` path. `fmt spec.json` tidies a spec and `diff old.json new.json` compares two.
+4. **Build**: `npx --yes --loglevel=error arch-storyboard@1.2.0 build spec.json out/` — validates, runs ELK once, checks geometry and text, writes `out/index.html`. `--json` prints the verdict with the layout counts (`crossings`, `againstFlow`, `bends`, `groupPass`).
+5. **Verify** (optional): `npx --yes --loglevel=error arch-storyboard@1.2.0 verify spec.json out/ --shots shots/` — headless Chrome at 1280 px; it writes `verify.json` and exits 1 when a hard gate fails, naming the gates under `failed`; see `references/quality-gates.md`. It needs Python 3 with Pillow, numpy and playwright, and Chrome. Ask before installing any of them, and skip the step when the user declines; report that the build passed its own geometry and text checks but was not verified in a browser.
 6. **Deliver** `out/index.html` (copy it to the caller's requested path) plus the spec. Never patch generated HTML to hide a defect: fix the spec, a hint or the runtime, then rebuild.
 
 ## Export (optional)
@@ -41,17 +41,19 @@ Every command runs the package through npx (Node 20 or later), found where it al
 ## Authoring rules
 - Nodes carry `size`, `layer`, `order`, `port sides`, `kind` and optional group membership. ELK decides positions and routes. A group that spans layers uses `"spanLayers": true`; its box is computed from its member cards at build time.
 - Text must fit at build time: short single-line titles/sub-lines; no runtime wrapping or measurement.
-- All visual semantics are data: `traffic` (packet colour/shape/fill/icon/trail), `edgeKinds` (colour/dash/width), `kinds` (node colour/icon), `badgeRules`, `legend`. A new traffic kind, entity or step needs no code change.
+- All visual semantics are data: `traffic` (packet colour/shape/fill/icon/trail), `edgeKinds` (colour/dash/width/end markers), `kinds` (node colour/icon), `badgeRules`, `legend`. A new traffic kind, entity or step needs no code change. A kind name uses only letters, digits, `-` and `_`; every colour is `#rrggbb`; a `legend` entry names a declared traffic or edge kind.
 - Request and response must differ by shape or fill, not colour alone.
 - Shapes: set `shape` on a kind or a node — `database`, `queue`, `device`, `document`, `cloud` (external system), `decision`, `terminal` (start, end or state); the default is a card. A shape is drawn in the same box, so hints work the same. `cloud`, `decision` and `terminal` centre their text and show no icon.
 - Flows and state machines: add `label` to a link ("yes", "no", an event name) and set `"direction": "DOWN"` for top-to-bottom. When two links join the same pair of nodes, give a journey `links` (link ids) in place of `route`. Two nodes joined by a link cannot share a layer.
 - Wire each relationship once: two links running the same direction between one pair of nodes warn as overwired — keep one, or route the second hop through another node (a way back is its own link in the other direction).
 - Ports are optional on a layered spec. When no node lists ports, the build draws bundled wires: the links leaving one card (or arriving at one) share a trunk that splits near the ends, so a fan-out or fan-in reads as one wire. List ports by hand only when a side or an order matters — that switches to one port per link end, and links that cross at a card are untangled by swapping those ports.
-- Sequence diagrams: set `"diagram": "sequence"`. Nodes are participants (left to right by `order`; no `layer` or `ports`), links are messages in top-to-bottom order with `from`/`to` as participant ids and a `label`, and journeys use `links`. About 12 messages fit.
+- Sequence diagrams: set `"diagram": "sequence"`. Nodes are participants (left to right by `order`; no `layer` or `ports`), links are messages in top-to-bottom order with `from`/`to` as participant ids and a `label`, and journeys use `links`. Optional `frames` (`alt`/`loop`/`opt` boxes around message ids) and `links[].activate` (activation bars) reveal with the messages' `from_step`. About 12 messages fit.
+- Timeline (Gantt-style) diagrams: set `"diagram": "timeline"`. Nodes are task bars with `start`, `end` and `row`; links are dependencies that run forward in time; no `layer`, `ports` or `size`.
+- Other types, each with its own section in `references/spec-schema.md` and a template in `init`: `entity` (entities with `fields`, links with `card` such as `1:N`), `class` (`attributes`, `methods`, links with `rel`), `swimlane` (`lanes`, a `lane` per node), `deployment` (nested `groups` with `parent`, up to three levels) and `tree` (each node names its `parent`; `"side": "both"` makes a mind map).
 - Steps hold captions, appearance/ghost state, badges and status chips. Journeys are ordered node `route`s; the build resolves them to baked hops. Timing can be seconds or `"journeyId.start|turn|end"` with `offset`.
 
 ## Critique loop (optional, at most 3 rounds)
-Screenshot every step (`verify --shots`), look at the images, then fix only spec hints (order, gaps, port sides, sizes, text) and rebuild. Stop after 3 rounds; report anything still imperfect.
+Run `build --json` and read the layout counts, screenshot every step (`verify --shots`), look at the images, then fix only spec hints (order, gaps, port sides, sizes, text) and rebuild. Stop after 3 rounds; report anything still imperfect.
 
 ## References
 - `references/interview.md` — the questions to settle before writing a spec.
@@ -61,8 +63,9 @@ Screenshot every step (`verify --shots`), look at the images, then fix only spec
 - `references/quality-gates.md` — text measurement, scale, pacing, verification commands and claim limits.
 
 ## Defaults you can rely on
-- Output: one HTML file, typically 30–60 KB; build well under 3 s.
+- Output: one HTML file, typically 50–70 KB; build well under 3 s.
 - Loop target: 45–90 s at 1×; durations come from path length and `pacing.speed`.
-- URLs: `?step=N` starts at step N; `?step=N&paused&t=3.2` freezes a repeatable frame for screenshots/tests. Keyboard: Space, ←, →. Clicking a boundary's title folds or unfolds it (its cards, chips and the wires that end inside hide; nested boundaries fold with the parent) — page-only: the export and the verifier draw the expanded picture. `prefers-reduced-motion` starts paused.
+- URLs: `?step=N` starts at step N; `?step=N&paused&t=3.2` freezes a repeatable frame for screenshots/tests; `?theme=light|dark` fixes the theme (otherwise the system setting, light when there is none; the Dark/Light button switches). Keyboard: Left and Right (step), Home and End (first and last step), Space (play or pause), `l` (loop), `t` (theme). Clicking a boundary's title folds or unfolds it (its cards, chips and the wires that end inside hide; nested boundaries fold with the parent) — page-only: the export and the verifier draw the expanded picture. `prefers-reduced-motion` starts paused.
+- Picture modes at every width: a picture that fits 1280×720 at readable size opens scaled to fit; a larger one opens at natural size with two-axis scrolling and the Fit button gives the scaled overview (`?fit` forces it). While playing, the stage follows the packet unless the user scrolled manually or `prefers-reduced-motion` is set. The build fails past about two screens (scale under 0.6): split the story.
 - Dependency: `elkjs` (EPL-2.0) is a **build-time dependency only** and is not in the HTML. Document this to users; no runtime licences are shipped.
-- Claim only what the non-lane-aligned building access example and the verifier actually demonstrate. Headless Chrome at 1280/1920 px is the tested browser/viewport; other browsers and smaller viewports are not tested.
+- Claim only what the non-lane-aligned building access example and the verifier actually demonstrate. Headless Chrome is the tested browser, measured at 1280 and 1920 px; narrower widths have layout tests only, and other browsers are not tested.

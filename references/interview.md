@@ -13,11 +13,11 @@ Use this at workflow step 1, before any JSON. A brief that says "show how X chan
 
 ## 0. Which diagram
 
-- What is the story about: a system's parts (architecture), the steps of a procedure (process or activity flow), the states one thing moves through (state machine), or who calls whom in what order (sequence)?
+- What is the story about: a system's parts (architecture), the steps of a procedure (process or activity flow), the states one thing moves through (state machine), who calls whom in what order (sequence), tasks over time (timeline), the data and its relationships (entity), classes and interfaces (class), a procedure split by who does each step (swimlane), where things run (deployment), or one topic broken into parts (tree or mind map)? `references/types.md` lists each type with the fields it needs and its starting template.
 - One story, one diagram type. A story that needs two (the architecture and then the call order) is two specs.
 - Does it read left to right (the default, and it fits more) or top to bottom (about four rows fit)?
 
-→ `diagram` (`sequence`, or omit), `direction`. Sections 1 to 6 apply to all types; the notes at the end of this file say what changes for flows, state machines and sequences.
+→ `diagram` (omit it for architecture, flows and state machines; else `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment` or `tree`), `direction`. Sections 1 to 6 apply to all types; section 7 says what changes for each.
 
 ## 1. Entities (nodes)
 
@@ -70,13 +70,20 @@ Use this at workflow step 1, before any JSON. A brief that says "show how X chan
 
 → `steps[].chips` (`node`, `text`, `at`, `dur`, `tone`).
 
-## 7. Flows, state machines and sequences
+## 7. What changes for each diagram type
 
 - **Process or activity flow:** where does it start and end (`terminal` shapes)? Which steps are decisions (`decision` shape), and what is the label on each branch ("yes", "no")? Which path is the old one and which is new?
 - **State machine:** which states exist, and which event moves one to the next (the link `label`)? Which states are final? Where two states have a transition each way, the journeys name link ids (`links`).
 - **Sequence diagram:** who takes part, left to right? Which messages are sent, in order, and what is each called? Which messages are replies? Which messages arrive in a later step? About 12 messages fit.
 
-→ `nodes[].shape`, `links[].label`, `journeys[].links`; for a sequence, `links` in message order with `from`/`to` as participant ids.
+- **Timeline:** which tasks, from when to when, in which unit (weeks, sprints)? Which task waits for which? Which tasks share a row?
+- **Entity-relationship:** which entities, with which fields and keys (PK, FK, UK)? For each relationship, which side is "one" and which is "many", and which field holds the key?
+- **Class:** which classes, interfaces and enums, with which attributes and methods? Which extends, implements, owns or uses which?
+- **Swimlane:** who are the actors (one lane each)? Which step belongs to whom, and where does work pass from one lane to the next?
+- **Deployment:** which boxes hold which (region, cluster, zone; at most three levels)? Which component runs in which innermost box?
+- **Tree or mind map:** what is the root, and what are its branches, level by level? One side or both?
+
+→ `nodes[].shape`, `links[].label`, `journeys[].links`; for a sequence, `links` in message order with `from`/`to` as participant ids; `start`/`end`/`row` for a timeline; `fields` and `links[].card` for entities; `attributes`, `methods` and `links[].rel` for classes; `lanes` and `nodes[].lane` for a swimlane; `groups[].parent` for a deployment; `nodes[].parent` and `side` for a tree.
 
 ## After the answers
 

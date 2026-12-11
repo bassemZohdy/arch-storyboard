@@ -2,7 +2,7 @@
 
 ## Goal
 
-arch-storyboard builds an animated, stepped diagram as one offline HTML file: architecture (current to target), process flows, state machines and sequence diagrams. archnime is archived.
+arch-storyboard builds an animated, stepped diagram as one offline HTML file: architecture (current to target), process flows, state machines, sequence diagrams, timelines, entity-relationship and class diagrams, swimlanes, deployment views, trees and mind maps. archnime is archived.
 
 ## Scope
 
@@ -10,10 +10,11 @@ A diagram type is in scope when it can be told as a story in steps. The archnime
 
 ## Out of scope
 
-Search, zoom, perspectives and disclosure; Dagre and force layouts; GIF export; static diagram types (class, entity-relationship, Gantt). Process flows, state machines and sequence diagrams were brought into scope on 2026-11-30.
+Search, zoom and perspectives; Dagre and force layouts; GIF and video export; an editor UI; static diagrams with no story. Process flows, state machines and sequence diagrams were brought into scope on 2026-11-30. Class, entity-relationship and timeline (Gantt-style) diagrams, first listed here as static types, came into scope in 1.2.0 as stepped stories, with swimlanes, deployment views, trees and mind maps; so did disclosure, as boundaries that fold.
 
 ## Decisions
 
+- Decision recorded 2026-12-11 (release 1.2.0): timeline, entity-relationship, class, swimlane, deployment and tree (mind map) diagrams are in scope, each told in steps; a picture larger than one screen opens at natural size and scrolls in place of failing the build; the page limit went from 60 KB to 70 KB for folding, following and the picture modes; a spec is treated as untrusted input (escaped text, hex colours, identifier kind names).
 - Decision taken 2026-11-30: light and dark themes, node shapes, process flows, state machines and sequence diagrams are in scope; the code limit went from 700 to 1000 to 2000 lines for them, and the 60 KB page limit stays.
 - Decision taken 2026-11-30: examples use generic names only (no organisation or product names), live in one `examples/` folder ordered from simplest to fullest, and are the test inputs.
 - Decision taken 2026-11-29: arch-storyboard continues and archnime is archived. The lean limits in `docs/RESULT.md` still hold (`SKILL.md` at most 150 lines, build and runtime code at most 2000 lines, raised from 700 on 2026-11-30); an export script counts outside the runtime the way `verify.py` does. Confirm each executable check when the task is started.
@@ -26,5 +27,6 @@ Search, zoom, perspectives and disclosure; Dagre and force layouts; GIF export; 
 
 ## Revisions
 
+- 2026-12-11 · Goal, scope and decisions brought in line with release 1.2.0; the completed work is summarised in `CHANGELOG.md` and the open items are in `HANDOFF.md`.
 - 2026-12-02 · Closed the three open questions by recording the evidence already in the repo and by running the `--png` export on this machine; no task tree or scope change.
 - 2026-11-29 · Merged origin/main into main before the first push · the carry-over tasks written on origin as FEAT-001, DOC-002 and TASK-003 clashed with the completed and drained FEAT-001 and TASK-003, so they are renumbered as new roots FEAT-004, TASK-005 and TASK-006; the originals' text is kept in git history (commit c7ad0cc).

@@ -38,7 +38,7 @@ Root settings: `layered` / `RIGHT` / `ORTHOGONAL`, partition activation, `edgeNo
 3. no edge segment crosses a foreign card;
 4. no badge or stacked chip box touches a foreign card or a foreign badge;
 5. text fits at 13/12 px with the fixed metrics table;
-6. effective text at 1280×720 is at least 12 px (no fit-to-viewport shrink).
+6. the picture is at most about two screens at 1280×720 (baked scale 0.6 or more). One that fits opens scaled to the stage with text at 12 px or larger; a larger one opens at natural size and scrolls.
 
 Each failure names the ids and says which hint to change: `layer`, `order`, port sides, `gap`, `size`, group membership or text length.
 

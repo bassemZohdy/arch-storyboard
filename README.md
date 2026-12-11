@@ -6,6 +6,9 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 - Spec schema: [`references/spec-schema.md`](references/spec-schema.md)
 - Measured results: [`docs/RESULT.md`](docs/RESULT.md)
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
+- Tests and how to run them: [`tests/README.md`](tests/README.md)
+- What changed: [`CHANGELOG.md`](CHANGELOG.md); current state and open items: [`HANDOFF.md`](HANDOFF.md)
+- All sixteen examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
 
@@ -23,20 +26,20 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence) |
 | Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
 
-Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example (`mindmap`, `swimlane`, `deployment` and the others).
+Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree` and `mindmap`.
 
 Every page has step dots, Back/Play/Next, a speed control, a loop switch, a caption per step, a checklist of what each step adds and a legend.
 
 ## Quick start
 
 ```bash
-npm install                                   # elkjs is a build-time dependency only
+npm install                                   # elkjs is used at build time only; it is not in the page
 node scripts/validate.mjs examples/01-monolith-to-services/spec.json
 node scripts/build.mjs   examples/01-monolith-to-services/spec.json out/
 python3 scripts/verify.py examples/01-monolith-to-services/spec.json out/ --shots shots/   # optional
 ```
 
-The built `out/index.html` works from `file://` with no network. Tests: `node --test tests/*.test.mjs`.
+The built `out/index.html` works from `file://` with no network. `validate` and `build` name the failing JSON path and the fix, and exit 1 on a problem. `verify` opens the page in headless Chrome (Python 3 with Pillow, numpy and playwright), writes `verify.json` and exits 1 when a hard gate fails; the gates are in [`references/quality-gates.md`](references/quality-gates.md). Tests: `npm test`; see [`tests/README.md`](tests/README.md).
 
 ## Examples
 
@@ -69,6 +72,10 @@ The first four are architecture stories, ordered from simplest to fullest. Start
 
 ![A sequence diagram](examples/07-checkout-sequence/screenshots/step-2.png)
 
+![A deployment view](examples/14-deployment-regions/screenshots/step-3.png)
+
+![A mind map](examples/16-mind-map/screenshots/step-3.png)
+
 ## Watching the page
 
 The picture fits the stage by default: it scales down so you see all of it, and text never renders below 12 px effective when the whole picture fits the 1280×720 stage. A larger picture opens at **natural size** — readable text, scrolled with wheel, trackpad or touch on both axes — and the always-visible **Fit** button (top right) switches to the scaled overview and back; `?fit` forces the overview.
@@ -77,7 +84,24 @@ While playing, the stage follows the moving packet on both axes. Scroll or drag 
 
 Boundaries (group boxes) collapse: click a boundary's title row to fold it to a pill — its cards, chips and the wires that end inside hide, and a `+N` shows how many cards folded — and click again to expand. Nested boundaries fold with their parent. Folding is page-only state: exports and verifier screenshots always show the expanded picture.
 
-Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, speed, the seek slider in the footer, and the arrow keys; the caption and the checklist are announced to screen readers.
+Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, speed and the seek slider in the footer; the caption and the checklist are announced to screen readers. On a touch screen, swipe the caption or the header left or right to change step.
+
+| Key | Does |
+|---|---|
+| Left, Right | previous, next step |
+| Home, End | first, last step |
+| Space | play or pause |
+| `l` | loop on or off |
+| `t` | light or dark |
+
+A key pressed with Ctrl, Cmd or Alt is left to the browser.
+
+| URL | Does |
+|---|---|
+| `?step=N` | opens at step N |
+| `?step=N&paused&t=3.2` | freezes step N at 3.2 s, for a repeatable screenshot |
+| `?theme=light`, `?theme=dark` | fixes the theme |
+| `?fit` | opens the scaled overview of a large picture |
 
 ## Light and dark
 
@@ -98,14 +122,17 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 The npm package ships a CLI, so no clone is needed (Node 20 or later):
 
 ```bash
-npx arch-storyboard@1.2.0 validate spec.json
-npx arch-storyboard@1.2.0 build spec.json out/
+npx arch-storyboard@1.2.0 init flow spec.json   # a worked spec to start from; `types` lists the templates
+npx arch-storyboard@1.2.0 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
+npx arch-storyboard@1.2.0 build spec.json out/ [--json]   # --json prints one verdict with the layout counts
 npx arch-storyboard@1.2.0 fmt spec.json [--check]   # reading-order keys, two-space indent
 npx arch-storyboard@1.2.0 diff old.json new.json   # nodes and links added, removed or changed
 npx arch-storyboard@1.2.0 types   # the diagram types and their init templates
-npx arch-storyboard@1.2.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome
+npx arch-storyboard@1.2.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
 npx arch-storyboard@1.2.0 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
+
+Every command exits 0 on success and non-zero on a problem, so it can gate a CI job. `verify` and `export --png` use `python3` (or the interpreter named in `ARCH_STORYBOARD_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
 
 ## Install the Claude Code plugin
 
@@ -131,23 +158,24 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 
 - Public repo: `https://github.com/bassemZohdy/arch-storyboard`.
 - Claude Code marketplace manifest: `.claude-plugin/marketplace.json`, with a Markdown-only plugin at `skills/arch-storyboard/` (its references are generated from the root skill).
-- OpenCode npm plugin: `plugins/opencode/` with its own generated `skill/` copy.
+- OpenCode npm plugin: `plugins/opencode/` with its own generated `skill/` copy, published as `opencode-arch-storyboard`. The main `arch-storyboard` package does not carry it.
 - Pi package: root `package.json` with `pi.skills: ["./"]` and the `pi-package` keyword.
 - Regenerate all committed artifacts with `node scripts/package-plugins.mjs` after editing the root skill.
 
 ## Releasing (CI)
 
-CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 20 and 22, regenerates the plugin copies and fails on drift. A release is a tag:
+CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 20 and 22, regenerates the plugin copies and fails on drift; a second job (`verify`) installs Python with Playwright, builds one example and the large fixture and runs `scripts/verify.py` on both in the runner's Chrome. A release is a tag:
 
-1. Bump `version` in `package.json` **and** `plugins/opencode/package.json` (they must match), move the `CHANGELOG.md` `[Unreleased]` notes into a `## [<version>] - <date>` section, commit, then `git tag v<version> && git push --tags`.
+1. Bump `version` in `package.json` **and** `plugins/opencode/package.json` (they must match), and the version in the two plugin manifests (`plugins/claude/.claude-plugin/plugin.json`, `skills/arch-storyboard/.claude-plugin/plugin.json`). Change every pinned `arch-storyboard@<version>` in the docs and the plugin `SKILL.md`, then run `node scripts/package-plugins.mjs`. Move the `CHANGELOG.md` `[Unreleased]` notes into a `## [<version>] - <date>` section, commit, then `git tag v<version> && git push --tags` (publishing a GitHub release for a new tag in the web UI creates the tag too).
 2. The release workflow (`.github/workflows/release.yml`) re-runs the tests and the drift check, publishes both npm packages (`arch-storyboard`, `opencode-arch-storyboard`) with provenance, and creates a GitHub release whose notes are the changelog section (`scripts/release-notes.mjs`).
-3. One-time setup: put an npm automation token in the repository secret `NPM_TOKEN`. The Claude marketplace plugin needs no publishing — it installs from this repository.
-4. The browser and PNG test steps skip themselves when Python and Chrome are absent; run `python3 tests/change-test.py` and `scripts/verify.py` locally for the full gates before tagging.
+3. One-time setup: put an npm token in the repository secret `NPM_TOKEN`. A granular token needs read and write access to both packages; without it the publish step fails with `E404` on `PUT`. The Claude marketplace plugin needs no publishing — it installs from this repository.
+4. The workflow can be re-run: a package version that is already on npm is skipped, and an existing GitHub release gets its notes updated.
+5. The browser and PNG tests skip themselves in the `test` and release jobs, which have no Python browser stack; the CI `verify` job checks two real pages on every push. Run `python3 tests/change-test.py` and `python3 scripts/verify-all.py` locally for the full gates before tagging.
 
 ## Licensing and dependencies
 
 - MIT (`LICENSE`), author Bassem Reda Zohdy.
-- `elkjs@0.12.0` is EPL-2.0 and is a build-time dependency; it is **not** in the generated HTML.
+- `elkjs@0.12.0` is EPL-2.0. It is the package's one dependency and runs at build time only; it is **not** in the generated HTML.
 - No D3, GSAP, CDN, framework or runtime layout library.
 
 ## Scope and limits
@@ -157,4 +185,5 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 20 and
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.
 - Verified in headless Chrome only. Free-form graphs beyond the examples are not claimed as verified.
-- Open items are in [`TODO.md`](TODO.md).
+- A spec is data, and the build treats it as untrusted: text is escaped, colours must be `#rrggbb` and kind names plain identifiers, so spec text cannot add markup or script to the page.
+- Open items are in [`HANDOFF.md`](HANDOFF.md); the full task record is [`TODO.md`](TODO.md).

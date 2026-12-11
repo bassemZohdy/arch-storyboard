@@ -3,7 +3,7 @@
 ## Text measurement decision (fixed metrics, deterministic)
 Node has no DOM. The build uses `scripts/metrics.mjs`: a fixed table of conservative per-glyph advance widths in em for the pinned `Arial, Helvetica, sans-serif` stack, rounded up with a 2 px safety margin. Each spec text string is rendered as **one line**, so there is no runtime wrapping or measurement. `validate.mjs` fails with the JSON path and fix if a title/sub-line cannot fit its `size`. Badge and chip widths are computed with the same table and baked into the HTML.
 
-A second build check computes the stage scale at **1280×720** (1272×588 available — 36 px header, 88 px footer, 8 px padding) and **1920×1080**: `scale = min(stageW/viewW, stageH/viewH)`. It requires effective 12 px text to stay ≥12 px (i.e. scale ≥1) and fails with reflow suggestions. The page never scales text down to fit; it does not scroll.
+A second build check computes the stage scale at **1280×720** (1272×588 available — 36 px header, 88 px footer, 8 px padding) and **1920×1080**: `scale = min(stageW/viewW, stageH/viewH)`. The scale is baked into the page. At 1 or more the picture fits and opens scaled to the stage, with text at 12 px or larger. Under 1 the page opens at natural size (12 px text, scrolling on both axes) and the Fit button gives the scaled overview. Under 0.6 (about two screens) the build fails and asks you to split the story.
 
 The build also fails if `legend` has more than 6 entries (3 rows × 2), keeping the legend inside the 88 px footer budget; the footer itself now grows with the checklist (compact rows keep 4–5 entries visible) and the text probe does not catch clipping.
 
@@ -11,7 +11,7 @@ Alternatives rejected: headless-browser measurement (browser/font-version depend
 
 ## Commands
 ```bash
-npm install                                  # once; elkjs is build-time only (EPL-2.0)
+npm install                                  # once; elkjs runs at build time only (EPL-2.0)
 node scripts/validate.mjs examples/01-monolith-to-services/spec.json
 node scripts/build.mjs   examples/01-monolith-to-services/spec.json examples/01-monolith-to-services
 python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01-monolith-to-services --shots examples/01-monolith-to-services/screenshots
@@ -24,7 +24,7 @@ python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01
 
 ## Warnings
 
-`validate` and `build` print `Warning at <path>` lines, and `--json` returns them in `warnings`, for: more than 24 nodes, 40 links or 10 steps (12 messages in a sequence), a node with no link, and a `kinds`, `edgeKinds` or `traffic` key nothing uses. They never fail the build.
+`validate` and `build` print `Warning at <path>` lines, and `--json` returns them in `warnings`, for: more nodes or links than the diagram type's budget (24 nodes and 40 links on a layered diagram, 12 messages in a sequence), more than 10 steps, a caption over 220 characters, two links running the same way between one pair of nodes (overwired), a node with no link, a `kinds`, `edgeKinds` or `traffic` key nothing uses, and a `source` path that is gone (with `--root DIR`). Some types add their own: a class that is implemented but is not an interface, a swimlane with no steps, a deployment group that only wraps one other group, a tree more than four levels deep. Warnings never fail the build; `validate --strict` exits 1 on any of them, for CI.
 
 ## What verify checks
 - 0 console/page errors and 0 external requests from a `file://` load.
@@ -45,7 +45,7 @@ python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01
 |---|---|
 | `SKILL.md` | ≤ 150 lines |
 | Build + layout + runtime + CSS + template + theme (+ icons/metrics/validator) | ≤ 2000 lines (700 at first; raised on 2026-11-30 to 1000 for themes, then to 2000 for shapes, flows and sequence diagrams; raise it only with a reason recorded in the CHANGELOG) |
-| Example HTML | ≤ 60 KB |
+| Example HTML | ≤ 70 KB (60 KB until the page gained folding, following and the picture modes) |
 | `node scripts/build.mjs` | < 3 s |
 | Smallest text at 1280 / 1920 | ≥ 12 px |
 | Loop at 1× | 45–90 s |
@@ -57,4 +57,4 @@ python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01
 - The delivered artifact is `OUT/index.html`; copy it to the caller's requested path after verification.
 
 ## Claim limits
-One build-time ELK run per option was measured in the source report, with one run per option and a more prescriptive brief for the hybrid. The building access example demonstrates a cycle, a group and no lane hints — not arbitrary graphs. Tested browser: headless Chrome only, at 1280/1920 px. Firefox/Safari, viewports below 1280 px, SVG/PNG export and editor UI are out of scope. ELK (EPL-2.0) is a devDependency and is not shipped inside the HTML; no GSAP, D3 or runtime layout library is used.
+One build-time ELK run per option was measured in the source report, with one run per option and a more prescriptive brief for the hybrid. The building access example demonstrates a cycle, a group and no lane hints — not arbitrary graphs. Tested browser: headless Chrome only; the gates above are measured at 1280 and 1920 px, and narrower widths have layout tests for the controls but no text-size gate. Firefox and Safari are not tested. The per-step SVG and PNG export has its own tests and is not measured by `verify`. An editor UI and video or GIF export are out of scope. ELK (EPL-2.0) is the one dependency, runs at build time and is not shipped inside the HTML; no GSAP, D3 or runtime layout library is used.
