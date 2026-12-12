@@ -14,16 +14,21 @@ import { chainOf } from './deployment.mjs';
 import { verdict, failure } from './verdict.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
-const root = join(dir, '..');
 const json = process.argv.includes('--json'), pos = process.argv.slice(2).filter((a) => a !== '--json');
 if (json) process.on('uncaughtException', (e) => { console.log(JSON.stringify(failure(e), null, 2)); process.exit(1); });
-const specPath = pos[0] || join(root, 'examples/01-monolith-to-services/spec.json');
-const outDir = pos[1] || join(root, 'examples/01-monolith-to-services');
+if (pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
+  const usage = 'Usage: arch-storyboard build <spec.json> <out-dir> [--json]';
+  if (json) console.log(JSON.stringify(failure(new Error(usage))));
+  else console.error(usage);
+  process.exit(2);
+}
+const [specPath, outDir] = pos;
 const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); };
 const t0 = performance.now();
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
 const warnings = validate(spec);
-typeOf(spec).expand?.(spec);
+const type = typeOf(spec);
+type.expand?.(spec);
 if ((spec.legend || []).length > 6) die(`legend has ${spec.legend.length} entries but the 88 px footer fits 6 (3 rows x 2)`, 'keep at most 6 legend keys, preferring traffic kinds over edge kinds');
 const geo = await layout(spec);
 const rnd = (v) => Math.round(v * 10) / 10;
@@ -37,21 +42,11 @@ for (const g of (spec.groups || []).filter((x) => x.spanLayers)) {
     w: Math.max(...m.map((r) => r.x + r.w)) + 12 - Math.min(...m.map((r) => r.x)) + 12,
     h: Math.max(...m.map((r) => r.y + r.h)) + 12 - Math.min(...m.map((r) => r.y)) + 26 };
 }
-const nodeOfs = (ref) => { const id = ref.split('.')[0], n = spec.nodes.find((x) => x.id === id); return n && [id, geo.nodes[id]]; };
+const nodeOf = (ref) => type.flat && !type.wired ? ref : ref.split('.')[0];
 for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link ${e.id}`, 'check the port sides and indexes');
-const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOfs(e.from)[0], b: nodeOfs(e.to)[0],
+const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from), b: nodeOf(e.to),
   from: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
   ...(e.label ? { label: { text: e.label, ...Object.fromEntries(Object.entries(geo.labels[e.id]).map(([k, v]) => [k, typeof v === 'number' ? rnd(v) : v])) } } : {}) }));
-// Resolve each ordered node route to baked [linkId, direction] hops; the runtime never searches routes.
-const pair = new Map(edges.map((e) => [[e.a, e.b].sort().join('~'), e]));
-for (const st of spec.steps) for (const j of st.journeys || []) {
-  j.hops = j.links ? j.links.map((id) => [id, 1]) : j.route.slice(1).map((b, i) => {
-    const a = j.route[i], e = pair.get([a, b].sort().join('~'));
-    if (!e) die(`journey ${j.id} has no link ${a}-${b}`, 'add the link or fix the route');
-    return [e.id, e.a === a ? 1 : -1];
-  });
-}
-
 // Layout sanity: never move things silently; throw on a bad layout.
 const ids = spec.nodes.map((n) => n.id);
 for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++)
@@ -96,7 +91,8 @@ const chipSlots = (id) => Math.max(0, ...spec.steps.map((st) => {
   const groups = {};
   (st.chips || []).filter((c) => c.node === id).forEach((c) => {
     const key = typeof c.at === 'string' ? c.at : 'num';
-    (groups[key] ||= []).push([c.offset || 0, (c.offset || 0) + c.dur]);
+    const start = (typeof c.at === 'number' ? c.at : 0) + (c.offset || 0);
+    (groups[key] ||= []).push([start, start + c.dur]);
   });
   return Math.max(0, ...Object.values(groups).map((ws) => ws.sort((a, b) => a[0] - b[0]).reduce((n, w, i) => Math.max(n, 1 + ws.slice(0, i).filter((p) => p[1] > w[0]).length), 0)));
 }));
@@ -182,13 +178,15 @@ const html = read('template.html').replace('/*THEME*/', () => themeCss(vars)).re
   .replace('<!--ICONS-->', () => read('../assets/icons.txt')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')
   .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('markers.mjs').replace(/^export /gm, '') + read('runtime.js'));
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'index.html'), html);
+const page = join(outDir, 'index.html');
+const changed = !existsSync(page) || readFileSync(page, 'utf8') !== html;
+writeFileSync(page, html);
 const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow && spec.side !== 'both', groups: typeOf(spec).bands ? [] : geo.groups,
   nodeGroup: Object.fromEntries(spec.nodes.map((n) => [n.id, n.group])) });
-// verify.json is owned by verify.py; keep what it wrote and replace only the layout counts.
-const vj = join(outDir, 'verify.json'), prior = existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};
+// A verdict describes specific page bytes. Never carry a previous pass into a changed build.
+const vj = join(outDir, 'verify.json'), prior = !changed && existsSync(vj) ? JSON.parse(readFileSync(vj, 'utf8')) : {};
 // Unchanged counts leave the file alone, so a rebuild does not reformat what verify.py wrote.
 if (JSON.stringify(prior.layout) !== JSON.stringify(quality)) writeFileSync(vj, JSON.stringify({ ...prior, layout: quality }, null, 2));
-if (json) console.log(JSON.stringify(verdict({ warnings, out: join(outDir, 'index.html'), kb: +(html.length / 1024).toFixed(1), layout: quality }), null, 2));
+if (json) console.log(JSON.stringify(verdict({ warnings, out: join(outDir, 'index.html'), kb: +(Buffer.byteLength(html) / 1024).toFixed(1), layout: quality }), null, 2));
 else for (const w of warnings) console.log(`Warning at ${w.path}: ${w.problem}. Fix: ${w.fix}`);
-if (!json) console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(html.length / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, layout ${quality.crossings} crossings / ${quality.againstFlow} against flow / ${quality.bends} bends / ${quality.groupPass} through groups, ${(performance.now() - t0).toFixed(0)} ms`);
+if (!json) console.log(`${specPath} -> ${join(outDir, 'index.html')}: ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB, view ${view[2]}x${view[3]}, scale ${scale.toFixed(2)}, layout ${quality.crossings} crossings / ${quality.againstFlow} against flow / ${quality.bends} bends / ${quality.groupPass} through groups, ${(performance.now() - t0).toFixed(0)} ms`);

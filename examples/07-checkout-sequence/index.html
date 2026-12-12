@@ -31,7 +31,10 @@ h3{font-size:12px;line-height:12px;margin:0 0 1px;color:var(--mute);text-transfo
 #seek{flex:1;accent-color:var(--acc)}
 #clk{font:700 12px monospace;color:var(--mute);width:46px;text-align:right}
 #addlist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
-#addlist li{display:flex;gap:7px;align-items:center;cursor:pointer;padding:0 5px;line-height:12px;border-radius:5px;font-size:12px;color:var(--mute)}
+#addlist li{border-radius:5px;color:var(--mute)}
+#addlist button{display:flex;width:100%;gap:7px;align-items:center;padding:0 5px;font:inherit;font-size:12px;line-height:12px;white-space:normal;text-align:left;color:inherit;background:transparent;border:0;min-height:0}
+#addlist button:focus-visible{outline-offset:-2px}
+@media(pointer:coarse) and (max-width:900px){#addlist button{min-height:40px}}
 #addlist li:hover{background:var(--li)}
 #addlist li.on{color:var(--ink)}
 #addlist li.cur{box-shadow:inset 0 0 0 1px var(--new)}
@@ -124,7 +127,7 @@ button,select{white-space:nowrap}
     <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
 </header>
-<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated architecture diagram">
+<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Animated architecture diagram">
   <defs id="defs"><symbol id="i-robot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M2.5 12.5v3M21.5 12.5v3M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1.2"/></g><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></g></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g></symbol>
@@ -147,7 +150,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Checkout: adding a risk check before payment","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-person":"#38bdf8","--k-svc":"#a5b4fc","--k-new":"#fb923c","--k-ext":"#94a3b8","--e-call":"#64748b","--e-reply":"#4ade80","--e-risk":"#fb923c","--t-request":"#38bdf8","--t-response":"#4ade80","--t-risk":"#fb923c"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-person":"#2d97c6","--k-svc":"#8490ca","--k-new":"#d57c33","--k-ext":"#8593a6","--e-call":"#64748b","--e-reply":"#37a660","--e-risk":"#d57c33","--t-request":"#2d97c6","--t-response":"#37a660","--t-risk":"#d57c33"}},"kinds":{"person":{"color":"var(--k-person)","shape":"device"},"svc":{"color":"var(--k-svc)"},"new":{"color":"var(--k-new)"},"ext":{"color":"var(--k-ext)","shape":"cloud"}},"edgeKinds":{"call":{"color":"var(--e-call)","width":2},"reply":{"color":"var(--e-reply)","dash":"5 4","width":2},"risk":{"color":"var(--e-risk)","width":2}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"response":{"color":"var(--t-response)","shape":"circle","filled":false},"risk":{"color":"var(--t-risk)","shape":"diamond","filled":true}},"legend":[{"kind":"request","label":"Call"},{"kind":"response","label":"Reply"},{"kind":"risk","label":"Risk check"}],"badgeRules":[],"pacing":{"speed":140,"minHop":0.6,"dwell":0.6,"tail":1.6},"steps":[{"title":"Checkout today","caption":"The web shop creates an order, the order service charges the card, and the confirmation travels back to the shopper.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1"],"route":[],"hops":[["m1",1]]},{"id":"b","kind":"request","at":"a.end","offset":0.2,"links":["m2"],"route":[],"hops":[["m2",1]]},{"id":"c","kind":"request","at":"b.end","offset":0.2,"links":["m5"],"route":[],"hops":[["m5",1]]},{"id":"d","kind":"response","at":"c.end","offset":0.5,"links":["m6"],"route":[],"hops":[["m6",1]]},{"id":"e","kind":"response","at":"d.end","offset":0.2,"links":["m7"],"route":[],"hops":[["m7",1]]},{"id":"f","kind":"response","at":"e.end","offset":0.2,"links":["m8"],"route":[],"hops":[["m8",1]]}]},{"title":"Score the order first","caption":"Before charging, the order service asks a risk check for a score. Low-risk orders continue exactly as before.","badges":{"orders":"changed"},"journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1"],"route":[],"hops":[["m1",1]]},{"id":"b","kind":"request","at":"a.end","offset":0.2,"links":["m2"],"route":[],"hops":[["m2",1]]},{"id":"r","kind":"risk","at":"b.end","offset":0.3,"links":["m3"],"route":[],"hops":[["m3",1]]},{"id":"s","kind":"risk","at":"r.end","offset":0.6,"links":["m4"],"route":[],"hops":[["m4",1]]},{"id":"c","kind":"request","at":"s.end","offset":0.3,"links":["m5"],"route":[],"hops":[["m5",1]]},{"id":"d","kind":"response","at":"c.end","offset":0.5,"links":["m6"],"route":[],"hops":[["m6",1]]},{"id":"e","kind":"response","at":"d.end","offset":0.2,"links":["m7"],"route":[],"hops":[["m7",1]]},{"id":"f","kind":"response","at":"e.end","offset":0.2,"links":["m8"],"route":[],"hops":[["m8",1]]}]},{"title":"Hold high-risk orders","caption":"A high score stops the order before the card is charged. The shopper is told the order is under review.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1"],"route":[],"hops":[["m1",1]]},{"id":"b","kind":"request","at":"a.end","offset":0.2,"links":["m2"],"route":[],"hops":[["m2",1]]},{"id":"r","kind":"risk","at":"b.end","offset":0.3,"links":["m3"],"route":[],"hops":[["m3",1]]},{"id":"s","kind":"risk","at":"r.end","offset":0.6,"links":["m4"],"route":[],"hops":[["m4",1]]},{"id":"h","kind":"risk","at":"s.end","offset":0.4,"links":["m9"],"route":[],"hops":[["m9",1]]},{"id":"u","kind":"response","at":"h.end","offset":0.4,"links":["m10"],"route":[],"hops":[["m10",1]]},{"id":"f","kind":"response","at":"u.end","offset":0.2,"links":["m8"],"route":[],"hops":[["m8",1]]}]}],"checklist":[{"label":"Risk check","step":2},{"label":"Hold for high risk","step":3}],"view":[45,-13,1083,511],"scale":1.1506849315068493,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"shopper","kind":"person","shape":"device","life":420,"title":"Shopper","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Shopper","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-person)","cx":113,"x":53,"y":0,"w":120,"h":50},{"id":"shop","kind":"svc","life":420,"title":"Web shop","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Web shop","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-svc)","cx":339,"x":269,"y":0,"w":140,"h":40},{"id":"orders","kind":"svc","life":420,"title":"Order service","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Order service","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-svc)","cx":565,"x":495,"y":0,"w":140,"h":40},{"id":"risk","kind":"new","life":420,"title":"Risk check","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Risk check","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-new)","cx":791,"x":721,"y":0,"w":140,"h":40},{"id":"pay","kind":"ext","shape":"cloud","mid":1,"life":420,"title":"Payment provider","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Payment provider","cls":"t","h":16,"y":35,"x":95}],"color":"var(--k-ext)","cx":1017,"x":922,"y":0,"w":190,"h":54}],"edges":[{"id":"m1","kind":"call","a":"shopper","b":"shop","from":1,"ghost":[],"pts":[[113,88],[339,88]],"label":{"text":"place order","x":184,"y":69,"w":84,"h":16}},{"id":"m2","kind":"call","a":"shop","b":"orders","from":1,"ghost":[],"pts":[[339,124],[565,124]],"label":{"text":"create order","x":408,"y":105,"w":88,"h":16}},{"id":"m3","kind":"risk","a":"orders","b":"risk","from":2,"ghost":[1],"pts":[[565,182],[791,182]],"label":{"text":"score order","x":636,"y":163,"w":84,"h":16}},{"id":"m4","kind":"risk","a":"risk","b":"orders","from":2,"ghost":[1],"pts":[[791,218],[565,218]],"label":{"text":"low risk","x":644.5,"y":199,"w":67,"h":16}},{"id":"m5","kind":"call","a":"orders","b":"pay","from":1,"ghost":[],"pts":[[565,254],[1017,254]],"label":{"text":"charge card","x":748,"y":235,"w":86,"h":16}},{"id":"m6","kind":"reply","a":"pay","b":"orders","from":1,"ghost":[],"pts":[[1017,290],[565,290]],"label":{"text":"paid","x":770.5,"y":271,"w":41,"h":16}},{"id":"m7","kind":"reply","a":"orders","b":"shop","from":1,"ghost":[],"pts":[[565,326],[339,326]],"label":{"text":"confirmed","x":415.5,"y":307,"w":73,"h":16}},{"id":"m8","kind":"reply","a":"shop","b":"shopper","from":1,"ghost":[],"pts":[[339,362],[113,362]],"label":{"text":"receipt","x":198,"y":343,"w":56,"h":16}},{"id":"m9","kind":"risk","a":"orders","b":"orders","from":3,"ghost":[],"pts":[[565,398],[599,398],[599,416],[565,416]],"label":{"text":"high risk: hold","x":605,"y":399,"w":106,"h":16}},{"id":"m10","kind":"reply","a":"orders","b":"shop","from":3,"ghost":[],"pts":[[565,450],[339,450]],"label":{"text":"under review","x":405,"y":431,"w":94,"h":16}}],"frames":[{"id":"riskalt","kind":"alt","label":"risk score","msgs":["m3","m4","m9","m10"],"from":2,"x":238,"y":160,"w":654,"h":296,"tabW":102}],"bars":[{"id":"m1.shopper","node":"shopper","from":1,"x":109,"y":84,"w":8,"h":282},{"id":"m2.orders","node":"orders","from":1,"x":561,"y":120,"w":8,"h":334},{"id":"m3.risk","node":"risk","from":2,"x":787,"y":178,"w":8,"h":44},{"id":"m5.pay","node":"pay","from":1,"x":1013,"y":250,"w":8,"h":44}]};
+const DATA={"title":"Checkout: adding a risk check before payment","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-person":"#38bdf8","--k-svc":"#a5b4fc","--k-new":"#fb923c","--k-ext":"#94a3b8","--e-call":"#64748b","--e-reply":"#4ade80","--e-risk":"#fb923c","--t-request":"#38bdf8","--t-response":"#4ade80","--t-risk":"#fb923c"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-person":"#2d97c6","--k-svc":"#8490ca","--k-new":"#d57c33","--k-ext":"#8593a6","--e-call":"#64748b","--e-reply":"#37a660","--e-risk":"#d57c33","--t-request":"#2d97c6","--t-response":"#37a660","--t-risk":"#d57c33"}},"kinds":{"person":{"color":"var(--k-person)","shape":"device"},"svc":{"color":"var(--k-svc)"},"new":{"color":"var(--k-new)"},"ext":{"color":"var(--k-ext)","shape":"cloud"}},"edgeKinds":{"call":{"color":"var(--e-call)","width":2},"reply":{"color":"var(--e-reply)","dash":"5 4","width":2},"risk":{"color":"var(--e-risk)","width":2}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"response":{"color":"var(--t-response)","shape":"circle","filled":false},"risk":{"color":"var(--t-risk)","shape":"diamond","filled":true}},"legend":[{"kind":"request","label":"Call"},{"kind":"response","label":"Reply"},{"kind":"risk","label":"Risk check"}],"badgeRules":[],"pacing":{"speed":140,"minHop":0.6,"dwell":0.6,"tail":1.6},"steps":[{"title":"Checkout today","caption":"The web shop creates an order, the order service charges the card, and the confirmation travels back to the shopper.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1"],"hops":[["m1",1]]},{"id":"b","kind":"request","at":"a.end","offset":0.2,"links":["m2"],"hops":[["m2",1]]},{"id":"c","kind":"request","at":"b.end","offset":0.2,"links":["m5"],"hops":[["m5",1]]},{"id":"d","kind":"response","at":"c.end","offset":0.5,"links":["m6"],"hops":[["m6",1]]},{"id":"e","kind":"response","at":"d.end","offset":0.2,"links":["m7"],"hops":[["m7",1]]},{"id":"f","kind":"response","at":"e.end","offset":0.2,"links":["m8"],"hops":[["m8",1]]}]},{"title":"Score the order first","caption":"Before charging, the order service asks a risk check for a score. Low-risk orders continue exactly as before.","badges":{"orders":"changed"},"journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1"],"hops":[["m1",1]]},{"id":"b","kind":"request","at":"a.end","offset":0.2,"links":["m2"],"hops":[["m2",1]]},{"id":"r","kind":"risk","at":"b.end","offset":0.3,"links":["m3"],"hops":[["m3",1]]},{"id":"s","kind":"risk","at":"r.end","offset":0.6,"links":["m4"],"hops":[["m4",1]]},{"id":"c","kind":"request","at":"s.end","offset":0.3,"links":["m5"],"hops":[["m5",1]]},{"id":"d","kind":"response","at":"c.end","offset":0.5,"links":["m6"],"hops":[["m6",1]]},{"id":"e","kind":"response","at":"d.end","offset":0.2,"links":["m7"],"hops":[["m7",1]]},{"id":"f","kind":"response","at":"e.end","offset":0.2,"links":["m8"],"hops":[["m8",1]]}]},{"title":"Hold high-risk orders","caption":"A high score stops the order before the card is charged. The shopper is told the order is under review.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1"],"hops":[["m1",1]]},{"id":"b","kind":"request","at":"a.end","offset":0.2,"links":["m2"],"hops":[["m2",1]]},{"id":"r","kind":"risk","at":"b.end","offset":0.3,"links":["m3"],"hops":[["m3",1]]},{"id":"s","kind":"risk","at":"r.end","offset":0.6,"links":["m4"],"hops":[["m4",1]]},{"id":"h","kind":"risk","at":"s.end","offset":0.4,"links":["m9"],"hops":[["m9",1]]},{"id":"u","kind":"response","at":"h.end","offset":0.4,"links":["m10"],"hops":[["m10",1]]},{"id":"f","kind":"response","at":"u.end","offset":0.2,"links":["m8"],"hops":[["m8",1]]}]}],"checklist":[{"label":"Risk check","step":2},{"label":"Hold for high risk","step":3}],"view":[45,-13,1083,511],"scale":1.1506849315068493,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"shopper","kind":"person","shape":"device","life":420,"title":"Shopper","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Shopper","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-person)","cx":113,"x":53,"y":0,"w":120,"h":50},{"id":"shop","kind":"svc","life":420,"title":"Web shop","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Web shop","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-svc)","cx":339,"x":269,"y":0,"w":140,"h":40},{"id":"orders","kind":"svc","life":420,"title":"Order service","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Order service","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-svc)","cx":565,"x":495,"y":0,"w":140,"h":40},{"id":"risk","kind":"new","life":420,"title":"Risk check","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Risk check","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-new)","cx":791,"x":721,"y":0,"w":140,"h":40},{"id":"pay","kind":"ext","shape":"cloud","mid":1,"life":420,"title":"Payment provider","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Payment provider","cls":"t","h":16,"y":35,"x":95}],"color":"var(--k-ext)","cx":1017,"x":922,"y":0,"w":190,"h":54}],"edges":[{"id":"m1","kind":"call","a":"shopper","b":"shop","from":1,"ghost":[],"pts":[[113,88],[339,88]],"label":{"text":"place order","x":184,"y":69,"w":84,"h":16}},{"id":"m2","kind":"call","a":"shop","b":"orders","from":1,"ghost":[],"pts":[[339,124],[565,124]],"label":{"text":"create order","x":408,"y":105,"w":88,"h":16}},{"id":"m3","kind":"risk","a":"orders","b":"risk","from":2,"ghost":[1],"pts":[[565,182],[791,182]],"label":{"text":"score order","x":636,"y":163,"w":84,"h":16}},{"id":"m4","kind":"risk","a":"risk","b":"orders","from":2,"ghost":[1],"pts":[[791,218],[565,218]],"label":{"text":"low risk","x":644.5,"y":199,"w":67,"h":16}},{"id":"m5","kind":"call","a":"orders","b":"pay","from":1,"ghost":[],"pts":[[565,254],[1017,254]],"label":{"text":"charge card","x":748,"y":235,"w":86,"h":16}},{"id":"m6","kind":"reply","a":"pay","b":"orders","from":1,"ghost":[],"pts":[[1017,290],[565,290]],"label":{"text":"paid","x":770.5,"y":271,"w":41,"h":16}},{"id":"m7","kind":"reply","a":"orders","b":"shop","from":1,"ghost":[],"pts":[[565,326],[339,326]],"label":{"text":"confirmed","x":415.5,"y":307,"w":73,"h":16}},{"id":"m8","kind":"reply","a":"shop","b":"shopper","from":1,"ghost":[],"pts":[[339,362],[113,362]],"label":{"text":"receipt","x":198,"y":343,"w":56,"h":16}},{"id":"m9","kind":"risk","a":"orders","b":"orders","from":3,"ghost":[],"pts":[[565,398],[599,398],[599,416],[565,416]],"label":{"text":"high risk: hold","x":605,"y":399,"w":106,"h":16}},{"id":"m10","kind":"reply","a":"orders","b":"shop","from":3,"ghost":[],"pts":[[565,450],[339,450]],"label":{"text":"under review","x":405,"y":431,"w":94,"h":16}}],"frames":[{"id":"riskalt","kind":"alt","label":"risk score","msgs":["m3","m4","m9","m10"],"from":2,"x":238,"y":160,"w":654,"h":296,"tabW":102}],"bars":[{"id":"m1.shopper","node":"shopper","from":1,"x":109,"y":84,"w":8,"h":282},{"id":"m2.orders","node":"orders","from":1,"x":561,"y":120,"w":8,"h":334},{"id":"m3.risk","node":"risk","from":2,"x":787,"y":178,"w":8,"h":44},{"id":"m5.pay","node":"pay","from":1,"x":1013,"y":250,"w":8,"h":44}]};
 // Node outlines drawn inside the same w x h box as a card, so layout and overlap checks do not change.
 // mid: text is centred and the icon is dropped; dy: text shift; fit: share of the width text may use; pad: extra side padding.
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
@@ -263,7 +266,7 @@ function toggleGroup(id) {
   anims.forEach((a) => a.pause());
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
-  syncUI();
+  drawOutline();
 }
 function applyCollapse() {
   DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
@@ -343,7 +346,7 @@ const resolve = (ref, off, T) => {
   return t + (off || 0);
 };
 function buildTimeline(step) {
-  const st = DATA.steps[step], tasks = [], T = {};
+  const st = DATA.steps[step], tasks = [], T = Object.create(null);
   ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
   const now = { nodes: {}, edges: {} };
   DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
@@ -416,11 +419,15 @@ function buildTimeline(step) {
     }
     end = Math.max(end, t);
   });
-  const placed = [];
-  (st.chips || []).forEach((c) => {
-    const at = resolve(c.at, c.offset, T), n = nodeById[c.node], w = DATA.chipW[c.text];
-    const slot = placed.filter((p) => p.node === c.node && at < p.to && p.from < at + c.dur).length;
-    placed.push({ node: c.node, from: at, to: at + c.dur });
+  // Reuse the first free row, even when an earlier chip ended before a longer neighbour.
+  const rows = new Map();
+  (st.chips || []).map((c) => ({ c, at: resolve(c.at, c.offset, T) })).sort((a, b) => a.at - b.at).forEach(({ c, at }) => {
+    const n = nodeById[c.node], w = DATA.chipW[c.text];
+    if (!rows.has(c.node)) rows.set(c.node, []);
+    const ends = rows.get(c.node);
+    let slot = ends.findIndex((end) => end <= at);
+    if (slot < 0) slot = ends.length;
+    ends[slot] = at + c.dur;
     const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
     const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
     if (hiddenNode(c.node)) g.style.display = 'none'; // a chip on a card folded into a collapsed boundary
@@ -443,6 +450,12 @@ function buildTimeline(step) {
 }
 const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
 function setPlaying(p) {
+  // With looping off the clock stops on the last frame. Play starts a fresh run.
+  if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
+    S.playing = true;
+    go(0);
+    return;
+  }
   S.playing = p;
   if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
   else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
@@ -462,23 +475,38 @@ DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title:
 if (!DATA.checklist.length) $('#adds').hidden = true; // nothing to list: no empty heading
 DATA.checklist.forEach((a) => {
   const li = html('li', {}, addlist);
-  li.onclick = () => go(a.step - 1);
-  const bx = html('span', { className: 'box' }, li);
+  const button = html('button', { type: 'button', 'aria-label': `Go to step ${a.step}: ${a.label}` }, li);
+  button.onclick = () => go(a.step - 1);
+  const bx = html('span', { className: 'box', 'aria-hidden': 'true' }, button);
   bx.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-check"/></svg>';
-  html('span', {}, li, a.label);
+  html('span', {}, button, a.label);
   a.li = li;
 });
+// Use the same step states and folded boundaries as the picture.
+function drawOutline() {
+  const name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
+  const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
+  const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdge(e));
+  const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
+  const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]));
+  for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
+    parts.push((g.title || g.id) + ' (collapsed)');
+  const wires = links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`);
+  $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
+}
 function drawChrome() {
   [...dots.children].forEach((b, i) => { b.className = i < cur ? 'done' : ''; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   $('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
   $('#captitle').textContent = DATA.steps[cur].title;
   $('#captext').textContent = DATA.steps[cur].caption;
-  // A text outline of what the picture shows at this step, for screen readers.
-  const shown = DATA.nodes.filter((n) => (n.from || 1) <= cur + 1), name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
-  const links = DATA.edges.filter((e) => (e.from || 1) <= cur + 1 && name[e.a] && name[e.b] && shown.some((n) => n.id === e.a) && shown.some((n) => n.id === e.b));
-  $('#outline').textContent = `Shows ${shown.map((n) => n.title).join(', ')}.` + (links.length ? ` Links: ${links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}`).join('; ')}.` : '');
+  drawOutline();
   $('#svg').setAttribute('aria-label', `${DATA.title}. Step ${cur + 1} of ${N}.`);
-  DATA.checklist.forEach((a) => { a.li.classList.toggle('on', cur + 1 >= a.step); a.li.classList.toggle('cur', cur + 1 === a.step); });
+  DATA.checklist.forEach(({ li, step }) => {
+    li.classList.toggle('on', cur + 1 >= step);
+    li.classList.toggle('cur', cur + 1 === step);
+    if (cur + 1 === step) li.firstChild.setAttribute('aria-current', 'step');
+    else li.firstChild.removeAttribute('aria-current');
+  });
   syncUI();
 }
 function syncUI() {
@@ -596,7 +624,7 @@ tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 go((parseInt(q.get('step'), 10) || 1) - 1);
-if (q.has('paused')) { setPlaying(false); seek((parseFloat(q.get('t')) || 0) * 1000); }
+if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }
 })();
 
 </script>

@@ -54,12 +54,12 @@ export function swimlaneLayout(spec) {
   const geo = { nodes: {}, groups: {}, edges: {}, labels: {} };
   for (const l of spec.lanes) geo.groups[l.id] = { x: 0, y: laneY[l.id], w: width, h: laneH[l.id] };
   for (const n of spec.nodes) geo.nodes[n.id] = { x: colX[n.layer] + (colW[n.layer] - n.size[0]) / 2, y: laneY[n.lane] + LANE_TOP + n.row * (H + ROW_GAP) + (H - n.size[1]) / 2, w: n.size[0], h: n.size[1] };
-  const ref = (r) => String(r).split('.')[0], byId = Object.fromEntries(spec.nodes.map((n) => [n.id, n]));
+  const byId = Object.fromEntries(spec.nodes.map((n) => [n.id, n]));
   const into = {}; // links entering each column, so their vertical hops do not share one line
   const afterN = {};
-  spec.links.forEach((l) => { const t = byId[ref(l.to)]; (into[t.layer] ||= []).push(l.id); });
+  spec.links.forEach((l) => { const t = byId[l.to]; (into[t.layer] ||= []).push(l.id); });
   for (const l of spec.links) {
-    const f = byId[ref(l.from)], t = byId[ref(l.to)], a = geo.nodes[f.id], b = geo.nodes[t.id], ay = a.y + a.h / 2, by = b.y + b.h / 2;
+    const f = byId[l.from], t = byId[l.to], a = geo.nodes[f.id], b = geo.nodes[t.id], ay = a.y + a.h / 2, by = b.y + b.h / 2;
     if (t.layer > f.layer) {
       // Hop in the gap before the target; if the run along the source's row would cross a card, hop right after the source instead.
       const hit = (y) => spec.nodes.some((m) => m.layer > f.layer && m.layer < t.layer && geo.nodes[m.id].y - 4 < y && y < geo.nodes[m.id].y + geo.nodes[m.id].h + 4);

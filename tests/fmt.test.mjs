@@ -28,3 +28,12 @@ test('a file that is not JSON exits 1 and names the fix', () => {
   const f = join(mkdtempSync(join(tmpdir(), 'asb-fmt-')), 's.json'); writeFileSync(f, '{nope');
   const r = bin('fmt', f); assert.equal(r.status, 1); assert.match(r.stderr, /Fix: make the file valid JSON/);
 });
+
+test('a typo in --check or a non-object input cannot overwrite the file', () => {
+  const f = join(mkdtempSync(join(tmpdir(), 'asb-fmt-')), 's.json');
+  for (const [input, ...args] of [[messy, '--chek'], [messy, '--check', 'extra'], ['[1,2]'], ['"abc"']]) {
+    writeFileSync(f, input);
+    assert.notEqual(bin('fmt', f, ...args).status, 0);
+    assert.equal(readFileSync(f, 'utf8'), input);
+  }
+});

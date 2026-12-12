@@ -19,11 +19,11 @@ npx arch-storyboard@1.2.1 verify spec.json out/ --shots shots/
 
 ## Layout quality counts
 
-`build` prints, and writes under `layout` in `verify.json`, four counts: `crossings` (edge-to-edge), `againstFlow` (links that run against `direction`), `bends` (total) and `groupPass` (links that run through a group box neither end belongs to). They are report only; the checks above still decide pass or fail. `tests/layout-quality.test.mjs` fails when an example's crossings rise above its recorded value.
+`build` prints, and writes under `layout` in `verify.json`, four counts: `crossings` (edge-to-edge), `againstFlow` (links that run against `direction`), `bends` (total) and `groupPass` (links that run through a group box neither end belongs to). Changing the HTML clears the old verification verdict even if the counts stay the same. Run verification again to record a fresh verdict. The counts are report only and the checks above still decide pass or fail. `tests/layout-quality.test.mjs` fails when an example's crossings rise above its recorded value.
 
 ## Warnings
 
-`validate` and `build` print `Warning at <path>` lines, and `--json` returns them in `warnings`, for: more nodes or links than the diagram type's budget (24 nodes and 40 links on a layered diagram, 12 messages in a sequence), more than 10 steps, a caption over 220 characters, two links running the same way between one pair of nodes (overwired), a node with no link, a `kinds`, `edgeKinds` or `traffic` key nothing uses, and a `source` path that is gone (with `--root DIR`). Some types add their own: a class that is implemented but is not an interface, a swimlane with no steps, a deployment group that only wraps one other group, a tree more than four levels deep. Warnings never fail the build; `validate --strict` exits 1 on any of them, for CI.
+`validate` and `build` print `Warning at <path>` lines, and `--json` returns them in `warnings`, for: more nodes or links than the diagram type's budget (24 nodes and 40 links on a layered diagram, 12 messages in a sequence), more than 10 steps, a caption over 220 characters, two links running the same way between one pair of nodes (overwired), an ambiguous journey between visible parallel links, a node with no link, a `kinds`, `edgeKinds` or `traffic` key nothing uses, and a `source` path that is gone (with `--root DIR`). Some types add their own: a class that is implemented but is not an interface, a swimlane with no steps, a deployment group that only wraps one other group, a tree more than four levels deep. Warnings never fail the build; `validate --strict` exits 1 on any of them, for CI.
 
 ## What verify checks
 - 0 console/page errors and 0 external requests from a `file://` load.

@@ -94,7 +94,7 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 | `l` | loop on or off |
 | `t` | light or dark |
 
-A key pressed with Ctrl, Cmd or Alt is left to the browser. On a button reached with Tab, Space presses that button, as Enter does.
+A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a step in the checklist, then Space or Enter to jump to it. The screen-reader outline identifies dimmed previews and collapsed boundaries and omits their hidden contents. With looping off, Play restarts a finished story from step 1.
 
 | URL | Does |
 |---|---|
@@ -132,7 +132,19 @@ npx arch-storyboard@1.2.1 verify spec.json out/ --shots shots/   # optional: Pyt
 npx arch-storyboard@1.2.1 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
-Every command exits 0 on success and non-zero on a problem, so it can gate a CI job. `verify` and `export --png` use `python3` (or the interpreter named in `ARCH_STORYBOARD_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
+For `diff`, exit 0 means unchanged, 1 means differences and 2 means an input or usage error. Other commands return 0 on success. `verify` and `export --png` use `python3` (or the interpreter named in `ARCH_STORYBOARD_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
+
+## Review a storyboard change
+
+In this checkout, use the CLI to compare two specs before rebuilding.
+
+```bash
+node bin/arch-storyboard.mjs diff old.json new.json --full --json
+```
+
+The default comparison checks nodes and links by id plus the step count. It ignores JSON object key order. Add `--full` to include node and link ordering, changed fields in matching step positions, and top-level settings such as groups, phases, pacing or theme. Step numbers start at 1. Adding or removing a step changes the count and can shift later positions.
+
+Use `--json` with either mode to read `different` and `changes` in CI. Invalid input yields an `error` instead. The flags are available in source ahead of the next npm release.
 
 ## Install the Claude Code plugin
 

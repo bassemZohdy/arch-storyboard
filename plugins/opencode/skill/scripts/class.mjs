@@ -18,6 +18,7 @@ const flow = (l) => (RELATIONS[l.rel]?.flip ? [l.to, l.from] : [l.from, l.to]);
 
 export const classType = {
   noun: 'class', wired: true, flat: true, flow: true, orphans: true, layerGap: 58, budget: { nodes: 20, links: 30 },
+  reversed: (l) => RELATIONS[l.rel].flip,
   prep(s) {
     s.direction ??= 'DOWN';
     if (!Array.isArray(s.nodes) || !Array.isArray(s.links)) return;
@@ -36,7 +37,7 @@ export const classType = {
     n.size ??= autoSize(n, 140);
   },
   link(l, s, p, ok) {
-    ok(RELATIONS[l.rel], `${p}.rel`, `unknown relationship "${l.rel}"`, `use ${Object.keys(RELATIONS).join(', ')}`);
+    ok(typeof l.rel === 'string' && Object.hasOwn(RELATIONS, l.rel), `${p}.rel`, `unknown relationship "${l.rel}"`, `use ${Object.keys(RELATIONS).join(', ')}`);
   },
   after(s, warn) {
     s.links.forEach((l, i) => {

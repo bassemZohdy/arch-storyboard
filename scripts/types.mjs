@@ -15,6 +15,7 @@
 //   nodes(s, ok)       checks across all nodes
 //   after(s, warn)     advisory warnings once nodes and links are valid
 //   link(l, s, p, ok)  checks one link
+//   reversed(l)        whether layout reverses this link relative to its declared direction
 //   expand(spec)       adds generated nodes (axis cells, lane labels) after validation, before layout
 import { barSize, unitOf, expandTimeline } from './timeline.mjs';
 import { entity } from './entity.mjs';
@@ -30,10 +31,13 @@ export const TYPES = {
   layered: { noun: 'node', flat: false, flow: true, orphans: true, budget: { nodes: 24, links: 40 } },
   sequence: { noun: 'participant', flat: true, flow: false, orphans: true, bands: true, budget: { links: 12, linkWord: 'messages' }, node: defaults,
     spec: (s, ok) => {
-      const ids = s.links.map((l) => l.id), seen = new Set();
+      const ids = s.links.map((l) => l.id), seen = new Set(), bands = new Set((s.groups || []).map((g) => g.id));
       (s.phases || []).forEach((f, i) => {
         const p = `$.phases[${i}]`;
         ok(typeof f.id === 'string' && f.id.length, `${p}.id`, 'missing phase id', 'use a unique string id');
+        ok(!bands.has(f.id), `${p}.id`, 'duplicate phase or group id', 'give each phase its own id');
+        bands.add(f.id);
+        ok(f.from_step === undefined || (Number.isInteger(f.from_step) && f.from_step >= 1), `${p}.from_step`, 'must be a step number', 'use a step number from 1 upward or omit it');
         ok(typeof f.title === 'string' && f.title.length, `${p}.title`, 'must be a non-empty string', 'name the phase');
         ok(Array.isArray(f.messages) && f.messages.length, `${p}.messages`, 'needs at least one message id', 'list the link ids the phase covers');
         const at = (f.messages || []).map((id) => ids.indexOf(id));
@@ -49,14 +53,29 @@ export const TYPES = {
     } },
   timeline: {
     noun: 'task', flat: true, flow: false, orphans: false, emptyLinks: true, budget: { nodes: 30, links: 30 }, expand: expandTimeline,
-    spec: (s, ok) => ok(s.unit === undefined || (typeof s.unit === 'number' && s.unit >= 20), '$.unit', 'must be a number of at least 20', 'give the pixel width of one time unit, or omit it'),
+    spec(s, ok) {
+      ok(s.unit === undefined || (Number.isFinite(s.unit) && s.unit >= 20), '$.unit', 'must be a number of at least 20', 'give the pixel width of one time unit, or omit it');
+      ok(s.axis === undefined || (s.axis && typeof s.axis === 'object' && !Array.isArray(s.axis)), '$.axis', 'must be an object', 'use {labels: [strings]} or omit it');
+      const labels = s.axis?.labels;
+      ok(labels === undefined || (Array.isArray(labels) && labels.every((v) => typeof v === 'string')), '$.axis.labels', 'must be an array of strings', 'provide one label per time unit');
+    },
     node: (n, s, p, ok) => {
-      ok(typeof n.start === 'number' && typeof n.end === 'number' && n.end > n.start, `${p}.end`, 'start and end must be numbers with end after start', 'give start and end in time units, such as weeks');
+      ok(Number.isFinite(n.start) && Number.isFinite(n.end) && n.end > n.start, `${p}.end`, 'start and end must be numbers with end after start', 'give start and end in time units, such as weeks');
       ok(Number.isInteger(n.row) && n.row >= 0, `${p}.row`, 'must be a non-negative integer', 'set the row (0 is the first line under the axis)');
       defaults(n); n.sub ??= []; n.size ??= barSize(n, s);
     },
-    nodes: (s, ok) => s.nodes.forEach((n, i) => s.nodes.slice(i + 1).forEach((m, j) => ok(n.row !== m.row || n.end <= m.start || m.end <= n.start,
-      `$.nodes[${i + 1 + j}].row`, `tasks "${n.id}" and "${m.id}" overlap in row ${n.row}`, 'move one to another row or change its dates'))),
+    nodes(s, ok) {
+      // Reject an impossible view before allocating an axis cell for every time unit.
+      const lo = Math.floor(Math.min(...s.nodes.map((n) => n.start))), hi = Math.ceil(Math.max(...s.nodes.map((n) => n.end)));
+      ok(Number.isSafeInteger(lo) && Number.isSafeInteger(hi) && (hi - lo) * unitOf(s) <= 1272 / 0.6,
+        '$.nodes', 'timeline exceeds the readable width', 'use larger time intervals, lower unit or split the timeline');
+      s.nodes.forEach((n, i) => {
+        ok(!/^_t(0|[1-9]\d*)$/.test(n.id) || Number(n.id.slice(2)) >= hi - lo, `$.nodes[${i}].id`,
+          'task id conflicts with an axis cell', 'choose a task id other than _t followed by a cell number');
+        s.nodes.slice(i + 1).forEach((m, j) => ok(n.row !== m.row || n.end <= m.start || m.end <= n.start,
+          `$.nodes[${i + 1 + j}].row`, `tasks "${n.id}" and "${m.id}" overlap in row ${n.row}`, 'move one to another row or change its dates'));
+      });
+    },
     link: (l, s, p, ok) => {
       const a = byId(s, l.from), b = byId(s, l.to);
       ok(l.label === undefined, `${p}.label`, 'a timeline draws no link labels', 'remove the label');

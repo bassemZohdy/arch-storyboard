@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **FEAT-092** — `diff --full` includes story and configuration changes, step fields and drawing order. `--json` exposes the comparison for CI. Object key order no longer produces empty change reports.
+- **FEAT-093** — Checklist buttons support Tab, Space and Enter. The screen-reader outline tracks previews, dimming and folded boundaries. Play restarts a finished story when looping is off.
+
+### Fixed
+
+- **FIX-094** — Journeys use visible links in the requested direction. The building access and support hand-off examples now take the correct path. Explicit link ids respect endpoint visibility and authored UML direction. A self-referencing timer fails at its JSON path.
+- **FIX-095** — Check side-qualified ports, traffic maps and flags, sequence phase ids and timing, and timeline bounds before layout. Reuse free chip rows when overlapping status messages end out of order.
+- **FIX-096** — A changed build clears stale verifier results. Boundary checks locate groups directly. Tests compare committed example pages with fresh builds. The CLI rejects incomplete build commands and unsafe formatter inputs before writing.
+- **FIX-097** — The editor schema now accepts the derived sizes and subtitles used by seven examples. Ajv checks all sixteen examples against the shipped schema, including timing, journey and chip fields.
+
 ## [1.2.1] - 2026-12-12
 
 ### Fixed

@@ -31,7 +31,10 @@ h3{font-size:12px;line-height:12px;margin:0 0 1px;color:var(--mute);text-transfo
 #seek{flex:1;accent-color:var(--acc)}
 #clk{font:700 12px monospace;color:var(--mute);width:46px;text-align:right}
 #addlist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
-#addlist li{display:flex;gap:7px;align-items:center;cursor:pointer;padding:0 5px;line-height:12px;border-radius:5px;font-size:12px;color:var(--mute)}
+#addlist li{border-radius:5px;color:var(--mute)}
+#addlist button{display:flex;width:100%;gap:7px;align-items:center;padding:0 5px;font:inherit;font-size:12px;line-height:12px;white-space:normal;text-align:left;color:inherit;background:transparent;border:0;min-height:0}
+#addlist button:focus-visible{outline-offset:-2px}
+@media(pointer:coarse) and (max-width:900px){#addlist button{min-height:40px}}
 #addlist li:hover{background:var(--li)}
 #addlist li.on{color:var(--ink)}
 #addlist li.cur{box-shadow:inset 0 0 0 1px var(--new)}
@@ -124,7 +127,7 @@ button,select{white-space:nowrap}
     <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
 </header>
-<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated architecture diagram">
+<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Animated architecture diagram">
   <defs id="defs"><symbol id="i-robot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M2.5 12.5v3M21.5 12.5v3M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1.2"/></g><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></g></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g></symbol>
@@ -147,7 +150,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Order states: adding hold and return","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-state":"#38bdf8","--k-final":"#4ade80","--k-stop":"#94a3b8","--k-extra":"#fb923c","--e-move":"#64748b","--e-back":"#fb923c","--t-order":"#38bdf8","--t-problem":"#fb923c"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-state":"#2d97c6","--k-final":"#37a660","--k-stop":"#8593a6","--k-extra":"#d57c33","--e-move":"#64748b","--e-back":"#d57c33","--t-order":"#2d97c6","--t-problem":"#d57c33"}},"kinds":{"state":{"color":"var(--k-state)","shape":"terminal"},"final":{"color":"var(--k-final)","shape":"terminal"},"stop":{"color":"var(--k-stop)","shape":"terminal"},"extra":{"color":"var(--k-extra)","shape":"terminal"}},"edgeKinds":{"move":{"color":"var(--e-move)","width":2},"back":{"color":"var(--e-back)","dash":"5 4","width":2}},"traffic":{"order":{"color":"var(--t-order)","shape":"circle","filled":true},"problem":{"color":"var(--t-problem)","shape":"triangle","filled":true}},"legend":[{"kind":"order","label":"Order moving on"},{"kind":"problem","label":"Order with a problem"}],"badgeRules":[],"pacing":{"speed":52,"minHop":0.8,"dwell":1,"tail":2.2},"steps":[{"title":"The straight path","caption":"A paid order is shipped and delivered. The only other way out is to cancel before shipping.","journeys":[{"id":"a","kind":"order","at":0.4,"links":["p_s","s_d"],"route":[],"hops":[["p_s",1],["s_d",1]]},{"id":"b","kind":"problem","at":"a.end","offset":0.5,"links":["p_c"],"route":[],"hops":[["p_c",1]]},{"id":"c","kind":"order","at":"b.end","offset":0.5,"links":["p_s","s_d"],"route":[],"hops":[["p_s",1],["s_d",1]]}],"chips":[{"node":"done","text":"most orders","at":"a.end","offset":-0.4,"dur":2,"tone":"ok"}]},{"title":"Add an on-hold state","caption":"A paid order can be flagged and held, then cleared back to paid before it ships. Nothing else changes.","badges":{"paid":"changed"},"journeys":[{"id":"h","kind":"problem","at":0.4,"links":["p_h"],"route":[],"hops":[["p_h",1]]},{"id":"c","kind":"problem","at":"h.end","offset":1.4,"links":["h_p"],"route":[],"hops":[["h_p",1]]},{"id":"d","kind":"order","at":"c.end","offset":0.4,"links":["p_s","s_d"],"route":[],"hops":[["p_s",1],["s_d",1]]},{"id":"e","kind":"problem","at":"d.start","offset":1,"links":["p_c"],"route":[],"hops":[["p_c",1]]}],"chips":[{"node":"hold","text":"address check","at":"h.end","dur":1.4,"tone":"warn"}]},{"title":"Add returns","caption":"A delivered order can be sent back. Delivered is no longer always the end.","badges":{"done":"changed"},"journeys":[{"id":"a","kind":"order","at":0.4,"links":["p_s","s_d"],"route":[],"hops":[["p_s",1],["s_d",1]]},{"id":"r","kind":"problem","at":"a.end","offset":0.8,"links":["d_r"],"route":[],"hops":[["d_r",1]]},{"id":"c","kind":"order","at":"r.end","offset":0.5,"links":["p_s","s_d"],"route":[],"hops":[["p_s",1],["s_d",1]]}],"chips":[{"node":"ret","text":"money returned","at":"r.end","offset":-0.3,"dur":2,"tone":"ok"}]}],"checklist":[{"label":"On hold","step":2},{"label":"Returns","step":3}],"view":[2,-3,584,455],"scale":1.2923076923076924,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{"most orders":91,"address check":106,"money returned":111},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"paid","kind":"state","shape":"terminal","mid":1,"title":"Paid","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Paid","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-state)","cx":304,"x":234,"y":10,"w":140,"h":40},{"id":"hold","kind":"extra","shape":"terminal","mid":1,"title":"On hold","from":2,"ghost":[],"newAt":2,"badges":{},"lines":[{"text":"On hold","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-extra)","cx":500,"x":430,"y":136,"w":140,"h":40},{"id":"cancel","kind":"stop","shape":"terminal","mid":1,"title":"Cancelled","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Cancelled","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-stop)","cx":80,"x":10,"y":136,"w":140,"h":40},{"id":"shipped","kind":"state","shape":"terminal","mid":1,"title":"Shipped","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Shipped","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-state)","cx":290,"x":220,"y":136,"w":140,"h":40},{"id":"done","kind":"final","shape":"terminal","mid":1,"title":"Delivered","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Delivered","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-final)","cx":290,"x":220,"y":262,"w":140,"h":40},{"id":"ret","kind":"stop","shape":"terminal","mid":1,"title":"Returned","from":3,"ghost":[],"newAt":3,"badges":{},"lines":[{"text":"Returned","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-stop)","cx":290,"x":220,"y":388,"w":140,"h":40}],"edges":[{"id":"p_c","kind":"move","a":"paid","b":"cancel","from":1,"ghost":[],"pts":[[262,51],[262,61],[80,61],[80,135]],"label":{"text":"cancel","x":144,"y":53,"w":54,"h":16}},{"id":"s_d","kind":"move","a":"shipped","b":"done","from":1,"ghost":[],"pts":[[290,177],[290,261]],"label":{"text":"deliver","x":296,"y":211,"w":56,"h":16,"beside":true}},{"id":"p_h","kind":"back","a":"paid","b":"hold","from":2,"ghost":[],"pts":[[346,51],[346,61],[524,61],[524,135]],"label":{"text":"flag","x":415.5,"y":53,"w":39,"h":16}},{"id":"h_p","kind":"back","a":"hold","b":"paid","from":2,"ghost":[],"pts":[[477,135],[477,111],[343,111],[343,71],[318,71],[318,51]],"label":{"text":"clear","x":387.5,"y":103,"w":45,"h":16}},{"id":"d_r","kind":"back","a":"done","b":"ret","from":3,"ghost":[],"pts":[[290,303],[290,387]],"label":{"text":"send back","x":296,"y":337,"w":77,"h":16,"beside":true}},{"id":"p_s","kind":"move","a":"paid","b":"shipped","from":1,"ghost":[],"pts":[[290,51],[290,135]],"label":{"text":"ship","x":296,"y":85,"w":41,"h":16,"beside":true}}],"frames":[],"bars":[]};
+const DATA={"title":"Order states: adding hold and return","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-state":"#38bdf8","--k-final":"#4ade80","--k-stop":"#94a3b8","--k-extra":"#fb923c","--e-move":"#64748b","--e-back":"#fb923c","--t-order":"#38bdf8","--t-problem":"#fb923c"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-state":"#2d97c6","--k-final":"#37a660","--k-stop":"#8593a6","--k-extra":"#d57c33","--e-move":"#64748b","--e-back":"#d57c33","--t-order":"#2d97c6","--t-problem":"#d57c33"}},"kinds":{"state":{"color":"var(--k-state)","shape":"terminal"},"final":{"color":"var(--k-final)","shape":"terminal"},"stop":{"color":"var(--k-stop)","shape":"terminal"},"extra":{"color":"var(--k-extra)","shape":"terminal"}},"edgeKinds":{"move":{"color":"var(--e-move)","width":2},"back":{"color":"var(--e-back)","dash":"5 4","width":2}},"traffic":{"order":{"color":"var(--t-order)","shape":"circle","filled":true},"problem":{"color":"var(--t-problem)","shape":"triangle","filled":true}},"legend":[{"kind":"order","label":"Order moving on"},{"kind":"problem","label":"Order with a problem"}],"badgeRules":[],"pacing":{"speed":52,"minHop":0.8,"dwell":1,"tail":2.2},"steps":[{"title":"The straight path","caption":"A paid order is shipped and delivered. The only other way out is to cancel before shipping.","journeys":[{"id":"a","kind":"order","at":0.4,"links":["p_s","s_d"],"hops":[["p_s",1],["s_d",1]]},{"id":"b","kind":"problem","at":"a.end","offset":0.5,"links":["p_c"],"hops":[["p_c",1]]},{"id":"c","kind":"order","at":"b.end","offset":0.5,"links":["p_s","s_d"],"hops":[["p_s",1],["s_d",1]]}],"chips":[{"node":"done","text":"most orders","at":"a.end","offset":-0.4,"dur":2,"tone":"ok"}]},{"title":"Add an on-hold state","caption":"A paid order can be flagged and held, then cleared back to paid before it ships. Nothing else changes.","badges":{"paid":"changed"},"journeys":[{"id":"h","kind":"problem","at":0.4,"links":["p_h"],"hops":[["p_h",1]]},{"id":"c","kind":"problem","at":"h.end","offset":1.4,"links":["h_p"],"hops":[["h_p",1]]},{"id":"d","kind":"order","at":"c.end","offset":0.4,"links":["p_s","s_d"],"hops":[["p_s",1],["s_d",1]]},{"id":"e","kind":"problem","at":"d.start","offset":1,"links":["p_c"],"hops":[["p_c",1]]}],"chips":[{"node":"hold","text":"address check","at":"h.end","dur":1.4,"tone":"warn"}]},{"title":"Add returns","caption":"A delivered order can be sent back. Delivered is no longer always the end.","badges":{"done":"changed"},"journeys":[{"id":"a","kind":"order","at":0.4,"links":["p_s","s_d"],"hops":[["p_s",1],["s_d",1]]},{"id":"r","kind":"problem","at":"a.end","offset":0.8,"links":["d_r"],"hops":[["d_r",1]]},{"id":"c","kind":"order","at":"r.end","offset":0.5,"links":["p_s","s_d"],"hops":[["p_s",1],["s_d",1]]}],"chips":[{"node":"ret","text":"money returned","at":"r.end","offset":-0.3,"dur":2,"tone":"ok"}]}],"checklist":[{"label":"On hold","step":2},{"label":"Returns","step":3}],"view":[2,-3,584,455],"scale":1.2923076923076924,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{"most orders":91,"address check":106,"money returned":111},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"paid","kind":"state","shape":"terminal","mid":1,"title":"Paid","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Paid","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-state)","cx":304,"x":234,"y":10,"w":140,"h":40},{"id":"hold","kind":"extra","shape":"terminal","mid":1,"title":"On hold","from":2,"ghost":[],"newAt":2,"badges":{},"lines":[{"text":"On hold","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-extra)","cx":500,"x":430,"y":136,"w":140,"h":40},{"id":"cancel","kind":"stop","shape":"terminal","mid":1,"title":"Cancelled","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Cancelled","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-stop)","cx":80,"x":10,"y":136,"w":140,"h":40},{"id":"shipped","kind":"state","shape":"terminal","mid":1,"title":"Shipped","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Shipped","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-state)","cx":290,"x":220,"y":136,"w":140,"h":40},{"id":"done","kind":"final","shape":"terminal","mid":1,"title":"Delivered","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Delivered","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-final)","cx":290,"x":220,"y":262,"w":140,"h":40},{"id":"ret","kind":"stop","shape":"terminal","mid":1,"title":"Returned","from":3,"ghost":[],"newAt":3,"badges":{},"lines":[{"text":"Returned","cls":"t","h":16,"y":24,"x":70}],"color":"var(--k-stop)","cx":290,"x":220,"y":388,"w":140,"h":40}],"edges":[{"id":"p_c","kind":"move","a":"paid","b":"cancel","from":1,"ghost":[],"pts":[[262,51],[262,61],[80,61],[80,135]],"label":{"text":"cancel","x":144,"y":53,"w":54,"h":16}},{"id":"s_d","kind":"move","a":"shipped","b":"done","from":1,"ghost":[],"pts":[[290,177],[290,261]],"label":{"text":"deliver","x":296,"y":211,"w":56,"h":16,"beside":true}},{"id":"p_h","kind":"back","a":"paid","b":"hold","from":2,"ghost":[],"pts":[[346,51],[346,61],[524,61],[524,135]],"label":{"text":"flag","x":415.5,"y":53,"w":39,"h":16}},{"id":"h_p","kind":"back","a":"hold","b":"paid","from":2,"ghost":[],"pts":[[477,135],[477,111],[343,111],[343,71],[318,71],[318,51]],"label":{"text":"clear","x":387.5,"y":103,"w":45,"h":16}},{"id":"d_r","kind":"back","a":"done","b":"ret","from":3,"ghost":[],"pts":[[290,303],[290,387]],"label":{"text":"send back","x":296,"y":337,"w":77,"h":16,"beside":true}},{"id":"p_s","kind":"move","a":"paid","b":"shipped","from":1,"ghost":[],"pts":[[290,51],[290,135]],"label":{"text":"ship","x":296,"y":85,"w":41,"h":16,"beside":true}}],"frames":[],"bars":[]};
 // Node outlines drawn inside the same w x h box as a card, so layout and overlap checks do not change.
 // mid: text is centred and the icon is dropped; dy: text shift; fit: share of the width text may use; pad: extra side padding.
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
@@ -263,7 +266,7 @@ function toggleGroup(id) {
   anims.forEach((a) => a.pause());
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
-  syncUI();
+  drawOutline();
 }
 function applyCollapse() {
   DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
@@ -343,7 +346,7 @@ const resolve = (ref, off, T) => {
   return t + (off || 0);
 };
 function buildTimeline(step) {
-  const st = DATA.steps[step], tasks = [], T = {};
+  const st = DATA.steps[step], tasks = [], T = Object.create(null);
   ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
   const now = { nodes: {}, edges: {} };
   DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
@@ -416,11 +419,15 @@ function buildTimeline(step) {
     }
     end = Math.max(end, t);
   });
-  const placed = [];
-  (st.chips || []).forEach((c) => {
-    const at = resolve(c.at, c.offset, T), n = nodeById[c.node], w = DATA.chipW[c.text];
-    const slot = placed.filter((p) => p.node === c.node && at < p.to && p.from < at + c.dur).length;
-    placed.push({ node: c.node, from: at, to: at + c.dur });
+  // Reuse the first free row, even when an earlier chip ended before a longer neighbour.
+  const rows = new Map();
+  (st.chips || []).map((c) => ({ c, at: resolve(c.at, c.offset, T) })).sort((a, b) => a.at - b.at).forEach(({ c, at }) => {
+    const n = nodeById[c.node], w = DATA.chipW[c.text];
+    if (!rows.has(c.node)) rows.set(c.node, []);
+    const ends = rows.get(c.node);
+    let slot = ends.findIndex((end) => end <= at);
+    if (slot < 0) slot = ends.length;
+    ends[slot] = at + c.dur;
     const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
     const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
     if (hiddenNode(c.node)) g.style.display = 'none'; // a chip on a card folded into a collapsed boundary
@@ -443,6 +450,12 @@ function buildTimeline(step) {
 }
 const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
 function setPlaying(p) {
+  // With looping off the clock stops on the last frame. Play starts a fresh run.
+  if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
+    S.playing = true;
+    go(0);
+    return;
+  }
   S.playing = p;
   if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
   else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
@@ -462,23 +475,38 @@ DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title:
 if (!DATA.checklist.length) $('#adds').hidden = true; // nothing to list: no empty heading
 DATA.checklist.forEach((a) => {
   const li = html('li', {}, addlist);
-  li.onclick = () => go(a.step - 1);
-  const bx = html('span', { className: 'box' }, li);
+  const button = html('button', { type: 'button', 'aria-label': `Go to step ${a.step}: ${a.label}` }, li);
+  button.onclick = () => go(a.step - 1);
+  const bx = html('span', { className: 'box', 'aria-hidden': 'true' }, button);
   bx.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-check"/></svg>';
-  html('span', {}, li, a.label);
+  html('span', {}, button, a.label);
   a.li = li;
 });
+// Use the same step states and folded boundaries as the picture.
+function drawOutline() {
+  const name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
+  const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
+  const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdge(e));
+  const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
+  const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]));
+  for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
+    parts.push((g.title || g.id) + ' (collapsed)');
+  const wires = links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`);
+  $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
+}
 function drawChrome() {
   [...dots.children].forEach((b, i) => { b.className = i < cur ? 'done' : ''; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   $('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
   $('#captitle').textContent = DATA.steps[cur].title;
   $('#captext').textContent = DATA.steps[cur].caption;
-  // A text outline of what the picture shows at this step, for screen readers.
-  const shown = DATA.nodes.filter((n) => (n.from || 1) <= cur + 1), name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
-  const links = DATA.edges.filter((e) => (e.from || 1) <= cur + 1 && name[e.a] && name[e.b] && shown.some((n) => n.id === e.a) && shown.some((n) => n.id === e.b));
-  $('#outline').textContent = `Shows ${shown.map((n) => n.title).join(', ')}.` + (links.length ? ` Links: ${links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}`).join('; ')}.` : '');
+  drawOutline();
   $('#svg').setAttribute('aria-label', `${DATA.title}. Step ${cur + 1} of ${N}.`);
-  DATA.checklist.forEach((a) => { a.li.classList.toggle('on', cur + 1 >= a.step); a.li.classList.toggle('cur', cur + 1 === a.step); });
+  DATA.checklist.forEach(({ li, step }) => {
+    li.classList.toggle('on', cur + 1 >= step);
+    li.classList.toggle('cur', cur + 1 === step);
+    if (cur + 1 === step) li.firstChild.setAttribute('aria-current', 'step');
+    else li.firstChild.removeAttribute('aria-current');
+  });
   syncUI();
 }
 function syncUI() {
@@ -596,7 +624,7 @@ tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 go((parseInt(q.get('step'), 10) || 1) - 1);
-if (q.has('paused')) { setPlaying(false); seek((parseFloat(q.get('t')) || 0) * 1000); }
+if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }
 })();
 
 </script>

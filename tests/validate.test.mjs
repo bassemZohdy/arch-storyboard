@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const docPath = join(root, 'docs/plans/TASK-006-semantic-rules.md');
-const validatorSource = readFileSync(join(root, 'scripts/validate.mjs'), 'utf8');
+const validatorSource = ['validate.mjs', 'journeys.mjs'].map((file) => readFileSync(join(root, 'scripts', file), 'utf8')).join('\n');
 
 const rows = () => {
   assert.ok(existsSync(docPath), 'docs/plans/TASK-006-semantic-rules.md is missing');
@@ -33,11 +33,11 @@ test('TASK-006.1 the archnime rule codes that matter for a storyboard are all li
   }
 });
 
-test('TASK-006.1 an enforced row quotes text that really is in scripts/validate.mjs', () => {
+test('TASK-006.1 an enforced row quotes text that really is in the validator', () => {
   for (const [rule, , , status, evidence] of rows().filter((r) => r[3] === 'enforced')) {
     const quoted = evidence.match(/^`(.+)`$/);
-    assert.ok(quoted, `${rule}: evidence must be one backticked string from validate.mjs`);
-    assert.ok(validatorSource.includes(quoted[1]), `${rule}: "${quoted[1]}" is not in scripts/validate.mjs`);
+    assert.ok(quoted, `${rule}: evidence must be one backticked string from the validator`);
+    assert.ok(validatorSource.includes(quoted[1]), `${rule}: "${quoted[1]}" is not in the validator`);
   }
 });
 

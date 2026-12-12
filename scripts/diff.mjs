@@ -1,29 +1,81 @@
-// `arch-storyboard diff <old.json> <new.json>`: what changed between two specs, by node and link id. Exit 0 when the
-// two describe the same parts, 1 when they differ. Useful for a current-to-target story: the new spec's NEW parts.
+// Compare authored JSON, before type defaults, generated links or layout can change it.
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual as same } from 'node:util';
 import { isMain } from './main.mjs';
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-export function diffSpecs(a, b) {
-  const out = [];
-  for (const [key, noun] of [['nodes', 'node'], ['links', 'link']]) {
-    const from = Object.fromEntries((a[key] || []).map((x) => [x.id, x])), to = Object.fromEntries((b[key] || []).map((x) => [x.id, x]));
-    for (const id of Object.keys(to)) if (!(id in from)) out.push(`+ ${noun} ${id}${to[id].title ? ` (${to[id].title})` : ` (${to[id].from} -> ${to[id].to})`}`);
-    for (const id of Object.keys(from)) if (!(id in to)) out.push(`- ${noun} ${id}`);
-    for (const id of Object.keys(to)) if (id in from && !same(from[id], to[id])) {
-      const fields = [...new Set([...Object.keys(from[id]), ...Object.keys(to[id])])].filter((k) => !same(from[id][k], to[id][k]));
-      out.push(`~ ${noun} ${id}: ${fields.join(', ')}`);
-    }
+const fields = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !same(a[k], b[k]));
+const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function index(items, key) {
+  const byId = new Map();
+  for (const [i, item] of items.entries()) {
+    if (typeof item?.id !== 'string' || !item.id || byId.has(item.id))
+      throw new Error(`$.${key}[${i}].id needs a unique non-empty string`);
+    byId.set(item.id, item);
   }
-  if (a.steps?.length !== b.steps?.length) out.push(`~ steps: ${a.steps?.length} -> ${b.steps?.length}`);
-  return out;
+  return byId;
 }
 
+export function compareSpecs(a, b, { full = false } = {}) {
+  for (const spec of [a, b]) {
+    if (!object(spec)) throw new Error('Expected a spec object');
+    for (const key of ['nodes', 'links', 'steps']) if (Object.hasOwn(spec, key) && !Array.isArray(spec[key]))
+      throw new Error(`$.${key} must be an array`);
+  }
+  const changes = [];
+  for (const [key, type] of [['nodes', 'node'], ['links', 'link']]) {
+    const from = index(a[key] ?? [], key), to = index(b[key] ?? [], key);
+    for (const [id, item] of to) if (!from.has(id)) changes.push({ op: 'add', type, id,
+      detail: type === 'node' ? item.title ?? '' : `${item.from} -> ${item.to}` });
+    for (const id of from.keys()) if (!to.has(id)) changes.push({ op: 'remove', type, id });
+    for (const [id, item] of to) if (from.has(id)) {
+      const changed = fields(from.get(id), item);
+      if (changed.length) changes.push({ op: 'change', type, id, fields: changed });
+    }
+    // Sequence messages and participant order are meaningful. Compare only common ids.
+    if (full && !same([...from.keys()].filter((id) => to.has(id)), [...to.keys()].filter((id) => from.has(id))))
+      changes.push({ op: 'reorder', type });
+  }
+  const before = a.steps ?? [], after = b.steps ?? [];
+  if (before.length !== after.length) changes.push({ op: 'count', type: 'steps', before: before.length, after: after.length });
+  if (full) {
+    for (let i = 0; i < Math.min(before.length, after.length); i++) {
+      if (!object(before[i]) || !object(after[i])) throw new Error(`$.steps[${i}] must be an object`);
+      const changed = fields(before[i], after[i]);
+      if (changed.length) changes.push({ op: 'change', type: 'step', step: i + 1, fields: changed });
+    }
+    const changed = fields(a, b).filter((k) => !['nodes', 'links', 'steps'].includes(k) || Object.hasOwn(a, k) !== Object.hasOwn(b, k));
+    if (changed.length) changes.push({ op: 'change', type: 'spec', fields: changed });
+  }
+  return changes;
+}
+
+function describe(c) {
+  const name = [c.type, c.id ?? c.step].filter((v) => v !== undefined).join(' ');
+  switch (c.op) {
+    case 'add': return `+ ${name}` + (c.detail ? ` (${c.detail})` : '');
+    case 'remove': return `- ${name}`;
+    case 'reorder': return `~ ${name} order`;
+    case 'count': return `~ steps: ${c.before} -> ${c.after}`;
+    case 'change': return `~ ${name}: ${c.fields.join(', ')}`;
+  }
+}
+export const diffSpecs = (a, b, opts) => compareSpecs(a, b, opts).map(describe);
+
 if (isMain(import.meta.url)) {
-  const [x, y] = process.argv.slice(2);
-  if (!x || !y) { console.error('Usage: arch-storyboard diff <old.json> <new.json>'); process.exit(2); }
-  let lines;
-  try { lines = diffSpecs(JSON.parse(readFileSync(x, 'utf8')), JSON.parse(readFileSync(y, 'utf8'))); } catch (e) { console.error(`${e.message}. Fix: pass two valid spec files`); process.exit(2); }
-  console.log(lines.length ? lines.join('\n') : 'No difference in nodes, links or step count.');
-  process.exit(lines.length ? 1 : 0);
+  const args = process.argv.slice(2), json = args.includes('--json'), full = args.includes('--full');
+  const files = args.filter((x) => !x.startsWith('--'));
+  try {
+    if (files.length !== 2 || args.some((x) => x.startsWith('--') && !['--json', '--full'].includes(x)))
+      throw new Error('Usage: arch-storyboard diff <old.json> <new.json> [--full] [--json]');
+    const [a, b] = files.map((file) => JSON.parse(readFileSync(file, 'utf8')));
+    const changes = compareSpecs(a, b, { full });
+    if (json) console.log(JSON.stringify({ different: changes.length > 0, changes }, null, 2));
+    else console.log(changes.length ? changes.map(describe).join('\n') : full ? 'No difference.' : 'No difference in nodes, links or step count.');
+    process.exitCode = changes.length ? 1 : 0;
+  } catch (e) {
+    if (json) console.log(JSON.stringify({ error: e.message }));
+    else console.error(`${e.message}. Fix: pass two valid spec files`);
+    process.exitCode = 2;
+  }
 }

@@ -1,6 +1,6 @@
 # TASK-006 semantic rules: archnime against scripts/validate.mjs
 
-Source of the archnime rules: `skills/archnime-dsl/scripts/validate_transition_diagram.py` in `bassemZohdy/archnime` (its `Finding(...)` codes, read 2026-11-29). This table lists the archnime rules that map onto an arch-storyboard spec. Each row says whether `scripts/validate.mjs` already enforces it. The evidence for an enforced row is a string quoted from `scripts/validate.mjs`, and `tests/validate.test.mjs` checks that it is really there.
+Source of the archnime rules: `skills/archnime-dsl/scripts/validate_transition_diagram.py` in `bassemZohdy/archnime` (its `Finding(...)` codes, read 2026-11-29). This table lists the archnime rules that map onto an arch-storyboard spec. Each row says whether `scripts/validate.mjs` already enforces it. The evidence for an enforced row is a string quoted from `scripts/validate.mjs` or `scripts/journeys.mjs`, and `tests/validate.test.mjs` checks that it is really there.
 
 A rule is added only when an example can break it, as decided in `docs/plans/PROJECT.md` ("by evidence only"). The examples were probed on 2026-11-29: neither the smart city example nor the building access example violates any of the missing rules below, so each added rule needs its own failing spec made from an example.
 
@@ -11,7 +11,7 @@ A rule is added only when an example can break it, as decided in `docs/plans/PRO
 | Journey ids are unique in a step | duplicate-id | `$.steps[].journeys[].id` | enforced | `missing or duplicate journey id` | - |
 | A link ends at an existing node port | unknown-catalog-ref | `$.links[].from`, `to` | enforced | `unknown port "${l.from}"` | - |
 | A journey route names existing nodes | unknown-catalog-ref | `$.steps[].journeys[].route[]` | enforced | `unknown node "${id}"` | - |
-| Consecutive route nodes share a link | flow-step-unknown-edge | `$.steps[].journeys[].route[]` | enforced | `no link between ${j.route[h]} and ${b}` | - |
+| Consecutive route nodes share a link | flow-step-unknown-edge | `$.steps[].journeys[].route[]` | enforced | `no link between ${a} and ${b}` | - |
 | A chip sits on an existing node | step-set-unknown-node | `$.steps[].chips[].node` | enforced | `${q}.node` | - |
 | A step badge names an existing node | bad-changed-ref | `$.steps[].badges` | enforced | `${p}.badges.${id}` | - |
 | A step appear or ghost list names existing nodes | step-set-unknown-node | `$.steps[].appear`, `ghost` | enforced | `${p}.${key}[${k}]` | - |
