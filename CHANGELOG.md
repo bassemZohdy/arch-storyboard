@@ -86,6 +86,15 @@ Released on 2026-12-11 from tag `v1.2.0`: `arch-storyboard@1.2.0` and `opencode-
 - **FEAT-029** (feat): `build` reports layout quality (crossings, links against the flow, bends, links through a foreign group box) and writes the counts to `verify.json`; a test fails when an example's crossings rise.
 - **FEAT-027** (feat): Sequence diagrams now support `frames` (`alt`/`loop`/`opt` boxes around message ids) and `links[].activate` activation bars, revealed with their messages' `from_step` and rendered identically on the page and in the SVG export, in both themes. Example `07-checkout-sequence` uses one `alt` frame with nested calls. Validated: `node --test tests/sequence-frames.test.mjs`, `node --test tests/*.test.mjs` (110 pass), `python3 scripts/verify.py examples/07-checkout-sequence/spec.json ...` in both themes (37.6 KB, 51.7 s loop, 12 px text, 0 scroll), `python3 tests/change-test.py`. Docs: updated README.md, SKILL.md, `references/spec-schema.md`, `references/visual-language.md`, `docs/RESULT.md`.
 
+- **FEAT-033 / FEAT-034 / FEAT-036 / FEAT-057** (feat): more warnings, all advice only: a node with no link, a `kinds`, `edgeKinds` or `traffic` key nothing uses, and a caption over 220 characters. `build` prints them and `build --json` returns them in `warnings`; `validate --strict` exits 1 on any warning, for CI.
+- **TASK-042** (task): a diagram-type registry (`scripts/types.mjs`) holds what differs per type, so the validator, build, layout and quality code no longer test for each type by hand.
+- **FEAT-056 / TASK-067** (feat): `arch-storyboard types` lists each diagram type with its `init` template, and `references/types.md` is generated from the same registry; a test fails when either lacks a type.
+- **FEAT-069** (feat): `arch-storyboard diff <old.json> <new.json>` lists nodes and links added, removed or changed, and exits 1 when the specs differ.
+- **FEAT-076** (feat): forced-colours (high contrast) mode keeps cards, groups and links visible with system colours.
+- **TASK-072** (docs): `fmt`, `diff` and `types` documented in the README and `SKILL.md`.
+- **TASK-051 / TASK-053** (task): a misplaced comment moved in `layout.mjs`; the remaining crossings in examples 02, 03 and 05 examined and found inherent to their stories, so the recorded counts stay.
+- Closed without a change: **FEAT-060** (deep links `?step=N` already existed), **FEAT-066** (the light theme already darkens every colour to 3:1 contrast), **FEAT-070** (`validate --fix` is not needed: defaults are filled in memory and `fmt` tidies the file).
+
 ### Fixed
 
 - **FIX-041** (fix): no more short stub before an arrowhead: labels sit beside short links, layout steps are removed, links end in a straight run of at least 14 px. Example 03 moves its device broker one row down to keep the group box clear.

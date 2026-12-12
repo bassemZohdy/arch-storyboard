@@ -1,39 +1,39 @@
 # RESULT — arch-storyboard skill
 
-This file has two parts: the current state, measured on 2026-12-11 at version 1.2.0, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
+This file has two parts: the current state, measured on 2026-12-12 at version 1.2.1, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
 
-## Current state (2026-12-11, version 1.2.0)
+## Current state (2026-12-12, version 1.2.1)
 
 Sixteen examples, each rebuilt and run through `scripts/verify.py` in headless Chrome at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`).
 
 | Example | Diagram | HTML | Loop at 1× | Smallest text | Scroll | Pause diff |
 |---|---|---|---|---|---|---|
-| 01-monolith-to-services | Architecture | 53.5 KB | 45.1 s | 12 px | 0 px | 0.0 |
-| 02-batch-to-streaming | Architecture | 53.4 KB | 47.4 s | 12 px | 0 px | 0.0 |
-| 03-building-access-policy | Architecture | 55.2 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 04-smart-city-agent | Architecture | 66.1 KB | 61.5 s | 12 px | 0 px | 0.0 |
-| 05-refund-process-flow | Process flow | 52.8 KB | 65.7 s | 12 px | 0 px | 0.0 |
-| 06-order-state-machine | State machine | 50.4 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 07-checkout-sequence | Sequence | 52.0 KB | 51.7 s | 12 px | 0 px | 0.0 |
-| 08-release-pipeline | Architecture | 49.8 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 09-retry-sequence | Sequence | 51.7 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 10-project-timeline | Timeline | 51.6 KB | 48.0 s | 12 px | 0 px | 0.0 |
-| 11-shop-data-model | Entity | 49.4 KB | 46.5 s | 12 px | 0 px | 0.0 |
-| 12-payment-classes | Class | 50.6 KB | 54.2 s | 12 px | 0 px | 0.0 |
-| 13-support-handoff | Swimlane | 49.9 KB | 82.3 s | 12 px | 0 px | 0.0 |
-| 14-deployment-regions | Deployment | 49.8 KB | 82.4 s | 12 px | 0 px | 0.0 |
-| 15-product-areas | Tree | 51.4 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 16-mind-map | Mind map | 50.9 KB | 56.3 s | 12 px | 0 px | 0.0 |
-| change test (04 plus a sixth service and a seventh step) | Architecture | 69.1 KB | 78.0 s | 12 px | 0 px | 0.0 |
+| 01-monolith-to-services | Architecture | 53.8 KB | 45.1 s | 12 px | 0 px | 0.0 |
+| 02-batch-to-streaming | Architecture | 53.7 KB | 47.4 s | 12 px | 0 px | 0.0 |
+| 03-building-access-policy | Architecture | 55.4 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 04-smart-city-agent | Architecture | 66.3 KB | 61.5 s | 12 px | 0 px | 0.0 |
+| 05-refund-process-flow | Process flow | 53.0 KB | 65.7 s | 12 px | 0 px | 0.0 |
+| 06-order-state-machine | State machine | 50.6 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 07-checkout-sequence | Sequence | 52.3 KB | 51.7 s | 12 px | 0 px | 0.0 |
+| 08-release-pipeline | Architecture | 50.0 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 09-retry-sequence | Sequence | 51.9 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 10-project-timeline | Timeline | 51.8 KB | 48.0 s | 12 px | 0 px | 0.0 |
+| 11-shop-data-model | Entity | 49.6 KB | 46.5 s | 12 px | 0 px | 0.0 |
+| 12-payment-classes | Class | 50.8 KB | 54.2 s | 12 px | 0 px | 0.0 |
+| 13-support-handoff | Swimlane | 50.1 KB | 82.3 s | 12 px | 0 px | 0.0 |
+| 14-deployment-regions | Deployment | 50.0 KB | 82.4 s | 12 px | 0 px | 0.0 |
+| 15-product-areas | Tree | 51.7 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 16-mind-map | Mind map | 51.1 KB | 56.3 s | 12 px | 0 px | 0.0 |
+| change test (04 plus a sixth service and a seventh step) | Architecture | 69.3 KB | 78.0 s | 12 px | 0 px | 0.0 |
 
 On all seventeen: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL and the button switches; every foldable boundary folds and expands. Text is 12 px at 1920 px as well. All sixteen examples fit the stage and open scaled to fit; the natural-size mode and two-axis following are verified on `tests/fixtures/large-diagram.json`, in CI on every push.
 
 | Limit | Target | Now |
 |---|---|---|
-| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator) | ≤ 2000 lines | 1303 |
-| Every file in `scripts/` except the Python verifier, with the diagram-type modules and the tooling | not limited | 2262 |
+| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator) | ≤ 2000 lines | 1311 |
+| Every file in `scripts/` except the Python verifier, with the diagram-type modules and the tooling | not limited | 2270 |
 | `SKILL.md` | ≤ 150 lines | 55 |
-| Largest example page | ≤ 100 KB | 66.1 KB |
+| Largest example page | ≤ 100 KB | 66.3 KB |
 | Loop at 1× | 45–90 s | 45.1–82.4 s |
 | Node tests | all pass | 309 of 309, none skipped |
 

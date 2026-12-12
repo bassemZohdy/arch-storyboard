@@ -27,6 +27,7 @@ Search, zoom and perspectives; Dagre and force layouts; GIF and video export; an
 
 ## Revisions
 
+- 2026-12-12 · Release 1.2.1. `TODO.md` now holds open tasks only; every finished task is in `CHANGELOG.md` under its release, with its id.
 - 2026-12-11 · Goal, scope and decisions brought in line with release 1.2.0; the completed work is summarised in `CHANGELOG.md` and the open items are in `HANDOFF.md`.
 - 2026-12-02 · Closed the three open questions by recording the evidence already in the repo and by running the `--png` export on this machine; no task tree or scope change.
 - 2026-11-29 · Merged origin/main into main before the first push · the carry-over tasks written on origin as FEAT-001, DOC-002 and TASK-003 clashed with the completed and drained FEAT-001 and TASK-003, so they are renumbered as new roots FEAT-004, TASK-005 and TASK-006; the originals' text is kept in git history (commit c7ad0cc).

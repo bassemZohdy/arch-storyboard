@@ -7,7 +7,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 - Measured results: [`docs/RESULT.md`](docs/RESULT.md)
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 - Tests and how to run them: [`tests/README.md`](tests/README.md)
-- What changed: [`CHANGELOG.md`](CHANGELOG.md); current state and open items: [`HANDOFF.md`](HANDOFF.md)
+- What changed: [`CHANGELOG.md`](CHANGELOG.md); open tasks: [`TODO.md`](TODO.md); current state and working rules: [`HANDOFF.md`](HANDOFF.md)
 - All sixteen examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
@@ -186,4 +186,4 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 20 and
 - A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.
 - Verified in headless Chrome only. Free-form graphs beyond the examples are not claimed as verified.
 - A spec is data, and the build treats it as untrusted: text is escaped, colours must be `#rrggbb` and kind names plain identifiers, so spec text cannot add markup or script to the page.
-- Open items are in [`HANDOFF.md`](HANDOFF.md); the full task record is [`TODO.md`](TODO.md).
+- Open tasks are in [`TODO.md`](TODO.md); finished work is in [`CHANGELOG.md`](CHANGELOG.md).

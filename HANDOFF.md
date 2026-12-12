@@ -1,6 +1,6 @@
 # Handoff
 
-Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md` (by release) and `TODO.md` (by task id); this file holds only the current state, what is open, and the working rules.
+Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md`, by release and task id; open tasks are in `TODO.md`; this file holds the current state and the working rules.
 
 ## State (2026-12-12)
 
@@ -10,9 +10,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-1. **GitHub release notes for v1.2.0 are empty.** The release was created by hand to make the tag, and the workflow step that fills the notes failed on it. Paste the `[1.2.0]` section of `CHANGELOG.md` into https://github.com/bassemZohdy/arch-storyboard/releases/tag/v1.2.0. That release run stays red in the Actions history; do not re-run it (it uses the workflow file from the tag and would fail at the publish step).
-2. **`NPM_TOKEN` expires.** It is a granular npm token with write access to both packages. When a publish fails with `E404 Not Found - PUT`, the token is expired or lacks access: generate a new one and update the repository secret.
-3. **Dev-only `npm audit` advisories** (16, none critical) in `tar` and `glob`, pulled in by the dev dependency `@opencode/plugin` (2.5.1, the latest). `npm audit --omit=dev` is clean and nothing of it ships; `npm audit fix` does not resolve it. Revisit when `@opencode/plugin` updates.
+The open tasks are in [`TODO.md`](TODO.md): the empty v1.2.0 release notes (a manual step on GitHub), the `NPM_TOKEN` renewal, and the dev-only audit advisories. Nothing else is pending.
 
 ## Working rules
 
@@ -25,7 +23,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ```bash
 npm ci
-python3 -m venv .venv && .venv/bin/pip install playwright pillow numpy
+python3 -m venv .venv && .venv/bin/pip install playwright pillow numpy   # .venv is git-ignored
 PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome npm test
 PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-all.py
 ```
