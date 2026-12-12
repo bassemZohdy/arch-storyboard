@@ -10,7 +10,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md): the empty v1.2.0 release notes (a manual step on GitHub), the `NPM_TOKEN` renewal, and the dev-only audit advisories. Nothing else is pending.
+The open tasks are in [`TODO.md`](TODO.md): the empty v1.2.0 release notes (a manual step on GitHub) and the `NPM_TOKEN` renewal. Nothing else is pending.
 
 ## Working rules
 
@@ -49,3 +49,4 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 - The build fails below `scale` 0.6; `tests/fixtures/large-diagram.json` sits at 0.76. Do not shrink the fixture below the floor.
 - A test that calls `t.skip()` must return right after it: Node 20 fails a skipped test that then throws.
 - Node resolves symlinks in `import.meta.url` but not in `process.argv[1]`; use `isMain` from `scripts/main.mjs` for "run as a script" checks.
+- `package.json` `overrides` force `glob` 15, `minimatch` 11 and `tar` 8 under `@opencode/plugin` to keep `npm audit` at 0. Remove them when `@opencode/plugin` updates those itself, and rerun `npm audit`.
