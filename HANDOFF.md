@@ -5,7 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-12)
 
 - `main` is green in CI (Node 20, Node 22 and the `verify` job) and holds everything.
-- Version 1.2.1 is prepared on `main` (versions bumped, changelog section written). It is released once tag `v1.2.1` exists; the release workflow then publishes `arch-storyboard@1.2.1` and `opencode-arch-storyboard@1.2.1` to npm. Before that, npm holds 1.2.0.
+- Released: `arch-storyboard@1.2.1` and `opencode-arch-storyboard@1.2.1` on npm (2026-12-12, both with provenance), tag `v1.2.1`, GitHub release with notes from the changelog. `[Unreleased]` in `CHANGELOG.md` is empty.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Open
