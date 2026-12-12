@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **FIX-096** — A changed build clears stale verifier results. Boundary checks locate groups directly. Tests compare committed example pages with fresh builds. The CLI rejects incomplete build commands and unsafe formatter inputs before writing.
 - **FIX-097** — The editor schema now accepts the derived sizes and subtitles used by seven examples. Ajv checks all sixteen examples against the shipped schema, including timing, journey and chip fields.
 
+### Changed
+
+- **TASK-091** (chore): `npm audit` reports 0 (was 16 dev-only advisories, none critical). `package.json` `overrides` lift `glob` to 15, `minimatch` to 11 and `tar` to 8 under the dev dependency `@opencode/plugin` 2.5.1, which pins the vulnerable versions; the plugin still loads and the `glob`, `minimatch` and `tar` calls it makes were smoke-tested. Nothing of it ships. Drop the overrides once `@opencode/plugin` updates them itself.
+
 ## [1.2.1] - 2026-12-12
 
 ### Fixed
