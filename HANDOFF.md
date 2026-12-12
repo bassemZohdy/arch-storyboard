@@ -2,10 +2,10 @@
 
 Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md`, by release and task id; open tasks are in `TODO.md`; this file holds the current state and the working rules.
 
-## State (2026-12-12)
+## State (2026-12-13)
 
-- `main` is green in CI (Node 20, Node 22 and the `verify` job) and holds everything.
-- Released: `arch-storyboard@1.2.1` and `opencode-arch-storyboard@1.2.1` on npm (2026-12-12, both with provenance), tag `v1.2.1`, GitHub release with notes from the changelog. `[Unreleased]` in `CHANGELOG.md` is empty.
+- Source changes since 1.2.1 are recorded under `[Unreleased]`. Use the checkout CLI for the new comparison options until release.
+- Released: `arch-storyboard@1.2.1` and `opencode-arch-storyboard@1.2.1` on npm (2026-12-12, both with provenance), tag `v1.2.1`, GitHub release with notes from the changelog.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Open

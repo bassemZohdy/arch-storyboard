@@ -19,7 +19,7 @@ const pythonNeeds = 'python3 with playwright and a Chrome install (pip install p
 const commands = {
   validate: { script: 'scripts/validate.mjs', min: 1, args: "<spec.json> [--json] [--root DIR] [--strict]", interpreters: node },
   init: { script: 'scripts/init.mjs', min: 2, args: '<architecture|streaming|flow|state|sequence|timeline|entity|class|swimlane|deployment|tree|mindmap> <spec.json>', interpreters: node },
-  diff: { script: 'scripts/diff.mjs', min: 2, args: '<old.json> <new.json>', interpreters: node },
+  diff: { script: 'scripts/diff.mjs', min: 2, args: '<old.json> <new.json> [--full] [--json]', interpreters: node },
   fmt: { script: 'scripts/fmt.mjs', min: 1, args: '<spec.json> [--check]', interpreters: node },
   types: { script: 'scripts/types-cli.mjs', min: 0, args: '', interpreters: node },
   build: { script: 'scripts/build.mjs', min: 2, args: "<spec.json> <out-dir> [--json]", interpreters: node },
@@ -54,12 +54,12 @@ const runScript = (step, args) => {
 const [name, ...rawArgs] = process.argv.slice(2);
 if (name === '--version' || name === '-v') { process.stdout.write(`${version}\n`); process.exit(0); }
 if (name === '--help' || name === '-h') { process.stdout.write(usage()); process.exit(0); }
-const command = commands[name];
+const command = Object.hasOwn(commands, name) && commands[name];
 if (!command) fail(`${name ? `Unknown command: ${name}\n` : ''}${usage()}`);
 const flagged = command.flag && rawArgs.includes(command.flag);
 const args = command.flag ? rawArgs.filter((a) => a !== command.flag) : rawArgs;
 // `verify --help` goes to the script's own parser; the others need their positional arguments.
-if (args.length < command.min && !(name === 'verify' && args.includes('--help'))) fail(`Missing arguments for ${name}.\n${usage()}`);
+if (args.length < command.min && !(name === 'verify' && args.includes('--help')) && !(name === 'diff' && args.includes('--json'))) fail(`Missing arguments for ${name}.\n${usage()}`);
 
 const status = runScript(command, args);
 if (status === null) fail(command.missing || `arch-storyboard could not find an interpreter for ${command.script}`);

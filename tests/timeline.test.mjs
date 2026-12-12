@@ -35,3 +35,9 @@ test('a task title too long for its bar fails with the fix', () => {
   bad((s) => { s.nodes[0].title = 'A very long task title'; }, /\$\.nodes\[0\]\.title: needs \d+ px but \d+ px fit/);
 });
 test('a timeline with no dependencies is valid', () => { const s = spec(); s.links = []; s.steps.forEach((st) => { st.journeys = []; }); assert.doesNotThrow(() => validate(s)); });
+
+test('invalid axis data and unrenderable time spans fail before expansion', () => {
+  bad((s) => { s.axis = { labels: [42] }; }, /axis.labels/);
+  bad((s) => { s.nodes[0].id = '_t0'; }, /axis cell/);
+  bad((s) => { s.nodes[0].start = -1e18; }, /readable width/);
+});

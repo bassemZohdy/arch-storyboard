@@ -115,3 +115,17 @@ test('FIX-088 a script started through a symlinked install still runs (it used t
   assert.match(run('diff.mjs', good, good).stdout, /No difference/);
   assert.match(run('export.mjs', good, join(dirname(link), 'svg')).stdout, /SVGs in/);
 });
+
+test('a changed page invalidates the old verification even when layout counts are unchanged', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'asb-vj-')), file = join(dir, 'spec.json'), report = join(dir, 'verify.json');
+  const s = spec();
+  function build() {
+    writeFileSync(file, JSON.stringify(s));
+    execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), file, dir]);
+    return JSON.parse(readFileSync(report, 'utf8'));
+  }
+  const first = build();
+  writeFileSync(report, JSON.stringify({ ...first, ok: true, failed: [] }));
+  s.steps[0].caption += ' Changed.';
+  assert.deepEqual(build(), { layout: first.layout });
+});

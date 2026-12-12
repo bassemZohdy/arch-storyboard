@@ -116,3 +116,14 @@ test('FEAT-004.3 export --png writes one PNG per step', { skip: !pythonHasDeps()
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(pngs(out), ['step-1.png', 'step-2.png', 'step-3.png', 'step-4.png']);
 });
+
+test('incomplete or mistyped flags cannot silently bypass validation or select a default build folder', () => {
+  for (const args of [['build', cityAgent], ['validate', cityAgent, '--root'], ['validate', cityAgent, '--strcit']]) {
+    const r = run([...args, '--json']);
+    assert.notEqual(r.status, 0);
+    assert.match(JSON.parse(r.stdout).problems[0].problem, /Usage/);
+  }
+  const missing = run(['diff', '--json']);
+  assert.equal(missing.status, 2);
+  assert.match(JSON.parse(missing.stdout).error, /Usage/);
+});

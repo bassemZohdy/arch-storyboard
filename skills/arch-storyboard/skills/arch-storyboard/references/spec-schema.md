@@ -34,7 +34,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 
 | Field | Meaning |
 |---|---|
-| `id` | unique string; used by journeys and chips |
+| `id` | unique non-empty string used by journeys and chips. In layered, tree, entity, class and deployment diagrams, reserve dots for ports |
 | `kind` | key from `kinds`; supplies colour and default icon |
 | `icon`, `title`, `sub` | icon name, one-line title, array of short single-line sub-lines |
 | `shape` | `card` (default), `database`, `queue`, `device`, `document`, `cloud`, `decision` or `terminal`; overrides the kind's `shape`. Drawn inside the same `size` box. `cloud`, `decision` and `terminal` centre the text, show no icon and leave less width for text (72 %, 56 % and 86 %) |
@@ -76,7 +76,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 {"id":"a_g","from":"agent.out_gw","to":"gw.in_agent","kind":"agent","from_step":3,"ghost":[2]}
 ```
 
-`from`/`to` are `nodeId.portName` (the side prefix is optional in the name); a node that lists no ports also accepts the plain node id. `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility. `source` (optional) works as on a node, and is skipped when `from_step` is above 1. `label` (optional, short) is drawn on the link: "yes"/"no" on a decision, an event on a transition, a message name.
+`from`/`to` are `nodeId.portName` (use `api.in` or `api.W:in` for a port declared as `W:in`. Each port name must be unique on its node); a node that lists no ports also accepts the plain node id. `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility. `source` (optional) works as on a node, and is skipped when `from_step` is above 1. `label` (optional, short) is drawn on the link: "yes"/"no" on a decision, an event on a transition, a message name.
 
 Ports are optional on a layered spec. When no node lists a port, the build draws **bundled wires**: the links leaving one card (or arriving at one) share a trunk that splits near the ends, so a fan-out or fan-in reads as one wire instead of several parallel ones. Hand-author ports for a precise attachment side or order; a spec with any port keeps one port per link end instead, and links that cross at a card are untangled by swapping those ports (the same applies once every link names a port).
 
@@ -116,9 +116,10 @@ Two links running the same direction between one pair of nodes warn as **overwir
 ```
 
 - `journeys[].links` is the alternative to `route`: an ordered list of **link ids**, each travelled in its own direction. Use it when two links join the same pair of nodes (a transition and its way back) and always in a sequence diagram.
-- `journeys[].route` is an ordered list of **node ids**; the build resolves consecutive pairs to links and bakes `[linkId, direction]` hops. Every consecutive pair must have a link.
+- `journeys[].route` is an ordered list of **node ids**; the build resolves consecutive pairs to links and bakes `[linkId, direction]` hops. Every pair must have a visible link in that step. The resolver prefers the direction of travel and can traverse a reverse link when needed. If several visible links match in that direction, the first wins and validation warns. Use `links` to make the choice explicit.
+- Both forms require the link and both endpoints to be present. A dimmed link or node counts as present. Step-level `appear` and `ghost` affect nodes only. A hidden link needs its own `from_step` or `ghost` adjustment.
 - `kind` is the outbound traffic key; `reply` is the return traffic key when `roundTrip` is true. `via`/`replyVia` map an **edge kind** to a traffic key per hop (this is how proxy/hub traffic differs from front-door traffic). All keys must exist.
-- `at` is seconds, or `"journeyId.start|turn|end"`; `offset` shifts it (may be negative). Referenced journey ids must be in the same step.
+- `at` is seconds, or `"journeyId.start|turn|end"`; `offset` shifts it (may be negative). A journey may reference only an earlier journey in the same step. Chips can reference any journey in their step.
 - `fizzle: true` stops packets at 72 % of the last edge — useful for “no consumer yet”.
 - `chips[].node` is a node id; `tone` is `def|ok|warn|idle`; `dur` is seconds. Chips with overlapping times stack downward; the build reserves that space.
 - `badges` on a step override node badges for that step.

@@ -29,7 +29,7 @@ for d in sorted((root / 'examples').iterdir()):
           'mode', v['mode']['ok'],
           '| boundaries', ('ok' if b['ok'] else 'FAIL') if b['foldable'] else 'n/a',
           '| follow', v['follow']['applies'], v['follow'].get('follows', '-') if v['follow']['applies'] else '-',
-          '| nav', v['controls_playing']['nav_ok'], v['controls_playing']['arrow_next'],
+          '| nav', v['controls_playing']['nav_ok'], v['controls_playing'].get('arrow_next', 'n/a'),
           '| offline', v['offline_ok'],
           '| %.0fs' % (time.time() - t0))
 sys.exit(1 if bad else 0)

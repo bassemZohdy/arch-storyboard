@@ -10,16 +10,18 @@ const rank = (k, list) => { const i = list.indexOf(k); return i < 0 ? list.lengt
 const sorted = (o, list) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => rank(a, list) - rank(b, list)));
 
 export function format(text) {
-  const spec = sorted(JSON.parse(text), ORDER);
+  const input = JSON.parse(text);
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected a spec object');
+  const spec = sorted(input, ORDER);
   for (const key of ['lanes', 'groups', 'nodes', 'links', 'frames', 'phases']) if (Array.isArray(spec[key])) spec[key] = spec[key].map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? sorted(x, FIRST) : x));
   return JSON.stringify(spec, null, 2) + '\n';
 }
 
 if (isMain(import.meta.url)) {
-  const [file, flag] = process.argv.slice(2);
-  if (!file) { console.error('Usage: arch-storyboard fmt <spec.json> [--check]'); process.exit(2); }
-  let out;
-  try { out = format(readFileSync(file, 'utf8')); } catch (e) { console.error(`${file}: ${e.message}. Fix: make the file valid JSON`); process.exit(1); }
-  if (flag === '--check') { if (readFileSync(file, 'utf8') !== out) { console.error(`${file} is not formatted. Fix: run arch-storyboard fmt ${file}`); process.exit(1); } console.log(`${file} is formatted`); }
+  const [file, flag, extra] = process.argv.slice(2);
+  if (!file || file.startsWith('--') || (flag !== undefined && flag !== '--check') || extra !== undefined) { console.error('Usage: arch-storyboard fmt <spec.json> [--check]'); process.exit(2); }
+  let input, out;
+  try { input = readFileSync(file, 'utf8'); out = format(input); } catch (e) { console.error(`${file}: ${e.message}. Fix: make the file valid JSON`); process.exit(1); }
+  if (flag === '--check') { if (input !== out) { console.error(`${file} is not formatted. Fix: run arch-storyboard fmt ${file}`); process.exit(1); } console.log(`${file} is formatted`); }
   else { writeFileSync(file, out); console.log(`Formatted ${file}`); }
 }

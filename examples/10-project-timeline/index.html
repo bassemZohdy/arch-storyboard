@@ -31,7 +31,10 @@ h3{font-size:12px;line-height:12px;margin:0 0 1px;color:var(--mute);text-transfo
 #seek{flex:1;accent-color:var(--acc)}
 #clk{font:700 12px monospace;color:var(--mute);width:46px;text-align:right}
 #addlist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
-#addlist li{display:flex;gap:7px;align-items:center;cursor:pointer;padding:0 5px;line-height:12px;border-radius:5px;font-size:12px;color:var(--mute)}
+#addlist li{border-radius:5px;color:var(--mute)}
+#addlist button{display:flex;width:100%;gap:7px;align-items:center;padding:0 5px;font:inherit;font-size:12px;line-height:12px;white-space:normal;text-align:left;color:inherit;background:transparent;border:0;min-height:0}
+#addlist button:focus-visible{outline-offset:-2px}
+@media(pointer:coarse) and (max-width:900px){#addlist button{min-height:40px}}
 #addlist li:hover{background:var(--li)}
 #addlist li.on{color:var(--ink)}
 #addlist li.cur{box-shadow:inset 0 0 0 1px var(--new)}
@@ -124,7 +127,7 @@ button,select{white-space:nowrap}
     <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
 </header>
-<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated architecture diagram">
+<main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Animated architecture diagram">
   <defs id="defs"><symbol id="i-robot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M2.5 12.5v3M21.5 12.5v3M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1.2"/></g><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></g></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g></symbol>
@@ -147,7 +150,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Project plan: adding docs and a security review","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-axis":"#94a3b8","--k-plan":"#a5b4fc","--k-goal":"#2dd4bf","--k-new":"#fb923c","--e-dep":"#64748b","--t-work":"#38bdf8","--t-extra":"#fb923c"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-axis":"#8593a6","--k-plan":"#8490ca","--k-goal":"#229f8f","--k-new":"#d57c33","--e-dep":"#64748b","--t-work":"#2d97c6","--t-extra":"#d57c33"}},"kinds":{"axis":{"color":"var(--k-axis)"},"plan":{"color":"var(--k-plan)"},"goal":{"color":"var(--k-goal)"},"new":{"color":"var(--k-new)"}},"edgeKinds":{"dep":{"color":"var(--e-dep)","width":2}},"traffic":{"work":{"color":"var(--t-work)","shape":"circle","filled":true},"extra":{"color":"var(--t-extra)","shape":"diamond","filled":true}},"legend":[{"kind":"work","label":"Work handed on"},{"kind":"extra","label":"Added work"}],"badgeRules":[],"pacing":{"speed":30,"minHop":2,"dwell":5,"tail":8},"steps":[{"title":"The baseline plan","caption":"Design, build and test follow one another, then the product launches in week 11.","journeys":[{"id":"a","kind":"work","at":0.4,"links":["d1","d2","d3"],"route":[],"hops":[["d1",1],["d2",1],["d3",1]]}]},{"title":"Write docs alongside","caption":"Documentation runs in parallel with the last half of the build and must be done before launch.","badges":{"launch":"changed"},"journeys":[{"id":"a","kind":"work","at":0.4,"links":["d1","d2","d3"],"route":[],"hops":[["d1",1],["d2",1],["d3",1]]},{"id":"b","kind":"extra","at":"a.start","offset":1.6,"links":["d4"],"route":[],"hops":[["d4",1]]}]},{"title":"Review security before launch","caption":"A security review overlaps testing and also gates the launch, so any finding is fixed before release.","badges":{"launch":"changed"},"journeys":[{"id":"a","kind":"work","at":0.4,"links":["d1","d2","d3"],"route":[],"hops":[["d1",1],["d2",1],["d3",1]]},{"id":"b","kind":"extra","at":"a.start","offset":1.6,"links":["d4"],"route":[],"hops":[["d4",1]]},{"id":"c","kind":"extra","at":"b.end","offset":0.3,"links":["d5"],"route":[],"hops":[["d5",1]]}]}],"checklist":[{"label":"Docs workstream","step":2},{"label":"Security review","step":3}],"view":[-8,-8,696,462],"scale":1.2727272727272727,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"design","kind":"plan","title":"Design","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Design","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-plan)","cx":84,"x":0,"y":34,"w":168,"h":36},{"id":"build","kind":"plan","title":"Build","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Build","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-plan)","cx":308,"x":168,"y":106,"w":280,"h":36},{"id":"test","kind":"plan","title":"Test","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Test","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-plan)","cx":504,"x":448,"y":178,"w":112,"h":36},{"id":"launch","kind":"goal","title":"Launch","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Launch","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-goal)","cx":616,"x":560,"y":250,"w":112,"h":36},{"id":"docs","kind":"new","title":"Docs","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Docs","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-new)","cx":420,"x":336,"y":322,"w":168,"h":36},{"id":"sec","kind":"new","title":"Security review","from":3,"ghost":[1,2],"newAt":3,"badges":{},"lines":[{"text":"Security review","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-new)","cx":476,"x":392,"y":394,"w":168,"h":36},{"id":"_t0","kind":"axis","shape":"terminal","mid":1,"title":"W1","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W1","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":28.5,"x":2.5,"y":0,"w":52,"h":24},{"id":"_t1","kind":"axis","shape":"terminal","mid":1,"title":"W2","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W2","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":84.5,"x":58.5,"y":0,"w":52,"h":24},{"id":"_t2","kind":"axis","shape":"terminal","mid":1,"title":"W3","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W3","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":140.5,"x":114.5,"y":0,"w":52,"h":24},{"id":"_t3","kind":"axis","shape":"terminal","mid":1,"title":"W4","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W4","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":196.5,"x":170.5,"y":0,"w":52,"h":24},{"id":"_t4","kind":"axis","shape":"terminal","mid":1,"title":"W5","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W5","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":252.5,"x":226.5,"y":0,"w":52,"h":24},{"id":"_t5","kind":"axis","shape":"terminal","mid":1,"title":"W6","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W6","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":308.5,"x":282.5,"y":0,"w":52,"h":24},{"id":"_t6","kind":"axis","shape":"terminal","mid":1,"title":"W7","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W7","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":364.5,"x":338.5,"y":0,"w":52,"h":24},{"id":"_t7","kind":"axis","shape":"terminal","mid":1,"title":"W8","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W8","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":420.5,"x":394.5,"y":0,"w":52,"h":24},{"id":"_t8","kind":"axis","shape":"terminal","mid":1,"title":"W9","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W9","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":476.5,"x":450.5,"y":0,"w":52,"h":24},{"id":"_t9","kind":"axis","shape":"terminal","mid":1,"title":"W10","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W10","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":532.5,"x":506.5,"y":0,"w":52,"h":24},{"id":"_t10","kind":"axis","shape":"terminal","mid":1,"title":"W11","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W11","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":588.5,"x":562.5,"y":0,"w":52,"h":24},{"id":"_t11","kind":"axis","shape":"terminal","mid":1,"title":"W12","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W12","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":644.5,"x":618.5,"y":0,"w":52,"h":24}],"edges":[{"id":"d1","kind":"dep","a":"design","b":"build","from":1,"ghost":[],"pts":[[156,70],[156,84.4],[180,84.4],[180,106]]},{"id":"d2","kind":"dep","a":"build","b":"test","from":1,"ghost":[],"pts":[[436,142],[436,156.4],[460,156.4],[460,178]]},{"id":"d3","kind":"dep","a":"test","b":"launch","from":1,"ghost":[],"pts":[[548,214],[548,228.4],[572,228.4],[572,250]]},{"id":"d4","kind":"dep","a":"docs","b":"launch","from":2,"ghost":[1],"pts":[[504,340],[532,340],[532,268],[560,268]]},{"id":"d5","kind":"dep","a":"sec","b":"launch","from":3,"ghost":[1,2],"pts":[[548,394],[548,350.8],[572,350.8],[572,286]]}],"frames":[],"bars":[]};
+const DATA={"title":"Project plan: adding docs and a security review","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-axis":"#94a3b8","--k-plan":"#a5b4fc","--k-goal":"#2dd4bf","--k-new":"#fb923c","--e-dep":"#64748b","--t-work":"#38bdf8","--t-extra":"#fb923c"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-axis":"#8593a6","--k-plan":"#8490ca","--k-goal":"#229f8f","--k-new":"#d57c33","--e-dep":"#64748b","--t-work":"#2d97c6","--t-extra":"#d57c33"}},"kinds":{"axis":{"color":"var(--k-axis)"},"plan":{"color":"var(--k-plan)"},"goal":{"color":"var(--k-goal)"},"new":{"color":"var(--k-new)"}},"edgeKinds":{"dep":{"color":"var(--e-dep)","width":2}},"traffic":{"work":{"color":"var(--t-work)","shape":"circle","filled":true},"extra":{"color":"var(--t-extra)","shape":"diamond","filled":true}},"legend":[{"kind":"work","label":"Work handed on"},{"kind":"extra","label":"Added work"}],"badgeRules":[],"pacing":{"speed":30,"minHop":2,"dwell":5,"tail":8},"steps":[{"title":"The baseline plan","caption":"Design, build and test follow one another, then the product launches in week 11.","journeys":[{"id":"a","kind":"work","at":0.4,"links":["d1","d2","d3"],"hops":[["d1",1],["d2",1],["d3",1]]}]},{"title":"Write docs alongside","caption":"Documentation runs in parallel with the last half of the build and must be done before launch.","badges":{"launch":"changed"},"journeys":[{"id":"a","kind":"work","at":0.4,"links":["d1","d2","d3"],"hops":[["d1",1],["d2",1],["d3",1]]},{"id":"b","kind":"extra","at":"a.start","offset":1.6,"links":["d4"],"hops":[["d4",1]]}]},{"title":"Review security before launch","caption":"A security review overlaps testing and also gates the launch, so any finding is fixed before release.","badges":{"launch":"changed"},"journeys":[{"id":"a","kind":"work","at":0.4,"links":["d1","d2","d3"],"hops":[["d1",1],["d2",1],["d3",1]]},{"id":"b","kind":"extra","at":"a.start","offset":1.6,"links":["d4"],"hops":[["d4",1]]},{"id":"c","kind":"extra","at":"b.end","offset":0.3,"links":["d5"],"hops":[["d5",1]]}]}],"checklist":[{"label":"Docs workstream","step":2},{"label":"Security review","step":3}],"view":[-8,-8,696,462],"scale":1.2727272727272727,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"design","kind":"plan","title":"Design","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Design","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-plan)","cx":84,"x":0,"y":34,"w":168,"h":36},{"id":"build","kind":"plan","title":"Build","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Build","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-plan)","cx":308,"x":168,"y":106,"w":280,"h":36},{"id":"test","kind":"plan","title":"Test","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Test","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-plan)","cx":504,"x":448,"y":178,"w":112,"h":36},{"id":"launch","kind":"goal","title":"Launch","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Launch","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-goal)","cx":616,"x":560,"y":250,"w":112,"h":36},{"id":"docs","kind":"new","title":"Docs","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Docs","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-new)","cx":420,"x":336,"y":322,"w":168,"h":36},{"id":"sec","kind":"new","title":"Security review","from":3,"ghost":[1,2],"newAt":3,"badges":{},"lines":[{"text":"Security review","cls":"t","h":16,"y":22,"x":14}],"color":"var(--k-new)","cx":476,"x":392,"y":394,"w":168,"h":36},{"id":"_t0","kind":"axis","shape":"terminal","mid":1,"title":"W1","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W1","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":28.5,"x":2.5,"y":0,"w":52,"h":24},{"id":"_t1","kind":"axis","shape":"terminal","mid":1,"title":"W2","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W2","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":84.5,"x":58.5,"y":0,"w":52,"h":24},{"id":"_t2","kind":"axis","shape":"terminal","mid":1,"title":"W3","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W3","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":140.5,"x":114.5,"y":0,"w":52,"h":24},{"id":"_t3","kind":"axis","shape":"terminal","mid":1,"title":"W4","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W4","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":196.5,"x":170.5,"y":0,"w":52,"h":24},{"id":"_t4","kind":"axis","shape":"terminal","mid":1,"title":"W5","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W5","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":252.5,"x":226.5,"y":0,"w":52,"h":24},{"id":"_t5","kind":"axis","shape":"terminal","mid":1,"title":"W6","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W6","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":308.5,"x":282.5,"y":0,"w":52,"h":24},{"id":"_t6","kind":"axis","shape":"terminal","mid":1,"title":"W7","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W7","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":364.5,"x":338.5,"y":0,"w":52,"h":24},{"id":"_t7","kind":"axis","shape":"terminal","mid":1,"title":"W8","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W8","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":420.5,"x":394.5,"y":0,"w":52,"h":24},{"id":"_t8","kind":"axis","shape":"terminal","mid":1,"title":"W9","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W9","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":476.5,"x":450.5,"y":0,"w":52,"h":24},{"id":"_t9","kind":"axis","shape":"terminal","mid":1,"title":"W10","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W10","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":532.5,"x":506.5,"y":0,"w":52,"h":24},{"id":"_t10","kind":"axis","shape":"terminal","mid":1,"title":"W11","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W11","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":588.5,"x":562.5,"y":0,"w":52,"h":24},{"id":"_t11","kind":"axis","shape":"terminal","mid":1,"title":"W12","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"W12","cls":"t","h":16,"y":16,"x":26}],"color":"var(--k-axis)","cx":644.5,"x":618.5,"y":0,"w":52,"h":24}],"edges":[{"id":"d1","kind":"dep","a":"design","b":"build","from":1,"ghost":[],"pts":[[156,70],[156,84.4],[180,84.4],[180,106]]},{"id":"d2","kind":"dep","a":"build","b":"test","from":1,"ghost":[],"pts":[[436,142],[436,156.4],[460,156.4],[460,178]]},{"id":"d3","kind":"dep","a":"test","b":"launch","from":1,"ghost":[],"pts":[[548,214],[548,228.4],[572,228.4],[572,250]]},{"id":"d4","kind":"dep","a":"docs","b":"launch","from":2,"ghost":[1],"pts":[[504,340],[532,340],[532,268],[560,268]]},{"id":"d5","kind":"dep","a":"sec","b":"launch","from":3,"ghost":[1,2],"pts":[[548,394],[548,350.8],[572,350.8],[572,286]]}],"frames":[],"bars":[]};
 // Node outlines drawn inside the same w x h box as a card, so layout and overlap checks do not change.
 // mid: text is centred and the icon is dropped; dy: text shift; fit: share of the width text may use; pad: extra side padding.
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
@@ -263,7 +266,7 @@ function toggleGroup(id) {
   anims.forEach((a) => a.pause());
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
-  syncUI();
+  drawOutline();
 }
 function applyCollapse() {
   DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
@@ -343,7 +346,7 @@ const resolve = (ref, off, T) => {
   return t + (off || 0);
 };
 function buildTimeline(step) {
-  const st = DATA.steps[step], tasks = [], T = {};
+  const st = DATA.steps[step], tasks = [], T = Object.create(null);
   ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
   const now = { nodes: {}, edges: {} };
   DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
@@ -416,11 +419,15 @@ function buildTimeline(step) {
     }
     end = Math.max(end, t);
   });
-  const placed = [];
-  (st.chips || []).forEach((c) => {
-    const at = resolve(c.at, c.offset, T), n = nodeById[c.node], w = DATA.chipW[c.text];
-    const slot = placed.filter((p) => p.node === c.node && at < p.to && p.from < at + c.dur).length;
-    placed.push({ node: c.node, from: at, to: at + c.dur });
+  // Reuse the first free row, even when an earlier chip ended before a longer neighbour.
+  const rows = new Map();
+  (st.chips || []).map((c) => ({ c, at: resolve(c.at, c.offset, T) })).sort((a, b) => a.at - b.at).forEach(({ c, at }) => {
+    const n = nodeById[c.node], w = DATA.chipW[c.text];
+    if (!rows.has(c.node)) rows.set(c.node, []);
+    const ends = rows.get(c.node);
+    let slot = ends.findIndex((end) => end <= at);
+    if (slot < 0) slot = ends.length;
+    ends[slot] = at + c.dur;
     const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
     const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
     if (hiddenNode(c.node)) g.style.display = 'none'; // a chip on a card folded into a collapsed boundary
@@ -443,6 +450,12 @@ function buildTimeline(step) {
 }
 const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
 function setPlaying(p) {
+  // With looping off the clock stops on the last frame. Play starts a fresh run.
+  if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
+    S.playing = true;
+    go(0);
+    return;
+  }
   S.playing = p;
   if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
   else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
@@ -462,23 +475,38 @@ DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title:
 if (!DATA.checklist.length) $('#adds').hidden = true; // nothing to list: no empty heading
 DATA.checklist.forEach((a) => {
   const li = html('li', {}, addlist);
-  li.onclick = () => go(a.step - 1);
-  const bx = html('span', { className: 'box' }, li);
+  const button = html('button', { type: 'button', 'aria-label': `Go to step ${a.step}: ${a.label}` }, li);
+  button.onclick = () => go(a.step - 1);
+  const bx = html('span', { className: 'box', 'aria-hidden': 'true' }, button);
   bx.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-check"/></svg>';
-  html('span', {}, li, a.label);
+  html('span', {}, button, a.label);
   a.li = li;
 });
+// Use the same step states and folded boundaries as the picture.
+function drawOutline() {
+  const name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
+  const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
+  const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdge(e));
+  const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
+  const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]));
+  for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
+    parts.push((g.title || g.id) + ' (collapsed)');
+  const wires = links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`);
+  $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
+}
 function drawChrome() {
   [...dots.children].forEach((b, i) => { b.className = i < cur ? 'done' : ''; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   $('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
   $('#captitle').textContent = DATA.steps[cur].title;
   $('#captext').textContent = DATA.steps[cur].caption;
-  // A text outline of what the picture shows at this step, for screen readers.
-  const shown = DATA.nodes.filter((n) => (n.from || 1) <= cur + 1), name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
-  const links = DATA.edges.filter((e) => (e.from || 1) <= cur + 1 && name[e.a] && name[e.b] && shown.some((n) => n.id === e.a) && shown.some((n) => n.id === e.b));
-  $('#outline').textContent = `Shows ${shown.map((n) => n.title).join(', ')}.` + (links.length ? ` Links: ${links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}`).join('; ')}.` : '');
+  drawOutline();
   $('#svg').setAttribute('aria-label', `${DATA.title}. Step ${cur + 1} of ${N}.`);
-  DATA.checklist.forEach((a) => { a.li.classList.toggle('on', cur + 1 >= a.step); a.li.classList.toggle('cur', cur + 1 === a.step); });
+  DATA.checklist.forEach(({ li, step }) => {
+    li.classList.toggle('on', cur + 1 >= step);
+    li.classList.toggle('cur', cur + 1 === step);
+    if (cur + 1 === step) li.firstChild.setAttribute('aria-current', 'step');
+    else li.firstChild.removeAttribute('aria-current');
+  });
   syncUI();
 }
 function syncUI() {
@@ -596,7 +624,7 @@ tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 go((parseInt(q.get('step'), 10) || 1) - 1);
-if (q.has('paused')) { setPlaying(false); seek((parseFloat(q.get('t')) || 0) * 1000); }
+if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }
 })();
 
 </script>

@@ -76,7 +76,7 @@ function toggleGroup(id) {
   anims.forEach((a) => a.pause());
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
-  syncUI();
+  drawOutline();
 }
 function applyCollapse() {
   DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
@@ -156,7 +156,7 @@ const resolve = (ref, off, T) => {
   return t + (off || 0);
 };
 function buildTimeline(step) {
-  const st = DATA.steps[step], tasks = [], T = {};
+  const st = DATA.steps[step], tasks = [], T = Object.create(null);
   ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
   const now = { nodes: {}, edges: {} };
   DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
@@ -229,11 +229,15 @@ function buildTimeline(step) {
     }
     end = Math.max(end, t);
   });
-  const placed = [];
-  (st.chips || []).forEach((c) => {
-    const at = resolve(c.at, c.offset, T), n = nodeById[c.node], w = DATA.chipW[c.text];
-    const slot = placed.filter((p) => p.node === c.node && at < p.to && p.from < at + c.dur).length;
-    placed.push({ node: c.node, from: at, to: at + c.dur });
+  // Reuse the first free row, even when an earlier chip ended before a longer neighbour.
+  const rows = new Map();
+  (st.chips || []).map((c) => ({ c, at: resolve(c.at, c.offset, T) })).sort((a, b) => a.at - b.at).forEach(({ c, at }) => {
+    const n = nodeById[c.node], w = DATA.chipW[c.text];
+    if (!rows.has(c.node)) rows.set(c.node, []);
+    const ends = rows.get(c.node);
+    let slot = ends.findIndex((end) => end <= at);
+    if (slot < 0) slot = ends.length;
+    ends[slot] = at + c.dur;
     const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
     const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
     if (hiddenNode(c.node)) g.style.display = 'none'; // a chip on a card folded into a collapsed boundary
@@ -256,6 +260,12 @@ function buildTimeline(step) {
 }
 const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
 function setPlaying(p) {
+  // With looping off the clock stops on the last frame. Play starts a fresh run.
+  if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
+    S.playing = true;
+    go(0);
+    return;
+  }
   S.playing = p;
   if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
   else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
@@ -275,23 +285,38 @@ DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title:
 if (!DATA.checklist.length) $('#adds').hidden = true; // nothing to list: no empty heading
 DATA.checklist.forEach((a) => {
   const li = html('li', {}, addlist);
-  li.onclick = () => go(a.step - 1);
-  const bx = html('span', { className: 'box' }, li);
+  const button = html('button', { type: 'button', 'aria-label': `Go to step ${a.step}: ${a.label}` }, li);
+  button.onclick = () => go(a.step - 1);
+  const bx = html('span', { className: 'box', 'aria-hidden': 'true' }, button);
   bx.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-check"/></svg>';
-  html('span', {}, li, a.label);
+  html('span', {}, button, a.label);
   a.li = li;
 });
+// Use the same step states and folded boundaries as the picture.
+function drawOutline() {
+  const name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
+  const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
+  const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdge(e));
+  const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
+  const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]));
+  for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
+    parts.push((g.title || g.id) + ' (collapsed)');
+  const wires = links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`);
+  $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
+}
 function drawChrome() {
   [...dots.children].forEach((b, i) => { b.className = i < cur ? 'done' : ''; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   $('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
   $('#captitle').textContent = DATA.steps[cur].title;
   $('#captext').textContent = DATA.steps[cur].caption;
-  // A text outline of what the picture shows at this step, for screen readers.
-  const shown = DATA.nodes.filter((n) => (n.from || 1) <= cur + 1), name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
-  const links = DATA.edges.filter((e) => (e.from || 1) <= cur + 1 && name[e.a] && name[e.b] && shown.some((n) => n.id === e.a) && shown.some((n) => n.id === e.b));
-  $('#outline').textContent = `Shows ${shown.map((n) => n.title).join(', ')}.` + (links.length ? ` Links: ${links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}`).join('; ')}.` : '');
+  drawOutline();
   $('#svg').setAttribute('aria-label', `${DATA.title}. Step ${cur + 1} of ${N}.`);
-  DATA.checklist.forEach((a) => { a.li.classList.toggle('on', cur + 1 >= a.step); a.li.classList.toggle('cur', cur + 1 === a.step); });
+  DATA.checklist.forEach(({ li, step }) => {
+    li.classList.toggle('on', cur + 1 >= step);
+    li.classList.toggle('cur', cur + 1 === step);
+    if (cur + 1 === step) li.firstChild.setAttribute('aria-current', 'step');
+    else li.firstChild.removeAttribute('aria-current');
+  });
   syncUI();
 }
 function syncUI() {
@@ -409,5 +434,5 @@ tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 go((parseInt(q.get('step'), 10) || 1) - 1);
-if (q.has('paused')) { setPlaying(false); seek((parseFloat(q.get('t')) || 0) * 1000); }
+if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }
 })();

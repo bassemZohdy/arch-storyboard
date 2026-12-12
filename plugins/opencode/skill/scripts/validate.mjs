@@ -1,4 +1,5 @@
 // Hand-written spec validator: every failure names the JSON path and the fix.
+import { journeyResolver } from './journeys.mjs';
 import { isMain } from './main.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,6 +11,7 @@ import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
 export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET' };
@@ -64,7 +66,7 @@ export function validate(s, opts = {}) {
   ok(s.diagram === undefined || NAMES.includes(s.diagram), '$.diagram', `must be one of ${NAMES.map((x) => `"${x}"`).join(', ')}`, 'omit it for an architecture or flow diagram, or name another type');
   T.spec?.(s, ok);
   ok(s.direction === undefined || ['RIGHT', 'DOWN'].includes(s.direction), '$.direction', 'must be "RIGHT" or "DOWN"', 'use RIGHT for left-to-right or DOWN for top-to-bottom');
-  const checkShape = (path, name) => ok(name === undefined || name === 'card' || NODE_SHAPES[name], path, `unknown shape "${name}"`, `use card, ${Object.keys(NODE_SHAPES).join(', ')}`);
+  const checkShape = (path, name) => ok(name === undefined || name === 'card' || hasKey(NODE_SHAPES, name), path, `unknown shape "${name}"`, `use card, ${Object.keys(NODE_SHAPES).join(', ')}`);
   const checkIcon = (path, name) => ok(name === undefined || ICONS.has(name), path, `unknown icon "${name}"`, `use one of ${[...ICONS].join(', ')}`);
   for (const [k, v] of Object.entries(kinds)) { ok(hex(v.color), `$.kinds.${k}.color`, 'must be #rrggbb', 'use a six-digit hex colour'); checkIcon(`$.kinds.${k}.icon`, v.icon); checkShape(`$.kinds.${k}.shape`, v.shape); }
   for (const [k, v] of Object.entries(edgeKinds)) {
@@ -92,7 +94,7 @@ export function validate(s, opts = {}) {
   (s.badgeRules || []).forEach((r, i) => {
     const p = `$.badgeRules[${i}]`;
     ok(Number.isInteger(r.from) && r.from >= 1, `${p}.from`, 'must be a step number', 'use a step number from 1 upward');
-    ok(Array.isArray(r.kinds) && r.kinds.every((k) => kinds[k]), `${p}.kinds`, 'unknown node kind', 'use keys from kinds');
+    ok(Array.isArray(r.kinds) && r.kinds.every((k) => hasKey(kinds, k)), `${p}.kinds`, 'unknown node kind', 'use keys from kinds');
     ok(Object.hasOwn(BADGES, r.badge), `${p}.badge`, 'unknown badge', `use ${Object.keys(BADGES).join(', ')}`);
   });
 
@@ -102,12 +104,13 @@ export function validate(s, opts = {}) {
   s.nodes.forEach((n, i) => {
     const p = `$.nodes[${i}]`;
     ok(n.group === undefined || groupIds.has(n.group), `${p}.group`, `unknown group "${n.group}"`, 'declare it in groups or remove group from the node');
-    ok(typeof n.id === 'string' && !ids.has(n.id), `${p}.id`, 'missing or duplicate node id', 'use a unique string id');
+    ok(typeof n.id === 'string' && n.id.length && !ids.has(n.id), `${p}.id`, 'missing or duplicate node id', 'use a unique string id');
+    if (!flat || T.wired) ok(!n.id.includes('.'), `${p}.id`, 'a dot separates the node id from its port', 'use a dash or underscore in the node id');
     ids.add(n.id);
     for (const bad of ['x', 'y', 'cx', 'cy', 'pos', 'position']) ok(!(bad in n), `${p}.${bad}`, 'specs contain no coordinates', 'delete it; ELK decides geometry from layer/order/ports');
-    ok(typeof n.kind === 'string' && (kinds[n.kind] || n.kind), `${p}.kind`, 'must be a string', 'name a key from kinds or add one');
+    ok(typeof n.kind === 'string' && n.kind.length, `${p}.kind`, 'must be a string', 'name a key from kinds or add one');
     // Kinds are optional, but once a spec declares some, a node's kind must be one of them.
-    ok(!Object.keys(kinds).length || kinds[n.kind], `${p}.kind`, `unknown node kind "${n.kind}"`, `use one of ${Object.keys(kinds).join(', ')} or add it to kinds`);
+    ok(!Object.keys(kinds).length || hasKey(kinds, n.kind), `${p}.kind`, `unknown node kind "${n.kind}"`, `use one of ${Object.keys(kinds).join(', ')} or add it to kinds`);
     checkIcon(`${p}.icon`, n.icon); checkShape(`${p}.shape`, n.shape);
     checkSource(`${p}.source`, n.source);
     stepNo(n.from, `${p}.from`); stepNo(n.newAt, `${p}.newAt`); stepList(n.ghost, `${p}.ghost`);
@@ -126,8 +129,8 @@ export function validate(s, opts = {}) {
     ok(Number.isInteger(n.layer) && n.layer >= 0, `${p}.layer`, 'must be a non-negative integer', 'set the layout intent layer (column) as 0, 1, 2, ...');
     ok(n.ports === undefined || Array.isArray(n.ports), `${p}.ports`, 'must be an array of "SIDE:name" strings', 'list ports like ["W:in", "E:out"] or omit them');
     n.ports ??= []; // ports are optional: a layered spec that names none gets bundled wires at build time
-    ok(n.ports.every((v) => /^[EWNS]:[\w-]+$/.test(v)), `${p}.ports`, 'ports must be "SIDE:name"', 'list ports like ["W:in", "E:out"]');
-    ok(new Set(n.ports).size === n.ports.length, `${p}.ports`, 'duplicate port', 'give each port a unique name');
+    ok(n.ports.every((v) => typeof v === 'string' && /^[EWNS]:[\w-]+$/.test(v)), `${p}.ports`, 'ports must be "SIDE:name"', 'list ports like ["W:in", "E:out"]');
+    ok(new Set(n.ports.map((v) => v.slice(2))).size === n.ports.length, `${p}.ports`, 'duplicate port', 'give each port a unique name');
     const sx = NODE_SHAPES[n.shape || kinds[n.kind]?.shape] || {}, icon = !sx.mid && (n.icon || kinds[n.kind]?.icon);
     const avail = Math.floor((n.size[0] - 20 - (icon ? 20 : 0) - (sx.pad || 0)) * (sx.fit || 1));
     ok(textWidth(n.title, 13) <= avail, `${p}.title`, `needs ${textWidth(n.title, 13)} px but ${avail} px fit`, 'shorten the title or widen the node');
@@ -137,14 +140,15 @@ export function validate(s, opts = {}) {
   });
   T.nodes?.(s, ok);
   const portOf = (ref) => {
-    if (flat) return s.nodes.some((x) => x.id === ref) ? ref : null;
-    const [id, pn] = String(ref).split('.');
+    if (typeof ref !== 'string') return null;
+    if (flat) return ids.has(ref) ? ref : null;
+    const [id, pn, extra] = ref.split('.');
+    if (extra !== undefined || pn === '') return null;
     const n = s.nodes.find((x) => x.id === id);
     if (!n) return null;
     if (!pn) return n.ports.length ? null : id; // a node that lists no ports takes plain ids; the build wires the ports
     return n.ports.some((p) => p === pn || p.endsWith(':' + pn)) ? id : null;
   };
-  const pairs = new Set();
   const linkIds = new Set();
   const linkKeys = new Set();
   s.links.forEach((l, i) => {
@@ -157,14 +161,14 @@ export function validate(s, opts = {}) {
     ok(portOf(l.from), `${p}.from`, flat ? `unknown ${T.noun} "${l.from}"` : `unknown port "${l.from}"`, where);
     ok(portOf(l.to), `${p}.to`, flat ? `unknown ${T.noun} "${l.to}"` : `unknown port "${l.to}"`, where);
     ok(l.label === undefined || (typeof l.label === 'string' && textWidth(l.label, 12) <= 220), `${p}.label`, 'must be a short string', 'use at most about 28 characters');
-    ok(edgeKinds[l.kind], `${p}.kind`, 'unknown edge kind', `add it to edgeKinds or use ${Object.keys(edgeKinds).join(', ')}`);
-    const declared = `${l.from}>${l.to}>${l.kind}`;
+    ok(hasKey(edgeKinds, l.kind), `${p}.kind`, 'unknown edge kind', `add it to edgeKinds or use ${Object.keys(edgeKinds).join(', ')}`);
+    if (!flat) for (const end of ['from', 'to']) l[end] = l[end].replace(/\.[EWNS]:/, '.');
+    const declared = JSON.stringify([l.from, l.to, l.kind]);
     ok(seq || !linkKeys.has(declared), p, `link ${l.from} -> ${l.to} (${l.kind}) is declared more than once`, 'delete the repeat, or give it another kind if it means something else');
     linkKeys.add(declared);
     T.link?.(l, s, p, ok);
     const acts = Array.isArray(l.activate) ? l.activate : l.activate !== undefined ? [l.activate] : [];
     acts.forEach((a, k) => ok(ids.has(a), `${p}.activate${Array.isArray(l.activate) ? `[${k}]` : ''}`, `unknown ${T.noun} "${a}"`, `use a ${T.noun} id from nodes[]`));
-    pairs.add([portOf(l.from), portOf(l.to)].sort().join('~'));
   });
   const frameIds = new Set();
   (s.frames || []).forEach((f, i) => {
@@ -189,10 +193,12 @@ export function validate(s, opts = {}) {
     ok(!g.spanLayers || g.layer === undefined, `${p}.layer`, 'a layer-spanning group needs no layer', 'remove layer or set spanLayers false');
     ok(g.gapNode === undefined || (typeof g.gapNode === 'number' && g.gapNode > 0), `${p}.gapNode`, 'must be a positive number', 'use a positive row gap or omit it');
     ok(g.padBottom === undefined || (typeof g.padBottom === 'number' && g.padBottom >= 0), `${p}.padBottom`, 'must be a non-negative number', 'use a padding number or omit it');
-    if (!g.spanLayers) ok(Number.isInteger(g.layer), `${p}.layer`, 'must be a non-negative integer', 'set the group layer hint');
+    if (!g.spanLayers) ok(Number.isInteger(g.layer) && g.layer >= 0, `${p}.layer`, 'must be a non-negative integer', 'set the group layer hint');
     const members = [...s.nodes.filter((n) => n.group === g.id), ...(s.groups || []).filter((c) => c.parent === g.id)];
     ok(members.length, `${p}.id`, 'no nodes belong to this group', 'set group on at least one node or delete the group');
   });
+  const warnings = [], warn = (path, problem, fix) => warnings.push({ path, problem, fix });
+  const resolveJourney = journeyResolver(s.links, portOf, T.reversed, ok, warn);
   const nodeById = new Map(s.nodes.map((n) => [n.id, n]));
   s.steps.forEach((st, i) => {
     const p = `$.steps[${i}]`;
@@ -207,25 +213,25 @@ export function validate(s, opts = {}) {
     (st.journeys || []).forEach((j, k) => {
       const q = `${p}.journeys[${k}]`;
       ok(typeof j.id === 'string' && !jids.has(j.id), `${q}.id`, 'missing or duplicate journey id', 'use a unique id within the step');
-      jids.add(j.id);
-      ok(traffic[j.kind], `${q}.kind`, 'unknown traffic kind', `add it to traffic or use ${Object.keys(traffic).join(', ')}`);
-      ok(!j.reply || traffic[j.reply], `${q}.reply`, 'unknown traffic kind', 'use a key from traffic');
-      for (const map of ['via', 'replyVia']) for (const [ek, tk] of Object.entries(j[map] || {})) {
-        ok(edgeKinds[ek] && traffic[tk], `${q}.${map}.${ek}`, 'unknown edge kind or traffic kind', 'map an edgeKind key to a traffic key');
+      ok(hasKey(traffic, j.kind), `${q}.kind`, 'unknown traffic kind', `add it to traffic or use ${Object.keys(traffic).join(', ')}`);
+      ok(j.reply === undefined || hasKey(traffic, j.reply), `${q}.reply`, 'unknown traffic kind', 'use a key from traffic');
+      for (const flag of ['roundTrip', 'fizzle']) ok(j[flag] === undefined || typeof j[flag] === 'boolean',
+        `${q}.${flag}`, 'must be a boolean', 'use true or false, or omit it');
+      for (const map of ['via', 'replyVia']) {
+        ok(j[map] === undefined || obj(j[map]), `${q}.${map}`, 'must be an object', 'map an edgeKind key to a traffic key');
+        for (const [ek, tk] of Object.entries(j[map] || {})) ok(hasKey(edgeKinds, ek) && hasKey(traffic, tk),
+          `${q}.${map}.${ek}`, 'unknown edge kind or traffic kind', 'map an edgeKind key to a traffic key');
       }
-      // A journey names its hops either as node ids (route) or, where two links join the same pair, as link ids (links).
-      if (j.links) { ok(Array.isArray(j.links) && j.links.length, `${q}.links`, 'needs at least one link id', 'list ordered link ids');
-        j.links.forEach((id, h) => ok(linkIds.has(id), `${q}.links[${h}]`, `unknown link "${id}"`, 'use an id from links[]')); j.route = []; }
-      else ok(Array.isArray(j.route) && j.route.length >= 2, `${q}.route`, 'needs at least two node ids', 'list ordered node ids for the hops, or use links');
-      j.route.forEach((id, h) => ok(ids.has(id), `${q}.route[${h}]`, `unknown node "${id}"`, 'use an id from nodes[]'));
-      j.route.forEach((id, h) => ok(present(id), `${q}.route[${h}]`, ...absent(id)));
-      j.route.slice(1).forEach((b, h) => ok(pairs.has([j.route[h], b].sort().join('~')), `${q}.route[${h + 1}]`, `no link between ${j.route[h]} and ${b}`, 'add the link or fix the route order'));
-      const ref = (x, where) => {
-        if (typeof x === 'number') return;
-        const m = /^([\w-]+)\.(start|turn|end)$/.exec(x || '');
-        ok(m && jids.has(m[1]), `${q}.${where}`, `bad timing reference "${x}"`, 'use seconds or an earlier journey id plus .start/.turn/.end');
-      };
-      ref(j.at, 'at');
+      if (j.links === undefined) {
+        ok(Array.isArray(j.route) && j.route.length >= 2, `${q}.route`, 'needs at least two node ids', 'list ordered node ids for the hops, or use links');
+        j.route.forEach((id, h) => ok(ids.has(id), `${q}.route[${h}]`, `unknown node "${id}"`, 'use an id from nodes[]'));
+        j.route.forEach((id, h) => ok(present(id), `${q}.route[${h}]`, ...absent(id)));
+      }
+      j.hops = resolveJourney(j, q, i + 1, present);
+      const m = typeof j.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(j.at);
+      ok(Number.isFinite(j.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${j.at}"`,
+        'use seconds or an earlier journey id plus .start/.turn/.end');
+      jids.add(j.id);
       ok(j.offset === undefined || Number.isFinite(j.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
     });
     (st.chips || []).forEach((c, k) => {
@@ -236,7 +242,7 @@ export function validate(s, opts = {}) {
       ok(c.offset === undefined || Number.isFinite(c.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
       ok(Number.isFinite(c.dur) && c.dur > 0, `${q}.dur`, 'must be a positive number', 'set a duration in seconds');
       const m = typeof c.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(c.at);
-      ok(typeof c.at === 'number' || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
+      ok(Number.isFinite(c.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
     });
     for (const key of ['appear', 'ghost']) (st[key] || []).forEach((id, k) => ok(ids.has(id), `${p}.${key}[${k}]`, 'unknown node', 'use an id from nodes[]'));
     for (const [id, b] of Object.entries(st.badges || {})) {
@@ -249,7 +255,6 @@ export function validate(s, opts = {}) {
     ok(Number.isInteger(c.step) && c.step >= 1 && c.step <= s.steps.length, `$.checklist[${i}].step`, 'step out of range', 'use a step number between 1 and the number of steps');
     ok(typeof c.label === 'string' && c.label.length, `$.checklist[${i}].label`, 'must be a non-empty string', 'say in a few words what the step adds');
   });
-  const warnings = [], warn = (path, problem, fix) => warnings.push({ path, problem, fix });
   T.after?.(s, warn);
   // Density budgets and unused definitions: advice only, never a failure.
   const budget = T.budget;
@@ -290,13 +295,18 @@ export function validate(s, opts = {}) {
 
 if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2), json = argv.includes('--json'), ri = argv.indexOf('--root');
-  const root = ri >= 0 ? argv[ri + 1] : undefined, file = argv.find((a, i) => !a.startsWith('--') && (ri < 0 || i !== ri + 1));
+  const root = ri >= 0 ? argv[ri + 1] : undefined;
+  const files = argv.filter((a, i) => !a.startsWith('--') && (ri < 0 || i !== ri + 1));
   try {
+    if (files.length !== 1 || (ri >= 0 && (!root || root.startsWith('--'))) ||
+        argv.some((a) => a.startsWith('--') && !['--json', '--root', '--strict'].includes(a)))
+      throw new Error('Usage: arch-storyboard validate <spec.json> [--json] [--root DIR] [--strict]');
+    const [file] = files;
     const s = JSON.parse(readFileSync(file, 'utf8'));
     const warnings = validate(s, { root }), strict = argv.includes('--strict');
     if (json) console.log(JSON.stringify(verdict({ ok: !(strict && warnings.length), nodes: s.nodes.length, links: s.links.length, steps: s.steps.length, warnings }), null, 2));
     else {
-      console.log(`OK ${file} (${s.nodes.length} nodes, ${s.links.length} links, ${s.steps.length} steps)`);
+      console.log(`${strict && warnings.length ? 'FAILED' : 'OK'} ${file} (${s.nodes.length} nodes, ${s.links.length} links, ${s.steps.length} steps)`);
       for (const w of warnings) console.log(`Warning at ${w.path}: ${w.problem}. Fix: ${w.fix}`);
     }
     if (strict && warnings.length) process.exit(1); // for CI: warnings count as failures

@@ -86,25 +86,30 @@ def boundaries_check(pg):
     """Each foldable boundary collapses from its title row (cards and their wires hide, box shrinks to the title)
     and expands again; the fold is page state, so the shots and the export always see the expanded picture."""
     # Only boundaries that have appeared (a not-yet-visible group has data-state=off and pointer-events:none).
-    names = pg.evaluate("() => [...document.querySelectorAll('.group[data-state=on] .hit')].map(h => h.closest('.group').dataset.group)")
+    groups = pg.locator('.group[data-state=on]').filter(has=pg.locator('.hit'))
+    count = groups.count()
     if pg.locator('#loop').get_attribute('aria-pressed') == 'true':
         pg.locator('#loop').click()  # a wrap would go(0) and reset the fold-adjacent state mid-check
-    out = {'groups': pg.evaluate("() => document.querySelectorAll('.group').length"), 'foldable': len(names), 'folds': []}
-    for name in names[:3]:
+    out = {'groups': pg.locator('.group').count(), 'foldable': count, 'folds': []}
+    for index in range(min(count, 3)):
+        group = groups.nth(index)
+        name = group.get_attribute('data-group')
+        hit = group.locator('.hit')
+
         def state():
-            return pg.evaluate(f"""() => {{
-              const g = document.querySelector('.group[data-group="{name}"]');
-              return {{ h: +g.querySelector('rect').getAttribute('height'), expanded: g.querySelector('.hit').getAttribute('aria-expanded'),
+            return group.evaluate("""g => ({
+                h: +g.querySelector('rect').getAttribute('height'), expanded: g.querySelector('.hit').getAttribute('aria-expanded'),
                 hidden: [...document.querySelectorAll('.node')].filter(n => n.style.display === 'none').length,
-                hiddenEdges: [...document.querySelectorAll('.edge')].filter(e => e.style.display === 'none').length }}; }}""")
+                hiddenEdges: [...document.querySelectorAll('.edge')].filter(e => e.style.display === 'none').length
+            })""")
         was = state()
-        pg.click(f'.group[data-group="{name}"] .hit')
+        hit.click()
         pg.wait_for_timeout(150)
         now = state()
         out['folds'].append({'group': name, 'expanded_px': was['h'], 'folded_px': now['h'],
                              'expanded': was['expanded'] == 'true', 'folded': now['expanded'] == 'false',
                              'cards_hidden': now['hidden'] - was['hidden'], 'edges_hidden': now['hiddenEdges'] - was['hiddenEdges']})
-        pg.click(f'.group[data-group="{name}"] .hit')  # expand again for the checks that follow
+        hit.click()  # expand again for the checks that follow
         pg.wait_for_timeout(150)
     out['ok'] = all(f['folded'] and f['cards_hidden'] > 0 and f['folded_px'] < f['expanded_px'] for f in out['folds'])
     return out

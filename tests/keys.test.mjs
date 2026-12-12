@@ -161,3 +161,70 @@ test('Space presses a button the keyboard focused, and plays or pauses everywher
     await page.keyboard.press(' '); assert.equal(await playing(), false);
   } finally { await browser.close(); }
 });
+
+test('checklist buttons navigate by keyboard and the outline tracks previews, dimming and folded cards', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const page = await browser.newPage();
+    const open = (name) => page.goto(pathToFileURL(join(root, 'examples', name, 'index.html')).href + '?paused');
+    const outline = () => page.textContent('#outline');
+    await open('08-release-pipeline');
+    assert.match(await outline(), /Canary \(dimmed\)/);
+    assert.doesNotMatch(await outline(), /Alerting/);
+    await page.focus('#seek');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Space');
+    assert.equal(await page.textContent('#addlist button[aria-current=step]'), 'Canary stage');
+    assert.match(await outline(), /Alerting \(dimmed\)/);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.textContent('#addlist button[aria-current=step]'), 'Alerting');
+    assert.match(await outline(), /Canary to Alerting \(error rate\)/);
+    assert.doesNotMatch(await outline(), /Alerting \(dimmed\)/);
+    assert.equal(await page.evaluate(() => window.__storyboard.playing()), false);
+    await open('04-smart-city-agent');
+    assert.match(await outline(), /Mobility proxy/);
+    await page.click('.group[data-group="proxies"] .hit');
+    assert.doesNotMatch(await outline(), /Mobility proxy/);
+    assert.match(await outline(), /Service proxies \(collapsed\)/);
+    await page.keyboard.press('Enter');
+    assert.match(await outline(), /Mobility proxy/);
+  } finally { await browser.close(); }
+});
+
+test('Play restarts a completed, non-looping story and a frozen timestamp stays in range', { skip: !chromium && 'playwright not installed' }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(join(root, 'examples/05-refund-process-flow/index.html')).href + '?step=4&paused&loop=0&t=999');
+    const time = await page.evaluate(() => document.querySelector('#clock').getAnimations()[0].currentTime);
+    assert.equal(time, await page.evaluate(() => window.__storyboard.duration() - 1));
+    await page.click('#pp');
+    await page.waitForFunction(() => !window.__storyboard.playing(), null, { timeout: 3000 });
+    await page.click('#pp');
+    assert.deepEqual(await page.evaluate(() => [window.__storyboard.step(), window.__storyboard.playing()]), [1, true]);
+  } finally { await browser.close(); }
+});
+
+test('overlapping chips reuse the first free row when the shorter chip ends', { skip: !chromium && 'playwright not installed' }, async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtempSync, writeFileSync, readFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'asb-chip-')), file = join(dir, 'spec.json');
+  const s = JSON.parse(readFileSync(join(root, 'examples/01-monolith-to-services/spec.json'), 'utf8'));
+  s.steps[0].chips = [
+    { node: 'web', text: 'Brief', at: 0, dur: 1 },
+    { node: 'web', text: 'Ongoing', at: 0.5, dur: 4 },
+    { node: 'web', text: 'Later', at: 1, dur: 2 },
+  ];
+  writeFileSync(file, JSON.stringify(s));
+  execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), file, dir]);
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(join(dir, 'index.html')).href + '?paused&t=2');
+    const rows = await page.locator('.chip').evaluateAll((chips) => chips.map((c) => c.transform.baseVal[0].matrix.f));
+    assert.equal(rows.length, 3);
+    assert.deepEqual(rows, [rows[0], rows[0] + 21, rows[0]]);
+  } finally { await browser.close(); }
+});

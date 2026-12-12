@@ -1,47 +1,72 @@
 # RESULT — arch-storyboard skill
 
-This file has two parts: the current state, measured on 2026-12-12 at version 1.2.1, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
+This file has two parts: the source checkout, measured on 2026-12-13 after version 1.2.1, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
 
-## Current state (2026-12-12, version 1.2.1)
+## Current state (2026-12-13, unreleased)
 
 Sixteen examples, each rebuilt and run through `scripts/verify.py` in headless Chrome at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`).
 
 | Example | Diagram | HTML | Loop at 1× | Smallest text | Scroll | Pause diff |
 |---|---|---|---|---|---|---|
-| 01-monolith-to-services | Architecture | 53.8 KB | 45.1 s | 12 px | 0 px | 0.0 |
-| 02-batch-to-streaming | Architecture | 53.7 KB | 47.4 s | 12 px | 0 px | 0.0 |
-| 03-building-access-policy | Architecture | 55.4 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 04-smart-city-agent | Architecture | 66.3 KB | 61.5 s | 12 px | 0 px | 0.0 |
-| 05-refund-process-flow | Process flow | 53.0 KB | 65.7 s | 12 px | 0 px | 0.0 |
-| 06-order-state-machine | State machine | 50.6 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 07-checkout-sequence | Sequence | 52.3 KB | 51.7 s | 12 px | 0 px | 0.0 |
-| 08-release-pipeline | Architecture | 50.0 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 09-retry-sequence | Sequence | 51.9 KB | 47.0 s | 12 px | 0 px | 0.0 |
-| 10-project-timeline | Timeline | 51.8 KB | 48.0 s | 12 px | 0 px | 0.0 |
-| 11-shop-data-model | Entity | 49.6 KB | 46.5 s | 12 px | 0 px | 0.0 |
-| 12-payment-classes | Class | 50.8 KB | 54.2 s | 12 px | 0 px | 0.0 |
-| 13-support-handoff | Swimlane | 50.1 KB | 82.3 s | 12 px | 0 px | 0.0 |
-| 14-deployment-regions | Deployment | 50.0 KB | 82.4 s | 12 px | 0 px | 0.0 |
-| 15-product-areas | Tree | 51.7 KB | 47.8 s | 12 px | 0 px | 0.0 |
-| 16-mind-map | Mind map | 51.1 KB | 56.3 s | 12 px | 0 px | 0.0 |
-| change test (04 plus a sixth service and a seventh step) | Architecture | 69.3 KB | 78.0 s | 12 px | 0 px | 0.0 |
+| 01-monolith-to-services | Architecture | 55.0 KB | 45.1 s | 12 px | 0 px | 0.0 |
+| 02-batch-to-streaming | Architecture | 55.0 KB | 47.4 s | 12 px | 0 px | 0.0 |
+| 03-building-access-policy | Architecture | 56.7 KB | 56.5 s | 12 px | 0 px | 0.0 |
+| 04-smart-city-agent | Architecture | 67.6 KB | 61.5 s | 12 px | 0 px | 0.0 |
+| 05-refund-process-flow | Process flow | 54.2 KB | 65.7 s | 12 px | 0 px | 0.0 |
+| 06-order-state-machine | State machine | 51.8 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 07-checkout-sequence | Sequence | 53.3 KB | 51.7 s | 12 px | 0 px | 0.0 |
+| 08-release-pipeline | Architecture | 51.3 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 09-retry-sequence | Sequence | 53.0 KB | 47.0 s | 12 px | 0 px | 0.0 |
+| 10-project-timeline | Timeline | 53.0 KB | 48.0 s | 12 px | 0 px | 0.0 |
+| 11-shop-data-model | Entity | 50.9 KB | 46.5 s | 12 px | 0 px | 0.0 |
+| 12-payment-classes | Class | 52.1 KB | 54.2 s | 12 px | 0 px | 0.0 |
+| 13-support-handoff | Swimlane | 51.4 KB | 75.5 s | 12 px | 0 px | 0.0 |
+| 14-deployment-regions | Deployment | 51.3 KB | 82.4 s | 12 px | 0 px | 0.0 |
+| 15-product-areas | Tree | 53.0 KB | 47.8 s | 12 px | 0 px | 0.0 |
+| 16-mind-map | Mind map | 52.4 KB | 56.3 s | 12 px | 0 px | 0.0 |
+| change test (04 plus a sixth service and a seventh step) | Architecture | 70.6 KB | 78.0 s | 12 px | 0 px | 0.0 |
 
 On all seventeen: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL and the button switches; every foldable boundary folds and expands. Text is 12 px at 1920 px as well. All sixteen examples fit the stage and open scaled to fit; the natural-size mode and two-axis following are verified on `tests/fixtures/large-diagram.json`, in CI on every push.
 
 | Limit | Target | Now |
 |---|---|---|
-| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator) | ≤ 2000 lines | 1311 |
-| Every file in `scripts/` except the Python verifier, with the diagram-type modules and the tooling | not limited | 2270 |
+| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator and journey resolver) | ≤ 2000 lines | 1386 |
+| Every file in `scripts/` except the Python verifier, with the diagram-type modules and the tooling | not limited | 2505 |
 | `SKILL.md` | ≤ 150 lines | 55 |
-| Largest example page | ≤ 100 KB | 66.3 KB |
+| Largest example page | ≤ 100 KB | 67.6 KB |
 | Loop at 1× | 45–90 s | 45.1–82.4 s |
-| Node tests | all pass | 309 of 309, none skipped |
+| Node tests | all pass | 327 of 327, none skipped |
 
 The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB.
 
 Since the figures of 2026-11-30 the verifier gained an exit code and a `failed` list, and the validator a structural pass: 50,085 mutated specs produced no crash, and 720 mutated specs that were still valid all built and loaded with no page error.
 
 Evidence: `examples/*/verify.json`, `examples/*/screenshots/` (light) and `screenshots/dark/`, `tests/change-test-output/`.
+
+## Engineering review after 1.2.1
+
+### Diagram correctness
+
+In the original builder, the last declared edge for an unordered node pair won every lookup. That sent an access request backwards over the reply wire in example 03. In example 13, the final successful hand-off used the return path labelled “not solved”. Both pages passed offline and visual checks because the wires existed. The updated validator resolves each hop once, before layout. It checks the step's visibility, prefers the declared direction and reports ambiguous parallel links. The player consumes those same hops.
+
+| Example | Previous loop | Corrected loop | Regression check |
+|---|---:|---:|---|
+| Building access | 47.8 s | 56.5 s | Requests use `a_p` and the return uses `p_a` even after reversing link order |
+| Support hand-off | 82.3 s | 75.5 s | The final hop uses `l8` to reach Done |
+
+Three examples retain one crossing each, in batch-to-streaming, building access and refund processing. No example gained a crossing. Geometry checks cannot establish that a path expresses the author's intent. Use explicit link ids to distinguish same-direction alternatives.
+
+### Authoring and review
+
+The old schema test inspected field names and skipped type-specific requirements. A Draft 7 check of the previous schema rejected examples 10–16 because those diagrams compute card sizes or supply empty subtitles. The suite now compiles the shipped schema with Ajv and validates every example. The CLI still checks relationships between ids, step visibility, layout and timing references. Ajv is a test dependency only.
+
+The default comparison remains focused on diagram parts. Use `diff --full --json` when captions, journeys, settings or ordering matter. Steps are positional, so inserting one can change several reported positions. The comparison reports authored fields and does not predict the rendered layout.
+
+### Verification and remaining risks
+
+- A rebuild that changes the HTML now clears the prior verification verdict. Tests also compare each committed page against a fresh build so keyboard tests cannot silently exercise older code.
+- Browser checks exercised keyboard focus, folded groups, step descriptions, pause, restart and the offline page. The accessibility assertions inspect the DOM and keyboard behavior. A manual screen-reader session remains separate.
+- The production audit returned zero findings. The development audit reported 15 moderate and one high through the OpenCode dependency chain. See TASK-091 in the repository backlog. No transitive major versions were forced.
 
 ## History
 

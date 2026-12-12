@@ -177,13 +177,12 @@
         "required": [
           "id",
           "kind",
-          "title",
-          "sub",
-          "size"
+          "title"
         ],
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "kind": {
             "type": "string"
@@ -346,7 +345,6 @@
     },
     "links": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "type": "object",
         "required": [
@@ -486,10 +484,106 @@
             "type": "string"
           },
           "journeys": {
-            "type": "array"
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "at"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "links"
+                  ]
+                },
+                {
+                  "required": [
+                    "route"
+                  ]
+                }
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "at": {
+                  "$ref": "#/definitions/timing"
+                },
+                "offset": {
+                  "type": "number"
+                },
+                "links": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "route": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "roundTrip": {
+                  "type": "boolean"
+                },
+                "fizzle": {
+                  "type": "boolean"
+                },
+                "reply": {
+                  "type": "string"
+                },
+                "via": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "replyVia": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           },
           "chips": {
-            "type": "array"
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "node",
+                "text",
+                "at",
+                "dur"
+              ],
+              "properties": {
+                "node": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "at": {
+                  "$ref": "#/definitions/timing"
+                },
+                "offset": {
+                  "type": "number"
+                },
+                "dur": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
           },
           "badges": {
             "type": "object"
@@ -587,6 +681,203 @@
       "enum": [
         "right",
         "both"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "diagram"
+        ],
+        "properties": {
+          "diagram": {
+            "enum": [
+              "timeline",
+              "tree"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "links": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "diagram"
+        ],
+        "properties": {
+          "diagram": {
+            "enum": [
+              "tree"
+            ]
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "links"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "diagram": {
+            "enum": [
+              "layered",
+              "sequence"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "anyOf": [
+                {
+                  "required": [
+                    "size",
+                    "sub"
+                  ]
+                },
+                {
+                  "required": [
+                    "sections"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "diagram": {
+            "const": "layered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "layer"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "diagram"
+        ],
+        "properties": {
+          "diagram": {
+            "enum": [
+              "timeline"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "start",
+                "end",
+                "row"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "diagram"
+        ],
+        "properties": {
+          "diagram": {
+            "enum": [
+              "entity"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "fields"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "diagram"
+        ],
+        "properties": {
+          "diagram": {
+            "enum": [
+              "swimlane"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "lane"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "timing": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^[\\w-]+\\.(start|turn|end)$"
+        }
       ]
     }
   }

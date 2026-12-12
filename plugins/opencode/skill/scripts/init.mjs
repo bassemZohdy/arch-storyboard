@@ -7,7 +7,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 import { TEMPLATES } from './types.mjs';
 export { TEMPLATES };
 const [name, out] = process.argv.slice(2);
-if (!TEMPLATES[name] || !out) { console.error(`Usage: arch-storyboard init <${Object.keys(TEMPLATES).join('|')}> <spec.json>`); process.exit(2); }
+if (!Object.hasOwn(TEMPLATES, name) || !out) { console.error(`Usage: arch-storyboard init <${Object.keys(TEMPLATES).join('|')}> <spec.json>`); process.exit(2); }
 if (existsSync(out)) { console.error(`${out} already exists; not overwriting it. Fix: choose another file name`); process.exit(1); }
 mkdirSync(dirname(out), { recursive: true });
 copyFileSync(join(root, 'examples', TEMPLATES[name], 'spec.json'), out);
