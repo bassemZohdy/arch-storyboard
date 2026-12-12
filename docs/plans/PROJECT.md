@@ -27,6 +27,7 @@ Search, zoom and perspectives; Dagre and force layouts; GIF and video export; an
 
 ## Revisions
 
+- 2026-12-13 · Version 1.3.0 prepared: journey routing, schema and diff fixes from pull request #1, with `diff --full` and `--json`; no scope change.
 - 2026-12-12 · Release 1.2.1. `TODO.md` now holds open tasks only; every finished task is in `CHANGELOG.md` under its release, with its id.
 - 2026-12-11 · Goal, scope and decisions brought in line with release 1.2.0; the completed work is summarised in `CHANGELOG.md` and the open items are in `HANDOFF.md`.
 - 2026-12-02 · Closed the three open questions by recording the evidence already in the repo and by running the `--png` export on this machine; no task tree or scope change.
