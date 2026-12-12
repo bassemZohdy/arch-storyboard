@@ -122,14 +122,14 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 The npm package ships a CLI, so no clone is needed (Node 20 or later):
 
 ```bash
-npx arch-storyboard@1.2.0 init flow spec.json   # a worked spec to start from; `types` lists the templates
-npx arch-storyboard@1.2.0 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
-npx arch-storyboard@1.2.0 build spec.json out/ [--json]   # --json prints one verdict with the layout counts
-npx arch-storyboard@1.2.0 fmt spec.json [--check]   # reading-order keys, two-space indent
-npx arch-storyboard@1.2.0 diff old.json new.json   # nodes and links added, removed or changed
-npx arch-storyboard@1.2.0 types   # the diagram types and their init templates
-npx arch-storyboard@1.2.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
-npx arch-storyboard@1.2.0 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
+npx arch-storyboard@1.2.1 init flow spec.json   # a worked spec to start from; `types` lists the templates
+npx arch-storyboard@1.2.1 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
+npx arch-storyboard@1.2.1 build spec.json out/ [--json]   # --json prints one verdict with the layout counts
+npx arch-storyboard@1.2.1 fmt spec.json [--check]   # reading-order keys, two-space indent
+npx arch-storyboard@1.2.1 diff old.json new.json   # nodes and links added, removed or changed
+npx arch-storyboard@1.2.1 types   # the diagram types and their init templates
+npx arch-storyboard@1.2.1 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
+npx arch-storyboard@1.2.1 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
 Every command exits 0 on success and non-zero on a problem, so it can gate a CI job. `verify` and `export --png` use `python3` (or the interpreter named in `ARCH_STORYBOARD_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
@@ -140,7 +140,7 @@ Every command exits 0 on success and non-zero on a problem, so it can gate a CI 
 /plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard
 ```
 
-The plugin lives in `skills/arch-storyboard/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx arch-storyboard@1.2.0` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 20 or later; the HTML it builds works offline.
+The plugin lives in `skills/arch-storyboard/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx arch-storyboard@1.2.1` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 20 or later; the HTML it builds works offline.
 
 ## Provider packages
 

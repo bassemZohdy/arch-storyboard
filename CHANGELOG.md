@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-12
+
 ### Fixed
 
 - **fix** (release): the release workflow can be re-run after a partial failure: a version already on npm is skipped, and a GitHub release that already exists (made by hand to create the tag) gets its title and notes filled in instead of failing the run.

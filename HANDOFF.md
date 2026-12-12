@@ -2,11 +2,10 @@
 
 Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md` (by release) and `TODO.md` (by task id); this file holds only the current state, what is open, and the working rules.
 
-## State (2026-12-11)
+## State (2026-12-12)
 
 - `main` is green in CI (Node 20, Node 22 and the `verify` job) and holds everything.
-- Released: `arch-storyboard@1.2.0` and `opencode-arch-storyboard@1.2.0` on npm, tag `v1.2.0`.
-- `[Unreleased]` in `CHANGELOG.md` holds what landed after the tag: a re-runnable release workflow, a leaner npm package, actions v5, the documentation update, the Space-key fix, steadier packet following and `elkjs` 0.12.2. No release is planned for these alone; they go out with the next one.
+- Version 1.2.1 is prepared on `main` (versions bumped, changelog section written). It is released once tag `v1.2.1` exists; the release workflow then publishes `arch-storyboard@1.2.1` and `opencode-arch-storyboard@1.2.1` to npm. Before that, npm holds 1.2.0.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Open

@@ -1,6 +1,6 @@
 {
   "name": "opencode-arch-storyboard",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "description": "OpenCode plugin exposing the arch-storyboard skill as /arch-storyboard",
   "license": "MIT",

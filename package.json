@@ -1,6 +1,6 @@
 {
   "name": "arch-storyboard",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "description": "Animated step-by-step diagrams as one offline HTML file: architecture, process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams",
   "license": "MIT",

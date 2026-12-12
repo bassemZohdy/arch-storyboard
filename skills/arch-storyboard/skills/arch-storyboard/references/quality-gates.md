@@ -11,9 +11,9 @@ Alternatives rejected: headless-browser measurement (browser/font-version depend
 
 ## Commands
 ```bash
-npx arch-storyboard@1.2.0 validate spec.json
-npx arch-storyboard@1.2.0 build spec.json out/
-npx arch-storyboard@1.2.0 verify spec.json out/ --shots shots/
+npx arch-storyboard@1.2.1 validate spec.json
+npx arch-storyboard@1.2.1 build spec.json out/
+npx arch-storyboard@1.2.1 verify spec.json out/ --shots shots/
 ```
 `verify` needs Python Playwright, Pillow, NumPy and a browser: `CHROME_PATH` wins, then an installed Chrome or Chromium, then Playwright's own Chromium. It writes `verify.json` in the output folder (paths in it are relative to that folder) and exits 1 when a hard gate fails, listing the gates under `failed`: `offline`, `pause`, `controls`, `boundaries`, `follow`, `mode`, `themes`, `determinism`. The loop length and the text size at 1920 px are targets and stay report-only. `verify-all.py` (next to it) runs it over every example and exits 1 when any fails. It verifies the page that is already in the output folder — rebuild (`arch-storyboard build`) after a runtime change or it verifies stale HTML.
 
