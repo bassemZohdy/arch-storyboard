@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **TASK-098…107** — Nine new examples (17–29): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes a 16-node SaaS platform and a cache-aside sequence with nested frames.
+- **TASK-098…107** — Nine new examples (17–30): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes a 16-node SaaS platform and a cache-aside sequence with nested frames and a 24-topic mind map.
 - **TASK-121** — Tree and entity diagrams honour `direction: "DOWN"`; a mind map with DOWN fails with a clear message; sequence, timeline and swimlane warn that `direction` is ignored.
 - **TASK-118** — `scripts/rebuild-examples.mjs` rebuilds every example and exits 1 if any build fails.
 

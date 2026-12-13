@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "diagram": "tree",
+  "side": "both",
+  "title": "Learning Rust: three levels deep, built up over three steps",
+  "pacing": {
+    "speed": 30,
+    "minHop": 3.0,
+    "dwell": 9.0,
+    "tail": 9.0
+  },
+  "kinds": {
+    "root": {
+      "color": "#fbbf24"
+    },
+    "br": {
+      "color": "#a5b4fc"
+    },
+    "tp": {
+      "color": "#38bdf8"
+    },
+    "lf": {
+      "color": "#4ade80"
+    }
+  },
+  "traffic": {
+    "look": {
+      "color": "#fbbf24",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "look",
+      "label": "Where we are looking"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "root",
+      "title": "Learn Rust",
+      "size": [
+        130,
+        34
+      ],
+      "from": 1
+    },
+    {
+      "id": "basics",
+      "kind": "br",
+      "title": "Basics",
+      "size": [
+        124,
+        34
+      ],
+      "from": 1,
+      "parent": "root"
+    },
+    {
+      "id": "own",
+      "kind": "br",
+      "title": "Ownership",
+      "size": [
+        124,
+        34
+      ],
+      "from": 1,
+      "parent": "root"
+    },
+    {
+      "id": "conc",
+      "kind": "br",
+      "title": "Concurrency",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "root"
+    },
+    {
+      "id": "eco",
+      "kind": "br",
+      "title": "Ecosystem",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "root"
+    },
+    {
+      "id": "proj",
+      "kind": "br",
+      "title": "Projects",
+      "size": [
+        124,
+        34
+      ],
+      "from": 3,
+      "parent": "root"
+    },
+    {
+      "id": "syn",
+      "kind": "tp",
+      "title": "Syntax",
+      "size": [
+        124,
+        34
+      ],
+      "from": 1,
+      "parent": "basics"
+    },
+    {
+      "id": "types",
+      "kind": "tp",
+      "title": "Types",
+      "size": [
+        124,
+        34
+      ],
+      "from": 1,
+      "parent": "basics"
+    },
+    {
+      "id": "mv",
+      "kind": "tp",
+      "title": "Moves",
+      "size": [
+        124,
+        34
+      ],
+      "from": 1,
+      "parent": "own"
+    },
+    {
+      "id": "bor",
+      "kind": "tp",
+      "title": "Borrowing",
+      "size": [
+        124,
+        34
+      ],
+      "from": 1,
+      "parent": "own"
+    },
+    {
+      "id": "life",
+      "kind": "tp",
+      "title": "Lifetimes",
+      "size": [
+        124,
+        34
+      ],
+      "from": 1,
+      "parent": "own"
+    },
+    {
+      "id": "thr",
+      "kind": "tp",
+      "title": "Threads",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "conc"
+    },
+    {
+      "id": "asy",
+      "kind": "tp",
+      "title": "Async",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "conc"
+    },
+    {
+      "id": "crt",
+      "kind": "tp",
+      "title": "Crates",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "eco"
+    },
+    {
+      "id": "tool",
+      "kind": "tp",
+      "title": "Tooling",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "eco"
+    },
+    {
+      "id": "cli",
+      "kind": "tp",
+      "title": "CLI tool",
+      "size": [
+        124,
+        34
+      ],
+      "from": 3,
+      "parent": "proj"
+    },
+    {
+      "id": "web",
+      "kind": "tp",
+      "title": "Web service",
+      "size": [
+        124,
+        34
+      ],
+      "from": 3,
+      "parent": "proj"
+    },
+    {
+      "id": "enum",
+      "kind": "lf",
+      "title": "Enums",
+      "size": [
+        124,
+        34
+      ],
+      "from": 1,
+      "parent": "types"
+    },
+    {
+      "id": "trait",
+      "kind": "lf",
+      "title": "Traits",
+      "size": [
+        124,
+        34
+      ],
+      "from": 1,
+      "parent": "types"
+    },
+    {
+      "id": "rc",
+      "kind": "lf",
+      "title": "Rc and Arc",
+      "size": [
+        110,
+        34
+      ],
+      "from": 1,
+      "parent": "bor"
+    },
+    {
+      "id": "chan",
+      "kind": "lf",
+      "title": "Channels",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "thr"
+    },
+    {
+      "id": "tok",
+      "kind": "lf",
+      "title": "Tokio",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "asy"
+    },
+    {
+      "id": "cargo",
+      "kind": "lf",
+      "title": "Cargo",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "tool"
+    },
+    {
+      "id": "clip",
+      "kind": "lf",
+      "title": "Clippy",
+      "size": [
+        124,
+        34
+      ],
+      "from": 2,
+      "parent": "tool"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Language and ownership",
+      "caption": "Start with the basics, then ownership, the idea that makes Rust different.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "root",
+            "basics",
+            "types",
+            "enum"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "look",
+          "at": "a.end",
+          "offset": 0.5,
+          "route": [
+            "root",
+            "own",
+            "bor",
+            "rc"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Concurrency and ecosystem",
+      "caption": "Threads and async build on ownership; crates and tooling make the work practical.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "root",
+            "conc",
+            "asy",
+            "tok"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "look",
+          "at": "a.end",
+          "offset": 0.5,
+          "route": [
+            "root",
+            "eco",
+            "tool",
+            "cargo"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Build something",
+      "caption": "Finish with two projects that use everything above.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "root",
+            "proj",
+            "web"
+          ]
+        }
+      ]
+    }
+  ]
+}

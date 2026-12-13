@@ -8,7 +8,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 - Tests and how to run them: [`tests/README.md`](tests/README.md)
 - What changed: [`CHANGELOG.md`](CHANGELOG.md); open tasks: [`TODO.md`](TODO.md); current state and working rules: [`HANDOFF.md`](HANDOFF.md)
-- All twenty-nine examples on one page: [`docs/gallery.html`](docs/gallery.html)
+- All thirty examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
 
@@ -76,6 +76,7 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/27-command-undo`](examples/27-command-undo) | A class diagram drawn top to bottom: the command pattern with undo, an interface, three implementations and a macro | 5 classes, 3 steps |
 | [`examples/28-saas-platform`](examples/28-saas-platform) | A busier layered diagram: three groups, per-kind ports on a fan-out card, billing then tenant webhooks | 16 nodes, 3 steps |
 | [`examples/29-cache-aside`](examples/29-cache-aside) | A sequence with an `alt` frame, a nested `loop` frame, an `opt` frame and self-messages: a cache-aside read that retries the database | 4 participants, 11 messages, 3 steps |
+| [`examples/30-learning-rust`](examples/30-learning-rust) | A larger mind map: a goal, five branches, topics and sub-topics on both sides, revealed over three steps | 24 topics, 3 steps |
 
 The first four are architecture stories, ordered from simplest to fullest. Start from the first one.
 

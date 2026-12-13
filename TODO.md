@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 132.
+Ids continue from the changelog. The next free id is 133.
 
 ## Example campaign (goal: new examples, then build, verify, criticise, improve the skill)
 
@@ -37,6 +37,7 @@ Each example is built, verified and screenshot-reviewed; every defect or doc gap
 - [x] **TASK-128** (example): `28-saas-platform` — 16-node layered diagram with three groups (one spanning layers, two single-layer), ext cloud cards and a mixed-kind fan-out. Found: a bundled trunk of mixed kinds overlaps over long runs. A validator warning was tried and dropped (it fired on `19-iot-telemetry`, where the trunk splits at once); documented in `layout-hints.md` and solved with ports on `orders`. TASK-116 paid off here: one run listed all six misfit cards.
 - [x] **TASK-129** (fix): ELK left a 0.3 px dogleg before an arrowhead (`28-saas-platform` links `w_c`, `m_c`), splitting the final run in two so it measured 15 px; `lengthenEnd` joins such collinear runs first.
 - [x] **TASK-130** (example + fix): `29-cache-aside` — sequence with nested `alt` and `loop` frames and two self-messages. Found: (a) a frame is a box from its first to its last message, so a message between them that it does not list is drawn inside it and nothing warned (the existing `07-checkout-sequence` alt frame wrapped payment and receipt; fixed there); `validate` now warns and the docs say so; (b) nested frames drew on one outline; an inner frame is now inset 6 px and an outer one closes below it.
+- [x] **TASK-132** (example): `30-learning-rust` — 24-node mind map, four levels, five branches, built up over three steps; verified (75.8 s loop after tightening pacing), no skill defect found.
 - [x] **TASK-131** (fix): the sequence height estimate counted a closing self-message 5 px too tall (warned at 591 px when the page measured 586 and fitted).
 - [x] **TASK-125** (done: 26, 27, 28; `verify-all` on the final code: 28 of 28 pass, 392 tests pass). Ideas not yet built, for the next round: layered diagram near the density budgets, a sequence with a `loop` frame and self-messages, entity and class diagrams with `direction: "DOWN"`.
 - [x] **TASK-118** (chore): a `scripts/rebuild-examples.mjs` that rebuilds every example and exits 1 on the first build failure; the shell loop in `HANDOFF.md` hid a failing build behind a later green line this session.
