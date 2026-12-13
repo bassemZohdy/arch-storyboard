@@ -131,7 +131,7 @@ def follow_check(pg):
     pg.evaluate("() => document.getElementById('stage').scrollTo(0, 0)")
     playing(pg, True)
     moved = None
-    for _ in range(12):
+    for _ in range(40):  # up to 20 s: a wide picture only needs scrolling when the packet nears its far end
         pg.wait_for_timeout(500)
         sc = pg.evaluate("() => [document.getElementById('stage').scrollLeft, document.getElementById('stage').scrollTop]")
         if sc[0] > 40 or sc[1] > 20:

@@ -8,7 +8,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 - Tests and how to run them: [`tests/README.md`](tests/README.md)
 - What changed: [`CHANGELOG.md`](CHANGELOG.md); open tasks: [`TODO.md`](TODO.md); current state and working rules: [`HANDOFF.md`](HANDOFF.md)
-- All thirty-four examples on one page: [`docs/gallery.html`](docs/gallery.html)
+- All thirty-five examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
 
@@ -81,6 +81,7 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/32-password-reset`](examples/32-password-reset) | A sequence with two phases and status chips on the participants: a one-time password reset link | 4 participants, 9 messages, 3 steps |
 | [`examples/33-conference-plan`](examples/33-conference-plan) | A busy timeline: thirteen tasks in eight rows with twelve dependencies, hops kept apart | 13 tasks, 12 dependencies, 3 steps |
 | [`examples/34-library-classes`](examples/34-library-classes) | A class diagram drawn left to right with a cycle of associations whose return links loop round the outside | 7 classes, 3 steps |
+| [`examples/35-data-platform`](examples/35-data-platform) | A wide layered diagram that opens at natural size and follows the packet: twenty nodes over seven columns | 20 nodes, 3 steps |
 
 The first four are architecture stories, ordered from simplest to fullest. Start from the first one.
 

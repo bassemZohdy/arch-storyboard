@@ -1,0 +1,571 @@
+{
+  "version": 1,
+  "title": "A data platform: sources to serving, then a warehouse, governance and models",
+  "pacing": {
+    "speed": 45,
+    "minHop": 1.2,
+    "dwell": 2,
+    "tail": 4
+  },
+  "kinds": {
+    "src": {
+      "color": "#94a3b8",
+      "shape": "device"
+    },
+    "ing": {
+      "color": "#38bdf8",
+      "icon": "bolt"
+    },
+    "que": {
+      "color": "#fbbf24"
+    },
+    "proc": {
+      "color": "#2dd4bf",
+      "icon": "gear"
+    },
+    "store": {
+      "color": "#818cf8",
+      "icon": "database"
+    },
+    "srv": {
+      "color": "#4ade80",
+      "icon": "globe"
+    },
+    "gov": {
+      "color": "#f472b6",
+      "icon": "shield"
+    }
+  },
+  "edgeKinds": {
+    "flow": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "gov": {
+      "color": "#f472b6",
+      "width": 2,
+      "dash": "5 4"
+    }
+  },
+  "traffic": {
+    "rec": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "audit": {
+      "color": "#f472b6",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "rec",
+      "label": "Record"
+    },
+    {
+      "kind": "audit",
+      "label": "Audit check"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "crm",
+      "kind": "src",
+      "title": "CRM",
+      "sub": [],
+      "size": [
+        110,
+        44
+      ],
+      "layer": 0,
+      "order": 0,
+      "from": 1
+    },
+    {
+      "id": "web",
+      "kind": "src",
+      "title": "Web events",
+      "sub": [],
+      "size": [
+        120,
+        44
+      ],
+      "layer": 0,
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "iot",
+      "kind": "src",
+      "title": "Devices",
+      "sub": [],
+      "size": [
+        110,
+        44
+      ],
+      "layer": 0,
+      "order": 2,
+      "from": 1
+    },
+    {
+      "id": "erp",
+      "kind": "src",
+      "title": "ERP",
+      "sub": [],
+      "size": [
+        110,
+        44
+      ],
+      "layer": 0,
+      "order": 3,
+      "from": 1
+    },
+    {
+      "id": "cdc",
+      "kind": "ing",
+      "title": "CDC capture",
+      "sub": [],
+      "size": [
+        132,
+        44
+      ],
+      "layer": 1,
+      "order": 0,
+      "from": 1
+    },
+    {
+      "id": "clk",
+      "kind": "ing",
+      "title": "Clickstream",
+      "sub": [],
+      "size": [
+        132,
+        44
+      ],
+      "layer": 1,
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "mqtt",
+      "kind": "ing",
+      "title": "Device gateway",
+      "sub": [],
+      "size": [
+        148,
+        44
+      ],
+      "layer": 1,
+      "order": 2,
+      "from": 1
+    },
+    {
+      "id": "batch",
+      "kind": "ing",
+      "title": "Batch loader",
+      "sub": [],
+      "size": [
+        132,
+        44
+      ],
+      "layer": 1,
+      "order": 3,
+      "from": 1
+    },
+    {
+      "id": "kafka",
+      "kind": "que",
+      "title": "Event log",
+      "sub": [],
+      "size": [
+        120,
+        44
+      ],
+      "layer": 2,
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "raw",
+      "kind": "store",
+      "title": "Raw zone",
+      "sub": [],
+      "size": [
+        120,
+        44
+      ],
+      "layer": 2,
+      "order": 3,
+      "from": 1
+    },
+    {
+      "id": "flink",
+      "kind": "proc",
+      "title": "Stream jobs",
+      "sub": [],
+      "size": [
+        132,
+        44
+      ],
+      "layer": 3,
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "spark",
+      "kind": "proc",
+      "title": "Batch jobs",
+      "sub": [],
+      "size": [
+        132,
+        44
+      ],
+      "layer": 3,
+      "order": 3,
+      "from": 1
+    },
+    {
+      "id": "lake",
+      "kind": "store",
+      "title": "Lakehouse",
+      "sub": [],
+      "size": [
+        124,
+        44
+      ],
+      "layer": 4,
+      "order": 2,
+      "from": 1
+    },
+    {
+      "id": "dwh",
+      "kind": "store",
+      "title": "Warehouse",
+      "sub": [],
+      "size": [
+        124,
+        44
+      ],
+      "layer": 5,
+      "order": 1,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "feat",
+      "kind": "store",
+      "title": "Feature store",
+      "sub": [],
+      "size": [
+        140,
+        44
+      ],
+      "layer": 5,
+      "order": 3,
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "bi",
+      "kind": "srv",
+      "title": "Dashboards",
+      "sub": [],
+      "size": [
+        124,
+        44
+      ],
+      "layer": 6,
+      "order": 0,
+      "from": 1
+    },
+    {
+      "id": "api",
+      "kind": "srv",
+      "title": "Data API",
+      "sub": [],
+      "size": [
+        124,
+        44
+      ],
+      "layer": 6,
+      "order": 2,
+      "from": 1
+    },
+    {
+      "id": "ml",
+      "kind": "srv",
+      "title": "Model serving",
+      "sub": [],
+      "size": [
+        140,
+        44
+      ],
+      "layer": 6,
+      "order": 4,
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "cat",
+      "kind": "gov",
+      "title": "Catalog",
+      "sub": [],
+      "size": [
+        110,
+        44
+      ],
+      "layer": 4,
+      "order": 0,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "dq",
+      "kind": "gov",
+      "title": "Quality checks",
+      "sub": [],
+      "size": [
+        140,
+        44
+      ],
+      "layer": 4,
+      "order": 4,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "e1",
+      "from": "crm",
+      "to": "cdc",
+      "kind": "flow"
+    },
+    {
+      "id": "e2",
+      "from": "web",
+      "to": "clk",
+      "kind": "flow"
+    },
+    {
+      "id": "e3",
+      "from": "iot",
+      "to": "mqtt",
+      "kind": "flow"
+    },
+    {
+      "id": "e4",
+      "from": "erp",
+      "to": "batch",
+      "kind": "flow"
+    },
+    {
+      "id": "f1",
+      "from": "cdc",
+      "to": "kafka",
+      "kind": "flow"
+    },
+    {
+      "id": "f2",
+      "from": "clk",
+      "to": "kafka",
+      "kind": "flow"
+    },
+    {
+      "id": "f3",
+      "from": "mqtt",
+      "to": "kafka",
+      "kind": "flow"
+    },
+    {
+      "id": "f4",
+      "from": "batch",
+      "to": "raw",
+      "kind": "flow"
+    },
+    {
+      "id": "p1",
+      "from": "kafka",
+      "to": "flink",
+      "kind": "flow"
+    },
+    {
+      "id": "p2",
+      "from": "raw",
+      "to": "spark",
+      "kind": "flow"
+    },
+    {
+      "id": "p3",
+      "from": "flink",
+      "to": "lake",
+      "kind": "flow"
+    },
+    {
+      "id": "p4",
+      "from": "spark",
+      "to": "lake",
+      "kind": "flow"
+    },
+    {
+      "id": "s1",
+      "from": "lake",
+      "to": "api",
+      "kind": "flow"
+    },
+    {
+      "id": "w1",
+      "from": "lake",
+      "to": "dwh",
+      "kind": "flow",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "w2",
+      "from": "dwh",
+      "to": "bi",
+      "kind": "flow",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "g1",
+      "from": "cat",
+      "to": "lake",
+      "kind": "gov",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "g2",
+      "from": "lake",
+      "to": "dq",
+      "kind": "gov",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m1",
+      "from": "lake",
+      "to": "feat",
+      "kind": "flow",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "m2",
+      "from": "feat",
+      "to": "ml",
+      "kind": "flow",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "From sources to the lakehouse",
+      "caption": "Four sources feed ingestion, a stream and a batch path, which meet in the lakehouse. A data API serves from there.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "rec",
+          "at": 0.4,
+          "route": [
+            "web",
+            "clk",
+            "kafka",
+            "flink",
+            "lake",
+            "api"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "rec",
+          "at": "a.start",
+          "offset": 0.6,
+          "route": [
+            "erp",
+            "batch",
+            "raw",
+            "spark",
+            "lake"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Warehouse and governance",
+      "caption": "A warehouse feeds dashboards; a catalog and quality checks watch the lakehouse.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "rec",
+          "at": 0.4,
+          "route": [
+            "lake",
+            "dwh",
+            "bi"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "audit",
+          "at": "a.start",
+          "offset": 0.5,
+          "route": [
+            "cat",
+            "lake",
+            "dq"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Models on features",
+      "caption": "A feature store turns lakehouse tables into inputs for model serving.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "rec",
+          "at": 0.4,
+          "route": [
+            "lake",
+            "feat",
+            "ml"
+          ]
+        }
+      ]
+    }
+  ]
+}
