@@ -1,0 +1,381 @@
+{
+  "version": 1,
+  "diagram": "sequence",
+  "title": "Cache-aside read: hit, miss, then retries and a latency log",
+  "pacing": {
+    "speed": 140,
+    "minHop": 0.6,
+    "dwell": 0.6,
+    "tail": 1.6
+  },
+  "kinds": {
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "cache": {
+      "color": "#fbbf24"
+    },
+    "db": {
+      "color": "#818cf8",
+      "shape": "database"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "reply": {
+      "color": "#4ade80",
+      "dash": "5 4",
+      "width": 2
+    },
+    "miss": {
+      "color": "#fb923c",
+      "dash": "5 4",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    },
+    "problem": {
+      "color": "#fb923c",
+      "shape": "triangle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Call"
+    },
+    {
+      "kind": "response",
+      "label": "Reply"
+    },
+    {
+      "kind": "problem",
+      "label": "Miss"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "c",
+      "kind": "svc",
+      "title": "Client",
+      "sub": [],
+      "size": [
+        120,
+        40
+      ],
+      "order": 1
+    },
+    {
+      "id": "api",
+      "kind": "svc",
+      "title": "Item API",
+      "sub": [],
+      "size": [
+        120,
+        40
+      ],
+      "order": 2
+    },
+    {
+      "id": "cache",
+      "kind": "cache",
+      "title": "Cache",
+      "sub": [],
+      "size": [
+        110,
+        40
+      ],
+      "order": 3
+    },
+    {
+      "id": "db",
+      "kind": "db",
+      "title": "Database",
+      "sub": [],
+      "size": [
+        120,
+        40
+      ],
+      "order": 4
+    }
+  ],
+  "links": [
+    {
+      "id": "m1",
+      "from": "c",
+      "to": "api",
+      "kind": "call",
+      "label": "GET /item/7",
+      "activate": [
+        "api"
+      ]
+    },
+    {
+      "id": "m2",
+      "from": "api",
+      "to": "cache",
+      "kind": "call",
+      "label": "lookup item:7"
+    },
+    {
+      "id": "m3",
+      "from": "cache",
+      "to": "api",
+      "kind": "miss",
+      "label": "miss"
+    },
+    {
+      "id": "m4",
+      "from": "api",
+      "to": "db",
+      "kind": "call",
+      "label": "select item",
+      "activate": "db"
+    },
+    {
+      "id": "m8",
+      "from": "db",
+      "to": "api",
+      "kind": "miss",
+      "label": "timeout",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m9",
+      "from": "api",
+      "to": "api",
+      "kind": "call",
+      "label": "wait 200 ms",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m11",
+      "from": "api",
+      "to": "db",
+      "kind": "call",
+      "label": "select again",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m5",
+      "from": "db",
+      "to": "api",
+      "kind": "reply",
+      "label": "row"
+    },
+    {
+      "id": "m6",
+      "from": "api",
+      "to": "cache",
+      "kind": "call",
+      "label": "store for 60 s"
+    },
+    {
+      "id": "m7",
+      "from": "api",
+      "to": "c",
+      "kind": "reply",
+      "label": "200 item"
+    },
+    {
+      "id": "m10",
+      "from": "api",
+      "to": "api",
+      "kind": "call",
+      "label": "log latency",
+      "from_step": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "id": "alt",
+      "kind": "alt",
+      "label": "cache miss",
+      "messages": [
+        "m3",
+        "m4",
+        "m8",
+        "m9",
+        "m11",
+        "m5",
+        "m6"
+      ],
+      "from_step": 1
+    },
+    {
+      "id": "retry",
+      "kind": "loop",
+      "label": "up to 3 tries",
+      "messages": [
+        "m4",
+        "m8",
+        "m9",
+        "m11",
+        "m5"
+      ],
+      "from_step": 2
+    },
+    {
+      "id": "log",
+      "kind": "opt",
+      "label": "slow read",
+      "messages": [
+        "m10"
+      ],
+      "from_step": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "A miss falls through to the database",
+      "caption": "The API asks the cache first. On a miss it reads the database, stores the row for a minute and answers.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1",
+            "m2"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "problem",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "b.end",
+          "offset": 0.2,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "response",
+          "at": "c.end",
+          "offset": 0.2,
+          "links": [
+            "m5"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "request",
+          "at": "d.end",
+          "offset": 0.2,
+          "links": [
+            "m6"
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "response",
+          "at": "e.end",
+          "offset": 0.2,
+          "links": [
+            "m7"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The database read is retried",
+      "caption": "A slow database no longer fails the read: the loop frame repeats the select, waiting 200 ms between tries.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "problem",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m8"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "b.end",
+          "offset": 0.2,
+          "links": [
+            "m9"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "request",
+          "at": "c.end",
+          "offset": 0.2,
+          "links": [
+            "m11"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "response",
+          "at": "d.end",
+          "offset": 0.2,
+          "links": [
+            "m5"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Slow reads are logged",
+      "caption": "When a read needed retries the API notes its latency, so slow spots show up in dashboards.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m10"
+          ]
+        }
+      ]
+    }
+  ]
+}

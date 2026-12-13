@@ -9,12 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **TASK-098…107** — Nine new examples (17–28): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes and a 16-node SaaS platform.
+- **TASK-098…107** — Nine new examples (17–29): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes a 16-node SaaS platform and a cache-aside sequence with nested frames.
 - **TASK-121** — Tree and entity diagrams honour `direction: "DOWN"`; a mind map with DOWN fails with a clear message; sequence, timeline and swimlane warn that `direction` is ignored.
 - **TASK-118** — `scripts/rebuild-examples.mjs` rebuilds every example and exits 1 if any build fails.
 
 ### Fixed
 
+- **TASK-130, 131** — `validate` warns when a sequence frame would cover messages it does not list (the checkout example's `alt` frame is fixed); nested frames are inset; the sequence height estimate no longer over-counts a closing self-message.
 - **TASK-129** — A sub-pixel dogleg before an arrowhead no longer shortens its straight run.
 - **TASK-127** — A link with a start marker (UML triangle or diamond) could leave only 10 px of line under it; start-marker ends are now lengthened like arrowheads and the layout-quality test checks them.
 - **TASK-116, 117, 124** — Text-fit failures are reported together in one run; the swimlane label error names `gap`; the `follow` gate applies from 80 px of overflow.

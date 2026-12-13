@@ -98,8 +98,11 @@ export function sequence(spec) {
   for (const f of spec.frames || []) {
     const ms = f.messages.map((id) => spec.links[li[id]]).sort((a, b) => rows[a.id] - rows[b.id]);
     const ps = new Set(ms.flatMap((m) => [m.from, m.to]));
-    const x1 = Math.min(...[...ps].map(cx)) - pitch / 2 + 12, x2 = Math.max(...[...ps].map(cx)) + pitch / 2 - 12;
-    const last = ms[ms.length - 1], y1 = rows[ms[0].id], y2 = rows[last.id] + (last.from === last.to ? 20 : 6);
+    // A frame nested in another sits 6 px inside it, so the two outlines never run along one line.
+    const inside = (a, b) => a.messages.length < b.messages.length && a.messages.every((m) => b.messages.includes(m)), nest = (spec.frames || []).filter((g) => inside(f, g)).length;
+    const x1 = Math.min(...[...ps].map(cx)) - pitch / 2 + 12 + 6 * nest, x2 = Math.max(...[...ps].map(cx)) + pitch / 2 - 12 - 6 * nest;
+    const last = ms[ms.length - 1], y1 = rows[ms[0].id], y2 = rows[last.id] + (last.from === last.to ? 20 : 6)
+      + 6 * (spec.frames || []).filter((g) => inside(g, f) && g.messages.some((m) => m === last.id)).length; // an outer frame closes below an inner one that ends on the same message
     geo.frames[f.id] = { x: x1, y: y1 - 22, w: x2 - x1, h: y2 - y1 + 22, tabW: textWidth(f.kind + (f.label ? ' ' + f.label : ''), 12) + 16 };
   }
   const lastRow = {}; // participant id -> bottom y of its last message row

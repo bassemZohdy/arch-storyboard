@@ -179,7 +179,7 @@ test('FEAT-027 the checkout example carries one alt frame and activation bars th
   assert.equal(data.frames.length, 1);
   assert.equal(data.frames[0].kind, 'alt');
   assert.ok(data.frames[0].tabW > 0, 'the frame tab width is baked');
-  assert.deepEqual(data.frames[0].msgs, ['m3', 'm4', 'm9', 'm10'], 'nested calls sit inside the frame');
+  assert.deepEqual(data.frames[0].msgs, ['m3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10'], 'every message between the first and the last sits inside the frame');
   assert.equal(data.frames[0].from, 2, 'the frame first shows with the risk check');
   assert.ok(data.bars.length >= 3, 'activation bars are present');
   assert.ok(data.bars.some((b) => b.from === 2), 'at least one bar reveals at a later step');
@@ -218,4 +218,19 @@ test('TASK-113 the frame tab ends above the first message row, so an arrowhead n
   assert.equal(Number(tab[1]), f.y - 1, 'the export puts the tab where the page does');
   assert.ok(Number(tab[1]) + Number(tab[2]) <= row - 6, `tab bottom ${Number(tab[1]) + Number(tab[2])} reaches the arrowhead zone of the row at ${row}`);
   assert.match(readFileSync(join(root, 'scripts/runtime.js'), 'utf8'), /class: 'ftab', x: f\.x \+ 8, y: f\.y - 1/);
+});
+
+// TASK-130: a frame nested in another sits inside it on every side; a frame that lists too few messages is warned about.
+test('a nested frame is inset from the frame around it', () => {
+  const s = spec();
+  s.frames.unshift({ id: 'outer', kind: 'alt', label: 'all', messages: ['m2', 'm3'], from_step: 2 });
+  s.frames[1].messages = ['m2'];
+  const { data } = build(s), g = Object.fromEntries(data.frames.map((f) => [f.id, f])), o = g.outer, i = g.f1;
+  assert.ok(i.x >= o.x + 6 && i.x + i.w <= o.x + o.w - 6, 'inset left and right');
+  assert.ok(i.y + i.h <= o.y + o.h, 'inner frame ends inside the outer');
+});
+test('a frame whose box would cover a message it does not list is warned about', () => {
+  const s = spec(); s.frames[0].messages = ['m2', 'm4'];
+  const w = validate(s).filter((x) => /does not list/.test(x.problem));
+  assert.equal(w.length, 1); assert.match(w[0].problem, /m3/);
 });
