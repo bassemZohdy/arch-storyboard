@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "diagram": "sequence",
+  "title": "Password reset: a one-time link, with chips on the actors",
+  "pacing": {
+    "speed": 140,
+    "minHop": 0.6,
+    "dwell": 0.8,
+    "tail": 1.6
+  },
+  "kinds": {
+    "user": {
+      "color": "#38bdf8"
+    },
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "mail": {
+      "color": "#94a3b8",
+      "shape": "cloud"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "reply": {
+      "color": "#4ade80",
+      "dash": "5 4",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Call"
+    },
+    {
+      "kind": "response",
+      "label": "Reply"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "u",
+      "kind": "user",
+      "title": "User",
+      "sub": [],
+      "size": [
+        110,
+        40
+      ],
+      "order": 1
+    },
+    {
+      "id": "web",
+      "kind": "svc",
+      "title": "Web app",
+      "sub": [],
+      "size": [
+        120,
+        40
+      ],
+      "order": 2
+    },
+    {
+      "id": "auth",
+      "kind": "svc",
+      "title": "Auth service",
+      "sub": [],
+      "size": [
+        130,
+        40
+      ],
+      "order": 3
+    },
+    {
+      "id": "mail",
+      "kind": "mail",
+      "title": "Email",
+      "sub": [],
+      "size": [
+        110,
+        40
+      ],
+      "order": 4
+    }
+  ],
+  "links": [
+    {
+      "id": "m1",
+      "from": "u",
+      "to": "web",
+      "kind": "call",
+      "label": "forgot password"
+    },
+    {
+      "id": "m2",
+      "from": "web",
+      "to": "auth",
+      "kind": "call",
+      "label": "request reset",
+      "activate": "auth"
+    },
+    {
+      "id": "m3",
+      "from": "auth",
+      "to": "mail",
+      "kind": "call",
+      "label": "send link"
+    },
+    {
+      "id": "m4",
+      "from": "auth",
+      "to": "web",
+      "kind": "reply",
+      "label": "202 accepted"
+    },
+    {
+      "id": "m5",
+      "from": "u",
+      "to": "web",
+      "kind": "call",
+      "label": "open link",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m6",
+      "from": "web",
+      "to": "auth",
+      "kind": "call",
+      "label": "verify token",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m7",
+      "from": "auth",
+      "to": "web",
+      "kind": "reply",
+      "label": "token ok",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m8",
+      "from": "u",
+      "to": "web",
+      "kind": "call",
+      "label": "new password",
+      "from_step": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "m9",
+      "from": "web",
+      "to": "auth",
+      "kind": "call",
+      "label": "set password",
+      "from_step": 3,
+      "ghost": [
+        1,
+        2
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "id": "ask",
+      "title": "Ask for a link",
+      "messages": [
+        "m1",
+        "m2",
+        "m3",
+        "m4"
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use the link",
+      "messages": [
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9"
+      ],
+      "from_step": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "Ask for a link",
+      "caption": "The user asks to reset; the auth service emails a one-time link and the app answers right away.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1",
+            "m2"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "request",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "response",
+          "at": "b.end",
+          "offset": 0.2,
+          "links": [
+            "m4"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "auth",
+          "text": "token valid 15 min",
+          "at": "a.end",
+          "dur": 2.4,
+          "tone": "ok"
+        },
+        {
+          "node": "mail",
+          "text": "queued",
+          "at": "b.end",
+          "dur": 1.6
+        }
+      ]
+    },
+    {
+      "title": "Open the link",
+      "caption": "Opening the link sends the token back; the auth service checks it before anything can change.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m5",
+            "m6"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "response",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m7"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "auth",
+          "text": "token used once",
+          "at": "a.end",
+          "dur": 2.4,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Choose a new password",
+      "caption": "Only now does the app accept a new password; the token is already spent, so the link cannot be replayed.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m8",
+            "m9"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "auth",
+          "text": "all sessions ended",
+          "at": "a.end",
+          "dur": 2.4,
+          "tone": "ok"
+        }
+      ]
+    }
+  ]
+}

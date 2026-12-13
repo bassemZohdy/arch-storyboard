@@ -9,12 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **TASK-098…107** — Nine new examples (17–31): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes a 16-node SaaS platform and a cache-aside sequence with nested frames and a 24-topic mind map and a swimlane with a rework loop.
+- **TASK-098…107** — Nine new examples (17–32): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes a 16-node SaaS platform and a cache-aside sequence with nested frames and a 24-topic mind map a swimlane with a rework loop and a two-phase sequence with chips.
 - **TASK-121** — Tree and entity diagrams honour `direction: "DOWN"`; a mind map with DOWN fails with a clear message; sequence, timeline and swimlane warn that `direction` is ignored.
 - **TASK-118** — `scripts/rebuild-examples.mjs` rebuilds every example and exits 1 if any build fails.
 
 ### Fixed
 
+- **TASK-137** — A sequence phase title no longer touches the label of the first message under it.
 - **TASK-134** — A link that closes a cycle no longer pushes the loop's steps to the right (a seven-step swimlane with a rework loop drew 2528 px wide); swimlane link labels slide clear of other links; edge labels no longer block clicks on lane fold buttons; `validate` warns on a swimlane row with no step above it.
 - **TASK-130, 131** — `validate` warns when a sequence frame would cover messages it does not list (the checkout example's `alt` frame is fixed); nested frames are inset; the sequence height estimate no longer over-counts a closing self-message.
 - **TASK-129** — A sub-pixel dogleg before an arrowhead no longer shortens its straight run.

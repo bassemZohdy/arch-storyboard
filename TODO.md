@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 137.
+Ids continue from the changelog. The next free id is 138.
 
 ## Example campaign (goal: new examples, then build, verify, criticise, improve the skill)
 
@@ -38,6 +38,7 @@ Each example is built, verified and screenshot-reviewed; every defect or doc gap
 - [x] **TASK-129** (fix): ELK left a 0.3 px dogleg before an arrowhead (`28-saas-platform` links `w_c`, `m_c`), splitting the final run in two so it measured 15 px; `lengthenEnd` joins such collinear runs first.
 - [x] **TASK-130** (example + fix): `29-cache-aside` — sequence with nested `alt` and `loop` frames and two self-messages. Found: (a) a frame is a box from its first to its last message, so a message between them that it does not list is drawn inside it and nothing warned (the existing `07-checkout-sequence` alt frame wrapped payment and receipt; fixed there); `validate` now warns and the docs say so; (b) nested frames drew on one outline; an inner frame is now inset 6 px and an outer one closes below it.
 - [x] **TASK-134** (example + fixes): `31-pull-request-review` — swimlane with a rework loop (changes requested → push fixes → CI again). Found five things: (a) `row` in a swimlane stacks steps, but I used it as progress and got a 1180 px lane with no warning; `validate` now warns when a row has no step above it anywhere in the lane; (b) a link that closes a cycle pushed every step of the loop right on each pass (7 steps drew 2528 px wide): `assignLayers` now skips back edges found by depth-first search; (c) a link label sat on the rework link and failed the build with advice (`raise gap`) that could not help: swimlane labels now slide along their link until clear; (d) the label of a link could cover a lane's fold button and block the click: edge labels no longer take pointer events; (e) the build's card/link advice still talked of layer hints for a swimlane (TASK-136).
+- [x] **TASK-137** (example + fix): `32-password-reset` — sequence with two phases and status chips on the actors; verified. Found: the first message label under a phase title overlapped the title's last letters (label top 15 px below the band, title baseline 18); phase titles now sit 5 px higher, with a test.
 - [x] **TASK-136** (improve, no dedicated test: the failing layout is hard to build on purpose; `verify-all` 31 of 31 pass): `link crosses card` and `cards overlap` build errors name layer/order hints even for a swimlane, which has none; use the swimlane wording (`gap`, lanes).
 - [x] **TASK-133** (chore): `verify-all` on the final code (frame, estimate and arrow-run changes, 30 examples): 30 of 30 pass; 402 tests pass.
 - [x] **TASK-132** (example): `30-learning-rust` — 24-node mind map, four levels, five branches, built up over three steps; verified (75.8 s loop after tightening pacing), no skill defect found.

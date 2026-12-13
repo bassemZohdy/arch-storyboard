@@ -234,3 +234,12 @@ test('a frame whose box would cover a message it does not list is warned about',
   const w = validate(s).filter((x) => /does not list/.test(x.problem));
   assert.equal(w.length, 1); assert.match(w[0].problem, /m3/);
 });
+
+// TASK-137: a phase title never touches the label of the message under it.
+test('the phase title sits above the first message label', () => {
+  const d = bakedData(readFileSync(join(root, 'examples/32-password-reset/index.html'), 'utf8'));
+  for (const g of d.groups) {
+    const labels = d.edges.filter((e) => e.label && e.label.y > g.y && e.label.y < g.y + g.h);
+    for (const e of labels) assert.ok(e.label.y >= g.titleY + 2 || e.label.x > g.x + 130 + g.title.length * 8, `${g.id}: title ${g.title} vs label ${e.label.text}`);
+  }
+});
