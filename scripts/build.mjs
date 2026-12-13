@@ -63,9 +63,10 @@ const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from)
   from: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
   ...(e.label ? { label: { text: e.label, ...Object.fromEntries(Object.entries(geo.labels[e.id]).map(([k, v]) => [k, typeof v === 'number' ? rnd(v) : v])) } } : {}) }));
 // Layout sanity: never move things silently; throw on a bad layout.
+const hintFix = spec.diagram === 'swimlane' ? 'raise gap (the pixels between columns) or move a step to another lane' : 'change layer/order hints';
 const ids = spec.nodes.map((n) => n.id);
 for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++)
-  if (hit(geo.nodes[ids[i]], geo.nodes[ids[j]], .5)) die(`cards overlap: ${ids[i]} ${ids[j]}`, 'change layer/order hints, sizes or group padding in the spec');
+  if (hit(geo.nodes[ids[i]], geo.nodes[ids[j]], .5)) die(`cards overlap: ${ids[i]} ${ids[j]}`, `${hintFix}, sizes or group padding in the spec`);
 for (const g of Object.entries(geo.groups)) for (const id of ids)
   if (!chainOf(spec.groups, spec.nodes.find((n) => n.id === id).group).includes(g[0]) && hit(g[1], geo.nodes[id], 1)) die(`group ${g[0]} overlaps card ${id}`, 'change group membership or spacing hints');
 for (const e of edges) for (const id of ids) {
@@ -74,10 +75,9 @@ for (const e of edges) for (const id of ids) {
   for (let k = 1; k < e.pts.length; k++) {
     const [p, q] = [e.pts[k - 1], e.pts[k]];
     if (hit({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(p[0] - q[0]), h: Math.abs(p[1] - q[1]) }, r, 1))
-      die(`link ${e.id} crosses card ${id}`, 'change port sides, layer hints or node order in the spec');
+      die(`link ${e.id} crosses card ${id}`, spec.diagram === 'swimlane' ? 'raise gap, or move a step to another lane or row' : 'change port sides, layer hints or node order in the spec');
   }
 }
-const hintFix = spec.diagram === 'swimlane' ? 'raise gap (the pixels between columns) or move a step to another lane' : 'change layer/order hints';
 for (const e of edges) if (e.label) for (const id of ids)
   if (hit(e.label, geo.nodes[id], 1)) die(`label "${e.label.text}" on link ${e.id} touches card ${id}`, `shorten the label, or ${hintFix} to give the link more room`);
 // A label must not sit on another link's line (the reader takes it for that link's label).
