@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 42.3,
-    "measured_8x_to_1x_s": 43.9,
+    "measured_8x_to_1x_s": 44.0,
     "in_45_90": false,
     "per_step_s": [
       6.2,

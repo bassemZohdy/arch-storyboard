@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00872
+    "resume_diff": 0.00868
   },
   "durations": [
     24.663,
@@ -134,7 +134,6 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "screenshots",
   "determinism": {
     "original": "a42932c101cc",
     "rebuilds": [
