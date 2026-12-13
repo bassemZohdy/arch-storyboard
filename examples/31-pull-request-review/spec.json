@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "diagram": "swimlane",
+  "title": "A pull request: checks, review, and the loop back when changes are requested",
+  "pacing": {
+    "speed": 50,
+    "minHop": 1.5,
+    "dwell": 3,
+    "tail": 4
+  },
+  "gap": 64,
+  "lanes": [
+    {
+      "id": "author",
+      "title": "Author",
+      "icon": "user"
+    },
+    {
+      "id": "ci",
+      "title": "CI",
+      "icon": "gear"
+    },
+    {
+      "id": "reviewer",
+      "title": "Reviewer",
+      "icon": "eye"
+    },
+    {
+      "id": "maint",
+      "title": "Maintainer",
+      "icon": "check"
+    }
+  ],
+  "kinds": {
+    "au": {
+      "color": "#38bdf8"
+    },
+    "ci": {
+      "color": "#2dd4bf"
+    },
+    "rv": {
+      "color": "#a5b4fc"
+    },
+    "dec": {
+      "color": "#fbbf24"
+    },
+    "mt": {
+      "color": "#4ade80"
+    }
+  },
+  "edgeKinds": {
+    "flow": {
+      "color": "#64748b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "pr": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "redo": {
+      "color": "#fb923c",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "pr",
+      "label": "Pull request"
+    },
+    {
+      "kind": "redo",
+      "label": "Rework"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "open",
+      "kind": "au",
+      "title": "Open PR",
+      "lane": "author",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ],
+      "from": 1
+    },
+    {
+      "id": "ci",
+      "kind": "ci",
+      "title": "Run checks",
+      "lane": "ci",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ],
+      "from": 1
+    },
+    {
+      "id": "rev",
+      "kind": "rv",
+      "title": "Review",
+      "lane": "reviewer",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ],
+      "from": 1
+    },
+    {
+      "id": "ok",
+      "kind": "dec",
+      "title": "Approve?",
+      "lane": "reviewer",
+      "row": 0,
+      "size": [
+        140,
+        52
+      ],
+      "shape": "decision",
+      "from": 1
+    },
+    {
+      "id": "merge",
+      "kind": "mt",
+      "title": "Merge",
+      "lane": "maint",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ],
+      "from": 1
+    },
+    {
+      "id": "fix",
+      "kind": "au",
+      "title": "Push fixes",
+      "lane": "author",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "note",
+      "kind": "mt",
+      "title": "Release note",
+      "lane": "maint",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "open",
+      "to": "ci",
+      "kind": "flow"
+    },
+    {
+      "id": "l2",
+      "from": "ci",
+      "to": "rev",
+      "kind": "flow",
+      "label": "green"
+    },
+    {
+      "id": "l3",
+      "from": "rev",
+      "to": "ok",
+      "kind": "flow"
+    },
+    {
+      "id": "l4",
+      "from": "ok",
+      "to": "merge",
+      "kind": "flow",
+      "label": "yes"
+    },
+    {
+      "id": "l5",
+      "from": "ok",
+      "to": "fix",
+      "kind": "flow",
+      "label": "changes",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "l6",
+      "from": "fix",
+      "to": "ci",
+      "kind": "flow",
+      "label": "re-run",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "l7",
+      "from": "merge",
+      "to": "note",
+      "kind": "flow",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Checks, then review",
+      "caption": "Opening a pull request starts the checks; a green run goes to a reviewer, who approves and the maintainer merges.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "pr",
+          "at": 0.4,
+          "route": [
+            "open",
+            "ci",
+            "rev",
+            "ok",
+            "merge"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Changes requested",
+      "caption": "A reviewer can send the work back. The author pushes fixes and the checks run again, so the loop closes on CI.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "pr",
+          "at": 0.4,
+          "route": [
+            "open",
+            "ci",
+            "rev",
+            "ok"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "redo",
+          "at": "a.end",
+          "offset": 0.3,
+          "route": [
+            "ok",
+            "fix",
+            "ci"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Merged work is noted",
+      "caption": "After a merge the maintainer writes a release note.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "pr",
+          "at": 0.4,
+          "route": [
+            "ok",
+            "merge",
+            "note"
+          ]
+        }
+      ]
+    }
+  ]
+}

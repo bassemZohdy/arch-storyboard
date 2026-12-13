@@ -24,6 +24,9 @@ export const swimlane = {
     });
   },
   after(s, warn) {
+    // A lane is as tall as its highest row: a row with no step in the row above anywhere in the lane is only empty height.
+    s.nodes.forEach((n, i) => { if (n.row > 0 && !s.nodes.some((m) => m.lane === n.lane && m.row === n.row - 1))
+      warn(`$.nodes[${i}].row`, `step "${n.id}" has row ${n.row} but lane ${n.lane} has no step in row ${n.row - 1}, so the lane grows with empty space (rows stack steps in one column; columns come from the links)`, `use row ${n.row - 1} or 0`); });
     s.lanes.forEach((l, i) => { if (!s.nodes.some((n) => n.lane === l.id)) warn(`$.lanes[${i}]`, `lane "${l.id}" has no steps`, 'add a step to it or delete the lane'); });
   },
   node(n, s, p, ok) {
@@ -73,7 +76,26 @@ export function swimlaneLayout(spec) {
       geo.edges[l.id] = [[ax, a.y + a.h], [ax, bottom], [bx, bottom], [bx, b.y + b.h]];
     }
   }
-  for (const l of spec.links) if (l.label) geo.labels[l.id] = centredLabel(geo.edges[l.id], labelW(l));
+  // A label goes on the middle of its link's longest run; when that spot touches another link or a card (a rework link
+  // runs under the cards and crosses the hops), slide it along the link's runs until it is clear.
+  const touches = (r, id) => {
+    const hit = (b) => r.x < b.x + b.w + 1 && b.x < r.x + r.w + 1 && r.y < b.y + b.h + 1 && b.y < r.y + r.h + 1;
+    if (Object.values(geo.nodes).some(hit)) return true;
+    return spec.links.some((o) => o.id !== id && geo.edges[o.id].slice(1).some((q, i) => { const p = geo.edges[o.id][i];
+      return hit({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(p[0] - q[0]), h: Math.abs(p[1] - q[1]) }); }));
+  };
+  for (const l of spec.links) if (l.label) {
+    const w = labelW(l), pts = geo.edges[l.id];
+    geo.labels[l.id] = centredLabel(pts, w);
+    if (!touches(geo.labels[l.id], l.id)) continue;
+    const runs = pts.slice(1).map((q, i) => [pts[i], q]).sort((m, n) => Math.hypot(n[1][0] - n[0][0], n[1][1] - n[0][1]) - Math.hypot(m[1][0] - m[0][0], m[1][1] - m[0][1]));
+    const tries = runs.flatMap(([p, q]) => [0.3, 0.7, 0.2, 0.8, 0.5].map((f) => {
+      const mx = p[0] + (q[0] - p[0]) * f, my = p[1] + (q[1] - p[1]) * f, horizontal = Math.abs(q[1] - p[1]) < 1;
+      return horizontal ? { x: mx - w / 2, y: my - 21, w, h: 16, beside: true } : { x: mx + 6, y: my - 8, w, h: 16, beside: true };
+    }));
+    const free = tries.find((r) => !touches(r, l.id));
+    if (free) geo.labels[l.id] = free;
+  }
   geo.width = width; geo.height = y - 6;
   return geo;
 }

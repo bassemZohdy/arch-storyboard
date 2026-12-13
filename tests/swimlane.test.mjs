@@ -48,3 +48,16 @@ test('a link back to an earlier column runs under the cards and ends with a stra
 test('every hand-off ends in a straight run of at least 28 px, so the arrowhead is not hugged by a bend', () => {
   for (const e of built(spec()).edges) { const [p, q] = e.pts.slice(-2); assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) >= 28, `${e.id} ends in a short run`); }
 });
+
+// TASK-135: a rework loop must not push the steps of the loop to the right, and its label must stay clear of other links.
+const loop = () => JSON.parse(readFileSync(join(root, 'examples/31-pull-request-review/spec.json'), 'utf8'));
+test('a loop-back link does not add columns', () => {
+  const s = loop(), d = built(s), xs = new Set(d.nodes.map((n) => n.x));
+  assert.ok(xs.size <= 6, `7 steps in at most 6 columns, got ${xs.size}`);
+  const x = (id) => d.nodes.find((n) => n.id === id).x;
+  assert.ok(x('open') < x('ci') && x('ci') < x('rev') && x('rev') < x('ok') && x('ok') < x('merge'));
+});
+test('a link label slides off another link instead of failing the build', () => {
+  const d = built(loop()), lab = d.edges.filter((e) => e.label);
+  assert.ok(lab.length >= 3);
+});

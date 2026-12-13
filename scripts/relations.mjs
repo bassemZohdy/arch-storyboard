@@ -6,7 +6,14 @@
 export function assignLayers(s, flow = (l) => [l.from, l.to]) {
   const fixed = Object.fromEntries(s.nodes.filter((n) => Number.isInteger(n.layer)).map((n) => [n.id, n.layer]));
   const free = s.nodes.filter((n) => !Number.isInteger(n.layer)).map((n) => n.id), lay = Object.fromEntries(free.map((id) => [id, 0]));
-  const edges = (s.links || []).map(flow).filter(([a, b]) => typeof a === 'string' && typeof b === 'string' && a !== b);
+  const all = (s.links || []).map(flow).filter(([a, b]) => typeof a === 'string' && typeof b === 'string' && a !== b);
+  // A link that closes a cycle (a rework loop, a retry) points back to a column already placed; left in, it would push
+  // every step of the loop one column right on each pass. Depth-first from the steps in order finds those links.
+  const out = {}; for (const e of all) (out[e[0]] ??= []).push(e);
+  const state = {}, back = new Set();
+  const dfs = (id) => { state[id] = 1; for (const e of out[id] || []) { if (state[e[1]] === 1) back.add(e); else if (!state[e[1]]) dfs(e[1]); } state[id] = 2; };
+  for (const n of s.nodes) if (!state[n.id]) dfs(n.id);
+  const edges = all.filter((e) => !back.has(e));
   for (let pass = 0; pass < s.nodes.length; pass++) {
     let moved = false;
     for (const [a, b] of edges) {

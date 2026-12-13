@@ -85,3 +85,12 @@ test('TASK-110 a sequence taller than the 588 px stage warns with its estimate; 
   assert.match(w[0].problem, /need about 621 px/);
   assert.match(w[0].fix, /drop a phase/);
 });
+
+// TASK-134: a swimlane row with nothing above it in the lane is empty height.
+test('a swimlane row that skips a row in its lane is warned about; row 1 as a branch row is not', () => {
+  const s = spec('20-hospital-triage');
+  assert.equal(validate(s).filter((w) => /no step in row/.test(w.problem)).length, 0);
+  s.nodes.find((n) => n.id === 'review').row = 3;
+  const w = validate(s).filter((x) => /no step in row 2/.test(x.problem));
+  assert.equal(w.length, 1); assert.match(w[0].fix, /row 2/);
+});
