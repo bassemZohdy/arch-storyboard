@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "diagram": "timeline",
+  "unit": 64,
+  "title": "Database migration: copy, compare, cut over, then keep a way back",
+  "axis": {
+    "labels": [
+      "W1",
+      "W2",
+      "W3",
+      "W4",
+      "W5",
+      "W6",
+      "W7",
+      "W8",
+      "W9",
+      "W10",
+      "W11",
+      "W12",
+      "W13",
+      "W14",
+      "W15",
+      "W16",
+      "W17"
+    ]
+  },
+  "pacing": {
+    "speed": 40,
+    "minHop": 1.6,
+    "dwell": 3,
+    "tail": 9
+  },
+  "kinds": {
+    "plan": {
+      "color": "#a5b4fc"
+    },
+    "goal": {
+      "color": "#2dd4bf"
+    },
+    "new": {
+      "color": "#fb923c"
+    }
+  },
+  "edgeKinds": {
+    "dep": {
+      "color": "#64748b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "work": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "safety": {
+      "color": "#fb923c",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "work",
+      "label": "Work handed on"
+    },
+    {
+      "kind": "safety",
+      "label": "Safety net"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "audit",
+      "kind": "plan",
+      "title": "Audit schema",
+      "sub": [],
+      "row": 0,
+      "start": 0,
+      "end": 2
+    },
+    {
+      "id": "map",
+      "kind": "plan",
+      "title": "Map tables",
+      "sub": [],
+      "row": 1,
+      "start": 2,
+      "end": 4
+    },
+    {
+      "id": "copy",
+      "kind": "plan",
+      "title": "Bulk copy",
+      "sub": [],
+      "row": 2,
+      "start": 4,
+      "end": 7
+    },
+    {
+      "id": "dual",
+      "kind": "plan",
+      "title": "Dual writes",
+      "sub": [],
+      "row": 3,
+      "start": 7,
+      "end": 11
+    },
+    {
+      "id": "verify",
+      "kind": "plan",
+      "title": "Compare data",
+      "sub": [],
+      "row": 1,
+      "start": 8,
+      "end": 11
+    },
+    {
+      "id": "cut",
+      "kind": "goal",
+      "title": "Cutover",
+      "sub": [],
+      "row": 0,
+      "start": 11,
+      "end": 12.5
+    },
+    {
+      "id": "roll",
+      "kind": "new",
+      "title": "Rollback",
+      "sub": [],
+      "row": 3,
+      "start": 12.5,
+      "end": 14.5,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "retire",
+      "kind": "new",
+      "title": "Retire old DB",
+      "sub": [],
+      "row": 2,
+      "start": 14.5,
+      "end": 16.5,
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "d1",
+      "from": "audit",
+      "to": "map",
+      "kind": "dep"
+    },
+    {
+      "id": "d2",
+      "from": "map",
+      "to": "copy",
+      "kind": "dep"
+    },
+    {
+      "id": "d3",
+      "from": "copy",
+      "to": "dual",
+      "kind": "dep"
+    },
+    {
+      "id": "d4",
+      "from": "copy",
+      "to": "verify",
+      "kind": "dep"
+    },
+    {
+      "id": "d5",
+      "from": "dual",
+      "to": "cut",
+      "kind": "dep"
+    },
+    {
+      "id": "d6",
+      "from": "verify",
+      "to": "cut",
+      "kind": "dep"
+    },
+    {
+      "id": "d7",
+      "from": "cut",
+      "to": "roll",
+      "kind": "dep",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "d8",
+      "from": "roll",
+      "to": "retire",
+      "kind": "dep",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Copy, run both, compare, switch",
+      "caption": "The schema is audited and mapped, the data is copied in bulk, then writes go to both databases while a comparison runs. Cutover waits for both.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "links": [
+            "d1",
+            "d2",
+            "d3",
+            "d5"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "work",
+          "at": "a.start",
+          "offset": 4,
+          "links": [
+            "d4",
+            "d6"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Keep a rollback window",
+      "caption": "After cutover the old database stays writable for two weeks, so a bad switch can be undone without losing data.",
+      "badges": {
+        "cut": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "safety",
+          "at": 0.4,
+          "links": [
+            "d5",
+            "d7"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Retire the old database",
+      "caption": "Only once the window closes is the old database switched off and removed, which ends the migration.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "safety",
+          "at": 0.4,
+          "links": [
+            "d7",
+            "d8"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Rollback window",
+      "step": 2
+    },
+    {
+      "label": "Retire old DB",
+      "step": 3
+    }
+  ]
+}

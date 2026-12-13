@@ -4,11 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validate, BADGES } from './validate.mjs';
 import { textWidth } from './metrics.mjs';
-import { layout } from './layout.mjs';
+import { layout, groupTitleW } from './layout.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { typeOf } from './types.mjs';
 import { layoutNode } from './sections.mjs';
+import { badgesOf } from './badges.mjs';
 import { layoutQuality } from './quality.mjs';
 import { chainOf } from './deployment.mjs';
 import { verdict, failure } from './verdict.mjs';
@@ -34,13 +35,27 @@ const geo = await layout(spec);
 const rnd = (v) => Math.round(v * 10) / 10;
 const hit = (a, b, m = 1) => a.x < b.x + b.w - m && b.x < a.x + a.w - m && a.y < b.y + b.h - m && b.y < a.y + a.h - m;
 
+const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, textWidth(v, 12) + 14]));
+const badgesFor = (n) => badgesOf(spec, n);
+const badgesOn = (n) => badgesFor(n).size > 0;
 // ELK cannot keep a compound node that spans partitions in the right layer: compute those boxes from members.
 for (const g of (spec.groups || []).filter((x) => x.spanLayers)) {
   const m = spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id]);
   if (!m.length) die(`group ${g.id} has no members`, 'set group on some nodes');
-  geo.groups[g.id] = { x: Math.min(...m.map((r) => r.x)) - 12, y: Math.min(...m.map((r) => r.y)) - 26,
+  // The title text ends about 19 px below the box top and a badge pokes 12 px above its card. Where a badge on a top
+  // card lies under the title text, leave 12 px more above the cards so the badge never covers the title; where it does
+  // not, keep the compact padding (a taller box could run into a card above it).
+  const gx = Math.min(...m.map((r) => r.x)) - 12, minY = Math.min(...m.map((r) => r.y)), title = String(g.title ?? '').toUpperCase();
+  const titleEnd = gx + 10 + (g.icon ? 22 : 0) + textWidth(title, 12) + title.length * 1.5 + 12;
+  const clash = spec.nodes.some((n) => n.group === g.id && badgesOn(n) && geo.nodes[n.id].y - 12 < minY - 26 + 19 && [...badgesFor(n)].some((b) => {
+    const r = geo.nodes[n.id], right = r.x + r.w - 6, left = right - badgeW[b];
+    return left < titleEnd && right > gx + 10; }));
+  const top = 26 + (clash ? 12 : 0);
+  const need = Math.ceil(groupTitleW(g)), have = Math.max(...m.map((r) => r.x + r.w)) - Math.min(...m.map((r) => r.x)) + 24;
+  if (have < need) die(`group ${g.id}: the title "${g.title}" needs a box ${need} px wide but its members make one ${Math.round(have)} px wide`, 'shorten the title, or add a member to the group so its box is wider');
+  geo.groups[g.id] = { x: Math.min(...m.map((r) => r.x)) - 12, y: Math.min(...m.map((r) => r.y)) - top,
     w: Math.max(...m.map((r) => r.x + r.w)) + 12 - Math.min(...m.map((r) => r.x)) + 12,
-    h: Math.max(...m.map((r) => r.y + r.h)) + 12 - Math.min(...m.map((r) => r.y)) + 26 };
+    h: Math.max(...m.map((r) => r.y + r.h)) + 12 - Math.min(...m.map((r) => r.y)) + top };
 }
 const nodeOf = (ref) => type.flat && !type.wired ? ref : ref.split('.')[0];
 for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link ${e.id}`, 'check the port sides and indexes');
@@ -62,30 +77,20 @@ for (const e of edges) for (const id of ids) {
       die(`link ${e.id} crosses card ${id}`, 'change port sides, layer hints or node order in the spec');
   }
 }
+const hintFix = spec.diagram === 'swimlane' ? 'raise gap (the pixels between columns) or move a step to another lane' : 'change layer/order hints';
 for (const e of edges) if (e.label) for (const id of ids)
-  if (hit(e.label, geo.nodes[id], 1)) die(`label "${e.label.text}" on link ${e.id} touches card ${id}`, 'shorten the label, or change layer/order hints to give the link more room');
+  if (hit(e.label, geo.nodes[id], 1)) die(`label "${e.label.text}" on link ${e.id} touches card ${id}`, `shorten the label, or ${hintFix} to give the link more room`);
 // A label must not sit on another link's line (the reader takes it for that link's label).
 for (const e of edges) if (e.label) for (const f of edges) {
   if (f.id === e.id) continue;
   for (let k = 1; k < f.pts.length; k++) {
     const [p, q] = [f.pts[k - 1], f.pts[k]];
     if (hit({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(p[0] - q[0]), h: Math.abs(p[1] - q[1]) }, e.label, 1))
-      die(`label "${e.label.text}" on link ${e.id} sits on link ${f.id}`, 'shorten the label, or change layer/order hints so the two links part');
+      die(`label "${e.label.text}" on link ${e.id} sits on link ${f.id}`, `shorten the label, or ${hintFix} so the two links part`);
   }
 }
-const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, textWidth(v, 12) + 14]));
 const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
 const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));
-const badgesFor = (n) => {
-  const out = new Set();
-  if (n.newAt) out.add('new');
-  if (n.ghost?.length) out.add('ghost');
-  (spec.badgeRules || []).filter((r) => r.kinds.includes(n.kind)).forEach((r) => out.add(r.badge));
-  Object.values(n.badges || {}).forEach((b) => out.add(b));
-  spec.steps.forEach((s) => { if (s.badges?.[n.id]) out.add(s.badges[n.id]); });
-  return out;
-};
-const badgesOn = (n) => badgesFor(n).size > 0;
 // Chips stack only when their time windows overlap; group by timing reference and count concurrent windows.
 const chipSlots = (id) => Math.max(0, ...spec.steps.map((st) => {
   const groups = {};
@@ -104,7 +109,8 @@ for (const n of spec.nodes) {
     for (const id of ids) if (id !== n.id && hit(box, geo.nodes[id], 1)) die(`badge ${b} on ${n.id} touches ${id}`, 'increase the row gap or shorten the badge text');
   }
   const count = chipSlots(n.id);
-  if (count) for (const [t, cw] of Object.entries(chipW)) {
+  const ownChips = new Set(spec.steps.flatMap((st) => (st.chips || []).filter((c) => c.node === n.id).map((c) => c.text)));
+  if (count) for (const t of ownChips) { const cw = chipW[t];
     const box = { x: r.x + w / 2 - cw / 2, y: r.y + r.h + 2, w: cw, h: count * 21 + 2 };
     for (const id of ids) if (id !== n.id && hit(box, geo.nodes[id], 1)) die(`chip "${t}" on ${n.id} touches ${id}`, 'increase the row gap or shorten chip text');
     for (const other of spec.nodes.filter((x) => x.id !== n.id)) { const q = geo.nodes[other.id];

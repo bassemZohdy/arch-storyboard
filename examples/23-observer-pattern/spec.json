@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "diagram": "class",
+  "title": "Observer pattern: a stock ticker and the views that follow it",
+  "pacing": {
+    "speed": 40,
+    "minHop": 1.6,
+    "dwell": 3,
+    "tail": 9
+  },
+  "kinds": {
+    "cls": {
+      "color": "#a5b4fc"
+    }
+  },
+  "traffic": {
+    "call": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "call",
+      "label": "Notification path"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "subject",
+      "kind": "cls",
+      "title": "Subject",
+      "sub": [],
+      "attributes": [],
+      "methods": [
+        "+ attach(o: Observer)",
+        "+ detach(o: Observer)",
+        "+ notify()"
+      ],
+      "stereotype": "interface"
+    },
+    {
+      "id": "observer",
+      "kind": "cls",
+      "title": "Observer",
+      "sub": [],
+      "attributes": [],
+      "methods": [
+        "+ update(s: Symbol, p: money)"
+      ],
+      "stereotype": "interface"
+    },
+    {
+      "id": "ticker",
+      "kind": "cls",
+      "title": "StockTicker",
+      "sub": [],
+      "attributes": [
+        "- prices: Map<Symbol, money>"
+      ],
+      "methods": [
+        "+ setPrice(s: Symbol, p: money)"
+      ]
+    },
+    {
+      "id": "chart",
+      "kind": "cls",
+      "title": "ChartView",
+      "sub": [],
+      "attributes": [
+        "- series: Point[]"
+      ],
+      "methods": [
+        "+ update(s: Symbol, p: money)"
+      ]
+    },
+    {
+      "id": "alert",
+      "kind": "cls",
+      "title": "AlertService",
+      "sub": [],
+      "attributes": [
+        "- limit: money"
+      ],
+      "methods": [
+        "+ update(s: Symbol, p: money)"
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "trend",
+      "kind": "cls",
+      "title": "Trend",
+      "sub": [],
+      "attributes": [
+        "UP",
+        "DOWN",
+        "FLAT"
+      ],
+      "methods": [],
+      "stereotype": "enum",
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "base",
+      "kind": "cls",
+      "title": "BaseObserver",
+      "sub": [],
+      "attributes": [
+        "# seen: int"
+      ],
+      "methods": [
+        "# accept(p: money): bool"
+      ],
+      "stereotype": "abstract",
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "audit",
+      "kind": "cls",
+      "title": "Auditor",
+      "sub": [],
+      "attributes": [
+        "- file: Path"
+      ],
+      "methods": [
+        "+ update(s: Symbol, p: money)"
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "t_s",
+      "from": "ticker",
+      "to": "subject",
+      "rel": "implements"
+    },
+    {
+      "id": "s_o",
+      "from": "subject",
+      "to": "observer",
+      "rel": "aggregation"
+    },
+    {
+      "id": "c_o",
+      "from": "chart",
+      "to": "observer",
+      "rel": "implements"
+    },
+    {
+      "id": "a_o",
+      "from": "alert",
+      "to": "observer",
+      "rel": "implements",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "t_t",
+      "from": "ticker",
+      "to": "trend",
+      "rel": "association",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "a_t",
+      "from": "alert",
+      "to": "trend",
+      "rel": "dependency",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "b_o",
+      "from": "base",
+      "to": "observer",
+      "rel": "implements",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "u_b",
+      "from": "audit",
+      "to": "base",
+      "rel": "inherits",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Subject and observer",
+      "caption": "The ticker implements Subject. Observers register with it and are told each price change through one update call.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "ticker",
+            "subject",
+            "observer",
+            "chart"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "More observers, one new type",
+      "caption": "An alert service joins as a second observer. Both the ticker and the alert service now share a small enum for the direction of a move.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "ticker",
+            "subject",
+            "observer",
+            "alert"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "call",
+          "at": "a.end",
+          "offset": 0.4,
+          "route": [
+            "alert",
+            "trend"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Share the filtering in a base class",
+      "caption": "New observers extend an abstract base that decides whether a price is worth handling, so each one adds only what it does with the price.",
+      "badges": {
+        "observer": "unchanged"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "audit",
+            "base",
+            "observer"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Alert service and enum",
+      "step": 2
+    },
+    {
+      "label": "Abstract base",
+      "step": 3
+    }
+  ]
+}

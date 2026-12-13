@@ -95,7 +95,7 @@
       "kind": "dev",
       "title": "Browser",
       "size": [
-        100,
+        90,
         40
       ]
     },
@@ -105,7 +105,7 @@
       "title": "Balancer",
       "group": "eu",
       "size": [
-        100,
+        90,
         40
       ]
     },
@@ -115,7 +115,7 @@
       "title": "API",
       "group": "eu_k",
       "size": [
-        100,
+        90,
         40
       ]
     },
@@ -126,7 +126,7 @@
       "group": "eu_d",
       "shape": "database",
       "size": [
-        100,
+        90,
         40
       ]
     },
@@ -137,7 +137,7 @@
       "group": "us",
       "from": 2,
       "size": [
-        100,
+        90,
         40
       ]
     },
@@ -148,7 +148,7 @@
       "group": "us_k",
       "from": 2,
       "size": [
-        100,
+        90,
         40
       ]
     },
@@ -160,7 +160,7 @@
       "shape": "database",
       "from": 2,
       "size": [
-        100,
+        90,
         40
       ]
     }

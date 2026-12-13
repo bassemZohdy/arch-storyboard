@@ -4,6 +4,7 @@
 // Entry fields (all optional except noun):
 //   noun         what a node is called in messages ("task", "participant")
 //   flat         no ports: a link names a node id, not node.port
+//   direction    false: the type ignores `direction` (sequence rows, a time axis, lanes); validate warns when it is set
 //   flow         links have a direction of travel worth checking (false: sequence rows, timelines)
 //   orphans      warn about a node with no link
 //   emptyLinks   a spec may have no links at all
@@ -29,7 +30,7 @@ const byId = (s, id) => s.nodes.find((x) => x.id === id);
 
 export const TYPES = {
   layered: { noun: 'node', flat: false, flow: true, orphans: true, budget: { nodes: 24, links: 40 } },
-  sequence: { noun: 'participant', flat: true, flow: false, orphans: true, bands: true, budget: { links: 12, linkWord: 'messages' }, node: defaults,
+  sequence: { noun: 'participant', direction: false, flat: true, flow: false, orphans: true, bands: true, budget: { links: 12, linkWord: 'messages' }, node: defaults,
     spec: (s, ok) => {
       const ids = s.links.map((l) => l.id), seen = new Set(), bands = new Set((s.groups || []).map((g) => g.id));
       (s.phases || []).forEach((f, i) => {
@@ -52,7 +53,7 @@ export const TYPES = {
       return spec;
     } },
   timeline: {
-    noun: 'task', flat: true, flow: false, orphans: false, emptyLinks: true, budget: { nodes: 30, links: 30 }, expand: expandTimeline,
+    noun: 'task', direction: false, flat: true, flow: false, orphans: false, emptyLinks: true, budget: { nodes: 30, links: 30 }, expand: expandTimeline,
     spec(s, ok) {
       ok(s.unit === undefined || (Number.isFinite(s.unit) && s.unit >= 20), '$.unit', 'must be a number of at least 20', 'give the pixel width of one time unit, or omit it');
       ok(s.axis === undefined || (s.axis && typeof s.axis === 'object' && !Array.isArray(s.axis)), '$.axis', 'must be an object', 'use {labels: [strings]} or omit it');

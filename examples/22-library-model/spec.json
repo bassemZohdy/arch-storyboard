@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "diagram": "entity",
+  "title": "Library data model: copies and loans, then authors, then staff",
+  "pacing": {
+    "speed": 40,
+    "minHop": 1.6,
+    "dwell": 3,
+    "tail": 9
+  },
+  "kinds": {
+    "ent": {
+      "color": "#a5b4fc"
+    }
+  },
+  "traffic": {
+    "q": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "q",
+      "label": "Join path"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "member",
+      "kind": "ent",
+      "title": "Member",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "key": "UK"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "loan",
+      "kind": "ent",
+      "title": "Loan",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "member_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "copy_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "due_on",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "copy",
+      "kind": "ent",
+      "title": "Copy",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "book_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "barcode",
+          "type": "text",
+          "key": "UK"
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "kind": "ent",
+      "title": "Book",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "isbn",
+          "type": "text",
+          "key": "UK"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "author",
+      "kind": "ent",
+      "title": "Author",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "ba",
+      "kind": "ent",
+      "title": "Book author",
+      "sub": [],
+      "fields": [
+        {
+          "name": "book_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "author_id",
+          "type": "uuid",
+          "key": "FK"
+        }
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "branch",
+      "kind": "ent",
+      "title": "Branch",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "staff",
+      "kind": "ent",
+      "title": "Staff",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "boss_id",
+          "type": "uuid",
+          "key": "FK"
+        }
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "m_l",
+      "from": "member",
+      "to": "loan",
+      "card": "1:0..N",
+      "fk": "member_id"
+    },
+    {
+      "id": "c_l",
+      "from": "copy",
+      "to": "loan",
+      "card": "1:0..N",
+      "fk": "copy_id"
+    },
+    {
+      "id": "b_c",
+      "from": "book",
+      "to": "copy",
+      "card": "1:N",
+      "fk": "book_id"
+    },
+    {
+      "id": "b_ba",
+      "from": "book",
+      "to": "ba",
+      "card": "1:N",
+      "fk": "book_id",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "a_ba",
+      "from": "author",
+      "to": "ba",
+      "card": "1:N",
+      "fk": "author_id",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "br_s",
+      "from": "branch",
+      "to": "staff",
+      "card": "1:N",
+      "fk": "branch_id",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "s_s",
+      "from": "staff",
+      "to": "staff",
+      "card": "0..1:N",
+      "fk": "boss_id",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Who has which copy",
+      "caption": "A member borrows copies; each copy is one physical item of a book. A loan joins one member to one copy.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "member",
+            "loan",
+            "copy",
+            "book"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Books have many authors",
+      "caption": "A book can have several authors and an author several books, so a junction table holds the pairs.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "book",
+            "ba",
+            "author"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Staff work at branches",
+      "caption": "Each staff member works at one branch and may have one boss, who is also a staff member: the table points at itself.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "branch",
+            "staff"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "q",
+          "at": "a.end",
+          "offset": 0.3,
+          "links": [
+            "s_s"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Authors",
+      "step": 2
+    },
+    {
+      "label": "Staff and branches",
+      "step": 3
+    }
+  ]
+}

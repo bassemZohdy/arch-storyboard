@@ -64,3 +64,24 @@ test('type warnings: an empty lane, a wrapper-only group and a tree that is too 
   const tr = load('15-product-areas'); tr.nodes.push({ id: 'd4', kind: 'detail', title: 'Deep', parent: 'cards', size: [130, 34], from: 3 }, { id: 'd5', kind: 'detail', title: 'Deeper', parent: 'd4', size: [130, 34], from: 3 });
   assert.ok(v(tr).some((w) => /levels deep/.test(w.problem)));
 });
+
+test('TASK-105 a self-loop drawn without ports warns and names the two-N-port fix; with ports it is quiet', () => {
+  const s = spec('06-order-state-machine');
+  s.nodes.push({ ...s.nodes[0], id: 'idle', ports: [], layer: 9 });
+  s.links.push({ id: 'self', from: 'idle', to: 'idle', kind: s.links[0].kind, label: 'retry' });
+  const w = validate(s).filter((x) => x.path === `$.links[${s.links.length - 1}]`);
+  assert.equal(w.length, 1);
+  assert.match(w[0].problem, /loops ".+" back to itself with no ports/);
+  assert.match(w[0].fix, /N:loop_out/);
+  assert.deepEqual(validate(spec('17-circuit-breaker')), [], 'the ported example is the recipe and stays quiet');
+});
+
+test('TASK-110 a sequence taller than the 588 px stage warns with its estimate; the examples that fit stay quiet', () => {
+  const s = spec('18-oauth-login');
+  assert.deepEqual(validate(s), [], '11 messages, 2 frames and 1 phase are 587 px');
+  s.phases.push({ id: 'p2', title: 'Call the API', messages: ['m9', 'm10', 'm11', 'm12'] });
+  const w = validate(s).filter((x) => x.path === '$.links');
+  assert.equal(w.length, 1);
+  assert.match(w[0].problem, /need about 621 px/);
+  assert.match(w[0].fix, /drop a phase/);
+});

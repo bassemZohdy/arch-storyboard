@@ -13,6 +13,8 @@ const opts = (...p) => Object.fromEntries(p);
 const ordered = (list) => [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 export const labelW = (l) => textWidth(l.label, 12) + 14;
+// Width a boundary's title row needs: icon, letter-spaced caps text and the fold caret, plus the side padding.
+export const groupTitleW = (g) => { const t = String(g.title ?? '').toUpperCase(); return 10 + (g.icon ? 22 : 0) + textWidth(t, 12) + t.length * 1.5 + 12 + 22; };
 
 // Sequence diagram: participants in a row, one message per row. No ELK; positions follow from order alone.
 // Frames and activation bars derive from the same rows: a frame reserves a 22 px tab band above its
@@ -35,10 +37,11 @@ function dejog(pts) {
 // An arrowhead needs a straight run of 14 px: when a route's last bend sits closer than that to the card, move the bend back.
 function lengthenEnd(pts, min = 24) {
   const n = pts.length; if (n < 4) return pts;
-  const [b1, b2, end] = [pts[n - 3], pts[n - 2], pts[n - 1]], k = b2[1] === end[1] ? 0 : 1; // k: axis the last segment runs along
-  if (b2[1 - k] !== end[1 - k] || b1[k] !== b2[k] || Math.abs(b2[k] - end[k]) >= 20) return pts;
+  const [b1, b2, end] = [pts[n - 3], pts[n - 2], pts[n - 1]], k = Math.abs(b2[1] - end[1]) <= 1 ? 0 : 1; // k: axis the last segment runs along
+  if (Math.abs(b2[1 - k] - end[1 - k]) > 1 || b1[k] !== b2[k] || Math.abs(b2[k] - end[k]) >= 20) return pts;
   const dir = Math.sign(end[k] - b2[k]) || 1, to = end[k] - dir * min;
-  if (Math.sign(to - pts[n - 4][k]) === dir) { b1[k] = to; b2[k] = to; }
+  const keeps = Math.sign(to - pts[n - 4][k]) === (Math.sign(b1[k] - pts[n - 4][k]) || dir); // the earlier segment must not flip direction
+  if (keeps || (n === 4 && pts[0][k] === end[k])) { b1[k] = to; b2[k] = to; } // a self-loop (n 4) leaves and returns on one side: its far side moves out
   return pts;
 }
 
@@ -198,7 +201,9 @@ async function elkLayout(spec) {
         ...(n.spread ? [o('portAlignment.default', 'DISTRIBUTED')] : [])) };
   };
   const compounds = Object.fromEntries((spec.groups || []).filter((g) => !g.spanLayers).map((g) => [g.id,
-    { id: 'grp_' + g.id, children: [], edges: [], layoutOptions: opts(o('padding', `[top=26,left=10,bottom=${g.padBottom ?? 28},right=10]`), o('spacing.nodeNode', g.gapNode ?? 42), o('partitioning.partition', g.layer)) }]));
+    { id: 'grp_' + g.id, children: [], edges: [], layoutOptions: opts(o('padding', `[top=26,left=10,bottom=${g.padBottom ?? 28},right=10]`), o('spacing.nodeNode', g.gapNode ?? 42), ['org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers', String(g.gapLayer ?? 36)], o('partitioning.partition', g.layer),
+      // The title row (icon, caps text, fold caret) must fit the box: ELK sizes a compound from its children only.
+      o('nodeSize.constraints', 'MINIMUM_SIZE'), o('nodeSize.minimum', `(${Math.ceil(groupTitleW(g))}, 0)`)) }]));
   const roots = [], top = [];
   for (const g of spec.groups || []) if (!g.spanLayers) (compounds[g.parent] ? compounds[g.parent].children : top).push(compounds[g.id]); // nested groups sit inside their parent
   for (const n of ordered(spec.nodes)) (compounds[n.group] ? compounds[n.group].children : roots).push(mkNode(n));

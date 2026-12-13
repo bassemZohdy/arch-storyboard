@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "title": "Circuit breaker: protecting a slow dependency",
+  "direction": "RIGHT",
+  "pacing": {
+    "speed": 60,
+    "minHop": 1.2,
+    "dwell": 2,
+    "tail": 4
+  },
+  "kinds": {
+    "ok": {
+      "color": "#4ade80",
+      "shape": "terminal"
+    },
+    "bad": {
+      "color": "#f87171",
+      "shape": "terminal"
+    },
+    "probe": {
+      "color": "#fbbf24",
+      "shape": "terminal"
+    }
+  },
+  "edgeKinds": {
+    "flow": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "trip": {
+      "color": "#f87171",
+      "width": 2
+    },
+    "heal": {
+      "color": "#4ade80",
+      "width": 2,
+      "dash": "5 4"
+    }
+  },
+  "traffic": {
+    "call": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "fail": {
+      "color": "#f87171",
+      "shape": "square",
+      "filled": true
+    },
+    "probe": {
+      "color": "#fbbf24",
+      "shape": "diamond",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "call",
+      "label": "Normal call"
+    },
+    {
+      "kind": "fail",
+      "label": "Failure"
+    },
+    {
+      "kind": "probe",
+      "label": "Trial call"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "closed",
+      "kind": "ok",
+      "title": "Closed",
+      "sub": [
+        "calls pass through"
+      ],
+      "size": [
+        176,
+        56
+      ],
+      "layer": 0,
+      "order": 1,
+      "from": 1,
+      "ports": [
+        "N:loop_out",
+        "N:loop_in",
+        "E:trip",
+        "S:heal_in"
+      ]
+    },
+    {
+      "id": "open",
+      "kind": "bad",
+      "title": "Open",
+      "sub": [
+        "calls fail fast"
+      ],
+      "size": [
+        176,
+        56
+      ],
+      "layer": 1,
+      "order": 1,
+      "from": 1,
+      "ports": [
+        "W:trip_in",
+        "E:wait",
+        "N:again_in"
+      ]
+    },
+    {
+      "id": "half",
+      "kind": "probe",
+      "title": "Half-open",
+      "sub": [
+        "one trial call"
+      ],
+      "size": [
+        176,
+        56
+      ],
+      "layer": 2,
+      "order": 1,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ],
+      "ports": [
+        "W:wait_in",
+        "N:again",
+        "S:heal"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "ok",
+      "from": "closed.loop_out",
+      "to": "closed.loop_in",
+      "kind": "flow",
+      "label": "success"
+    },
+    {
+      "id": "trip",
+      "from": "closed.trip",
+      "to": "open.trip_in",
+      "kind": "trip",
+      "label": "5 failures in a row"
+    },
+    {
+      "id": "wait",
+      "from": "open.wait",
+      "to": "half.wait_in",
+      "kind": "flow",
+      "label": "30 s timeout",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "heal",
+      "from": "half.heal",
+      "to": "closed.heal_in",
+      "kind": "heal",
+      "label": "trial succeeds",
+      "from_step": 3
+    },
+    {
+      "id": "again",
+      "from": "half.again",
+      "to": "open.again_in",
+      "kind": "trip",
+      "label": "trial fails",
+      "from_step": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "Calls pass while healthy",
+      "caption": "In the closed state every call goes to the dependency. Failures are counted.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "links": [
+            "ok"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Too many failures",
+      "caption": "Five failures in a row open the breaker. Callers now fail fast and the dependency gets time to recover.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "fail",
+          "at": 0.4,
+          "links": [
+            "trip"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Trial call after the timeout",
+      "caption": "After 30 seconds one trial call is let through. Success closes the breaker, failure opens it again.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "probe",
+          "at": 0.4,
+          "links": [
+            "wait"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "call",
+          "at": "a.end",
+          "offset": 0.5,
+          "links": [
+            "heal"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "fail",
+          "at": "b.end",
+          "offset": 0.5,
+          "links": [
+            "again"
+          ]
+        }
+      ]
+    }
+  ]
+}

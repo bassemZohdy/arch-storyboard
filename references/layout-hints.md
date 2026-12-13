@@ -32,6 +32,17 @@ Root settings: `layered` / `RIGHT` / `ORTHOGONAL`, partition activation, `edgeNo
 - Port coordinates were double-counted once when converting ELK output. With `json.shapeCoords: ROOT` and `json.edgeCoords: ROOT`, take `sections[0].startPoint/bendPoints/endPoint` verbatim.
 - Use `offset-rotate: 0deg` on packets; use `endDelay` on **every** WAAPI effect so all effects in a step finish together and pause/seek is exact.
 
+## State machines: loops and return transitions
+
+A state machine is a cycle, and a layered layout draws a cycle awkwardly without help: a self-loop leaves and enters the same corner, and a return transition (`half-open` back to `closed`) shares an attachment point with the forward wire next to it. List ports by hand for the states that have either:
+
+- **Self-loop**: two ports on one side, `["N:loop_out","N:loop_in"]`, and a link `closed.loop_out` to `closed.loop_in`. The loop then rises above the card and lands on the other end of the same side.
+- **Return transition**: leave the forward wire on `E` and `W` as usual and put the way back on the other axis: `S:heal` on the source and `S:heal_in` on the target, or `N` for a second way back. The wire runs under (or over) the cards instead of beside the forward wire.
+- Give every state in the cycle its ports, not just the one with the loop: a spec with any port keeps one port per link end, and a node with none keeps a bundled trunk that lands on the same point.
+- `validate` warns when a link loops a node back to itself with no ports.
+
+`examples/17-circuit-breaker` is the worked case: three states, a self-loop, a way forward and two ways back.
+
 ## Build checks (throw; never move things silently)
 1. no card overlaps another card;
 2. no group box overlaps a foreign card;

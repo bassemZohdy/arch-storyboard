@@ -8,6 +8,8 @@ Where the project stands and what you need to know to pick it up. Finished work 
 - Last published: `arch-storyboard@1.2.1` and `opencode-arch-storyboard@1.2.1` on npm (2026-12-12, both with provenance), tag `v1.2.1`, GitHub release with notes from the changelog.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
+- Uncommitted on branch `claude/bold-noether-8o3hwm`: the example campaign (examples 17–25, TASK-098…123 in `TODO.md`) and the skill fixes it found. `[Unreleased]` in `CHANGELOG.md` lists them.
+
 ## Open
 
 The open tasks are in [`TODO.md`](TODO.md): the empty v1.2.0 release notes (a manual step on GitHub) and the `NPM_TOKEN` renewal. Nothing else is pending.
@@ -15,7 +17,7 @@ The open tasks are in [`TODO.md`](TODO.md): the empty v1.2.0 release notes (a ma
 ## Working rules
 
 - Fix shared code (`scripts/`, `references/`, `assets/`, `SKILL.md`), never generated HTML. After any such edit run `node scripts/package-plugins.mjs` and commit the regenerated `plugins/opencode/skill/` and `skills/arch-storyboard/` copies; CI and `tests/plugin-folder.test.mjs` fail on drift.
-- After a runtime, style or template change, rebuild every example (`node scripts/build.mjs examples/<name>/spec.json examples/<name>`) and re-verify (`python3 scripts/verify-all.py`). `verify.py` checks the page already in the output folder, so an un-rebuilt page is verified stale.
+- After a runtime, style or template change, rebuild every example (`node scripts/rebuild-examples.mjs`, which exits 1 if any build fails) and re-verify (`python3 scripts/verify-all.py`). `verify.py` checks the page already in the output folder, so an un-rebuilt page is verified stale.
 - Spec text is data: anything from a spec that reaches the page goes through `textContent`, `setAttribute` or the escaped `DATA` block, and anything that reaches the stylesheet is validated as `#rrggbb`.
 - A new validator rule fails with `Invalid spec at <path>: <problem>. Fix: <fix>`; a raw `TypeError` on a malformed spec is a bug.
 

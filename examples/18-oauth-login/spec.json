@@ -1,0 +1,461 @@
+{
+  "version": 1,
+  "diagram": "sequence",
+  "title": "Signing in with an authorization code, then refreshing the token",
+  "pacing": {
+    "speed": 140,
+    "minHop": 0.6,
+    "dwell": 0.6,
+    "tail": 1.6
+  },
+  "kinds": {
+    "person": {
+      "color": "#38bdf8",
+      "shape": "device"
+    },
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "ext": {
+      "color": "#94a3b8",
+      "shape": "cloud"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "reply": {
+      "color": "#f87171",
+      "dash": "5 4",
+      "width": 2
+    },
+    "auth": {
+      "color": "#fbbf24",
+      "width": 2,
+      "dash": "5 4"
+    },
+    "token": {
+      "color": "#4ade80",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#f87171",
+      "shape": "square",
+      "filled": false
+    },
+    "token": {
+      "color": "#4ade80",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Request"
+    },
+    {
+      "kind": "response",
+      "label": "Prompt or error"
+    },
+    {
+      "kind": "token",
+      "label": "Code or token"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "kind": "person",
+      "title": "Shopper",
+      "sub": [],
+      "size": [
+        120,
+        50
+      ],
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "app",
+      "kind": "svc",
+      "title": "Web app",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "order": 2,
+      "from": 1
+    },
+    {
+      "id": "auth",
+      "kind": "ext",
+      "title": "Identity provider",
+      "sub": [],
+      "size": [
+        190,
+        54
+      ],
+      "order": 3,
+      "from": 1
+    },
+    {
+      "id": "api",
+      "kind": "svc",
+      "title": "Orders API",
+      "sub": [],
+      "size": [
+        140,
+        40
+      ],
+      "order": 4,
+      "from": 1
+    }
+  ],
+  "frames": [
+    {
+      "id": "consent",
+      "kind": "opt",
+      "label": "first sign-in only",
+      "messages": [
+        "m4",
+        "m5"
+      ],
+      "from_step": 2
+    },
+    {
+      "id": "expired",
+      "kind": "alt",
+      "label": "token expired",
+      "messages": [
+        "m10",
+        "m11",
+        "m12"
+      ],
+      "from_step": 3
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "title": "Sign in",
+      "messages": [
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "m2",
+      "from": "app",
+      "to": "auth",
+      "kind": "call",
+      "label": "authorize + challenge"
+    },
+    {
+      "id": "m3",
+      "from": "user",
+      "to": "auth",
+      "kind": "call",
+      "label": "sign in"
+    },
+    {
+      "id": "m4",
+      "from": "auth",
+      "to": "user",
+      "kind": "auth",
+      "label": "consent screen",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m5",
+      "from": "user",
+      "to": "auth",
+      "kind": "call",
+      "label": "approve",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "m6",
+      "from": "auth",
+      "to": "app",
+      "kind": "token",
+      "label": "auth code"
+    },
+    {
+      "id": "m7",
+      "from": "app",
+      "to": "auth",
+      "kind": "call",
+      "label": "exchange code + verifier"
+    },
+    {
+      "id": "m8",
+      "from": "auth",
+      "to": "app",
+      "kind": "token",
+      "label": "access token"
+    },
+    {
+      "id": "m9",
+      "from": "app",
+      "to": "api",
+      "kind": "call",
+      "label": "GET /orders + token"
+    },
+    {
+      "id": "m10",
+      "from": "api",
+      "to": "app",
+      "kind": "reply",
+      "label": "401 token expired",
+      "from_step": 3
+    },
+    {
+      "id": "m11",
+      "from": "app",
+      "to": "auth",
+      "kind": "token",
+      "label": "refresh token",
+      "from_step": 3
+    },
+    {
+      "id": "m12",
+      "from": "auth",
+      "to": "app",
+      "kind": "token",
+      "label": "new access token",
+      "from_step": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "Code flow",
+      "caption": "The app sends the shopper to the identity provider, gets a one-time code back and swaps it for an access token.",
+      "journeys": [
+        {
+          "id": "j0",
+          "kind": "request",
+          "at": 0.4,
+          "offset": 0,
+          "links": [
+            "m2"
+          ]
+        },
+        {
+          "id": "j1",
+          "kind": "request",
+          "at": "j0.end",
+          "offset": 0.25,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "j2",
+          "kind": "token",
+          "at": "j1.end",
+          "offset": 0.25,
+          "links": [
+            "m6"
+          ]
+        },
+        {
+          "id": "j3",
+          "kind": "request",
+          "at": "j2.end",
+          "offset": 0.25,
+          "links": [
+            "m7"
+          ]
+        },
+        {
+          "id": "j4",
+          "kind": "token",
+          "at": "j3.end",
+          "offset": 0.25,
+          "links": [
+            "m8"
+          ]
+        },
+        {
+          "id": "j5",
+          "kind": "request",
+          "at": "j4.end",
+          "offset": 0.25,
+          "links": [
+            "m9"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ask for consent once",
+      "caption": "On a first sign-in the identity provider asks the shopper to approve what the app may read.",
+      "journeys": [
+        {
+          "id": "j0",
+          "kind": "request",
+          "at": 0.4,
+          "offset": 0,
+          "links": [
+            "m2"
+          ]
+        },
+        {
+          "id": "j1",
+          "kind": "request",
+          "at": "j0.end",
+          "offset": 0.25,
+          "links": [
+            "m3"
+          ]
+        },
+        {
+          "id": "j2",
+          "kind": "response",
+          "at": "j1.end",
+          "offset": 0.25,
+          "links": [
+            "m4"
+          ]
+        },
+        {
+          "id": "j3",
+          "kind": "request",
+          "at": "j2.end",
+          "offset": 0.25,
+          "links": [
+            "m5"
+          ]
+        },
+        {
+          "id": "j4",
+          "kind": "token",
+          "at": "j3.end",
+          "offset": 0.25,
+          "links": [
+            "m6"
+          ]
+        },
+        {
+          "id": "j5",
+          "kind": "request",
+          "at": "j4.end",
+          "offset": 0.25,
+          "links": [
+            "m7"
+          ]
+        },
+        {
+          "id": "j6",
+          "kind": "token",
+          "at": "j5.end",
+          "offset": 0.25,
+          "links": [
+            "m8"
+          ]
+        },
+        {
+          "id": "j7",
+          "kind": "request",
+          "at": "j6.end",
+          "offset": 0.25,
+          "links": [
+            "m9"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Refresh an expired token",
+      "caption": "When the API answers 401, the app trades its refresh token for a new access token and repeats the call.",
+      "badges": {
+        "app": "changed"
+      },
+      "journeys": [
+        {
+          "id": "j0",
+          "kind": "request",
+          "at": 0.4,
+          "offset": 0,
+          "links": [
+            "m9"
+          ]
+        },
+        {
+          "id": "j1",
+          "kind": "response",
+          "at": "j0.end",
+          "offset": 0.25,
+          "links": [
+            "m10"
+          ]
+        },
+        {
+          "id": "j2",
+          "kind": "token",
+          "at": "j1.end",
+          "offset": 0.25,
+          "links": [
+            "m11"
+          ]
+        },
+        {
+          "id": "j3",
+          "kind": "token",
+          "at": "j2.end",
+          "offset": 0.25,
+          "links": [
+            "m12"
+          ]
+        },
+        {
+          "id": "j4",
+          "kind": "request",
+          "at": "j3.end",
+          "offset": 0.25,
+          "links": [
+            "m9"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Code flow",
+      "step": 1
+    },
+    {
+      "label": "Consent",
+      "step": 2
+    },
+    {
+      "label": "Refresh",
+      "step": 3
+    }
+  ]
+}

@@ -8,7 +8,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 - Tests and how to run them: [`tests/README.md`](tests/README.md)
 - What changed: [`CHANGELOG.md`](CHANGELOG.md); open tasks: [`TODO.md`](TODO.md); current state and working rules: [`HANDOFF.md`](HANDOFF.md)
-- All sixteen examples on one page: [`docs/gallery.html`](docs/gallery.html)
+- All twenty-six examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
 
@@ -63,6 +63,16 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/14-deployment-regions`](examples/14-deployment-regions) | A deployment view: an EU region, then a US region added for failover, with nested cluster and data boxes | 6 boxes, 7 components, 3 steps |
 | [`examples/15-product-areas`](examples/15-product-areas) | A tree: a product breaks into three areas, their features and then details, one level per step | 16 topics, 3 steps |
 | [`examples/16-mind-map`](examples/16-mind-map) | A two-sided mind map: four workstreams around a launch goal, with their parts | 15 topics, 3 steps |
+| [`examples/17-circuit-breaker`](examples/17-circuit-breaker) | A state machine with a self-loop and hand-listed ports: a circuit breaker closes, trips open and tries half-open | 3 states, 5 transitions |
+| [`examples/18-oauth-login`](examples/18-oauth-login) | A sequence with an `opt` and an `alt` frame: an OAuth sign-in with an identity provider | 4 participants, 11 messages |
+| [`examples/19-iot-telemetry`](examples/19-iot-telemetry) | A layered flow with two groups that span layers, queue, database and device shapes and fan-in bundling | a plant-floor to cloud pipeline |
+| [`examples/20-hospital-triage`](examples/20-hospital-triage) | A swimlane with four lanes and a severity decision | 4 lanes |
+| [`examples/21-k8s-deployment`](examples/21-k8s-deployment) | A deployment view nested three levels deep: region, cluster, namespaces | 8 components |
+| [`examples/22-library-model`](examples/22-library-model) | An entity diagram with a many-to-many junction, unique and foreign keys and a self-reference | library entities |
+| [`examples/23-observer-pattern`](examples/23-observer-pattern) | A class diagram with an interface, an abstract class and an enum | observer classes |
+| [`examples/24-migration-timeline`](examples/24-migration-timeline) | A timeline with fractional starts, shared rows and eight dependencies | W1–W17 axis |
+| [`examples/25-org-chart-tree`](examples/25-org-chart-tree) | A top-down tree (`direction: "DOWN"`) four levels deep | org chart |
+| [`examples/26-ticketing-model`](examples/26-ticketing-model) | An entity diagram drawn top to bottom (`direction: "DOWN"`): venues, events, seats, orders, payments and refunds | 7 entities, 3 steps |
 
 The first four are architecture stories, ordered from simplest to fullest. Start from the first one.
 

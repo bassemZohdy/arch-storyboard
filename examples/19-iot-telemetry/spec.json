@@ -1,0 +1,537 @@
+{
+  "version": 1,
+  "title": "Plant telemetry: from sensors to a live dashboard, then alerts and an archive",
+  "pacing": {
+    "speed": 42,
+    "minHop": 1.2,
+    "dwell": 2,
+    "tail": 5
+  },
+  "kinds": {
+    "sensor": {
+      "color": "#38bdf8",
+      "shape": "device"
+    },
+    "edge": {
+      "color": "#a5b4fc",
+      "icon": "shield"
+    },
+    "queue": {
+      "color": "#fbbf24"
+    },
+    "svc": {
+      "color": "#2dd4bf",
+      "icon": "bolt"
+    },
+    "store": {
+      "color": "#818cf8",
+      "icon": "database"
+    },
+    "new": {
+      "color": "#fb923c"
+    },
+    "ui": {
+      "color": "#4ade80",
+      "icon": "globe"
+    },
+    "ext": {
+      "color": "#94a3b8"
+    }
+  },
+  "edgeKinds": {
+    "tele": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "alert": {
+      "color": "#fb923c",
+      "width": 2
+    },
+    "arch": {
+      "color": "#818cf8",
+      "dash": "5 4",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "reading": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "alarm": {
+      "color": "#fb923c",
+      "shape": "diamond",
+      "filled": true
+    },
+    "archive": {
+      "color": "#818cf8",
+      "shape": "square",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "reading",
+      "label": "Sensor reading"
+    },
+    {
+      "kind": "alarm",
+      "label": "Alarm"
+    },
+    {
+      "kind": "archive",
+      "label": "Archive copy"
+    }
+  ],
+  "groups": [
+    {
+      "id": "edge",
+      "title": "Plant floor",
+      "icon": "building",
+      "spanLayers": true
+    },
+    {
+      "id": "cloud",
+      "title": "Cloud",
+      "icon": "cloud",
+      "spanLayers": true
+    }
+  ],
+  "badgeRules": [
+    {
+      "from": 2,
+      "kinds": [
+        "sensor"
+      ],
+      "badge": "unchanged"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "temp",
+      "kind": "sensor",
+      "title": "Temp sensor",
+      "sub": [
+        "every 5 s"
+      ],
+      "size": [
+        132,
+        48
+      ],
+      "layer": 0,
+      "order": 1,
+      "from": 1,
+      "group": "edge"
+    },
+    {
+      "id": "vib",
+      "kind": "sensor",
+      "title": "Vibration sensor",
+      "sub": [
+        "1 kHz bursts"
+      ],
+      "size": [
+        150,
+        48
+      ],
+      "layer": 0,
+      "order": 2,
+      "from": 1,
+      "group": "edge"
+    },
+    {
+      "id": "cam",
+      "kind": "sensor",
+      "title": "Line camera",
+      "sub": [
+        "frames, 2 fps"
+      ],
+      "size": [
+        132,
+        48
+      ],
+      "layer": 0,
+      "order": 3,
+      "from": 1,
+      "group": "edge"
+    },
+    {
+      "id": "gw",
+      "kind": "edge",
+      "title": "Edge gateway",
+      "sub": [
+        "batches + filters"
+      ],
+      "size": [
+        160,
+        48
+      ],
+      "layer": 1,
+      "order": 2,
+      "from": 1,
+      "group": "edge"
+    },
+    {
+      "id": "mq",
+      "kind": "queue",
+      "title": "Telemetry queue",
+      "sub": [
+        "partitioned"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 2,
+      "order": 2,
+      "from": 1,
+      "group": "cloud",
+      "shape": "queue"
+    },
+    {
+      "id": "proc",
+      "kind": "svc",
+      "title": "Stream processor",
+      "sub": [
+        "windows + joins"
+      ],
+      "size": [
+        166,
+        48
+      ],
+      "layer": 3,
+      "order": 2,
+      "from": 1,
+      "group": "cloud"
+    },
+    {
+      "id": "ts",
+      "kind": "store",
+      "title": "Time-series DB",
+      "sub": [
+        "30 days hot"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 4,
+      "order": 1,
+      "from": 1,
+      "group": "cloud",
+      "shape": "database"
+    },
+    {
+      "id": "rules",
+      "kind": "new",
+      "title": "Alert rules",
+      "sub": [
+        "thresholds"
+      ],
+      "size": [
+        150,
+        48
+      ],
+      "layer": 4,
+      "order": 2,
+      "from": 2,
+      "gap": 44,
+      "group": "cloud",
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "lake",
+      "kind": "new",
+      "title": "Cold storage",
+      "sub": [
+        "Parquet, 7 years"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 4,
+      "order": 3,
+      "from": 3,
+      "gap": 44,
+      "group": "cloud",
+      "shape": "database",
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "dash",
+      "kind": "ui",
+      "title": "Plant dashboard",
+      "sub": [
+        "live view"
+      ],
+      "size": [
+        166,
+        48
+      ],
+      "layer": 5,
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "pager",
+      "kind": "ext",
+      "title": "On-call pager",
+      "sub": [
+        "SMS + app"
+      ],
+      "size": [
+        150,
+        54
+      ],
+      "layer": 5,
+      "order": 2,
+      "from": 2,
+      "shape": "cloud",
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "t_g",
+      "from": "temp",
+      "to": "gw",
+      "kind": "tele"
+    },
+    {
+      "id": "v_g",
+      "from": "vib",
+      "to": "gw",
+      "kind": "tele"
+    },
+    {
+      "id": "c_g",
+      "from": "cam",
+      "to": "gw",
+      "kind": "tele"
+    },
+    {
+      "id": "g_q",
+      "from": "gw",
+      "to": "mq",
+      "kind": "tele"
+    },
+    {
+      "id": "q_p",
+      "from": "mq",
+      "to": "proc",
+      "kind": "tele"
+    },
+    {
+      "id": "p_s",
+      "from": "proc",
+      "to": "ts",
+      "kind": "tele"
+    },
+    {
+      "id": "s_d",
+      "from": "ts",
+      "to": "dash",
+      "kind": "tele"
+    },
+    {
+      "id": "p_r",
+      "from": "proc",
+      "to": "rules",
+      "kind": "alert",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "r_p",
+      "from": "rules",
+      "to": "pager",
+      "kind": "alert",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "p_l",
+      "from": "proc",
+      "to": "lake",
+      "kind": "arch",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Readings flow to a dashboard",
+      "caption": "Three kinds of sensor feed one gateway, which batches readings into a queue. A stream processor stores them for the live view.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "reading",
+          "at": 0.4,
+          "route": [
+            "temp",
+            "gw",
+            "mq",
+            "proc",
+            "ts",
+            "dash"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "reading",
+          "at": "a.start",
+          "offset": 0.5,
+          "route": [
+            "vib",
+            "gw",
+            "mq",
+            "proc",
+            "ts",
+            "dash"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "reading",
+          "at": "b.start",
+          "offset": 0.5,
+          "route": [
+            "cam",
+            "gw"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "gw",
+          "text": "batch of 200",
+          "at": "a.start",
+          "offset": 0.8,
+          "dur": 1.8
+        },
+        {
+          "node": "proc",
+          "text": "5 s window",
+          "at": "a.turn",
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Raise alarms on thresholds",
+      "caption": "The processor also checks every reading against alert rules. A breach pages the on-call engineer; normal readings are untouched.",
+      "badges": {
+        "proc": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "reading",
+          "at": 0.4,
+          "route": [
+            "vib",
+            "gw",
+            "mq",
+            "proc"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "alarm",
+          "at": "a.end",
+          "offset": 0.3,
+          "route": [
+            "proc",
+            "rules",
+            "pager"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "rules",
+          "text": "vibration > 8 g",
+          "at": "b.start",
+          "offset": 0.3,
+          "dur": 1.8,
+          "tone": "warn"
+        },
+        {
+          "node": "pager",
+          "text": "paged",
+          "at": "b.end",
+          "dur": 1.6,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Keep every reading for seven years",
+      "caption": "The processor copies each window to cold storage. The hot database can then keep only 30 days.",
+      "badges": {
+        "proc": "changed",
+        "ts": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "reading",
+          "at": 0.4,
+          "route": [
+            "temp",
+            "gw",
+            "mq",
+            "proc"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "archive",
+          "at": "a.end",
+          "offset": 0.3,
+          "route": [
+            "proc",
+            "lake"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "lake",
+          "text": "nightly compaction",
+          "at": "b.end",
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Alert rules and pager",
+      "step": 2
+    },
+    {
+      "label": "Cold storage",
+      "step": 3
+    }
+  ]
+}

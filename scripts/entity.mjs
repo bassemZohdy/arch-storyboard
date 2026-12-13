@@ -41,7 +41,7 @@ export const entity = {
       const [a, b] = l.card.split(':');
       deriveKind(spec, l, l.card, { start: END[a], end: END[b] });
     }
-    wirePorts(spec);
+    wirePorts(spec, { down: spec.direction === 'DOWN' });
     dropUnusedBases(spec);
     return spec;
   },

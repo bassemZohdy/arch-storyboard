@@ -1,0 +1,306 @@
+{
+  "version": 1,
+  "diagram": "entity",
+  "direction": "DOWN",
+  "title": "Ticketing data model, top to bottom: events, orders, then refunds",
+  "pacing": {
+    "speed": 40,
+    "minHop": 1.6,
+    "dwell": 3,
+    "tail": 9
+  },
+  "kinds": {
+    "ent": {
+      "color": "#a5b4fc"
+    }
+  },
+  "traffic": {
+    "q": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "q",
+      "label": "Join path"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "venue",
+      "kind": "ent",
+      "title": "Venue",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "kind": "ent",
+      "title": "Event",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "venue_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "starts_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "kind": "ent",
+      "title": "Seat",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "venue_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "row",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "ticket",
+      "kind": "ent",
+      "title": "Ticket",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "seat_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "FK"
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "kind": "ent",
+      "title": "Order",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "buyer",
+          "type": "text"
+        },
+        {
+          "name": "total",
+          "type": "money"
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "kind": "ent",
+      "title": "Payment",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "refund",
+      "kind": "ent",
+      "title": "Refund",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "payment_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        }
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "v_e",
+      "from": "venue",
+      "to": "event",
+      "card": "1:N",
+      "fk": "venue_id"
+    },
+    {
+      "id": "v_s",
+      "from": "venue",
+      "to": "seat",
+      "card": "1:N",
+      "fk": "venue_id"
+    },
+    {
+      "id": "e_t",
+      "from": "event",
+      "to": "ticket",
+      "card": "1:N",
+      "fk": "event_id"
+    },
+    {
+      "id": "s_t",
+      "from": "seat",
+      "to": "ticket",
+      "card": "1:0..1",
+      "fk": "seat_id"
+    },
+    {
+      "id": "o_t",
+      "from": "order",
+      "to": "ticket",
+      "card": "1:N",
+      "fk": "order_id"
+    },
+    {
+      "id": "o_p",
+      "from": "order",
+      "to": "payment",
+      "card": "1:N",
+      "fk": "order_id",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "p_r",
+      "from": "payment",
+      "to": "refund",
+      "card": "1:0..N",
+      "fk": "payment_id",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "What a ticket points at",
+      "caption": "A ticket belongs to one event, one seat and one order; events and seats both hang off a venue.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "venue",
+            "event",
+            "ticket",
+            "order"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Orders get paid",
+      "caption": "An order can have several payment attempts, so payments are their own table.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "ticket",
+            "order",
+            "payment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Money goes back",
+      "caption": "A refund points at the payment it returns, never at the order.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "order",
+            "payment",
+            "refund"
+          ]
+        }
+      ]
+    }
+  ]
+}

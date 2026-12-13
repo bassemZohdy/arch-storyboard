@@ -27,6 +27,8 @@ const isUrl = (v) => /^https?:\/\//.test(v);
 export function validate(s, opts = {}) {
   const fail = (p, m, f) => { throw new Error(`Invalid spec at ${p}: ${m}. Fix: ${f}`); };
   const ok = (c, p, m, f) => { if (!c) fail(p, m, f); };
+  const fits = []; // text-fit failures are collected so one run reports every card that needs a change
+  const fit = (c, p, m, f) => { if (!c) fits.push([p, m, f]); };
   ok(obj(s), '$', 'expected a JSON object', 'write a JSON object with version, title, nodes, links and steps');
   ok(s.version === 1, '$.version', 'must be 1', 'set "version": 1');
   ok(typeof s.title === 'string' && s.title.length, '$.title', 'must be a non-empty string', 'add a title');
@@ -133,11 +135,13 @@ export function validate(s, opts = {}) {
     ok(new Set(n.ports.map((v) => v.slice(2))).size === n.ports.length, `${p}.ports`, 'duplicate port', 'give each port a unique name');
     const sx = NODE_SHAPES[n.shape || kinds[n.kind]?.shape] || {}, icon = !sx.mid && (n.icon || kinds[n.kind]?.icon);
     const avail = Math.floor((n.size[0] - 20 - (icon ? 20 : 0) - (sx.pad || 0)) * (sx.fit || 1));
-    ok(textWidth(n.title, 13) <= avail, `${p}.title`, `needs ${textWidth(n.title, 13)} px but ${avail} px fit`, 'shorten the title or widen the node');
-    n.sub.forEach((t, j) => ok(textWidth(t, 12) <= avail, `${p}.sub[${j}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node'));
-    (n.sections || []).forEach((sec, k) => sectionLines({ sections: [sec] })[0].forEach((t, j) => ok(textWidth(t, 12) <= avail, `${p}.sections[${k}].lines[${j - (sec.title ? 1 : 0)}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node')));
-    ok(contentHeight(n) <= n.size[1] - 8, `${p}.size`, 'text is taller than the card', 'increase height or remove a sub-line');
+    fit(textWidth(n.title, 13) <= avail, `${p}.title`, `needs ${textWidth(n.title, 13)} px but ${avail} px fit`, 'shorten the title or widen the node');
+    n.sub.forEach((t, j) => fit(textWidth(t, 12) <= avail, `${p}.sub[${j}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node'));
+    (n.sections || []).forEach((sec, k) => sectionLines({ sections: [sec] })[0].forEach((t, j) => fit(textWidth(t, 12) <= avail, `${p}.sections[${k}].lines[${j - (sec.title ? 1 : 0)}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node')));
+    fit(contentHeight(n) <= n.size[1] - 8, `${p}.size`, 'text is taller than the card', 'increase height or remove a sub-line');
   });
+  if (fits.length) { const [fp, fm, ff] = fits[0], more = fits.slice(1).map(([q, m]) => `${q}: ${m}`);
+    fail(fp, fm, ff + (more.length ? `. ${more.length} more to fix in the same run: ${more.join('; ')}` : '')); }
   T.nodes?.(s, ok);
   const portOf = (ref) => {
     if (typeof ref !== 'string') return null;
@@ -257,10 +261,18 @@ export function validate(s, opts = {}) {
   });
   T.after?.(s, warn);
   // Density budgets and unused definitions: advice only, never a failure.
+  if (s.direction !== undefined && T.direction === false) warn('$.direction', `${s.diagram} diagrams ignore direction (they always run the same way)`, 'delete direction');
   const budget = T.budget;
   if (budget.nodes && s.nodes.length > budget.nodes) warn('$.nodes', `${s.nodes.length} nodes is more than ${budget.nodes}; the picture gets hard to read`, 'split the story into two diagrams, or group nodes');
   if (s.links.length > budget.links) warn('$.links', `${s.links.length} ${budget.linkWord || 'links'} is more than ${budget.links}${budget.linkWord ? ' that fit' : ''}`, 'split the diagram or drop minor links');
   if (s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
+  // Sequence height: the header row, 36 px per message (52 for a self-message), 22 px of tab band per frame and 34 px
+  // per phase, plus 25 px of margin; the stage at 1280x720 is 588 px high. Over that the page opens at natural size.
+  if (s.diagram === 'sequence' && s.links.length <= budget.links) {
+    const head = Math.max(0, ...s.nodes.map((n) => (n.size || [0, 0])[1])) + (s.steps.some((st) => (st.chips || []).length) ? 58 : 34);
+    const est = head + s.links.reduce((h, l) => h + (l.from === l.to ? 52 : 36), 0) + 22 * (s.frames || []).length + 34 * (s.phases || []).length + 25;
+    if (est > 588) warn('$.links', `${s.links.length} messages with ${(s.frames || []).length} frames and ${(s.phases || []).length} phases need about ${est} px; the stage shows 588 px, so the page opens at natural size and scrolls`, 'drop a phase (34 px), a frame (22 px) or a message (36 px), or split the story');
+  }
   s.steps.forEach((st, i) => { if (st.caption.length > 220) warn(`$.steps[${i}].caption`, `caption is ${st.caption.length} characters; over 220 it wraps past the footer`, 'shorten it, or move detail into a later step'); });
   // Overwiring: the same pair drawn as several same-direction wires reads as one wire drawn twice. (An identical
   // from>to>kind repeat already failed above; a sequence exchanges several messages between two participants, and
@@ -275,6 +287,12 @@ export function validate(s, opts = {}) {
       else seen.set(k, l);
     });
   }
+  // A self-loop between two plain node ids shares one corner with the node's other wires and its arrowhead lands on
+  // the return arrow of a neighbour: two ports on one side (N or S) keep the loop clear of them.
+  if (!T.flat) s.links.forEach((l, i) => {
+    if (typeof l.from === 'string' && l.from === l.to && !l.from.includes('.'))
+      warn(`$.links[${i}]`, `link "${l.id}" loops "${l.from}" back to itself with no ports; the loop shares a corner with the node's other wires`, `give "${l.from}" two N ports (or two S ports), for example ["N:loop_out","N:loop_in"], and use "${l.from}.loop_out" and "${l.from}.loop_in" as the link ends`);
+  });
   const linked = new Set(s.links.flatMap((l) => [portOf(l.from), portOf(l.to)]));
   s.nodes.forEach((n, i) => { if (T.orphans && !linked.has(n.id)) warn(`$.nodes[${i}]`, `node "${n.id}" has no link`, 'connect it or delete it'); });
   const used = { kinds: new Set(s.nodes.map((n) => n.kind)), edgeKinds: new Set(s.links.map((l) => l.kind)),

@@ -2,7 +2,41 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 098.
+Ids continue from the changelog. The next free id is 127.
+
+## Example campaign (goal: new examples, then build, verify, criticise, improve the skill)
+
+Each example is built, verified and screenshot-reviewed; every defect or doc gap found becomes a task here and is fixed one by one.
+
+- [x] **TASK-098** (example): `17-circuit-breaker` — state machine with a self-loop and return transitions. Finding: with no ports the self-loop shares a corner with the return arrowhead and the Open/Half-open pair overlap; hand-authored N/S ports fix it → TASK-105.
+- [x] **TASK-099** (example): `18-oauth-login` — sequence diagram with `opt` and `alt` frames, a phase and a cloud participant. Findings → TASK-110, 111, 112, 113.
+- [x] **TASK-100** (example): `19-iot-telemetry` — layered architecture with devices, a queue, two spanning groups and fan-in bundling. Findings → TASK-108, 109, 114.
+- [x] **TASK-101** (example): `20-hospital-triage` — swimlane with four lanes and stacked rows.
+- [x] **TASK-102** (example): `21-k8s-deployment` — deployment with three nesting levels.
+- [x] **TASK-103** (example): `22-library-model` — entity diagram with many-to-many, `0..1`, `UK` and a self-reference.
+- [x] **TASK-104** (example): `23-observer-pattern` — class diagram with abstract, interface and enum.
+- [x] **TASK-105** (docs): document the state-machine recipe (self-loop on two N ports, return transition on N/S ports) in `references/layout-hints.md` and the `SKILL.md` flows rule; consider a build warning when a self-loop or a two-way pair is drawn without ports.
+- [x] **TASK-106** (example): `24-migration-timeline` — timeline with parallel rows, axis labels and many dependencies.
+- [x] **TASK-107** (example): `25-org-chart-tree` — tree four levels deep.
+- [x] **TASK-108** (fix): the chip/badge build check tried every chip text of the spec on every node that has any chip, so a valid spec could fail and the error named a chip that was never on that node. It now checks a node's own chips. Test in `tests/build-checks.test.mjs`.
+- [x] **TASK-109** (fix): a badge on the top card of a `spanLayers` group covered the group title. The group box now leaves 12 px more at the top when a member carries a badge. Test in `tests/build-checks.test.mjs`.
+- [x] **TASK-110** (docs): "about 12 messages fit" is wrong with phases and frames: 11 messages with two phases are 621 px high (over the 588 px stage), with one phase 587 px. State the budget as messages plus 34 px per phase in `SKILL.md` and `references/spec-schema.md`, and warn in `validate` when the estimate passes the stage.
+- [x] **TASK-111** (fix): in natural-size mode a paused jump to a step (dot, Next, `?step=N`) leaves the scroll where it was, so the new content can sit below the fold. Scroll the first moving or new part of the step into view when the step opens, unless the user scrolled by hand.
+- [x] **TASK-112** (fix): the footer checklist rows are cramped: the outline of the current item touches the text (every example with a checklist).
+- [x] **TASK-113** (fix): a sequence frame's tab touches the arrowhead of the first message inside the frame when that message ends at the lifeline under the tab.
+- [x] **TASK-114** (feature): only 11 icon names exist; add the common ones for architecture (`database`, `cloud`, `user`, `gear`, `building`, `server`) so `kinds` and `groups` can use them, and list them in the validator error.
+- [x] **TASK-115** (fix): a boundary title wider than its box ran into the fold caret (a narrow namespace in `21-k8s-deployment`). ELK groups now get a minimum width for their title row; a span-layers group whose members make a narrower box fails the build with the width it needs. Tests in `tests/build-checks.test.mjs`.
+- [x] **TASK-116** (improve): `validate` stops at the first text that does not fit, so sizing a whole spec takes one run per node (`20-hospital-triage` took five). Report every text-fit failure in one run (`--json` already has a list of problems).
+- [x] **TASK-117** (improve): the swimlane build error for a link label that touches a card says "change layer/order hints", but a swimlane has neither; it should say to raise `gap` (and how wide the label needs).
+- [x] **TASK-121** (improve): tree and entity honour `direction: "DOWN"`; a mind map plus DOWN fails with a clear message; sequence, timeline and swimlane warn that `direction` is ignored. Tests in `tests/tree.test.mjs`, `tests/warnings.test.mjs`.
+- [x] **TASK-123** (fix): found by `layout-quality` on examples 17, 21, 22: an arrowhead run of 10 px. `lengthenEnd` now handles self-loops (far side moves out), a sub-pixel stagger on the last segment, and bends that run against the arrow; compound groups get their own inter-layer gap (`gapLayer`, default 36) so a link inside a group has room for its arrowhead.
+- [x] **TASK-122** (chore): package, full `npm test` (378 pass), `verify-all` (25 examples; 14 and 21 re-verified after narrowing their cards), CHANGELOG/HANDOFF/README updated.
+- [x] **TASK-124** (fix): the `follow` gate treated a 46 px overflow as followable although the follower scrolls only as far as needed; it now applies from 80 px. Examples 14 and 21 were narrowed to open in fit mode after the compound layer gap grew.
+- [x] **TASK-126** (example): `26-ticketing-model` — entity diagram with `direction: "DOWN"`; verified, no new defect (Order sits 20 px higher than Venue, cosmetic).
+- [ ] **TASK-125** (idea): rest of the next example batch: layered diagram near the density budgets, a sequence with a `loop` frame and self-messages, entity and class diagrams with `direction: "DOWN"`.
+- [x] **TASK-118** (chore): a `scripts/rebuild-examples.mjs` that rebuilds every example and exits 1 on the first build failure; the shell loop in `HANDOFF.md` hid a failing build behind a later green line this session.
+- [x] **TASK-119** (check): the 12 `arch-storyboard init` templates all validate with `--strict`, build and pass every verify gate, and sit in the 45–90 s loop target (45.1 to 82.4 s). No template defect.
+- [x] **TASK-120** (fix): natural mode stretched a picture narrower than the stage to the stage width (`23-observer-pattern`: 980 px wide stretched to 1280, so 589 px tall became 764 and scrolled, and the `follow` gate failed). Natural mode is now 1:1 and centred. Test in `tests/reveal.test.mjs`.
 
 ## Open
 

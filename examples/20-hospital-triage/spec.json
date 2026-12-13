@@ -1,0 +1,344 @@
+{
+  "version": 1,
+  "diagram": "swimlane",
+  "title": "Emergency room: who handles a patient, and when it changes hands",
+  "pacing": {
+    "speed": 50,
+    "minHop": 1.5,
+    "dwell": 3,
+    "tail": 4
+  },
+  "gap": 58,
+  "lanes": [
+    {
+      "id": "patient",
+      "title": "Patient",
+      "icon": "user"
+    },
+    {
+      "id": "nurse",
+      "title": "Triage nurse",
+      "icon": "eye"
+    },
+    {
+      "id": "doctor",
+      "title": "Doctor",
+      "icon": "check"
+    },
+    {
+      "id": "lab",
+      "title": "Lab",
+      "icon": "clock"
+    }
+  ],
+  "kinds": {
+    "pat": {
+      "color": "#38bdf8"
+    },
+    "nurse": {
+      "color": "#a5b4fc"
+    },
+    "dec": {
+      "color": "#fbbf24"
+    },
+    "doc": {
+      "color": "#4ade80"
+    },
+    "lab": {
+      "color": "#f472b6"
+    }
+  },
+  "edgeKinds": {
+    "flow": {
+      "color": "#64748b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "patient": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "urgent": {
+      "color": "#f87171",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "patient",
+      "label": "Stable patient"
+    },
+    {
+      "kind": "urgent",
+      "label": "Critical patient"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "arrive",
+      "kind": "pat",
+      "title": "Arrive",
+      "lane": "patient",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "reg",
+      "kind": "nurse",
+      "title": "Register",
+      "lane": "nurse",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "sev",
+      "kind": "dec",
+      "title": "Severe?",
+      "lane": "nurse",
+      "row": 0,
+      "size": [
+        140,
+        52
+      ],
+      "shape": "decision"
+    },
+    {
+      "id": "queue",
+      "kind": "nurse",
+      "title": "Wait",
+      "lane": "nurse",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "urgent",
+      "kind": "doc",
+      "title": "See doctor",
+      "lane": "doctor",
+      "row": 1,
+      "size": [
+        120,
+        44
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "tests",
+      "kind": "lab",
+      "title": "Blood tests",
+      "lane": "lab",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "review",
+      "kind": "doc",
+      "title": "Review",
+      "lane": "doctor",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    },
+    {
+      "id": "admit",
+      "kind": "doc",
+      "title": "Admit",
+      "lane": "doctor",
+      "row": 1,
+      "size": [
+        120,
+        44
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "home",
+      "kind": "pat",
+      "title": "Go home",
+      "lane": "patient",
+      "row": 0,
+      "size": [
+        120,
+        44
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "arrive",
+      "to": "reg",
+      "kind": "flow"
+    },
+    {
+      "id": "l2",
+      "from": "reg",
+      "to": "sev",
+      "kind": "flow"
+    },
+    {
+      "id": "l3",
+      "from": "sev",
+      "to": "queue",
+      "kind": "flow",
+      "label": "stable"
+    },
+    {
+      "id": "l4",
+      "from": "queue",
+      "to": "review",
+      "kind": "flow"
+    },
+    {
+      "id": "l5",
+      "from": "sev",
+      "to": "urgent",
+      "kind": "flow",
+      "label": "critical",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "l6",
+      "from": "urgent",
+      "to": "tests",
+      "kind": "flow",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "l7",
+      "from": "tests",
+      "to": "review",
+      "kind": "flow",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "l8",
+      "from": "review",
+      "to": "home",
+      "kind": "flow",
+      "label": "well"
+    },
+    {
+      "id": "l9",
+      "from": "review",
+      "to": "admit",
+      "kind": "flow",
+      "label": "needs a bed",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "A stable patient waits their turn",
+      "caption": "The nurse registers the patient and rates the severity. A stable patient waits, then the doctor reviews and sends them home.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "patient",
+          "at": 0.4,
+          "route": [
+            "arrive",
+            "reg",
+            "sev",
+            "queue",
+            "review",
+            "home"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A critical patient skips the queue",
+      "caption": "A critical rating goes straight to a doctor, who orders blood tests. The lab returns the results to the doctor's review.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "urgent",
+          "at": 0.4,
+          "route": [
+            "arrive",
+            "reg",
+            "sev",
+            "urgent",
+            "tests",
+            "review",
+            "home"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Some patients are admitted",
+      "caption": "If the review finds the patient needs a bed, the doctor admits them to a ward instead of sending them home.",
+      "badges": {
+        "review": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "urgent",
+          "at": 0.4,
+          "route": [
+            "sev",
+            "urgent",
+            "tests",
+            "review",
+            "admit"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Critical path",
+      "step": 2
+    },
+    {
+      "label": "Admission",
+      "step": 3
+    }
+  ]
+}

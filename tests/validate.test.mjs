@@ -171,3 +171,20 @@ test('TASK-006.2.4 an unknown icon on a group fails at the group', () => {
   spec.groups[i].icon = 'no-such-icon';
   invalidAt(spec, `$.groups[${i}].icon`);
 });
+
+test('TASK-114 the architecture icons database, cloud, user, gear, server and building are accepted', () => {
+  for (const icon of ['database', 'cloud', 'user', 'gear', 'server', 'building']) {
+    const spec = example('04-smart-city-agent');
+    const kind = Object.keys(spec.kinds).find((k) => spec.kinds[k].icon);
+    spec.kinds[kind].icon = icon;
+    assert.doesNotThrow(() => validate(spec), icon);
+  }
+  assert.match(readFileSync(join(root, 'assets/icons.txt'), 'utf8'), /<symbol id="i-database"/);
+});
+
+// TASK-116: every text that does not fit is reported in one run.
+test('all text-fit failures are listed together', () => {
+  const s = JSON.parse(readFileSync(new URL('../examples/20-hospital-triage/spec.json', import.meta.url), 'utf8'));
+  s.nodes[0].title = 'An extremely long title that cannot fit'; s.nodes[1].title = 'Another extremely long title that cannot fit';
+  assert.throws(() => validate(s), (e) => /nodes\[0\]\.title/.test(e.message) && /1 more to fix in the same run: \$\.nodes\[1\]\.title/.test(e.message));
+});

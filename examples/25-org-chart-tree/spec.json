@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "diagram": "tree",
+  "direction": "DOWN",
+  "title": "Engineering org: three directors, then data, then who owns what",
+  "pacing": {
+    "speed": 40,
+    "minHop": 2,
+    "dwell": 6,
+    "tail": 9
+  },
+  "kinds": {
+    "head": {
+      "color": "#fbbf24"
+    },
+    "dir": {
+      "color": "#a5b4fc"
+    },
+    "team": {
+      "color": "#38bdf8"
+    },
+    "role": {
+      "color": "#4ade80"
+    }
+  },
+  "traffic": {
+    "look": {
+      "color": "#fbbf24",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "look",
+      "label": "Reporting line"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cto",
+      "kind": "head",
+      "title": "CTO",
+      "size": [
+        132,
+        34
+      ],
+      "from": 1
+    },
+    {
+      "id": "plat",
+      "kind": "dir",
+      "title": "Platform",
+      "size": [
+        132,
+        34
+      ],
+      "from": 1,
+      "parent": "cto"
+    },
+    {
+      "id": "prod",
+      "kind": "dir",
+      "title": "Product",
+      "size": [
+        132,
+        34
+      ],
+      "from": 1,
+      "parent": "cto"
+    },
+    {
+      "id": "data",
+      "kind": "dir",
+      "title": "Data",
+      "size": [
+        132,
+        34
+      ],
+      "from": 2,
+      "parent": "cto",
+      "newAt": 2
+    },
+    {
+      "id": "infra",
+      "kind": "team",
+      "title": "Infrastructure",
+      "size": [
+        132,
+        34
+      ],
+      "from": 1,
+      "parent": "plat"
+    },
+    {
+      "id": "sec",
+      "kind": "team",
+      "title": "Security",
+      "size": [
+        132,
+        34
+      ],
+      "from": 1,
+      "parent": "plat"
+    },
+    {
+      "id": "web",
+      "kind": "team",
+      "title": "Web",
+      "size": [
+        132,
+        34
+      ],
+      "from": 1,
+      "parent": "prod"
+    },
+    {
+      "id": "mob",
+      "kind": "team",
+      "title": "Mobile",
+      "size": [
+        132,
+        34
+      ],
+      "from": 1,
+      "parent": "prod"
+    },
+    {
+      "id": "ml",
+      "kind": "team",
+      "title": "ML",
+      "size": [
+        132,
+        34
+      ],
+      "from": 2,
+      "parent": "data",
+      "newAt": 2
+    },
+    {
+      "id": "bi",
+      "kind": "team",
+      "title": "Analytics",
+      "size": [
+        132,
+        34
+      ],
+      "from": 2,
+      "parent": "data",
+      "newAt": 2
+    },
+    {
+      "id": "oncall",
+      "kind": "role",
+      "title": "On-call rota",
+      "size": [
+        132,
+        34
+      ],
+      "from": 3,
+      "parent": "infra",
+      "newAt": 3
+    },
+    {
+      "id": "pentest",
+      "kind": "role",
+      "title": "Pen testing",
+      "size": [
+        132,
+        34
+      ],
+      "from": 3,
+      "parent": "sec",
+      "newAt": 3
+    },
+    {
+      "id": "design",
+      "kind": "role",
+      "title": "Design system",
+      "size": [
+        132,
+        34
+      ],
+      "from": 3,
+      "parent": "web",
+      "newAt": 3
+    },
+    {
+      "id": "release",
+      "kind": "role",
+      "title": "Release train",
+      "size": [
+        132,
+        34
+      ],
+      "from": 3,
+      "parent": "mob",
+      "newAt": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "Two directors, four teams",
+      "caption": "The CTO has two directors, Platform and Product, each with two teams.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "cto",
+            "plat",
+            "infra"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "look",
+          "at": "a.start",
+          "offset": 1.2,
+          "route": [
+            "cto",
+            "prod",
+            "web"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A data group joins",
+      "caption": "Data becomes the third director, with machine learning and analytics under it.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "cto",
+            "data",
+            "ml"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Teams own named duties",
+      "caption": "Each team lists the one duty it is accountable for, such as the on-call rota or the release train.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "look",
+          "at": 0.4,
+          "route": [
+            "plat",
+            "infra",
+            "oncall"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "look",
+          "at": "a.start",
+          "offset": 1.2,
+          "route": [
+            "prod",
+            "mob",
+            "release"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Data group",
+      "step": 2
+    },
+    {
+      "label": "Duties",
+      "step": 3
+    }
+  ]
+}

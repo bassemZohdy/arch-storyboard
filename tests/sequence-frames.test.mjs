@@ -208,3 +208,14 @@ test('the validator names an unknown message, a shared message and a gap in a ph
   bad((s) => { s.phases[1].messages.unshift('m3'); }, /message "m3" is already in another phase/);
   bad((s) => { s.phases[0].messages = ['m1', 'm3']; }, /\$\.phases\[0\]\.messages: a phase covers messages that follow one another/);
 });
+
+test('TASK-113 the frame tab ends above the first message row, so an arrowhead never touches it', () => {
+  const { data } = build(spec());
+  const f = data.frames[0], row = data.edges.find((e) => e.id === 'm2').pts[0][1];
+  const svg = svgFor(data, 2);
+  const tab = svg.match(/class="ftab" x="[^"]+" y="([\d.-]+)" width="[^"]+" height="(\d+)"/);
+  assert.ok(tab, 'the SVG draws the tab');
+  assert.equal(Number(tab[1]), f.y - 1, 'the export puts the tab where the page does');
+  assert.ok(Number(tab[1]) + Number(tab[2]) <= row - 6, `tab bottom ${Number(tab[1]) + Number(tab[2])} reaches the arrowhead zone of the row at ${row}`);
+  assert.match(readFileSync(join(root, 'scripts/runtime.js'), 'utf8'), /class: 'ftab', x: f\.x \+ 8, y: f\.y - 1/);
+});

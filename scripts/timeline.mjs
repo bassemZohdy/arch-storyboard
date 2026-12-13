@@ -1,5 +1,6 @@
 // Timeline (Gantt-style) diagrams: a bar per task on a time axis, one row per `row`. No ELK; positions follow from the numbers.
 import { textWidth } from './metrics.mjs';
+import { badgesOf } from './badges.mjs';
 
 export const UNIT = 44, BAR_H = 36, ROW_GAP = 36, AXIS_H = 24, AXIS_GAP = 10;
 export const unitOf = (spec) => spec.unit || UNIT;
@@ -18,9 +19,11 @@ export function expandTimeline(spec) {
 
 export function timeline(spec) {
   const lo = Math.floor(Math.min(...spec.nodes.filter((n) => !n.axis).map((n) => n.start))), u = unitOf(spec), geo = { nodes: {}, groups: {}, edges: {}, labels: {} };
+  // A badge pokes 12 px above its bar: a bar in the first row with one needs more than the plain gap under the axis.
+  const gap = spec.nodes.some((n) => !n.axis && n.row === 0 && badgesOf(spec, n).size) ? AXIS_GAP + 14 : AXIS_GAP;
   for (const n of spec.nodes) {
     const [w, h] = n.size;
-    geo.nodes[n.id] = { x: (n.start - lo) * u, y: n.axis ? 0 : AXIS_H + AXIS_GAP + n.row * (BAR_H + ROW_GAP), w, h };
+    geo.nodes[n.id] = { x: (n.start - lo) * u, y: n.axis ? 0 : AXIS_H + gap + n.row * (BAR_H + ROW_GAP), w, h };
   }
   for (const l of spec.links) {
     const a = geo.nodes[l.from], b = geo.nodes[l.to], ay = a.y + a.h / 2, by = b.y + b.h / 2, x1 = a.x + a.w, x2 = b.x;

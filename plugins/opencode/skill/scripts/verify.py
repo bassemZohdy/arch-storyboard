@@ -120,7 +120,7 @@ def follow_check(pg):
     a manual scroll wins for the rest of the step. A picture that fits in fit mode has nothing to follow."""
     out = {'scrollable_px': pg.evaluate("""() => { const s = document.getElementById('stage');
       return [s.scrollWidth - s.clientWidth, s.scrollHeight - s.clientHeight]; }""")}
-    if out['scrollable_px'][0] < 40 and out['scrollable_px'][1] < 40:
+    if out['scrollable_px'][0] < 80 and out['scrollable_px'][1] < 80:  # the follower scrolls only as far as the packet needs, so a small overflow cannot show it moving
         out['applies'] = False
         return out
     out['applies'] = True

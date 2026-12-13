@@ -95,7 +95,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   });
   const frames = (data.frames || []).filter((f) => step >= (f.from || 1)).map((f) => {
     const tab = f.kind + (f.label ? ' ' + f.label : '');
-    return `<g class="frame" data-frame="${esc(f.id)}" data-state="on"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="8"${asAttrs(cssAttrs(['.frame rect'], themeVars))}/><rect class="ftab" x="${rnd(f.x + 8)}" y="${rnd(f.y + 6)}" width="${f.tabW}" height="16" rx="3"${asAttrs(cssAttrs(['.frame .ftab'], themeVars))}/>${text({ x: rnd(f.x + 8 + f.tabW / 2), y: rnd(f.y + 18), 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: t.muted }, tab)}</g>`;
+    return `<g class="frame" data-frame="${esc(f.id)}" data-state="on"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="8"${asAttrs(cssAttrs(['.frame rect'], themeVars))}/><rect class="ftab" x="${rnd(f.x + 8)}" y="${rnd(f.y - 1)}" width="${f.tabW}" height="16" rx="3"${asAttrs(cssAttrs(['.frame .ftab'], themeVars))}/>${text({ x: rnd(f.x + 8 + f.tabW / 2), y: rnd(f.y + 11), 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: t.muted }, tab)}</g>`;
   }).join('');
   const bars = (data.bars || []).filter((b) => step >= (b.from || 1)).map((b) => {
     const vars = { ...themeVars, '--c': col(nodes.get(b.node)?.color || 'var(--k0)') };

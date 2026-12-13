@@ -123,8 +123,8 @@ const frameById = {}, barById = {};
 DATA.frames.forEach((f) => {
   const g = el('g', { class: 'frame', 'data-frame': f.id }, layer('frames'));
   el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, rx: 8 }, g);
-  el('rect', { class: 'ftab', x: f.x + 8, y: f.y + 6, width: f.tabW, height: 16, rx: 3 }, g);
-  el('text', { class: 'ftx', x: f.x + 8 + f.tabW / 2, y: f.y + 18, 'text-anchor': 'middle' }, g, f.kind + (f.label ? ' ' + f.label : ''));
+  el('rect', { class: 'ftab', x: f.x + 8, y: f.y - 1, width: f.tabW, height: 16, rx: 3 }, g);
+  el('text', { class: 'ftx', x: f.x + 8 + f.tabW / 2, y: f.y + 11, 'text-anchor': 'middle' }, g, f.kind + (f.label ? ' ' + f.label : ''));
   frameById[f.id] = g;
 });
 DATA.bars.forEach((b) => {
@@ -147,7 +147,7 @@ const edgeState = (ed, step) => {
   const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
   return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
 };
-let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [];
+let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [];
 const S = { playing: true, loop: true, rate: 1 };
 const resolve = (ref, off, T) => {
   let t = 0;
@@ -158,13 +158,13 @@ const resolve = (ref, off, T) => {
 function buildTimeline(step) {
   const st = DATA.steps[step], tasks = [], T = Object.create(null);
   ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
-  const now = { nodes: {}, edges: {} };
+  const now = { nodes: {}, edges: {} }, fresh = []; // fresh: what this step shows that the last one did not, for revealing it
   DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
   DATA.edges.forEach((e) => { now.edges[e.id] = edgeState(e, step + 1); });
   DATA.nodes.forEach((n) => {
     const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
     o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed');
-    if (s !== 'off' && (!p || p[0] === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 });
+    if (s !== 'off' && (!p || p[0] === 'off')) { tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 }); if (s === 'on' && step > 0 && nodeState(n, step) === 'off') fresh.push(o.e); }
     if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : 'var(--chg)' })), delay: 200, dur: 1800 });
     o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
     if (b) {
@@ -199,6 +199,8 @@ function buildTimeline(step) {
     e.dataset.state = s;
   });
   shown = now;
+  const h0 = (st.journeys || [])[0]?.hops[0];
+  revealEls = fresh.length ? fresh : h0 ? [edgeById[h0[0]].e] : [];
   let end = 0;
   const hop = (h, kind, fizzle, t) => {
     const ed = edgeById[h[0]], d = ed.d[h[1] === 1 ? 0 : 1];
@@ -279,6 +281,7 @@ function go(i) {
   anims.forEach((a) => { a.pause(); a.currentTime = 0; });
   setPlaying(S.playing);
   drawChrome();
+  reveal();
 }
 const dots = $('#dots'), addlist = $('#addlist');
 DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title: `Step ${i + 1}: ${s.title}`, 'aria-label': `Go to step ${i + 1}` }, dots, i + 1); b.onclick = () => go(i); });
@@ -374,6 +377,23 @@ const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: 
 stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit')) manualScroll = true; }); // a fold click is not a scroll intent
+// A step that opens in natural mode (a dot, Next, ?step=N) scrolls to what it adds: the cards and boundaries that
+// appear, or else the first wire a packet travels. Content that does not fit the stage aligns its top left corner
+// instead of centring. A manual scroll or reduced motion leaves the stage alone.
+function reveal() {
+  if (reducedMotion.matches || manualScroll || !revealEls.length || !document.documentElement.classList.contains('natural')) return;
+  if (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2) return;
+  const s = stage.getBoundingClientRect(), pad = 24;
+  const rs = revealEls.map((e) => e.getBoundingClientRect()).filter((r) => r.width || r.height);
+  if (!rs.length) return;
+  const r = { left: Math.min(...rs.map((b) => b.left)), right: Math.max(...rs.map((b) => b.right)), top: Math.min(...rs.map((b) => b.top)), bottom: Math.max(...rs.map((b) => b.bottom)) };
+  const axis = (lo, hi, slo, shi) => {
+    if (lo >= slo + pad && hi <= shi - pad) return 0; // already in view
+    return hi - lo <= shi - slo - 2 * pad ? (lo + hi) / 2 - (slo + shi) / 2 : lo - slo - pad;
+  };
+  const dx = axis(r.left, r.right, s.left, s.right), dy = axis(r.top, r.bottom, s.top, s.bottom);
+  if (dx || dy) stage.scrollBy({ left: dx, top: dy, behavior: 'instant' });
+}
 function follow(now) {
   if (reducedMotion.matches || manualScroll || !document.documentElement.classList.contains('natural')) return;
   if (now - lastFollow < 250 || (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2)) return;

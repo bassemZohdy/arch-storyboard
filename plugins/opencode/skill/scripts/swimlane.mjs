@@ -6,7 +6,7 @@ import { centredLabel, labelW } from './layout.mjs'; // circular, but only used 
 export const GAP = 64, LANE_TOP = 36, ROW_GAP = 16, LANE_PAD = 14, X0 = 14;
 
 export const swimlane = {
-  noun: 'step', flat: true, flow: true, orphans: true, bands: true, budget: { nodes: 24, links: 36 },
+  noun: 'step', direction: false, flat: true, flow: true, orphans: true, bands: true, budget: { nodes: 24, links: 36 },
   prep(s) {
     if (!Array.isArray(s.nodes) || !Array.isArray(s.links)) return;
     s.nodes.forEach((n) => { if (n && typeof n === 'object') { n.sub ??= []; n.ports ??= []; n.size ??= [150, 48]; n.row ??= 0; } });

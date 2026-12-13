@@ -38,3 +38,14 @@ test('a two-sided mind map puts branches on both sides of the root, with no link
   assert.equal(d.edges.length, 14);
   assert.throws(() => validate({ ...s, side: 'up' }), /\$\.side: unknown side "up"/);
 });
+
+// TASK-121: direction DOWN for tree/entity; ignored elsewhere.
+test('a top-down tree puts children below their parent', () => {
+  const s = spec(); delete s.side; s.direction = 'DOWN';
+  const d = built(s), n = (id) => d.nodes.find((q) => q.id === id);
+  assert.ok(n('root').y < n('cat').y && n('cat').y < n('srch').y);
+});
+test('a mind map cannot run top to bottom', () => {
+  const s = spec(); s.side = 'both'; s.direction = 'DOWN';
+  assert.throws(() => validate(s), /top to bottom/);
+});

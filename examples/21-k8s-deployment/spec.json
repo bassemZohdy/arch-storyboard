@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "diagram": "deployment",
+  "direction": "RIGHT",
+  "title": "Orders on Kubernetes: three levels of boxes, then background work",
+  "pacing": {
+    "speed": 40,
+    "minHop": 1.6,
+    "dwell": 3,
+    "tail": 9
+  },
+  "kinds": {
+    "dev": {
+      "color": "#94a3b8",
+      "shape": "device"
+    },
+    "net": {
+      "color": "#fbbf24"
+    },
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "que": {
+      "color": "#fb923c"
+    },
+    "store": {
+      "color": "#818cf8"
+    },
+    "new": {
+      "color": "#2dd4bf"
+    }
+  },
+  "edgeKinds": {
+    "net": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "async": {
+      "color": "#2dd4bf",
+      "width": 2,
+      "dash": "6 4"
+    }
+  },
+  "traffic": {
+    "req": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "job": {
+      "color": "#2dd4bf",
+      "shape": "square",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "req",
+      "label": "Request"
+    },
+    {
+      "kind": "job",
+      "label": "Background job"
+    }
+  ],
+  "groups": [
+    {
+      "id": "region",
+      "title": "Cloud region",
+      "icon": "cloud"
+    },
+    {
+      "id": "cluster",
+      "title": "Kubernetes cluster",
+      "icon": "gear",
+      "parent": "region"
+    },
+    {
+      "id": "app",
+      "title": "namespace: app",
+      "parent": "cluster"
+    },
+    {
+      "id": "data",
+      "title": "namespace: data",
+      "parent": "cluster"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "kind": "dev",
+      "title": "Browser",
+      "size": [
+        90,
+        44
+      ],
+      "shape": "device"
+    },
+    {
+      "id": "lb",
+      "kind": "net",
+      "title": "Balancer",
+      "size": [
+        92,
+        44
+      ],
+      "group": "region"
+    },
+    {
+      "id": "ing",
+      "kind": "net",
+      "title": "Ingress",
+      "size": [
+        92,
+        44
+      ],
+      "group": "cluster"
+    },
+    {
+      "id": "api",
+      "kind": "svc",
+      "title": "App pods",
+      "size": [
+        92,
+        44
+      ],
+      "group": "app"
+    },
+    {
+      "id": "q",
+      "kind": "que",
+      "title": "Job queue",
+      "size": [
+        104,
+        44
+      ],
+      "group": "data",
+      "shape": "queue"
+    },
+    {
+      "id": "work",
+      "kind": "new",
+      "title": "Workers",
+      "size": [
+        92,
+        44
+      ],
+      "group": "data",
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "db",
+      "kind": "store",
+      "title": "Postgres",
+      "size": [
+        92,
+        44
+      ],
+      "group": "data",
+      "shape": "database"
+    },
+    {
+      "id": "s3",
+      "kind": "new",
+      "title": "Object store",
+      "size": [
+        108,
+        44
+      ],
+      "group": "region",
+      "shape": "database",
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "a",
+      "from": "user",
+      "to": "lb",
+      "kind": "net"
+    },
+    {
+      "id": "b",
+      "from": "lb",
+      "to": "ing",
+      "kind": "net"
+    },
+    {
+      "id": "c",
+      "from": "ing",
+      "to": "api",
+      "kind": "net"
+    },
+    {
+      "id": "e",
+      "from": "api",
+      "to": "db",
+      "kind": "net"
+    },
+    {
+      "id": "f",
+      "from": "api",
+      "to": "q",
+      "kind": "async",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "g",
+      "from": "q",
+      "to": "work",
+      "kind": "async",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "h",
+      "from": "work",
+      "to": "db",
+      "kind": "async",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "i",
+      "from": "work",
+      "to": "s3",
+      "kind": "async",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "A request reaches the pods",
+      "caption": "The load balancer sits in the region, the ingress in the cluster and the app pods in their own namespace. The app reads the database in the data namespace.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "req",
+          "at": 0.4,
+          "route": [
+            "user",
+            "lb",
+            "ing",
+            "api",
+            "db"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Slow work moves to a queue",
+      "caption": "The app drops long jobs on a queue instead of doing them inline. Workers in the data namespace pick them up and write the result.",
+      "badges": {
+        "api": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "req",
+          "at": 0.4,
+          "route": [
+            "api",
+            "q"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "job",
+          "at": "a.end",
+          "offset": 0.4,
+          "route": [
+            "q",
+            "work",
+            "db"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Results go to object storage",
+      "caption": "Workers also write large outputs to object storage in the region, outside the cluster, so the database stays small.",
+      "badges": {
+        "work": "changed"
+      },
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "job",
+          "at": 0.4,
+          "route": [
+            "q",
+            "work",
+            "s3"
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Job queue and workers",
+      "step": 2
+    },
+    {
+      "label": "Object storage",
+      "step": 3
+    }
+  ]
+}
