@@ -1,0 +1,521 @@
+{
+  "version": 1,
+  "title": "A SaaS platform: the request path, then billing, then webhooks per tenant",
+  "pacing": {
+    "speed": 42,
+    "minHop": 1.2,
+    "dwell": 2,
+    "tail": 5
+  },
+  "kinds": {
+    "cl": {
+      "color": "#94a3b8",
+      "shape": "device"
+    },
+    "edge": {
+      "color": "#a5b4fc",
+      "icon": "shield"
+    },
+    "svc": {
+      "color": "#2dd4bf",
+      "icon": "gear"
+    },
+    "store": {
+      "color": "#818cf8",
+      "icon": "database"
+    },
+    "que": {
+      "color": "#fbbf24"
+    },
+    "ext": {
+      "color": "#fb923c",
+      "icon": "cloud"
+    }
+  },
+  "edgeKinds": {
+    "req": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "evt": {
+      "color": "#fbbf24",
+      "width": 2,
+      "dash": "6 4"
+    },
+    "ext": {
+      "color": "#fb923c",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "call": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "event": {
+      "color": "#fbbf24",
+      "shape": "diamond",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "call",
+      "label": "Request"
+    },
+    {
+      "kind": "event",
+      "label": "Event"
+    }
+  ],
+  "groups": [
+    {
+      "id": "edge",
+      "title": "Edge",
+      "layer": 1
+    },
+    {
+      "id": "core",
+      "title": "Services",
+      "spanLayers": true
+    },
+    {
+      "id": "data",
+      "title": "Data",
+      "layer": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "web",
+      "kind": "cl",
+      "title": "Web app",
+      "sub": [],
+      "size": [
+        102,
+        44
+      ],
+      "layer": 0,
+      "order": 0,
+      "from": 1
+    },
+    {
+      "id": "mob",
+      "kind": "cl",
+      "title": "Mobile app",
+      "sub": [],
+      "size": [
+        102,
+        44
+      ],
+      "layer": 0,
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "api3",
+      "kind": "cl",
+      "title": "Partners",
+      "sub": [],
+      "size": [
+        102,
+        44
+      ],
+      "layer": 0,
+      "order": 2,
+      "from": 1
+    },
+    {
+      "id": "cdn",
+      "kind": "edge",
+      "title": "CDN",
+      "sub": [],
+      "size": [
+        114,
+        44
+      ],
+      "layer": 1,
+      "order": 0,
+      "group": "edge",
+      "from": 1
+    },
+    {
+      "id": "gw",
+      "kind": "edge",
+      "title": "Gateway",
+      "sub": [],
+      "size": [
+        104,
+        44
+      ],
+      "layer": 1,
+      "order": 1,
+      "group": "edge",
+      "from": 1
+    },
+    {
+      "id": "auth",
+      "kind": "svc",
+      "title": "Auth",
+      "sub": [],
+      "size": [
+        100,
+        44
+      ],
+      "layer": 2,
+      "order": 0,
+      "group": "core",
+      "from": 1
+    },
+    {
+      "id": "orders",
+      "kind": "svc",
+      "title": "Orders",
+      "sub": [],
+      "size": [
+        100,
+        44
+      ],
+      "layer": 2,
+      "order": 1,
+      "group": "core",
+      "from": 1,
+      "ports": [
+        "W:in",
+        "E:to_bus",
+        "E:to_db",
+        "E:to_pay",
+        "E:to_bill"
+      ]
+    },
+    {
+      "id": "cat",
+      "kind": "svc",
+      "title": "Catalog",
+      "sub": [],
+      "size": [
+        100,
+        44
+      ],
+      "layer": 2,
+      "order": 2,
+      "group": "core",
+      "from": 1
+    },
+    {
+      "id": "bus",
+      "kind": "que",
+      "title": "Event bus",
+      "sub": [],
+      "size": [
+        110,
+        44
+      ],
+      "layer": 3,
+      "order": 1,
+      "group": "core",
+      "from": 1
+    },
+    {
+      "id": "pg",
+      "kind": "store",
+      "title": "Orders DB",
+      "sub": [],
+      "size": [
+        110,
+        44
+      ],
+      "layer": 4,
+      "order": 0,
+      "group": "data",
+      "from": 1
+    },
+    {
+      "id": "idx",
+      "kind": "store",
+      "title": "Search index",
+      "sub": [],
+      "size": [
+        130,
+        44
+      ],
+      "layer": 4,
+      "order": 1,
+      "group": "data",
+      "from": 1
+    },
+    {
+      "id": "pay",
+      "kind": "ext",
+      "title": "Payments",
+      "sub": [],
+      "size": [
+        146,
+        44
+      ],
+      "layer": 5,
+      "order": 0,
+      "from": 1
+    },
+    {
+      "id": "mail",
+      "kind": "ext",
+      "title": "Email",
+      "sub": [],
+      "size": [
+        126,
+        44
+      ],
+      "layer": 5,
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "bill",
+      "kind": "svc",
+      "title": "Billing",
+      "sub": [],
+      "size": [
+        100,
+        44
+      ],
+      "layer": 3,
+      "order": 2,
+      "group": "core",
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "wh",
+      "kind": "svc",
+      "title": "Webhooks",
+      "sub": [],
+      "size": [
+        116,
+        44
+      ],
+      "layer": 3,
+      "order": 0,
+      "group": "core",
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "tenant",
+      "kind": "store",
+      "title": "Tenants",
+      "sub": [],
+      "size": [
+        120,
+        44
+      ],
+      "layer": 4,
+      "order": 2,
+      "group": "data",
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "w_c",
+      "from": "web",
+      "to": "cdn",
+      "kind": "req"
+    },
+    {
+      "id": "m_c",
+      "from": "mob",
+      "to": "cdn",
+      "kind": "req"
+    },
+    {
+      "id": "p_g",
+      "from": "api3",
+      "to": "gw",
+      "kind": "req"
+    },
+    {
+      "id": "c_g",
+      "from": "cdn",
+      "to": "gw",
+      "kind": "req"
+    },
+    {
+      "id": "g_a",
+      "from": "gw",
+      "to": "auth",
+      "kind": "req"
+    },
+    {
+      "id": "g_o",
+      "from": "gw",
+      "to": "orders.in",
+      "kind": "req"
+    },
+    {
+      "id": "g_k",
+      "from": "gw",
+      "to": "cat",
+      "kind": "req"
+    },
+    {
+      "id": "o_b",
+      "from": "orders.to_bus",
+      "to": "bus",
+      "kind": "evt"
+    },
+    {
+      "id": "o_p",
+      "from": "orders.to_db",
+      "to": "pg",
+      "kind": "req"
+    },
+    {
+      "id": "k_i",
+      "from": "cat",
+      "to": "idx",
+      "kind": "req"
+    },
+    {
+      "id": "o_pay",
+      "from": "orders.to_pay",
+      "to": "pay",
+      "kind": "ext"
+    },
+    {
+      "id": "b_m",
+      "from": "bus",
+      "to": "mail",
+      "kind": "evt"
+    },
+    {
+      "id": "o_bill",
+      "from": "orders.to_bill",
+      "to": "bill",
+      "kind": "req",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "bill_pay",
+      "from": "bill",
+      "to": "pay",
+      "kind": "ext",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "b_wh",
+      "from": "bus",
+      "to": "wh",
+      "kind": "evt",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "wh_t",
+      "from": "wh",
+      "to": "tenant",
+      "kind": "req",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "A request crosses the edge",
+      "caption": "Clients hit the CDN and gateway; the gateway fans out to auth, orders and catalog, which keep their own stores.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "web",
+            "cdn",
+            "gw",
+            "orders",
+            "pg"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "call",
+          "at": "a.start",
+          "offset": 0.6,
+          "route": [
+            "mob",
+            "cdn",
+            "gw",
+            "cat",
+            "idx"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Orders get billed",
+      "caption": "A billing service joins and talks to the payment provider; orders also emit events that email customers.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "gw",
+            "orders",
+            "bill",
+            "pay"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "event",
+          "at": "a.start",
+          "offset": 0.8,
+          "route": [
+            "orders",
+            "bus",
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Webhooks per tenant",
+      "caption": "Events fan out to a webhook service that delivers to each tenant's endpoint, keyed by a tenant store.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "event",
+          "at": 0.4,
+          "route": [
+            "orders",
+            "bus",
+            "wh",
+            "tenant"
+          ]
+        }
+      ]
+    }
+  ]
+}

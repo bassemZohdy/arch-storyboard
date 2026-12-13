@@ -9,12 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **TASK-098…107** — Nine new examples (17–26): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree and top-down ticketing entity model.
+- **TASK-098…107** — Nine new examples (17–28): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes and a 16-node SaaS platform.
 - **TASK-121** — Tree and entity diagrams honour `direction: "DOWN"`; a mind map with DOWN fails with a clear message; sequence, timeline and swimlane warn that `direction` is ignored.
 - **TASK-118** — `scripts/rebuild-examples.mjs` rebuilds every example and exits 1 if any build fails.
 
 ### Fixed
 
+- **TASK-129** — A sub-pixel dogleg before an arrowhead no longer shortens its straight run.
+- **TASK-127** — A link with a start marker (UML triangle or diamond) could leave only 10 px of line under it; start-marker ends are now lengthened like arrowheads and the layout-quality test checks them.
 - **TASK-116, 117, 124** — Text-fit failures are reported together in one run; the swimlane label error names `gap`; the `follow` gate applies from 80 px of overflow.
 - **TASK-108…115, 120, 123** — Chip/badge check looks only at a card's own chips; span-layer group titles clear badges and fail clearly when the box is too narrow; timeline axis clears row-0 badges; natural mode scrolls newly shown nodes into view and draws 1:1 (no stretching); frame tabs no longer touch rows; checklist current-item style; six new icons (`database`, `cloud`, `user`, `gear`, `server`, `building`); arrowhead runs of 10 px on self-loops, staggered ports and links inside groups.
 - **TASK-105** — State machines: docs on loops and return transitions, and a warning for a port-less self-loop.

@@ -6,6 +6,7 @@ import { typeOf } from './types.mjs';
 import { segs, cross } from './quality.mjs';
 import { swimlaneLayout } from './swimlane.mjs';
 import { mindLayout } from './mindmap.mjs';
+import { endsOf } from './markers.mjs';
 
 const SIDE = { E: 'EAST', W: 'WEST', N: 'NORTH', S: 'SOUTH' };
 const o = (k, v) => [`org.eclipse.elk.${k}`, String(v)];
@@ -36,7 +37,14 @@ function dejog(pts) {
 
 // An arrowhead needs a straight run of 14 px: when a route's last bend sits closer than that to the card, move the bend back.
 function lengthenEnd(pts, min = 24) {
-  const n = pts.length; if (n < 4) return pts;
+  const n = pts.length; if (n < 3) return pts;
+  { // a sub-pixel jog before the end splits one straight run in two: join them, then measure the run
+    const [b1, b2, end] = [pts[n - 3], pts[n - 2], pts[n - 1]], j = Math.abs(b2[1] - end[1]) <= 1 ? 0 : 1;
+    if (Math.abs(b1[1 - j] - b2[1 - j]) <= 1 && Math.abs(b1[1 - j] - end[1 - j]) <= 1 && b1[j] !== b2[j] && Math.abs(b1[j] - end[j]) > Math.abs(b2[j] - end[j])) {
+      b1[1 - j] = end[1 - j]; pts.splice(n - 2, 1); return lengthenEnd(pts, min);
+    }
+  }
+  if (n < 4) return pts;
   const [b1, b2, end] = [pts[n - 3], pts[n - 2], pts[n - 1]], k = Math.abs(b2[1] - end[1]) <= 1 ? 0 : 1; // k: axis the last segment runs along
   if (Math.abs(b2[1 - k] - end[1 - k]) > 1 || b1[k] !== b2[k] || Math.abs(b2[k] - end[k]) >= 20) return pts;
   const dir = Math.sign(end[k] - b2[k]) || 1, to = end[k] - dir * min;
@@ -230,7 +238,10 @@ async function elkLayout(spec) {
   walk(res.children);
   for (const c of [res, ...res.children]) for (const e of c.edges || []) {
     const s = e.sections[0];
-    geo.edges[e.id] = lengthenEnd(dejog([s.startPoint, ...(s.bendPoints || []), s.endPoint].map((p) => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10])));
+    let pts = lengthenEnd(dejog([s.startPoint, ...(s.bendPoints || []), s.endPoint].map((p) => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10])));
+    const link = spec.links.find((l) => l.id === e.id);
+    if (link && endsOf(spec.edgeKinds?.[link.kind] || {}).start !== 'none') pts = lengthenEnd(pts.reverse()).reverse(); // a start marker needs its straight run too
+    geo.edges[e.id] = pts;
     if (e.labels?.[0]) geo.labels[e.id] = centredLabel(geo.edges[e.id], labelW(spec.links.find((l) => l.id === e.id)));
   }
   return geo;

@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 127.
+Ids continue from the changelog. The next free id is 130.
 
 ## Example campaign (goal: new examples, then build, verify, criticise, improve the skill)
 
@@ -33,6 +33,9 @@ Each example is built, verified and screenshot-reviewed; every defect or doc gap
 - [x] **TASK-122** (chore): package, full `npm test` (378 pass), `verify-all` (25 examples; 14 and 21 re-verified after narrowing their cards), CHANGELOG/HANDOFF/README updated.
 - [x] **TASK-124** (fix): the `follow` gate treated a 46 px overflow as followable although the follower scrolls only as far as needed; it now applies from 80 px. Examples 14 and 21 were narrowed to open in fit mode after the compound layer gap grew.
 - [x] **TASK-126** (example): `26-ticketing-model` — entity diagram with `direction: "DOWN"`; verified, no new defect (Order sits 20 px higher than Venue, cosmetic).
+- [x] **TASK-127** (example): `27-command-undo` — class diagram with `direction: "DOWN"`; found that a link with a start marker (UML triangle or diamond) could leave only 10 px of line under it, so the marker overlapped the first bend. Fixed in `layout.mjs` (start-marker ends are lengthened like arrowheads) and `layout-quality.test.mjs` now checks start segments.
+- [x] **TASK-128** (example): `28-saas-platform` — 16-node layered diagram with three groups (one spanning layers, two single-layer), ext cloud cards and a mixed-kind fan-out. Found: a bundled trunk of mixed kinds overlaps over long runs. A validator warning was tried and dropped (it fired on `19-iot-telemetry`, where the trunk splits at once); documented in `layout-hints.md` and solved with ports on `orders`. TASK-116 paid off here: one run listed all six misfit cards.
+- [x] **TASK-129** (fix): ELK left a 0.3 px dogleg before an arrowhead (`28-saas-platform` links `w_c`, `m_c`), splitting the final run in two so it measured 15 px; `lengthenEnd` joins such collinear runs first.
 - [ ] **TASK-125** (idea): rest of the next example batch: layered diagram near the density budgets, a sequence with a `loop` frame and self-messages, entity and class diagrams with `direction: "DOWN"`.
 - [x] **TASK-118** (chore): a `scripts/rebuild-examples.mjs` that rebuilds every example and exits 1 on the first build failure; the shell loop in `HANDOFF.md` hid a failing build behind a later green line this session.
 - [x] **TASK-119** (check): the 12 `arch-storyboard init` templates all validate with `--strict`, build and pass every verify gate, and sit in the 45–90 s loop target (45.1 to 82.4 s). No template defect.

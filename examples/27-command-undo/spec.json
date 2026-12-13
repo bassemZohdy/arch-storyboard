@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "diagram": "class",
+  "direction": "DOWN",
+  "title": "Command pattern with undo, drawn top to bottom",
+  "pacing": {
+    "speed": 40,
+    "minHop": 1.6,
+    "dwell": 3,
+    "tail": 9
+  },
+  "kinds": {
+    "cls": {
+      "color": "#a5b4fc"
+    }
+  },
+  "traffic": {
+    "call": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "call",
+      "label": "Call path"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "editor",
+      "kind": "cls",
+      "title": "Editor",
+      "sub": [],
+      "attributes": [
+        "- done: Command[]"
+      ],
+      "methods": [
+        "+ run(c: Command)",
+        "+ undo()"
+      ]
+    },
+    {
+      "id": "cmd",
+      "kind": "cls",
+      "title": "Command",
+      "sub": [],
+      "attributes": [],
+      "methods": [
+        "+ apply()",
+        "+ revert()"
+      ],
+      "stereotype": "interface"
+    },
+    {
+      "id": "ins",
+      "kind": "cls",
+      "title": "InsertText",
+      "sub": [],
+      "attributes": [
+        "- at: int"
+      ],
+      "methods": [
+        "+ apply()",
+        "+ revert()"
+      ]
+    },
+    {
+      "id": "del",
+      "kind": "cls",
+      "title": "DeleteRange",
+      "sub": [],
+      "attributes": [
+        "- from: int"
+      ],
+      "methods": [
+        "+ apply()",
+        "+ revert()"
+      ]
+    },
+    {
+      "id": "doc",
+      "kind": "cls",
+      "title": "Document",
+      "sub": [],
+      "attributes": [
+        "- text: string"
+      ],
+      "methods": [
+        "+ insert(at, s)",
+        "+ remove(a, b)"
+      ]
+    },
+    {
+      "id": "macro",
+      "kind": "cls",
+      "title": "Macro",
+      "sub": [],
+      "attributes": [
+        "- steps: Command[]"
+      ],
+      "methods": [
+        "+ apply()",
+        "+ revert()"
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "i_c",
+      "from": "ins",
+      "to": "cmd",
+      "rel": "implements"
+    },
+    {
+      "id": "d_c",
+      "from": "del",
+      "to": "cmd",
+      "rel": "implements"
+    },
+    {
+      "id": "i_d",
+      "from": "ins",
+      "to": "doc",
+      "rel": "association"
+    },
+    {
+      "id": "d_d",
+      "from": "del",
+      "to": "doc",
+      "rel": "association"
+    },
+    {
+      "id": "m_c",
+      "from": "macro",
+      "to": "cmd",
+      "rel": "implements",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "e_c",
+      "from": "editor",
+      "to": "cmd",
+      "rel": "aggregation"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Editor runs commands",
+      "caption": "The editor never edits text itself: it runs a Command and keeps the ones it has run, so undo can revert the last.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "editor",
+            "cmd"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Two concrete commands",
+      "caption": "Inserting and deleting both implement Command and change the Document; each remembers what it needs to revert.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "ins",
+            "cmd"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "call",
+          "at": "a.end",
+          "offset": 0.3,
+          "links": [
+            "i_d"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A macro is a command too",
+      "caption": "A Macro implements Command and holds a list of other commands, so one undo reverts them all.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "macro",
+            "cmd"
+          ]
+        }
+      ]
+    }
+  ]
+}

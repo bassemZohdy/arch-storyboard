@@ -51,8 +51,10 @@ test('every link ends in a straight run at least as long as its arrowhead and it
   for (const name of readdirSync(join(root, 'examples'))) {
     const out = mkdtempSync(join(tmpdir(), 'asb-ar-'));
     execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), out]);
-    const edges = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges;
+    const data = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]), edges = data.edges;
     for (const e of edges) {
+      const [s0, s1] = e.pts; // a start marker (UML triangle, diamond) needs the same straight run
+      if (e.pts.length > 2 && (data.edgeKinds[e.kind]?.start ?? 'none') !== 'none') assert.ok(Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) >= 20, `${name}: link ${e.id} starts with a ${Math.hypot(s1[0] - s0[0], s1[1] - s0[1])} px segment under its marker`);
       const [p, q] = e.pts.slice(-2);
       if (e.pts.length > 2) assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) >= 20, `${name}: link ${e.id} ends in a ${Math.hypot(q[0] - p[0], q[1] - p[1])} px segment`);
     }
