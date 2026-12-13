@@ -41,3 +41,13 @@ test('invalid axis data and unrenderable time spans fail before expansion', () =
   bad((s) => { s.nodes[0].id = '_t0'; }, /axis cell/);
   bad((s) => { s.nodes[0].start = -1e18; }, /readable width/);
 });
+
+// TASK-138: two links never run their vertical hop on one line.
+test('vertical hops of different links keep 8 px apart where they overlap in height', async () => {
+  const { readFileSync } = await import('node:fs'), { join, dirname } = await import('node:path'), { fileURLToPath } = await import('node:url');
+  const { bakedData } = await import('../scripts/export.mjs');
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const d = bakedData(readFileSync(join(root, 'examples/33-conference-plan/index.html'), 'utf8'));
+  const v = d.edges.flatMap((e) => e.pts.slice(1).map((q, i) => [e.id, e.pts[i], q]).filter(([, p, q2]) => p[0] === q2[0] && p[1] !== q2[1]).map(([id, p, q2]) => ({ id, x: p[0], y0: Math.min(p[1], q2[1]), y1: Math.max(p[1], q2[1]) })));
+  for (const a of v) for (const b of v) if (a.id < b.id && a.y0 < b.y1 && b.y0 < a.y1) assert.ok(Math.abs(a.x - b.x) >= 8, `${a.id} and ${b.id} run ${Math.abs(a.x - b.x)} px apart`);
+});

@@ -94,3 +94,10 @@ test('a swimlane row that skips a row in its lane is warned about; row 1 as a br
   const w = validate(s).filter((x) => /no step in row 2/.test(x.problem));
   assert.equal(w.length, 1); assert.match(w[0].fix, /row 2/);
 });
+
+// TASK-138: touching bars of one timeline row leave no room for their link.
+test('a timeline link between touching bars of one row is warned about', () => {
+  const s = spec('10-project-timeline'), l = s.links[0], a = s.nodes.find((n) => n.id === l.from), b = s.nodes.find((n) => n.id === l.to);
+  b.row = a.row; b.start = a.end; b.end = a.end + 2;
+  assert.ok(validate(s).some((w) => /no room for its arrow/.test(w.problem)));
+});

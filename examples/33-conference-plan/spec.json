@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "diagram": "timeline",
+  "unit": 60,
+  "title": "Conference plan: eight workstreams over thirteen weeks",
+  "axis": {
+    "labels": [
+      "W1",
+      "W2",
+      "W3",
+      "W4",
+      "W5",
+      "W6",
+      "W7",
+      "W8",
+      "W9",
+      "W10",
+      "W11",
+      "W12",
+      "W13",
+      "W14"
+    ]
+  },
+  "pacing": {
+    "speed": 40,
+    "minHop": 1.4,
+    "dwell": 3,
+    "tail": 6
+  },
+  "kinds": {
+    "fix": {
+      "color": "#94a3b8"
+    },
+    "cont": {
+      "color": "#a5b4fc"
+    },
+    "biz": {
+      "color": "#fbbf24"
+    },
+    "dig": {
+      "color": "#38bdf8"
+    },
+    "goal": {
+      "color": "#2dd4bf"
+    }
+  },
+  "edgeKinds": {
+    "dep": {
+      "color": "#64748b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "work": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "work",
+      "label": "Hand-over"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "venue",
+      "kind": "fix",
+      "title": "Book venue",
+      "sub": [],
+      "row": 0,
+      "start": 0,
+      "end": 2,
+      "from": 1
+    },
+    {
+      "id": "cfp",
+      "kind": "cont",
+      "title": "Call for papers",
+      "sub": [],
+      "row": 1,
+      "start": 0,
+      "end": 4,
+      "from": 1
+    },
+    {
+      "id": "rev",
+      "kind": "cont",
+      "title": "Review talks",
+      "sub": [],
+      "row": 1,
+      "start": 4.5,
+      "end": 7,
+      "from": 1
+    },
+    {
+      "id": "prog",
+      "kind": "cont",
+      "title": "Program",
+      "sub": [],
+      "row": 2,
+      "start": 7,
+      "end": 8.5,
+      "from": 1
+    },
+    {
+      "id": "spon",
+      "kind": "biz",
+      "title": "Find sponsors",
+      "sub": [],
+      "row": 3,
+      "start": 1,
+      "end": 6,
+      "from": 1
+    },
+    {
+      "id": "tix",
+      "kind": "biz",
+      "title": "Open ticketing",
+      "sub": [],
+      "row": 4,
+      "start": 5,
+      "end": 7,
+      "from": 1
+    },
+    {
+      "id": "web",
+      "kind": "dig",
+      "title": "Build website",
+      "sub": [],
+      "row": 5,
+      "start": 2,
+      "end": 5,
+      "from": 1
+    },
+    {
+      "id": "app",
+      "kind": "dig",
+      "title": "Conference app",
+      "sub": [],
+      "row": 6,
+      "start": 5,
+      "end": 9,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "catr",
+      "kind": "fix",
+      "title": "Catering",
+      "sub": [],
+      "row": 0,
+      "start": 6,
+      "end": 8,
+      "from": 1
+    },
+    {
+      "id": "av",
+      "kind": "fix",
+      "title": "AV test",
+      "sub": [],
+      "row": 1,
+      "start": 9,
+      "end": 10.5,
+      "from": 1
+    },
+    {
+      "id": "conf",
+      "kind": "goal",
+      "title": "Conference",
+      "sub": [],
+      "row": 2,
+      "start": 10.5,
+      "end": 12.5,
+      "from": 1
+    },
+    {
+      "id": "stream",
+      "kind": "dig",
+      "title": "Stream",
+      "sub": [],
+      "row": 6,
+      "start": 10.5,
+      "end": 12,
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "recap",
+      "kind": "dig",
+      "title": "Video",
+      "sub": [],
+      "row": 5,
+      "start": 12,
+      "end": 13.5,
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "d1",
+      "from": "cfp",
+      "to": "rev",
+      "kind": "dep"
+    },
+    {
+      "id": "d2",
+      "from": "rev",
+      "to": "prog",
+      "kind": "dep"
+    },
+    {
+      "id": "d3",
+      "from": "prog",
+      "to": "conf",
+      "kind": "dep"
+    },
+    {
+      "id": "d4",
+      "from": "venue",
+      "to": "catr",
+      "kind": "dep"
+    },
+    {
+      "id": "d5",
+      "from": "catr",
+      "to": "av",
+      "kind": "dep"
+    },
+    {
+      "id": "d6",
+      "from": "av",
+      "to": "conf",
+      "kind": "dep"
+    },
+    {
+      "id": "d7",
+      "from": "web",
+      "to": "tix",
+      "kind": "dep"
+    },
+    {
+      "id": "d8",
+      "from": "tix",
+      "to": "conf",
+      "kind": "dep"
+    },
+    {
+      "id": "d9",
+      "from": "web",
+      "to": "app",
+      "kind": "dep"
+    },
+    {
+      "id": "d10",
+      "from": "app",
+      "to": "av",
+      "kind": "dep"
+    },
+    {
+      "id": "d11",
+      "from": "av",
+      "to": "stream",
+      "kind": "dep"
+    },
+    {
+      "id": "d12",
+      "from": "stream",
+      "to": "recap",
+      "kind": "dep"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Content and logistics",
+      "caption": "The venue, the call for papers and the program are the critical path; sponsors and the website run beside them.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "links": [
+            "d1",
+            "d2",
+            "d3"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "work",
+          "at": "a.start",
+          "offset": 0.5,
+          "links": [
+            "d4",
+            "d5",
+            "d6"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "work",
+          "at": "b.start",
+          "offset": 0.5,
+          "links": [
+            "d7",
+            "d8"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "An app for attendees",
+      "caption": "The website team also builds an app; the AV rehearsal waits for it.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "links": [
+            "d9",
+            "d10",
+            "d6"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Stream and recordings",
+      "caption": "A live stream starts once the AV is tested and runs through the conference; recordings follow it.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.4,
+          "links": [
+            "d11",
+            "d12"
+          ]
+        }
+      ]
+    }
+  ]
+}

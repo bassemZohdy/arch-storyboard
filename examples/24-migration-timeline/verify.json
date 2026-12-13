@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 55.2,
-    "measured_8x_to_1x_s": 56.8,
+    "measured_8x_to_1x_s": 57.0,
     "in_45_90": true,
     "per_step_s": [
       19.4,
@@ -98,7 +98,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 22.8
+      "mean_grey": 22.9
     },
     "toggle": true,
     "ok": true
@@ -106,18 +106,19 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
+  "shots": "screenshots",
   "determinism": {
-    "original": "8fdfa933c14d",
+    "original": "8b0c6e6a7602",
     "rebuilds": [
-      "8fdfa933c14d",
-      "8fdfa933c14d"
+      "8b0c6e6a7602",
+      "8b0c6e6a7602"
     ],
     "identical": true
   },
   "failed": [],
   "ok": true,
   "layout": {
-    "crossings": 0,
+    "crossings": 1,
     "againstFlow": 0,
     "bends": 16,
     "groupPass": 0

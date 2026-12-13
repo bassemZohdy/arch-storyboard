@@ -15,6 +15,7 @@
 //   node(n, s, p, ok)  fills defaults and checks one node (runs before the shared node checks)
 //   nodes(s, ok)       checks across all nodes
 //   after(s, warn)     advisory warnings once nodes and links are valid
+//   fixHints      {room, crosses} wording for build errors about cards and links, for types without layer/order hints
 //   link(l, s, p, ok)  checks one link
 //   reversed(l)        whether layout reverses this link relative to its declared direction
 //   expand(spec)       adds generated nodes (axis cells, lane labels) after validation, before layout
@@ -53,6 +54,7 @@ export const TYPES = {
       return spec;
     } },
   timeline: {
+    fixHints: { room: 'give a task another row', crosses: 'give one of the two tasks (or the one the link passes) another row, so the link has a clear column' },
     noun: 'task', direction: false, flat: true, flow: false, orphans: false, emptyLinks: true, budget: { nodes: 30, links: 30 }, expand: expandTimeline,
     spec(s, ok) {
       ok(s.unit === undefined || (Number.isFinite(s.unit) && s.unit >= 20), '$.unit', 'must be a number of at least 20', 'give the pixel width of one time unit, or omit it');
@@ -82,6 +84,11 @@ export const TYPES = {
       ok(l.label === undefined, `${p}.label`, 'a timeline draws no link labels', 'remove the label');
       ok(b.start >= a.end, p, `task "${l.to}" starts before "${l.from}" ends`, 'a dependency must run forward in time: move the start or the link');
     },
+    // Two bars of one row that touch leave no room to draw the link between them (the arrow would be 0 px long).
+    after: (s, warn) => s.links.forEach((l, i) => {
+      const a = byId(s, l.from), b = byId(s, l.to);
+      if (a.row === b.row && b.start - a.end * 1 < 0.4) warn(`$.links[${i}]`, `tasks "${l.from}" and "${l.to}" share row ${a.row} and are ${(b.start - a.end).toFixed(2)} units apart, so link ${l.id} has no room for its arrow`, 'leave a gap of at least 0.4 units between them, or put the second task in another row');
+    }),
   },
 };
 

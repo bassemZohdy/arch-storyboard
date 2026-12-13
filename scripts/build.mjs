@@ -63,7 +63,7 @@ const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from)
   from: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
   ...(e.label ? { label: { text: e.label, ...Object.fromEntries(Object.entries(geo.labels[e.id]).map(([k, v]) => [k, typeof v === 'number' ? rnd(v) : v])) } } : {}) }));
 // Layout sanity: never move things silently; throw on a bad layout.
-const hintFix = spec.diagram === 'swimlane' ? 'raise gap (the pixels between columns) or move a step to another lane' : 'change layer/order hints';
+const hints = typeOf(spec).fixHints || {}, hintFix = hints.room ?? 'change layer/order hints'; // wording per diagram type comes from the registry
 const ids = spec.nodes.map((n) => n.id);
 for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++)
   if (hit(geo.nodes[ids[i]], geo.nodes[ids[j]], .5)) die(`cards overlap: ${ids[i]} ${ids[j]}`, `${hintFix}, sizes or group padding in the spec`);
@@ -75,7 +75,7 @@ for (const e of edges) for (const id of ids) {
   for (let k = 1; k < e.pts.length; k++) {
     const [p, q] = [e.pts[k - 1], e.pts[k]];
     if (hit({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(p[0] - q[0]), h: Math.abs(p[1] - q[1]) }, r, 1))
-      die(`link ${e.id} crosses card ${id}`, spec.diagram === 'swimlane' ? 'raise gap, or move a step to another lane or row' : 'change port sides, layer hints or node order in the spec');
+      die(`link ${e.id} crosses card ${id}`, hints.crosses ?? 'change port sides, layer hints or node order in the spec');
   }
 }
 for (const e of edges) if (e.label) for (const id of ids)
