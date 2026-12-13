@@ -106,7 +106,6 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "screenshots",
   "determinism": {
     "original": "a7ca8acf67e4",
     "rebuilds": [

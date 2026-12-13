@@ -121,6 +121,8 @@ for (const n of spec.nodes) {
   }
 }
 const boxes = [...Object.values(geo.nodes), ...Object.values(geo.groups), ...Object.values(geo.labels),
+  // A route that loops round the outside of every card (a return link) must stay inside the view: 3 px for half its stroke.
+  ...Object.values(geo.edges).map((pts) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); return { x: Math.min(...xs) - 3, y: Math.min(...ys) - 3, w: Math.max(...xs) - Math.min(...xs) + 6, h: Math.max(...ys) - Math.min(...ys) + 6 }; }),
   ...Object.values(geo.frames || {}).map((g) => ({ x: g.x, y: g.y, w: g.w, h: g.h })),
   ...(geo.life ? Object.values(geo.nodes).map((r) => ({ ...r, h: r.h + geo.life })) : []),
   ...spec.nodes.filter(badgesOn).map((n) => ({ ...geo.nodes[n.id], y: geo.nodes[n.id].y - 5 }))]; // a badge sits 12 px above its card; the view adds 8

@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00521
+    "resume_diff": 0.00522
   },
   "durations": [
     15.257,
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 84.0,
-    "measured_8x_to_1x_s": 84.5,
+    "measured_8x_to_1x_s": 84.6,
     "in_45_90": true,
     "per_step_s": [
       15.3,

@@ -72,3 +72,11 @@ test('a route has no 1-5 px step left by the layout engine', async () => {
     });
   }
 });
+
+// TASK-139: a route that loops outside every card is part of the picture: no wire point may lie outside the view.
+test('every link stays inside the view of its page', () => {
+  for (const name of readdirSync(join(root, 'examples'))) {
+    const data = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(root, 'examples', name, 'index.html'), 'utf8'))[1]), [vx, vy, vw, vh] = data.view;
+    for (const e of data.edges) for (const [x, y] of e.pts) assert.ok(x >= vx && x <= vx + vw && y >= vy && y <= vy + vh, `${name}: link ${e.id} reaches (${x}, ${y}) outside the view ${data.view}`);
+  }
+});

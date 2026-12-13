@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "diagram": "class",
+  "direction": "RIGHT",
+  "title": "A loan system with a cycle of associations, drawn left to right",
+  "pacing": {
+    "speed": 40,
+    "minHop": 1.6,
+    "dwell": 3,
+    "tail": 9
+  },
+  "kinds": {
+    "cls": {
+      "color": "#a5b4fc"
+    }
+  },
+  "traffic": {
+    "call": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "call",
+      "label": "Call path"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "member",
+      "kind": "cls",
+      "title": "Member",
+      "sub": [],
+      "attributes": [
+        "- id: UUID",
+        "- name: string"
+      ],
+      "methods": [
+        "+ borrow(c: Copy)"
+      ]
+    },
+    {
+      "id": "loan",
+      "kind": "cls",
+      "title": "Loan",
+      "sub": [],
+      "attributes": [
+        "- due: date"
+      ],
+      "methods": [
+        "+ renew()",
+        "+ close()"
+      ]
+    },
+    {
+      "id": "copy",
+      "kind": "cls",
+      "title": "Copy",
+      "sub": [],
+      "attributes": [
+        "- barcode: string"
+      ],
+      "methods": [
+        "+ isFree(): bool"
+      ]
+    },
+    {
+      "id": "book",
+      "kind": "cls",
+      "title": "Book",
+      "sub": [],
+      "attributes": [
+        "- isbn: string",
+        "- title: string"
+      ],
+      "methods": []
+    },
+    {
+      "id": "fine",
+      "kind": "cls",
+      "title": "Fine",
+      "sub": [],
+      "attributes": [
+        "- amount: money"
+      ],
+      "methods": [
+        "+ pay()"
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "policy",
+      "kind": "cls",
+      "title": "LoanPolicy",
+      "sub": [],
+      "attributes": [
+        "- days: int"
+      ],
+      "methods": [
+        "+ limit(m: Member): int"
+      ],
+      "stereotype": "interface",
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "student",
+      "kind": "cls",
+      "title": "StudentPolicy",
+      "sub": [],
+      "attributes": [],
+      "methods": [
+        "+ limit(m: Member): int"
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "m_l",
+      "from": "member",
+      "to": "loan",
+      "rel": "aggregation"
+    },
+    {
+      "id": "l_c",
+      "from": "loan",
+      "to": "copy",
+      "rel": "association"
+    },
+    {
+      "id": "c_b",
+      "from": "copy",
+      "to": "book",
+      "rel": "association"
+    },
+    {
+      "id": "b_m",
+      "from": "book",
+      "to": "member",
+      "rel": "dependency"
+    },
+    {
+      "id": "l_f",
+      "from": "loan",
+      "to": "fine",
+      "rel": "composition",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "f_m",
+      "from": "fine",
+      "to": "member",
+      "rel": "association",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "s_p",
+      "from": "student",
+      "to": "policy",
+      "rel": "implements",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "m_p",
+      "from": "member",
+      "to": "policy",
+      "rel": "dependency",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "A loop of collaborators",
+      "caption": "A member holds loans, a loan is for one copy, a copy is of a book, and the book's data points back at the member who last borrowed it. The arrows form a loop.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "member",
+            "loan",
+            "copy",
+            "book"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Late returns cost money",
+      "caption": "A fine belongs to a loan and refers back to the member, a second small loop.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "loan",
+            "fine",
+            "member"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits come from a policy",
+      "caption": "A policy interface sets how many loans a member may hold; students get their own implementation.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "call",
+          "at": 0.4,
+          "route": [
+            "member",
+            "policy"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "call",
+          "at": "a.end",
+          "offset": 0.3,
+          "route": [
+            "student",
+            "policy"
+          ]
+        }
+      ]
+    }
+  ]
+}
