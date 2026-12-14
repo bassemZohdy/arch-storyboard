@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-13
+
 ### Added
 
 - **TASK-098…107** — Nine new examples (17–36): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes a 16-node SaaS platform and a cache-aside sequence with nested frames and a 24-topic mind map a swimlane with a rework loop and a two-phase sequence with chips a 13-task timeline a cyclic class diagram and a wide data platform that opens at natural size, and a top-to-bottom request lifecycle.
@@ -15,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **TASK-148…150** — Full-diagram screenshots (`?fit`), `scripts/gif.py` and an `animation.gif` per example, examples grouped by diagram type in the README and gallery.
 - **TASK-121** — Tree and entity diagrams honour `direction: "DOWN"`; a mind map with DOWN fails with a clear message; sequence, timeline and swimlane warn that `direction` is ignored.
 - **TASK-118** — `scripts/rebuild-examples.mjs` rebuilds every example and exits 1 if any build fails.
+- **FEAT-092** — `diff --full` includes story and configuration changes, step fields and drawing order. `--json` exposes the comparison for CI. Object key order no longer produces empty change reports.
+- **FEAT-093** — Checklist buttons support Tab, Space and Enter. The screen-reader outline tracks previews, dimming and folded boundaries. Play restarts a finished story when looping is off.
 
 ### Fixed
 
@@ -30,16 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **TASK-116, 117, 124** — Text-fit failures are reported together in one run; the swimlane label error names `gap`; the `follow` gate applies from 80 px of overflow.
 - **TASK-108…115, 120, 123** — Chip/badge check looks only at a card's own chips; span-layer group titles clear badges and fail clearly when the box is too narrow; timeline axis clears row-0 badges; natural mode scrolls newly shown nodes into view and draws 1:1 (no stretching); frame tabs no longer touch rows; checklist current-item style; six new icons (`database`, `cloud`, `user`, `gear`, `server`, `building`); arrowhead runs of 10 px on self-loops, staggered ports and links inside groups.
 - **TASK-105** — State machines: docs on loops and return transitions, and a warning for a port-less self-loop.
-
-## [1.3.0] - 2026-12-13
-
-### Added
-
-- **FEAT-092** — `diff --full` includes story and configuration changes, step fields and drawing order. `--json` exposes the comparison for CI. Object key order no longer produces empty change reports.
-- **FEAT-093** — Checklist buttons support Tab, Space and Enter. The screen-reader outline tracks previews, dimming and folded boundaries. Play restarts a finished story when looping is off.
-
-### Fixed
-
 - **FIX-094** — Journeys use visible links in the requested direction. The building access and support hand-off examples now take the correct path. Explicit link ids respect endpoint visibility and authored UML direction. A self-referencing timer fails at its JSON path.
 - **FIX-095** — Check side-qualified ports, traffic maps and flags, sequence phase ids and timing, and timeline bounds before layout. Reuse free chip rows when overlapping status messages end out of order.
 - **FIX-096** — A changed build clears stale verifier results. Boundary checks locate groups directly. Tests compare committed example pages with fresh builds. The CLI rejects incomplete build commands and unsafe formatter inputs before writing.
