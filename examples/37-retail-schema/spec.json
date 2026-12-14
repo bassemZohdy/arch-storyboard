@@ -1,0 +1,513 @@
+{
+  "version": 1,
+  "diagram": "entity",
+  "title": "Retail schema: wide tables, three layers of detail",
+  "pacing": {
+    "speed": 40,
+    "minHop": 1.6,
+    "dwell": 3,
+    "tail": 9
+  },
+  "kinds": {
+    "ent": {
+      "color": "#a5b4fc"
+    }
+  },
+  "traffic": {
+    "q": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "q",
+      "label": "Join path"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cust",
+      "kind": "ent",
+      "title": "Customer",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "key": "UK"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "tier",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "addr",
+      "kind": "ent",
+      "title": "Address",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "line1",
+          "type": "text"
+        },
+        {
+          "name": "line2",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "postcode",
+          "type": "text"
+        },
+        {
+          "name": "country",
+          "type": "char(2)"
+        }
+      ]
+    },
+    {
+      "id": "ord",
+      "kind": "ent",
+      "title": "Order",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "ship_to",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "subtotal",
+          "type": "numeric"
+        },
+        {
+          "name": "tax",
+          "type": "numeric"
+        },
+        {
+          "name": "total",
+          "type": "numeric"
+        },
+        {
+          "name": "placed_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "line",
+      "kind": "ent",
+      "title": "Order line",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "sku_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "qty",
+          "type": "int"
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric"
+        },
+        {
+          "name": "discount",
+          "type": "numeric"
+        }
+      ]
+    },
+    {
+      "id": "sku",
+      "kind": "ent",
+      "title": "SKU",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "key": "UK"
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "size",
+          "type": "text"
+        },
+        {
+          "name": "colour",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "type": "numeric"
+        },
+        {
+          "name": "weight_g",
+          "type": "int"
+        },
+        {
+          "name": "active",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "prod",
+      "kind": "ent",
+      "title": "Product",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "brand",
+          "type": "text"
+        },
+        {
+          "name": "category_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        }
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "cat",
+      "kind": "ent",
+      "title": "Category",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "parent_id",
+          "type": "uuid",
+          "key": "FK"
+        }
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "pay",
+      "kind": "ent",
+      "title": "Payment",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "method",
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "type": "numeric"
+        },
+        {
+          "name": "state",
+          "type": "text"
+        },
+        {
+          "name": "paid_at",
+          "type": "timestamp"
+        }
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "ship",
+      "kind": "ent",
+      "title": "Shipment",
+      "sub": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "PK"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "FK"
+        },
+        {
+          "name": "carrier",
+          "type": "text"
+        },
+        {
+          "name": "tracking",
+          "type": "text"
+        },
+        {
+          "name": "shipped_at",
+          "type": "timestamp"
+        },
+        {
+          "name": "delivered_at",
+          "type": "timestamp"
+        }
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "c_a",
+      "from": "cust",
+      "to": "addr",
+      "card": "1:0..N",
+      "fk": "customer_id"
+    },
+    {
+      "id": "c_o",
+      "from": "cust",
+      "to": "ord",
+      "card": "1:0..N",
+      "fk": "customer_id"
+    },
+    {
+      "id": "a_o",
+      "from": "addr",
+      "to": "ord",
+      "card": "1:0..N",
+      "fk": "ship_to"
+    },
+    {
+      "id": "o_l",
+      "from": "ord",
+      "to": "line",
+      "card": "1:N",
+      "fk": "order_id"
+    },
+    {
+      "id": "s_l",
+      "from": "sku",
+      "to": "line",
+      "card": "1:0..N",
+      "fk": "sku_id"
+    },
+    {
+      "id": "p_s",
+      "from": "prod",
+      "to": "sku",
+      "card": "1:N",
+      "fk": "product_id",
+      "from_step": 2
+    },
+    {
+      "id": "ca_p",
+      "from": "cat",
+      "to": "prod",
+      "card": "1:0..N",
+      "fk": "category_id",
+      "from_step": 2
+    },
+    {
+      "id": "ca_ca",
+      "from": "cat",
+      "to": "cat",
+      "card": "1:0..N",
+      "fk": "parent_id",
+      "from_step": 2
+    },
+    {
+      "id": "o_p",
+      "from": "ord",
+      "to": "pay",
+      "card": "1:0..N",
+      "fk": "order_id",
+      "from_step": 3
+    },
+    {
+      "id": "o_sh",
+      "from": "ord",
+      "to": "ship",
+      "card": "1:0..N",
+      "fk": "order_id",
+      "from_step": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "Who ordered what",
+      "caption": "A customer places orders to a saved address; each order has lines that point at a SKU.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "cust",
+            "ord",
+            "line",
+            "sku"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SKUs belong to products",
+      "caption": "A SKU is one size and colour of a product; products sit in a category tree.",
+      "journeys": [
+        {
+          "id": "b",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "line",
+            "sku",
+            "prod",
+            "cat"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Money and parcels",
+      "caption": "An order can have several payments and several shipments.",
+      "journeys": [
+        {
+          "id": "c",
+          "kind": "q",
+          "at": 0.4,
+          "route": [
+            "ord",
+            "pay"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "q",
+          "at": 0.8,
+          "route": [
+            "ord",
+            "ship"
+          ]
+        }
+      ]
+    }
+  ]
+}

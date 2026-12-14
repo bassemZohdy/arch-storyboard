@@ -8,7 +8,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 - Tests and how to run them: [`tests/README.md`](tests/README.md)
 - What changed: [`CHANGELOG.md`](CHANGELOG.md); open tasks: [`TODO.md`](TODO.md); current state and working rules: [`HANDOFF.md`](HANDOFF.md)
-- All thirty-six examples on one page: [`docs/gallery.html`](docs/gallery.html)
+- All thirty-seven examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
 
@@ -83,6 +83,7 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/34-library-classes`](examples/34-library-classes) | A class diagram drawn left to right with a cycle of associations whose return links loop round the outside | 7 classes, 3 steps |
 | [`examples/35-data-platform`](examples/35-data-platform) | A wide layered diagram that opens at natural size and follows the packet: twenty nodes over seven columns | 20 nodes, 3 steps |
 | [`examples/36-request-lifecycle`](examples/36-request-lifecycle) | A layered diagram drawn top to bottom, with an edge group and a spanning application group | 10 nodes, 3 steps |
+| [`examples/37-retail-schema`](examples/37-retail-schema) | An entity model of wide tables (6–9 fields) that grows over three steps | 9 nodes, 3 steps |
 
 The first four are architecture stories, ordered from simplest to fullest. Start from the first one.
 
