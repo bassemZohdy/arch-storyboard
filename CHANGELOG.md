@@ -9,12 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **TASK-098…107** — Nine new examples (17–35): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes a 16-node SaaS platform and a cache-aside sequence with nested frames and a 24-topic mind map a swimlane with a rework loop and a two-phase sequence with chips a 13-task timeline a cyclic class diagram and a wide data platform that opens at natural size.
+- **TASK-098…107** — Nine new examples (17–36): circuit-breaker state machine, OAuth sequence, IoT layered flow, hospital swimlane, three-level Kubernetes deployment, library entity model, observer class diagram, migration timeline top-down org-chart tree top-down ticketing entity model, top-down command-pattern classes a 16-node SaaS platform and a cache-aside sequence with nested frames and a 24-topic mind map a swimlane with a rework loop and a two-phase sequence with chips a 13-task timeline a cyclic class diagram and a wide data platform that opens at natural size, and a top-to-bottom request lifecycle.
 - **TASK-121** — Tree and entity diagrams honour `direction: "DOWN"`; a mind map with DOWN fails with a clear message; sequence, timeline and swimlane warn that `direction` is ignored.
 - **TASK-118** — `scripts/rebuild-examples.mjs` rebuilds every example and exits 1 if any build fails.
 
 ### Fixed
 
+- **TASK-142** — Wires, trails, packets and chips no longer take clicks, so they cannot block a boundary's fold button.
 - **TASK-141** — The follow gate in `verify.py` waits up to 20 s, so a wide picture that scrolls only near the end of a step is no longer reported as not following.
 - **TASK-139** — The picture's bounds include every route, so a link that loops round the outside of all cards is no longer cut off at the edge of the page.
 - **TASK-138** — Timeline links no longer run their vertical hops on top of one another; `validate` warns when a link joins two touching bars of one row (it would be 0 px long).

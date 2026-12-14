@@ -26,7 +26,7 @@ Sixteen examples, each rebuilt and run through `scripts/verify.py` in headless C
 | 16-mind-map | Mind map | 52.4 KB | 56.3 s | 12 px | 0 px | 0.0 |
 | change test (04 plus a sixth service and a seventh step) | Architecture | 70.6 KB | 78.0 s | 12 px | 0 px | 0.0 |
 
-On all thirty-five: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL and the button switches; every foldable boundary folds and expands. Text is 12 px at 1920 px as well. All but one of the thirty-five examples fit the stage and open scaled to fit (`35-data-platform` opens at natural size and follows the packet); the natural-size mode and two-axis following are verified on `tests/fixtures/large-diagram.json`, in CI on every push.
+On all thirty-six: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL and the button switches; every foldable boundary folds and expands. Text is 12 px at 1920 px as well. All but one of the thirty-six examples fit the stage and open scaled to fit (`35-data-platform` opens at natural size and follows the packet); the natural-size mode and two-axis following are verified on `tests/fixtures/large-diagram.json`, in CI on every push.
 
 | Limit | Target | Now |
 |---|---|---|

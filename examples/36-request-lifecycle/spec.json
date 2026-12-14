@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "direction": "DOWN",
+  "title": "A web request, top to bottom: edge, middleware, handlers, stores",
+  "pacing": {
+    "speed": 45,
+    "minHop": 1.2,
+    "dwell": 2,
+    "tail": 4
+  },
+  "kinds": {
+    "edge": {
+      "color": "#a5b4fc",
+      "icon": "shield"
+    },
+    "mw": {
+      "color": "#2dd4bf",
+      "icon": "gear"
+    },
+    "hd": {
+      "color": "#4ade80"
+    },
+    "store": {
+      "color": "#818cf8",
+      "icon": "database"
+    },
+    "que": {
+      "color": "#fbbf24"
+    }
+  },
+  "edgeKinds": {
+    "flow": {
+      "color": "#64748b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "req": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "req",
+      "label": "Request"
+    }
+  ],
+  "groups": [
+    {
+      "id": "edge",
+      "title": "Edge",
+      "layer": 1
+    },
+    {
+      "id": "app",
+      "title": "Application",
+      "spanLayers": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lb",
+      "kind": "edge",
+      "title": "Load balancer",
+      "sub": [],
+      "size": [
+        140,
+        44
+      ],
+      "layer": 0,
+      "order": 1,
+      "from": 1,
+      "group": "edge"
+    },
+    {
+      "id": "auth",
+      "kind": "mw",
+      "title": "Auth check",
+      "sub": [],
+      "size": [
+        118,
+        44
+      ],
+      "layer": 1,
+      "order": 0,
+      "from": 1,
+      "group": "app"
+    },
+    {
+      "id": "rate",
+      "kind": "mw",
+      "title": "Rate limit",
+      "sub": [],
+      "size": [
+        118,
+        44
+      ],
+      "layer": 1,
+      "order": 2,
+      "from": 1,
+      "group": "app"
+    },
+    {
+      "id": "route",
+      "kind": "hd",
+      "title": "Router",
+      "sub": [],
+      "size": [
+        110,
+        44
+      ],
+      "layer": 2,
+      "order": 1,
+      "from": 1,
+      "group": "app"
+    },
+    {
+      "id": "ctl",
+      "kind": "hd",
+      "title": "Controller",
+      "sub": [],
+      "size": [
+        118,
+        44
+      ],
+      "layer": 3,
+      "order": 0,
+      "from": 1,
+      "group": "app"
+    },
+    {
+      "id": "view",
+      "kind": "hd",
+      "title": "View render",
+      "sub": [],
+      "size": [
+        124,
+        44
+      ],
+      "layer": 3,
+      "order": 2,
+      "from": 1,
+      "group": "app"
+    },
+    {
+      "id": "db",
+      "kind": "store",
+      "title": "Database",
+      "sub": [],
+      "size": [
+        110,
+        44
+      ],
+      "layer": 4,
+      "order": 0,
+      "from": 1
+    },
+    {
+      "id": "cache",
+      "kind": "store",
+      "title": "Cache",
+      "sub": [],
+      "size": [
+        100,
+        44
+      ],
+      "layer": 4,
+      "order": 1,
+      "from": 1
+    },
+    {
+      "id": "jobs",
+      "kind": "que",
+      "title": "Job queue",
+      "sub": [],
+      "size": [
+        110,
+        44
+      ],
+      "layer": 4,
+      "order": 2,
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "log",
+      "kind": "store",
+      "title": "Access log",
+      "sub": [],
+      "size": [
+        118,
+        44
+      ],
+      "layer": 2,
+      "order": 3,
+      "from": 3,
+      "group": "app",
+      "newAt": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "l2",
+      "from": "lb",
+      "to": "auth",
+      "kind": "flow"
+    },
+    {
+      "id": "l3",
+      "from": "lb",
+      "to": "rate",
+      "kind": "flow"
+    },
+    {
+      "id": "l4",
+      "from": "auth",
+      "to": "route",
+      "kind": "flow"
+    },
+    {
+      "id": "l5",
+      "from": "rate",
+      "to": "route",
+      "kind": "flow"
+    },
+    {
+      "id": "l6",
+      "from": "route",
+      "to": "ctl",
+      "kind": "flow"
+    },
+    {
+      "id": "l7",
+      "from": "route",
+      "to": "view",
+      "kind": "flow"
+    },
+    {
+      "id": "l8",
+      "from": "ctl",
+      "to": "db",
+      "kind": "flow"
+    },
+    {
+      "id": "l9",
+      "from": "ctl",
+      "to": "cache",
+      "kind": "flow"
+    },
+    {
+      "id": "l10",
+      "from": "view",
+      "to": "jobs",
+      "kind": "flow",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "l11",
+      "from": "route",
+      "to": "log",
+      "kind": "flow",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Through the middleware",
+      "caption": "Requests arrive at the balancer, go through auth and rate limiting to the router, and a controller reads the stores.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "req",
+          "at": 0.4,
+          "route": [
+            "lb",
+            "auth",
+            "route",
+            "ctl",
+            "db"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "req",
+          "at": "a.start",
+          "offset": 0.6,
+          "route": [
+            "lb",
+            "rate",
+            "route",
+            "view"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Slow work goes to a queue",
+      "caption": "Rendering can hand slow work to a job queue instead of making the browser wait.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "req",
+          "at": 0.4,
+          "route": [
+            "route",
+            "view",
+            "jobs"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Everything is logged",
+      "caption": "The router also writes an access log line for every request.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "req",
+          "at": 0.4,
+          "route": [
+            "route",
+            "log"
+          ]
+        }
+      ]
+    }
+  ]
+}

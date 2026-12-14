@@ -75,7 +75,7 @@ text{font-family:inherit;fill:var(--ink)}
 .frame text{font-size:12px;font-weight:700;fill:var(--mute)}
 .abar rect{fill:var(--c);opacity:.22;stroke:var(--c);stroke-width:1.2}
 .node path.glow{stroke-width:7}
-.trail{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.trail{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}#L-edges,#L-trail,#L-packets,#L-chips{pointer-events:none} /* decoration never blocks a fold click */
 .pk{opacity:0;offset-rotate:0deg}
 .chip rect,.bdg rect{stroke-width:1.2}
 .chip text,.bdg text{font-size:12px;font-weight:700;text-anchor:middle}
