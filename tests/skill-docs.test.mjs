@@ -50,12 +50,13 @@ test('TASK-008 root SKILL.md documents export and stays within 150 lines', () =>
   assert.ok(skill.split(/\r?\n/).length <= 150, 'SKILL.md is over the 150-line limit');
 });
 
-test('TASK-008 the plugin SKILL.md documents export through the pinned npx call', () => {
+test('TASK-008 the plugin SKILL.md documents export through the pinned package runner call', () => {
   const skill = read('skills/arch-storyboard/skills/arch-storyboard/SKILL.md');
-  assert.ok(skill.includes(`arch-storyboard@${pkg.version} export`), 'pinned export command missing');
-  assert.match(skill, /--png/, 'plugin SKILL.md does not mention --png');
+  assert.ok(skill.includes('`arch-storyboard export spec.json svg/`'), 'export command missing');
+  assert.ok(skill.includes(`exactly version ${pkg.version}`), 'version pin missing');
+  assert.match(skill, /png option/, 'plugin SKILL.md does not mention the png option');
   assert.doesNotMatch(skill, /scripts\//, 'plugin SKILL.md names a scripts/ path it does not ship');
-  assert.match(skill, /ask before installing/i, 'plugin SKILL.md must keep asking before installing Python or Chrome');
+  assert.match(skill, /ask before adding/i, 'plugin SKILL.md must keep asking before adding Python or Chrome');
 });
 
 test('TASK-008 the opencode copy of the skill matches the root', () => {

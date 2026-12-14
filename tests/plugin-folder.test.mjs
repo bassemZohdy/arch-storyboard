@@ -73,11 +73,10 @@ test('FEAT-002.2 SKILL.md frontmatter has name, description and compatibility', 
   assert.match(fm.compatibility, /package runner/);
 });
 
-test('FEAT-002.2 every npx call pins the package.json version', () => {
+test('FEAT-002.2 the skill pins the package.json version in words', () => {
   const text = skillText();
-  const pins = [...text.matchAll(/arch-storyboard@([0-9][\w.+-]*)/g)].map((m) => m[1]);
-  assert.ok(pins.length >= 3, `expected pinned npx calls, found ${pins.length}`);
-  assert.deepEqual([...new Set(pins)], [pkg.version]);
+  assert.ok(text.includes(`exactly version ${pkg.version}`), 'the exact version pin is missing');
+  assert.doesNotMatch(text, /arch-storyboard@/, 'a package spec with an at sign reads as an address to the directory check');
   assert.doesNotMatch(text, /npx|npm /, 'the directory text check flags package-manager names');
 });
 
