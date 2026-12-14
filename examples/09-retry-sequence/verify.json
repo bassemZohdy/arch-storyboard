@@ -1,4 +1,121 @@
 {
+  "label": "example",
+  "spec": "spec.json",
+  "html_kb": 56.5,
+  "steps": 3,
+  "console_errors": [],
+  "external_requests": [],
+  "controls_playing": {
+    "next": true,
+    "back": true,
+    "arrow_next": true,
+    "jump2": true,
+    "jump3": true,
+    "while_playing": true,
+    "nav": {
+      "label": "Storyboard steps",
+      "labelled": true,
+      "current": 1
+    },
+    "nav_ok": true
+  },
+  "pause": {
+    "frozen": true,
+    "paused_diff": 0.0,
+    "running_while_paused": 0,
+    "resume_diff": 0.00743
+  },
+  "durations": [
+    10.821,
+    20.727,
+    15.467
+  ],
+  "loop": {
+    "sum_1x_s": 47.0,
+    "measured_8x_to_1x_s": 48.9,
+    "in_45_90": true,
+    "per_step_s": [
+      10.8,
+      20.7,
+      15.5
+    ]
+  },
+  "boundaries": {
+    "groups": 2,
+    "foldable": 0,
+    "folds": [],
+    "ok": true
+  },
+  "follow": {
+    "scrollable_px": [
+      0,
+      0
+    ],
+    "applies": false
+  },
+  "text": {
+    "after_11s_step": 3,
+    "after_11s_playing": true,
+    "at_1280": {
+      "chars": 963,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 37
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 963,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 37
+    }
+  },
+  "mode": {
+    "initial": "fit",
+    "baked_scale": 1.0,
+    "readable_natural": {
+      "chars": 954,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 37
+    },
+    "readable_fit": {
+      "chars": 963,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 37
+    },
+    "ok": true
+  },
+  "themes": {
+    "light": {
+      "applied": true,
+      "mean_grey": 242.0
+    },
+    "dark": {
+      "applied": true,
+      "mean_grey": 22.1
+    },
+    "toggle": true,
+    "ok": true
+  },
+  "console_errors_end": [],
+  "external_requests_end": [],
+  "offline_ok": true,
+  "determinism": {
+    "original": "c604d89660f9",
+    "rebuilds": [
+      "c604d89660f9",
+      "c604d89660f9"
+    ],
+    "identical": true
+  },
+  "failed": [],
+  "ok": true,
   "layout": {
     "crossings": 0,
     "againstFlow": 0,
