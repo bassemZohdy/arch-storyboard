@@ -1,0 +1,130 @@
+{
+  "label": "example",
+  "spec": "spec.json",
+  "html_kb": 56.6,
+  "steps": 3,
+  "console_errors": [],
+  "external_requests": [],
+  "controls_playing": {
+    "next": true,
+    "back": true,
+    "arrow_next": true,
+    "jump2": true,
+    "jump3": true,
+    "while_playing": true,
+    "nav": {
+      "label": "Storyboard steps",
+      "labelled": true,
+      "current": 1
+    },
+    "nav_ok": true
+  },
+  "pause": {
+    "frozen": true,
+    "paused_diff": 0.0,
+    "running_while_paused": 0,
+    "resume_diff": 0.00832
+  },
+  "durations": [
+    10.443,
+    15.577,
+    24.627
+  ],
+  "loop": {
+    "sum_1x_s": 50.6,
+    "measured_8x_to_1x_s": 52.0,
+    "in_45_90": true,
+    "per_step_s": [
+      10.4,
+      15.6,
+      24.6
+    ]
+  },
+  "boundaries": {
+    "groups": 0,
+    "foldable": 0,
+    "folds": [],
+    "ok": true
+  },
+  "follow": {
+    "scrollable_px": [
+      140,
+      0
+    ],
+    "wire_overflow_px": [
+      0,
+      0
+    ],
+    "applies": false
+  },
+  "text": {
+    "after_11s_step": 3,
+    "after_11s_playing": true,
+    "at_1280": {
+      "chars": 1006,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 45
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 1006,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 45
+    }
+  },
+  "mode": {
+    "initial": "natural",
+    "baked_scale": 0.9,
+    "readable_natural": {
+      "chars": 1006,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 45
+    },
+    "readable_fit": {
+      "chars": 1015,
+      "small": 284,
+      "min_px": 10.8,
+      "pct_under_12": 28,
+      "elements": 45
+    },
+    "ok": true
+  },
+  "themes": {
+    "light": {
+      "applied": true,
+      "mean_grey": 244.3
+    },
+    "dark": {
+      "applied": true,
+      "mean_grey": 19.7
+    },
+    "toggle": true,
+    "ok": true
+  },
+  "console_errors_end": [],
+  "external_requests_end": [],
+  "offline_ok": true,
+  "shots": "screenshots",
+  "determinism": {
+    "original": "7fe5fd943616",
+    "rebuilds": [
+      "7fe5fd943616",
+      "7fe5fd943616"
+    ],
+    "identical": true
+  },
+  "failed": [],
+  "ok": true,
+  "layout": {
+    "crossings": 2,
+    "againstFlow": 2,
+    "bends": 24,
+    "groupPass": 0
+  }
+}

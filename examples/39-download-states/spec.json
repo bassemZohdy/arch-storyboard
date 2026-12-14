@@ -1,0 +1,445 @@
+{
+  "version": 1,
+  "title": "Download manager: eight states and two loops",
+  "direction": "RIGHT",
+  "pacing": {
+    "speed": 60,
+    "minHop": 1.2,
+    "dwell": 2,
+    "tail": 4
+  },
+  "kinds": {
+    "idle": {
+      "color": "#94a3b8",
+      "shape": "terminal"
+    },
+    "busy": {
+      "color": "#38bdf8",
+      "shape": "terminal"
+    },
+    "ok": {
+      "color": "#4ade80",
+      "shape": "terminal"
+    },
+    "bad": {
+      "color": "#f87171",
+      "shape": "terminal"
+    },
+    "warn": {
+      "color": "#fbbf24",
+      "shape": "terminal"
+    }
+  },
+  "edgeKinds": {
+    "go": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "wait": {
+      "color": "#fbbf24",
+      "width": 2,
+      "dash": "5 4"
+    },
+    "bad": {
+      "color": "#f87171",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "go": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "wait": {
+      "color": "#fbbf24",
+      "shape": "diamond",
+      "filled": false
+    },
+    "bad": {
+      "color": "#f87171",
+      "shape": "square",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "go",
+      "label": "Progress"
+    },
+    {
+      "kind": "wait",
+      "label": "Wait"
+    },
+    {
+      "kind": "bad",
+      "label": "Error"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "q",
+      "kind": "idle",
+      "title": "Queued",
+      "sub": [
+        "waiting for a slot"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "layer": 0,
+      "order": 1,
+      "ports": [
+        "E:start"
+      ]
+    },
+    {
+      "id": "con",
+      "kind": "busy",
+      "title": "Connecting",
+      "sub": [
+        "open the socket"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "layer": 1,
+      "order": 1,
+      "ports": [
+        "W:start_in",
+        "E:open",
+        "E:err",
+        "S:again_in"
+      ]
+    },
+    {
+      "id": "dl",
+      "kind": "busy",
+      "title": "Downloading",
+      "sub": [
+        "bytes arrive"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "layer": 2,
+      "order": 1,
+      "ports": [
+        "W:open_in",
+        "W:resume_in",
+        "E:fin",
+        "E:pause",
+        "E:err2"
+      ]
+    },
+    {
+      "id": "done",
+      "kind": "ok",
+      "title": "Done",
+      "sub": [
+        "file saved"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "layer": 4,
+      "order": 1,
+      "ports": [
+        "W:ok_in"
+      ]
+    },
+    {
+      "id": "pa",
+      "kind": "idle",
+      "title": "Paused",
+      "sub": [
+        "by the user"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ],
+      "layer": 3,
+      "order": 2,
+      "ports": [
+        "W:pause_in",
+        "W:resume"
+      ]
+    },
+    {
+      "id": "fail",
+      "kind": "bad",
+      "title": "Failed",
+      "sub": [
+        "gave up"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ],
+      "layer": 4,
+      "order": 3,
+      "ports": [
+        "W:giveup_in",
+        "W:bad_in"
+      ]
+    },
+    {
+      "id": "re",
+      "kind": "warn",
+      "title": "Retrying",
+      "sub": [
+        "back-off wait"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "from": 3,
+      "newAt": 3,
+      "ghost": [
+        2
+      ],
+      "layer": 3,
+      "order": 3,
+      "ports": [
+        "N:err_in",
+        "W:err2_in",
+        "W:again",
+        "E:giveup"
+      ]
+    },
+    {
+      "id": "ver",
+      "kind": "busy",
+      "title": "Verifying",
+      "sub": [
+        "check the hash"
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "from": 2,
+      "newAt": 2,
+      "ghost": [
+        1
+      ],
+      "layer": 3,
+      "order": 1,
+      "ports": [
+        "W:fin_in",
+        "E:ok",
+        "E:bad"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "start",
+      "from": "q.start",
+      "to": "con.start_in",
+      "kind": "go",
+      "label": "slot free"
+    },
+    {
+      "id": "open",
+      "from": "con.open",
+      "to": "dl.open_in",
+      "kind": "go",
+      "label": "connected"
+    },
+    {
+      "id": "fin",
+      "from": "dl.fin",
+      "to": "ver.fin_in",
+      "kind": "go",
+      "label": "last byte",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "ok",
+      "from": "ver.ok",
+      "to": "done.ok_in",
+      "kind": "go",
+      "label": "hash matches",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "pause",
+      "from": "dl.pause",
+      "to": "pa.pause_in",
+      "kind": "wait",
+      "label": "user pauses",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "resume",
+      "from": "pa.resume",
+      "to": "dl.resume_in",
+      "kind": "go",
+      "label": "user resumes",
+      "from_step": 2,
+      "ghost": [
+        1
+      ]
+    },
+    {
+      "id": "err",
+      "from": "con.err",
+      "to": "re.err_in",
+      "kind": "bad",
+      "label": "timeout",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "err2",
+      "from": "dl.err2",
+      "to": "re.err2_in",
+      "kind": "bad",
+      "label": "connection drops",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "again",
+      "from": "re.again",
+      "to": "con.again_in",
+      "kind": "wait",
+      "label": "after 5 s",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "giveup",
+      "from": "re.giveup",
+      "to": "fail.giveup_in",
+      "kind": "bad",
+      "label": "3 tries used",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    },
+    {
+      "id": "bad",
+      "from": "ver.bad",
+      "to": "fail.bad_in",
+      "kind": "bad",
+      "label": "hash differs",
+      "from_step": 3,
+      "ghost": [
+        2
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "The happy start",
+      "caption": "A download waits for a slot, connects and starts receiving bytes.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "go",
+          "at": 0.4,
+          "route": [
+            "q",
+            "con",
+            "dl"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pause, finish, check",
+      "caption": "The user may pause and resume; the last byte moves the file to a hash check.",
+      "journeys": [
+        {
+          "id": "b",
+          "kind": "wait",
+          "at": 0.4,
+          "route": [
+            "dl",
+            "pa",
+            "dl"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "go",
+          "at": 3.6,
+          "route": [
+            "dl",
+            "ver",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When it goes wrong",
+      "caption": "Timeouts and dropped connections wait and retry; three misses, or a wrong hash, end in Failed.",
+      "journeys": [
+        {
+          "id": "d",
+          "kind": "bad",
+          "at": 0.4,
+          "route": [
+            "con",
+            "re",
+            "con"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "bad",
+          "at": 3.6,
+          "route": [
+            "dl",
+            "re",
+            "fail"
+          ]
+        },
+        {
+          "id": "f",
+          "kind": "bad",
+          "at": 6.8,
+          "route": [
+            "ver",
+            "fail"
+          ]
+        }
+      ]
+    }
+  ]
+}

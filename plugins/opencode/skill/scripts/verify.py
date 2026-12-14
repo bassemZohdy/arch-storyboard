@@ -123,6 +123,14 @@ def follow_check(pg):
     if out['scrollable_px'][0] < 80 and out['scrollable_px'][1] < 80:  # the follower scrolls only as far as the packet needs, so a small overflow cannot show it moving
         out['applies'] = False
         return out
+    # A packet only travels to a card's edge: when every wire ends inside the first screen the follower has nothing to do,
+    # however far a card's body reaches past it.
+    out['wire_overflow_px'] = pg.evaluate("""() => { const s = document.getElementById('stage').getBoundingClientRect(); let x = 0, y = 0;
+      for (const p of document.querySelectorAll('#L-edges path')) { const r = p.getBoundingClientRect(); x = Math.max(x, r.right - s.right); y = Math.max(y, r.bottom - s.bottom); }
+      return [Math.round(x), Math.round(y)]; }""")
+    if out['wire_overflow_px'][0] < 20 and out['wire_overflow_px'][1] < 20:
+        out['applies'] = False
+        return out
     out['applies'] = True
     if pg.locator('#loop').get_attribute('aria-pressed') == 'true':
         pg.locator('#loop').click()  # a wrap would go(0) mid-wait and re-arm the following, faking manual scrolls
@@ -131,7 +139,8 @@ def follow_check(pg):
     pg.evaluate("() => document.getElementById('stage').scrollTo(0, 0)")
     playing(pg, True)
     moved = None
-    for _ in range(40):  # up to 20 s: a wide picture only needs scrolling when the packet nears its far end
+    total = pg.evaluate('() => window.__storyboard.durations().reduce((a, b) => a + b, 0)')  # the far end may only appear in a late step
+    for _ in range(min(120, max(40, int(total * 2) + 4))):  # up to the whole loop (capped at 60 s): a wide picture only needs scrolling when the packet nears its far end
         pg.wait_for_timeout(500)
         sc = pg.evaluate("() => [document.getElementById('stage').scrollLeft, document.getElementById('stage').scrollTop]")
         if sc[0] > 40 or sc[1] > 20:

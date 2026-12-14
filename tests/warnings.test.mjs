@@ -103,3 +103,10 @@ test('a timeline link between touching bars of one row is warned about', () => {
   b.row = a.row; b.start = a.end; b.end = a.end + 2;
   assert.ok(validate(s).some((w) => /no room for its arrow/.test(w.problem)));
 });
+test('two opposite links between plain cards warn; ports clear it', () => {
+  const s = spec('39-download-states');
+  assert.ok(!validate(s).some((x) => /opposite directions/.test(x.problem)));
+  s.nodes.forEach((n) => { delete n.ports; });
+  s.links.forEach((l) => { l.from = l.from.split('.')[0]; l.to = l.to.split('.')[0]; });
+  assert.ok(validate(s).some((x) => /opposite directions/.test(x.problem)));
+});

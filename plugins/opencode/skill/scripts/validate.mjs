@@ -302,6 +302,14 @@ export function validate(s, opts = {}) {
     if (typeof l.from === 'string' && l.from === l.to && !l.from.includes('.'))
       warn(`$.links[${i}]`, `link "${l.id}" loops "${l.from}" back to itself with no ports; the loop shares a corner with the node's other wires`, `give "${l.from}" two N ports (or two S ports), for example ["N:loop_out","N:loop_in"], and use "${l.from}.loop_out" and "${l.from}.loop_in" as the link ends`);
   });
+  // A pair of links running in opposite directions between two plain cards leaves and enters both on the same
+  // attachment points, so the two wires, labels and arrowheads land on top of each other.
+  if (!T.flat) s.links.forEach((l, i) => {
+    const plain = (v) => typeof v === 'string' && !v.includes('.');
+    if (!plain(l.from) || !plain(l.to) || l.from === l.to) return;
+    const back = s.links.findIndex((m, j) => j < i && m.from === l.to && m.to === l.from);
+    if (back >= 0) warn(`$.links[${i}]`, `links "${s.links[back].id}" and "${l.id}" run between "${l.from}" and "${l.to}" in opposite directions with no ports; they share both attachment points`, `give each card two ports on facing sides (for example ["E:go","E:back"] on one and ["W:go_in","W:back_in"] on the other) and name them in both links`);
+  });
   const linked = new Set(s.links.flatMap((l) => [portOf(l.from), portOf(l.to)]));
   s.nodes.forEach((n, i) => { if (T.orphans && !linked.has(n.id)) warn(`$.nodes[${i}]`, `node "${n.id}" has no link`, 'connect it or delete it'); });
   const used = { kinds: new Set(s.nodes.map((n) => n.kind)), edgeKinds: new Set(s.links.map((l) => l.kind)),
