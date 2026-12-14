@@ -86,7 +86,7 @@ test('FEAT-002.2 the skill pins the package.json version in words', () => {
 test('FEAT-002.2 it asks before downloading and says what and from where', () => {
   const text = skillText();
   assert.match(text, /ask before fetching/i);
-  assert.match(text, /package registry/i);
+  assert.match(text, /public registry/i);
   assert.match(text, /no-fetch, offline/);
 });
 
