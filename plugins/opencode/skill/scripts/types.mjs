@@ -31,7 +31,7 @@ const byId = (s, id) => s.nodes.find((x) => x.id === id);
 
 export const TYPES = {
   layered: { noun: 'node', flat: false, flow: true, orphans: true, budget: { nodes: 24, links: 40 } },
-  sequence: { noun: 'participant', direction: false, flat: true, flow: false, orphans: true, bands: true, budget: { links: 12, linkWord: 'messages' }, node: defaults,
+  sequence: { noun: 'participant', direction: false, flat: true, flow: false, orphans: true, bands: true, budget: { links: 12 }, node: defaults,
     spec: (s, ok) => {
       const ids = s.links.map((l) => l.id), seen = new Set(), bands = new Set((s.groups || []).map((g) => g.id));
       (s.phases || []).forEach((f, i) => {

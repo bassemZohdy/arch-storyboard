@@ -21,9 +21,11 @@ test('an unused edge kind and an unlinked node each warn with a path', () => {
   assert.ok(w.some((x) => x.path === '$.edgeKinds.extra'));
   assert.ok(w.some((x) => x.path === `$.nodes[${s.nodes.length - 1}]` && /lonely/.test(x.problem)));
 });
-test('more than 12 sequence messages warns', () => {
+test('a sequence that is too tall warns, a long but short-enough one does not', () => {
   const s = spec('07-checkout-sequence');
-  while (s.links.length <= 12) s.links.push({ ...s.links[0], id: `x${s.links.length}` });
+  const plain = spec('07-checkout-sequence'); plain.frames = []; plain.phases = []; plain.steps.forEach((st) => { st.chips = []; }); while (plain.links.length < 12) plain.links.push({ ...plain.links[0], id: `y${plain.links.length}` });
+  assert.ok(!validate(plain).some((x) => x.path === '$.links'));
+  while (s.links.length <= 16) s.links.push({ ...s.links[0], id: `x${s.links.length}` });
   assert.ok(validate(s).some((x) => x.path === '$.links'));
 });
 test('build prints the warnings and build --json carries them without failing', () => {

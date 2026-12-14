@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "diagram": "sequence",
+  "title": "Payment saga: self-messages, a retry loop and chips on every step",
+  "pacing": {
+    "speed": 140,
+    "minHop": 0.6,
+    "dwell": 0.8,
+    "tail": 1.6
+  },
+  "kinds": {
+    "user": {
+      "color": "#38bdf8"
+    },
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "ext": {
+      "color": "#fbbf24",
+      "shape": "cloud"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "reply": {
+      "color": "#4ade80",
+      "dash": "5 4",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Call"
+    },
+    {
+      "kind": "response",
+      "label": "Reply"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "c",
+      "kind": "user",
+      "title": "Customer",
+      "sub": [],
+      "size": [
+        110,
+        40
+      ],
+      "order": 1
+    },
+    {
+      "id": "sh",
+      "kind": "svc",
+      "title": "Shop",
+      "sub": [],
+      "size": [
+        120,
+        40
+      ],
+      "order": 2
+    },
+    {
+      "id": "pay",
+      "kind": "svc",
+      "title": "Payments",
+      "sub": [],
+      "size": [
+        120,
+        40
+      ],
+      "order": 3
+    },
+    {
+      "id": "fr",
+      "kind": "svc",
+      "title": "Fraud check",
+      "sub": [],
+      "size": [
+        130,
+        40
+      ],
+      "order": 4
+    },
+    {
+      "id": "bank",
+      "kind": "ext",
+      "title": "Bank",
+      "sub": [],
+      "size": [
+        110,
+        40
+      ],
+      "order": 5
+    }
+  ],
+  "links": [
+    {
+      "id": "m1",
+      "from": "c",
+      "to": "sh",
+      "kind": "call",
+      "label": "pay now"
+    },
+    {
+      "id": "m3",
+      "from": "sh",
+      "to": "pay",
+      "kind": "call",
+      "label": "charge 49.00"
+    },
+    {
+      "id": "m4",
+      "from": "pay",
+      "to": "fr",
+      "kind": "call",
+      "label": "score the order",
+      "activate": "fr"
+    },
+    {
+      "id": "m5",
+      "from": "fr",
+      "to": "fr",
+      "kind": "call",
+      "label": "apply rules"
+    },
+    {
+      "id": "m6",
+      "from": "fr",
+      "to": "pay",
+      "kind": "reply",
+      "label": "risk: low"
+    },
+    {
+      "id": "m7",
+      "from": "pay",
+      "to": "bank",
+      "kind": "call",
+      "label": "authorise",
+      "from_step": 2
+    },
+    {
+      "id": "m8",
+      "from": "bank",
+      "to": "pay",
+      "kind": "reply",
+      "label": "declined (soft)",
+      "from_step": 2
+    },
+    {
+      "id": "m9",
+      "from": "pay",
+      "to": "pay",
+      "kind": "call",
+      "label": "back off 2 s",
+      "from_step": 2
+    },
+    {
+      "id": "m10",
+      "from": "pay",
+      "to": "bank",
+      "kind": "call",
+      "label": "authorise again",
+      "from_step": 2
+    },
+    {
+      "id": "m11",
+      "from": "bank",
+      "to": "pay",
+      "kind": "reply",
+      "label": "approved",
+      "from_step": 2
+    }
+  ],
+  "frames": [
+    {
+      "id": "retry",
+      "kind": "loop",
+      "label": "retry once",
+      "messages": [
+        "m9",
+        "m10",
+        "m11"
+      ],
+      "from_step": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "Check the order",
+      "caption": "The customer pays; Payments has Fraud score the order and gets a low risk back.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m1"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "request",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "m3",
+            "m4"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "request",
+          "at": "c.end",
+          "offset": 0.2,
+          "links": [
+            "m5"
+          ]
+        },
+        {
+          "id": "e",
+          "kind": "response",
+          "at": "d.end",
+          "offset": 0.2,
+          "links": [
+            "m6"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "fr",
+          "text": "risk 0.08",
+          "at": "d.end",
+          "dur": 2.4,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Retry a soft decline",
+      "caption": "The bank declines once; Payments waits, then asks again and is approved.",
+      "journeys": [
+        {
+          "id": "f",
+          "kind": "request",
+          "at": 0.4,
+          "links": [
+            "m7"
+          ]
+        },
+        {
+          "id": "g",
+          "kind": "response",
+          "at": "f.end",
+          "offset": 0.2,
+          "links": [
+            "m8"
+          ]
+        },
+        {
+          "id": "h",
+          "kind": "request",
+          "at": "g.end",
+          "offset": 0.2,
+          "links": [
+            "m9"
+          ]
+        },
+        {
+          "id": "i",
+          "kind": "request",
+          "at": "h.end",
+          "offset": 0.2,
+          "links": [
+            "m10"
+          ]
+        },
+        {
+          "id": "j",
+          "kind": "response",
+          "at": "i.end",
+          "offset": 0.2,
+          "links": [
+            "m11"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "bank",
+          "text": "soft decline",
+          "at": "f.end",
+          "dur": 2.0,
+          "tone": "warn"
+        },
+        {
+          "node": "pay",
+          "text": "attempt 2",
+          "at": "h.end",
+          "dur": 2.4
+        },
+        {
+          "node": "bank",
+          "text": "approved",
+          "at": "i.end",
+          "dur": 2.0,
+          "tone": "ok"
+        }
+      ]
+    }
+  ]
+}

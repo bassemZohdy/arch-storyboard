@@ -273,11 +273,11 @@ export function validate(s, opts = {}) {
   if (s.direction !== undefined && T.direction === false) warn('$.direction', `${s.diagram} diagrams ignore direction (they always run the same way)`, 'delete direction');
   const budget = T.budget;
   if (budget.nodes && s.nodes.length > budget.nodes) warn('$.nodes', `${s.nodes.length} nodes is more than ${budget.nodes}; the picture gets hard to read`, 'split the story into two diagrams, or group nodes');
-  if (s.links.length > budget.links) warn('$.links', `${s.links.length} ${budget.linkWord || 'links'} is more than ${budget.links}${budget.linkWord ? ' that fit' : ''}`, 'split the diagram or drop minor links');
+  if (!seq && s.links.length > budget.links) warn('$.links', `${s.links.length} links is more than ${budget.links}`, 'split the diagram or drop minor links');
   if (s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
   // Sequence height: the header row, 36 px per message (52 for a self-message), 22 px of tab band per frame and 34 px
   // per phase, plus 25 px of margin; the stage at 1280x720 is 588 px high. Over that the page opens at natural size.
-  if (s.diagram === 'sequence' && s.links.length <= budget.links) {
+  if (s.diagram === 'sequence') { // the height estimate is the budget: it counts frames, phases and self-messages, which a message count cannot
     const head = Math.max(0, ...s.nodes.map((n) => (n.size || [0, 0])[1])) + (s.steps.some((st) => (st.chips || []).length) ? 58 : 34);
     const est = head + s.links.reduce((h, l) => h + (l.from === l.to ? 52 : 36), 0) + 22 * (s.frames || []).length + 34 * (s.phases || []).length + 25 - (s.links.length && s.links[s.links.length - 1].from === s.links[s.links.length - 1].to ? 5 : 0); // a closing self-message ends 5 px sooner than its row
     if (est > 588) warn('$.links', `${s.links.length} messages with ${(s.frames || []).length} frames and ${(s.phases || []).length} phases need about ${est} px; the stage shows 588 px, so the page opens at natural size and scrolls`, 'drop a phase (34 px), a frame (22 px) or a message (36 px), or split the story');
