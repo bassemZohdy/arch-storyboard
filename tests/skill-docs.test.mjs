@@ -33,9 +33,9 @@ test('TASK-005 SKILL.md step 1 links the interview and stays within 150 lines', 
 });
 
 test('TASK-005 the Claude plugin skill links it too, and the generated copy exists', () => {
-  const skill = read('skills/arch-storyboard/skills/arch-storyboard/SKILL.md');
+  const skill = read('skills/arch-storyboard/skills/arch-storyboard/references/workflow.md');
   const step1 = skill.split(/\r?\n/).find((l) => /^1\.\s/.test(l)) || '';
-  assert.ok(step1.includes('references/interview.md'), 'plugin SKILL.md step 1 does not link the interview');
+  assert.ok(step1.includes('references/interview.md'), 'plugin workflow step 1 does not link the interview');
   assert.ok(existsSync(join(root, 'skills/arch-storyboard/skills/arch-storyboard/references/interview.md')));
 });
 
@@ -51,7 +51,7 @@ test('TASK-008 root SKILL.md documents export and stays within 150 lines', () =>
 });
 
 test('TASK-008 the plugin SKILL.md documents export through the pinned package runner call', () => {
-  const skill = read('skills/arch-storyboard/skills/arch-storyboard/SKILL.md');
+  const skill = ['SKILL.md', 'references/running.md', 'references/workflow.md'].map((f) => read(`skills/arch-storyboard/skills/arch-storyboard/${f}`)).join('\n');
   assert.ok(skill.includes('`arch-storyboard export spec.json svg/`'), 'export command missing');
   assert.ok(skill.includes(`exactly version ${pkg.version}`), 'version pin missing');
   assert.match(skill, /png option/, 'plugin SKILL.md does not mention the png option');

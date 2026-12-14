@@ -24,6 +24,7 @@ for (const f of readdirSync(join(root, 'references')).filter((n) => n.endsWith('
   writeFileSync(join(pluginSkill, 'references', f), toPluginDoc(readFileSync(join(root, 'references', f), 'utf8'), version));
 }
 cpSync(join(root, 'assets/icons.txt'), join(pluginSkill, 'assets/icons.txt'));
+cpSync(join(root, 'assets/plugin-references'), join(pluginSkill, 'references'), { recursive: true }); // plugin-only chapters of the skill
 
 // Published npm plugin needs its own skill copy.
 const ocSkill = join(root, 'plugins/opencode/skill');

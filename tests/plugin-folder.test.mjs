@@ -58,7 +58,10 @@ test('FEAT-002.1 the marketplace points at skills/arch-storyboard', () => {
 
 // FEAT-002.2: the skill runs the tool through a pinned npx and asks before downloading.
 const skillPath = join(pluginDir, 'skills/arch-storyboard/SKILL.md');
-const skillText = () => readFileSync(skillPath, 'utf8');
+const skillOnly = () => readFileSync(skillPath, 'utf8');
+// The skill reads as one text: SKILL.md plus its two plugin-only chapters.
+const skillText = () => ['SKILL.md', 'references/running.md', 'references/workflow.md']
+  .map((f) => readFileSync(join(pluginDir, 'skills/arch-storyboard', f), 'utf8')).join('\n');
 const frontmatter = (text) => {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   assert.ok(m, 'SKILL.md has no frontmatter');
@@ -66,7 +69,7 @@ const frontmatter = (text) => {
 };
 
 test('FEAT-002.2 SKILL.md frontmatter has name, description and compatibility', () => {
-  const fm = frontmatter(skillText());
+  const fm = frontmatter(skillOnly());
   assert.equal(fm.name, 'arch-storyboard');
   assert.ok(fm.description && fm.description.length > 40 && fm.description.length <= 1024, 'description length');
   assert.match(fm.compatibility, /Node 20/);
