@@ -115,7 +115,7 @@ def boundaries_check(pg):
     return out
 
 
-def follow_check(pg):
+def follow_check(pg, durs=()):
     """In natural mode the stage scrolls on both axes and the playing picture keeps the packet in view;
     a manual scroll wins for the rest of the step. A picture that fits in fit mode has nothing to follow."""
     out = {'scrollable_px': pg.evaluate("""() => { const s = document.getElementById('stage');
@@ -139,7 +139,7 @@ def follow_check(pg):
     pg.evaluate("() => document.getElementById('stage').scrollTo(0, 0)")
     playing(pg, True)
     moved = None
-    total = pg.evaluate('() => window.__storyboard.durations().reduce((a, b) => a + b, 0)')  # the far end may only appear in a late step
+    total = sum(durs)  # seconds at 1x: the far end may only appear in a late step
     for _ in range(min(120, max(40, int(total * 2) + 4))):  # up to the whole loop (capped at 60 s): a wide picture only needs scrolling when the packet nears its far end
         pg.wait_for_timeout(500)
         sc = pg.evaluate("() => [document.getElementById('stage').scrollLeft, document.getElementById('stage').scrollTop]")
@@ -305,7 +305,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
         r['durations'] = durations(pg, N)
         r['loop'] = loop_check(pg, N, r['durations'])
         r['boundaries'] = boundaries_check(pg)
-        r['follow'] = follow_check(pg)
+        r['follow'] = follow_check(pg, r['durations'])
         r['text'] = text_check(pg, N)
         r['mode'] = mode_check(pg, initial_mode)
         r['themes'] = theme_check(pg)
@@ -322,7 +322,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
                 folder.mkdir(exist_ok=True); files = []
                 for i, d in enumerate(r['durations']):
                     t = min(4.0, max(0.8, d * .45))
-                    pg.goto(f'{URL}?step={i+1}&paused&t={t:.2f}&theme={theme}', wait_until='load'); pg.wait_for_timeout(350)
+                    pg.goto(f'{URL}?step={i+1}&paused&t={t:.2f}&theme={theme}&fit', wait_until='load'); pg.wait_for_timeout(350)
                     f = folder / f'step-{i+1}.png'; pg.screenshot(path=str(f)); files.append(f)
                     Image.open(f).quantize(128).save(f, optimize=True)  # flat colours: about a third of the size
                 contact_sheet(files, folder / 'contact.png')

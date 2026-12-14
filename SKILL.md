@@ -20,7 +20,7 @@ One HTML file, no network, no runtime libraries. ELK runs once at build time; a 
 6. **Deliver** `out/index.html` (copy it to the caller's requested path) plus the spec. Never patch generated HTML to hide a defect: fix the spec, a hint or the runtime, then rebuild.
 
 ## Export (optional)
-`node scripts/export.mjs spec.json svg/` writes one standalone SVG per step (`step-1.svg`, `step-2.svg`, ...) from the same baked geometry as the page, for documents and slides; the files carry their own styling and make no external request. Through the CLI, `arch-storyboard export spec.json svg/ --png` also writes a PNG per step (Python 3 with playwright, and Chrome).
+`python3 scripts/gif.py index.html out.gif` records the whole loop as an animated GIF (fit mode, so the full diagram shows). `node scripts/export.mjs spec.json svg/` writes one standalone SVG per step (`step-1.svg`, `step-2.svg`, ...) from the same baked geometry as the page, for documents and slides; the files carry their own styling and make no external request. Through the CLI, `arch-storyboard export spec.json svg/ --png` also writes a PNG per step (Python 3 with playwright, and Chrome).
 
 ## Authoring rules
 - Nodes carry `size`, `layer`, `order`, `port sides`, `kind` and optional group membership. ELK decides positions and routes. A group that spans layers uses `"spanLayers": true`; its box is computed from its member cards at build time.

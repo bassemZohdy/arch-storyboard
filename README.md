@@ -45,6 +45,8 @@ The built `out/index.html` works from `file://` with no network. `validate` and 
 
 Each folder holds the spec, the built page (`index.html`, open it directly), the verifier result and a screenshot of every step in light and dark.
 
+### Layered: architecture, process flows and state machines
+
 | Example | What it shows | Size |
 |---|---|---|
 | [`examples/01-monolith-to-services`](examples/01-monolith-to-services) | The basic example: a monolith split into services behind a front door, one service per step | 8 nodes, 4 steps |
@@ -53,39 +55,74 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/04-smart-city-agent`](examples/04-smart-city-agent) | Adding an autonomous agent to a smart city app: groups, six steps, four traffic kinds | 19 nodes, 6 steps |
 | [`examples/05-refund-process-flow`](examples/05-refund-process-flow) | A process flow with decisions and labelled branches: manual review gains an automatic path | 8 nodes, 4 steps |
 | [`examples/06-order-state-machine`](examples/06-order-state-machine) | A state machine drawn top to bottom, gaining a hold state and returns | 6 states, 3 steps |
-| [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
 | [`examples/08-release-pipeline`](examples/08-release-pipeline) | A release pipeline gains a canary stage: step-level `appear`, `source` links to code, a cloud shape and labelled links | 6 nodes, 3 steps |
-| [`examples/09-retry-sequence`](examples/09-retry-sequence) | A sequence with a `loop` and an `opt` frame, a self-message and an activation list: a failed email is retried | 4 participants, 10 messages, 3 steps |
-| [`examples/10-project-timeline`](examples/10-project-timeline) | A timeline: a project plan gains a docs workstream and a security review before launch | 6 tasks, 5 dependencies, 3 steps |
-| [`examples/11-shop-data-model`](examples/11-shop-data-model) | An entity-relationship diagram: a shop data model gains returns, then categories | 6 entities, 5 relationships, 3 steps |
-| [`examples/12-payment-classes`](examples/12-payment-classes) | A class diagram: an interface, a shared base class and an audit log, with inheritance, aggregation, composition and dependency | 7 classes, 6 relationships, 3 steps |
-| [`examples/13-support-handoff`](examples/13-support-handoff) | A swimlane flow: a support ticket handed between customer, agent and specialist, with a yes/no decision | 3 lanes, 8 steps, 3 story steps |
-| [`examples/14-deployment-regions`](examples/14-deployment-regions) | A deployment view: an EU region, then a US region added for failover, with nested cluster and data boxes | 6 boxes, 7 components, 3 steps |
-| [`examples/15-product-areas`](examples/15-product-areas) | A tree: a product breaks into three areas, their features and then details, one level per step | 16 topics, 3 steps |
-| [`examples/16-mind-map`](examples/16-mind-map) | A two-sided mind map: four workstreams around a launch goal, with their parts | 15 topics, 3 steps |
 | [`examples/17-circuit-breaker`](examples/17-circuit-breaker) | A state machine with a self-loop and hand-listed ports: a circuit breaker closes, trips open and tries half-open | 3 states, 5 transitions |
-| [`examples/18-oauth-login`](examples/18-oauth-login) | A sequence with an `opt` and an `alt` frame: an OAuth sign-in with an identity provider | 4 participants, 11 messages |
 | [`examples/19-iot-telemetry`](examples/19-iot-telemetry) | A layered flow with two groups that span layers, queue, database and device shapes and fan-in bundling | a plant-floor to cloud pipeline |
-| [`examples/20-hospital-triage`](examples/20-hospital-triage) | A swimlane with four lanes and a severity decision | 4 lanes |
-| [`examples/21-k8s-deployment`](examples/21-k8s-deployment) | A deployment view nested three levels deep: region, cluster, namespaces | 8 components |
-| [`examples/22-library-model`](examples/22-library-model) | An entity diagram with a many-to-many junction, unique and foreign keys and a self-reference | library entities |
-| [`examples/23-observer-pattern`](examples/23-observer-pattern) | A class diagram with an interface, an abstract class and an enum | observer classes |
-| [`examples/24-migration-timeline`](examples/24-migration-timeline) | A timeline with fractional starts, shared rows and eight dependencies | W1–W17 axis |
-| [`examples/25-org-chart-tree`](examples/25-org-chart-tree) | A top-down tree (`direction: "DOWN"`) four levels deep | org chart |
-| [`examples/26-ticketing-model`](examples/26-ticketing-model) | An entity diagram drawn top to bottom (`direction: "DOWN"`): venues, events, seats, orders, payments and refunds | 7 entities, 3 steps |
-| [`examples/27-command-undo`](examples/27-command-undo) | A class diagram drawn top to bottom: the command pattern with undo, an interface, three implementations and a macro | 5 classes, 3 steps |
 | [`examples/28-saas-platform`](examples/28-saas-platform) | A busier layered diagram: three groups, per-kind ports on a fan-out card, billing then tenant webhooks | 16 nodes, 3 steps |
-| [`examples/29-cache-aside`](examples/29-cache-aside) | A sequence with an `alt` frame, a nested `loop` frame, an `opt` frame and self-messages: a cache-aside read that retries the database | 4 participants, 11 messages, 3 steps |
-| [`examples/30-learning-rust`](examples/30-learning-rust) | A larger mind map: a goal, five branches, topics and sub-topics on both sides, revealed over three steps | 24 topics, 3 steps |
-| [`examples/31-pull-request-review`](examples/31-pull-request-review) | A swimlane with a rework loop: checks, review and a loop back when changes are requested | 4 lanes, 7 steps, 3 story steps |
-| [`examples/32-password-reset`](examples/32-password-reset) | A sequence with two phases and status chips on the participants: a one-time password reset link | 4 participants, 9 messages, 3 steps |
-| [`examples/33-conference-plan`](examples/33-conference-plan) | A busy timeline: thirteen tasks in eight rows with twelve dependencies, hops kept apart | 13 tasks, 12 dependencies, 3 steps |
-| [`examples/34-library-classes`](examples/34-library-classes) | A class diagram drawn left to right with a cycle of associations whose return links loop round the outside | 7 classes, 3 steps |
 | [`examples/35-data-platform`](examples/35-data-platform) | A wide layered diagram that opens at natural size and follows the packet: twenty nodes over seven columns | 20 nodes, 3 steps |
 | [`examples/36-request-lifecycle`](examples/36-request-lifecycle) | A layered diagram drawn top to bottom, with an edge group and a spanning application group | 10 nodes, 3 steps |
-| [`examples/37-retail-schema`](examples/37-retail-schema) | An entity model of wide tables (6–9 fields) that grows over three steps | 9 nodes, 3 steps |
-| [`examples/38-payment-saga`](examples/38-payment-saga) | A sequence with self-messages, a retry loop and chips on every step, sized to the height budget | 5 nodes, 10 messages, 2 steps |
 | [`examples/39-download-states`](examples/39-download-states) | A state machine of eight states with two loops, a hand-ported pause/resume pair and a wide picture that opens at natural size | 8 nodes, 11 links, 3 steps |
+
+### Sequence
+
+| Example | What it shows | Size |
+|---|---|---|
+| [`examples/07-checkout-sequence`](examples/07-checkout-sequence) | A sequence diagram: a risk check is added before payment | 5 participants, 10 messages, 3 steps |
+| [`examples/09-retry-sequence`](examples/09-retry-sequence) | A sequence with a `loop` and an `opt` frame, a self-message and an activation list: a failed email is retried | 4 participants, 10 messages, 3 steps |
+| [`examples/18-oauth-login`](examples/18-oauth-login) | A sequence with an `opt` and an `alt` frame: an OAuth sign-in with an identity provider | 4 participants, 11 messages |
+| [`examples/29-cache-aside`](examples/29-cache-aside) | A sequence with an `alt` frame, a nested `loop` frame, an `opt` frame and self-messages: a cache-aside read that retries the database | 4 participants, 11 messages, 3 steps |
+| [`examples/32-password-reset`](examples/32-password-reset) | A sequence with two phases and status chips on the participants: a one-time password reset link | 4 participants, 9 messages, 3 steps |
+| [`examples/38-payment-saga`](examples/38-payment-saga) | A sequence with self-messages, a retry loop and chips on every step, sized to the height budget | 5 nodes, 10 messages, 2 steps |
+
+### Timeline
+
+| Example | What it shows | Size |
+|---|---|---|
+| [`examples/10-project-timeline`](examples/10-project-timeline) | A timeline: a project plan gains a docs workstream and a security review before launch | 6 tasks, 5 dependencies, 3 steps |
+| [`examples/24-migration-timeline`](examples/24-migration-timeline) | A timeline with fractional starts, shared rows and eight dependencies | W1–W17 axis |
+| [`examples/33-conference-plan`](examples/33-conference-plan) | A busy timeline: thirteen tasks in eight rows with twelve dependencies, hops kept apart | 13 tasks, 12 dependencies, 3 steps |
+
+### Entity-relationship
+
+| Example | What it shows | Size |
+|---|---|---|
+| [`examples/11-shop-data-model`](examples/11-shop-data-model) | An entity-relationship diagram: a shop data model gains returns, then categories | 6 entities, 5 relationships, 3 steps |
+| [`examples/22-library-model`](examples/22-library-model) | An entity diagram with a many-to-many junction, unique and foreign keys and a self-reference | library entities |
+| [`examples/26-ticketing-model`](examples/26-ticketing-model) | An entity diagram drawn top to bottom (`direction: "DOWN"`): venues, events, seats, orders, payments and refunds | 7 entities, 3 steps |
+| [`examples/37-retail-schema`](examples/37-retail-schema) | An entity model of wide tables (6–9 fields) that grows over three steps | 9 nodes, 3 steps |
+
+### Class
+
+| Example | What it shows | Size |
+|---|---|---|
+| [`examples/12-payment-classes`](examples/12-payment-classes) | A class diagram: an interface, a shared base class and an audit log, with inheritance, aggregation, composition and dependency | 7 classes, 6 relationships, 3 steps |
+| [`examples/23-observer-pattern`](examples/23-observer-pattern) | A class diagram with an interface, an abstract class and an enum | observer classes |
+| [`examples/27-command-undo`](examples/27-command-undo) | A class diagram drawn top to bottom: the command pattern with undo, an interface, three implementations and a macro | 5 classes, 3 steps |
+| [`examples/34-library-classes`](examples/34-library-classes) | A class diagram drawn left to right with a cycle of associations whose return links loop round the outside | 7 classes, 3 steps |
+
+### Swimlane
+
+| Example | What it shows | Size |
+|---|---|---|
+| [`examples/13-support-handoff`](examples/13-support-handoff) | A swimlane flow: a support ticket handed between customer, agent and specialist, with a yes/no decision | 3 lanes, 8 steps, 3 story steps |
+| [`examples/20-hospital-triage`](examples/20-hospital-triage) | A swimlane with four lanes and a severity decision | 4 lanes |
+| [`examples/31-pull-request-review`](examples/31-pull-request-review) | A swimlane with a rework loop: checks, review and a loop back when changes are requested | 4 lanes, 7 steps, 3 story steps |
+
+### Deployment
+
+| Example | What it shows | Size |
+|---|---|---|
+| [`examples/14-deployment-regions`](examples/14-deployment-regions) | A deployment view: an EU region, then a US region added for failover, with nested cluster and data boxes | 6 boxes, 7 components, 3 steps |
+| [`examples/21-k8s-deployment`](examples/21-k8s-deployment) | A deployment view nested three levels deep: region, cluster, namespaces | 8 components |
+
+### Tree and mind map
+
+| Example | What it shows | Size |
+|---|---|---|
+| [`examples/15-product-areas`](examples/15-product-areas) | A tree: a product breaks into three areas, their features and then details, one level per step | 16 topics, 3 steps |
+| [`examples/16-mind-map`](examples/16-mind-map) | A two-sided mind map: four workstreams around a launch goal, with their parts | 15 topics, 3 steps |
+| [`examples/25-org-chart-tree`](examples/25-org-chart-tree) | A top-down tree (`direction: "DOWN"`) four levels deep | org chart |
+| [`examples/30-learning-rust`](examples/30-learning-rust) | A larger mind map: a goal, five branches, topics and sub-topics on both sides, revealed over three steps | 24 topics, 3 steps |
 
 The first four are architecture stories, ordered from simplest to fullest. Start from the first one.
 
@@ -137,6 +174,8 @@ Pages follow the viewer's system theme and open light when there is none. The Da
 A node is a card unless its kind or the node itself sets `shape`: `database`, `queue`, `device`, `document`, `cloud` (external system), `decision` or `terminal` (start, end or state). A shape is drawn inside the same box as a card, so layout hints work the same.
 
 ## Export
+
+`python3 scripts/gif.py examples/05-refund-process-flow/index.html out.gif` writes an animated GIF of the whole loop in fit mode (the full diagram, `--fps 3`, `--width 800` by default, about 0.4 MB for a 60 s loop); every example folder carries one as `animation.gif`, made by `sh scripts/gifs-all.sh`. A GIF shows inline on GitHub and in chat; a per-step SVG is better for slides and documents. Screenshots in `screenshots/` are taken in fit mode too, so a wide diagram is whole.
 
 `export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise).
 
