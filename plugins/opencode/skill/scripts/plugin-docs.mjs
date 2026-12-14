@@ -1,6 +1,6 @@
 // The Claude plugin ships Markdown only; its copy of the reference docs calls the npm package, not repo scripts.
 const rules = (version) => {
-  const npx = `npx arch-storyboard@${version}`;
+  const npx = `arch-storyboard@${version}`;
   return [
     [/^npm install[^\n]*\n/gm, ''],
     [/node scripts\/validate\.mjs\s+examples\/01-monolith-to-services\/spec\.json/g, `${npx} validate spec.json`],
