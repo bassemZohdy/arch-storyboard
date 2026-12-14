@@ -4,7 +4,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## State (2026-12-13)
 
-- `main` holds 1.3.0, ready to tag: every version and `npx` pin is bumped and the `[Unreleased]` changes are under `[1.3.0]` in `CHANGELOG.md`. Pushing tag `v1.3.0` publishes it.
+- `main` holds 1.3.1, ready to tag: every version and `npx` pin is bumped and the changes are under `[1.3.1]` in `CHANGELOG.md`. 1.3.0 is published (tag `v1.3.0`, npm, GitHub release). Pushing tag `v1.3.1` publishes 1.3.1.
 - Last published: `arch-storyboard@1.2.1` and `opencode-arch-storyboard@1.2.1` on npm (2026-12-12, both with provenance), tag `v1.2.1`, GitHub release with notes from the changelog.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
