@@ -47,6 +47,8 @@ with sync_playwright() as p:
     }"""
     state = lambda: pg.evaluate(js, 'proxies')
     before = state()
+    ds = lambda: pg.evaluate("() => [...document.querySelectorAll('.edge path')].map(p => p.getAttribute('d'))")
+    d_before = ds()
     assert before['expanded'] == 'true' and before['h'] > 100, before
     pg.click('.group[data-group="proxies"] .hit')
     pg.wait_for_timeout(120)
@@ -63,13 +65,25 @@ with sync_playwright() as p:
     assert after['expanded'] == 'false' and after['label'] == 'Expand Service proxies boundary', after
     assert 20 <= after['h'] <= 30 and after['countShown'], after
     assert hidden['p_mob'] == 'none' and hidden['gw'] == '', hidden
-    assert hidden['pk_total'] > 0 and hidden['hidden_pk'] > 0, hidden  # packets on the folded wires hide, others keep flying
-    assert hidden['hidden_edges'] > 0, hidden
+    assert hidden['pk_total'] > 0, hidden
+    # a wire from a folded card to the outside is not lost: it is redrawn and ends on the folded strip
+    ends = pg.evaluate("""(name) => {
+      const r = document.querySelector('.group[data-group="' + name + '"] rect'), x = +r.getAttribute('x'), y = +r.getAttribute('y'), w = +r.getAttribute('width'), h = +r.getAttribute('height');
+      let n = 0;
+      for (const e of document.querySelectorAll('.edge')) {
+        if (e.style.display === 'none') continue;
+        const p = e.querySelector('path'), L = p.getTotalLength();
+        for (const q of [p.getPointAtLength(0), p.getPointAtLength(L)]) if (q.x >= x - 1 && q.x <= x + w + 1 && q.y >= y - 1 && q.y <= y + h + 1) n++;
+      }
+      return n; }""", 'proxies')
+    assert ends > 0, ends
+    assert pg.evaluate("() => document.querySelectorAll('.edge').length") - hidden['hidden_edges'] > 0
     pg.evaluate("() => window.__storyboard.toggleGroup('proxies')")
     pg.wait_for_timeout(120)
     again = { **state(), **pg.evaluate(js2) }
     assert again['expanded'] == 'true' and again['h'] > 100 and again['p_mob'] == '', again
     assert again['hidden_pk'] == 0 and again['hidden_edges'] == 0, again
+    assert ds() == d_before  # unfolding puts every wire back exactly
     # a folded boundary keeps its fold across a step change, and arrows still change steps
     pg.evaluate("() => window.__storyboard.toggleGroup('proxies')")
     pg.keyboard.press('ArrowRight')

@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "spec.json",
-  "html_kb": 58.8,
+  "html_kb": 62.3,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -120,12 +120,11 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
-  "shots": "screenshots",
   "determinism": {
-    "original": "dfb5da61e2b2",
+    "original": "6ac7cf6cf17f",
     "rebuilds": [
-      "dfb5da61e2b2",
-      "dfb5da61e2b2"
+      "6ac7cf6cf17f",
+      "6ac7cf6cf17f"
     ],
     "identical": true
   },

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **TASK-151** — Folding a boundary (a namespace, a plant-floor box) no longer drops every wire that touches it: wires between the folded cards hide, but a wire to a card outside is redrawn to end on the folded title strip, with its label and packets, and returns exactly when the boundary expands. The folded strip is 28 px tall (was 24).
+
 ## [1.3.0] - 2026-12-13
 
 ### Added

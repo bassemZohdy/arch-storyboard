@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "spec.json",
-  "html_kb": 55.1,
+  "html_kb": 58.6,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 38.1,
-    "measured_8x_to_1x_s": 39.0,
+    "measured_8x_to_1x_s": 38.9,
     "in_45_90": false,
     "per_step_s": [
       19.5,
@@ -47,20 +47,20 @@
       {
         "group": "edge",
         "expanded_px": 98,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 1,
-        "edges_hidden": 2
+        "edges_hidden": 0
       },
       {
         "group": "app",
         "expanded_px": 316,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 6,
-        "edges_hidden": 10
+        "edges_hidden": 5
       }
     ],
     "ok": true
@@ -126,10 +126,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "79e9f0a80a07",
+    "original": "5ab4c94a43b7",
     "rebuilds": [
-      "79e9f0a80a07",
-      "79e9f0a80a07"
+      "5ab4c94a43b7",
+      "5ab4c94a43b7"
     ],
     "identical": true
   },

@@ -32,7 +32,7 @@ python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01
 - Back, Next and jumps to step 2 / last step work **while playing**.
 - Text size on the last step **after 11 s of playback** (not on a paused step), at 1280 px and 1920 px: ≥12 px effective for every character; scroll need at 1280×720 is 0 px for a picture that fits.
 - Picture mode: which mode the page opened in (fit / natural, from the baked `scale`), and the ≥12 px gate re-measured in **both** modes — for a large picture (scale under 1) the fit overview is a scaled map, so its smaller text is reported, not failed.
-- Boundaries: every foldable group folds from its title row (box shrinks, member cards and their wires hide) and expands again.
+- Boundaries: every foldable group folds from its title row (box shrinks, member cards and the wires between them hide, wires to the outside are redrawn to the strip) and expands again.
 - Following: in natural mode the stage follows the packet on both axes while playing (`followed_to`), and a manual wheel scroll wins for the rest of the step (`manual_respected`). Reported as `applies: false` when the picture fits with no scrolling, or when no wire reaches 20 px past the first screen (`wire_overflow_px`): a packet only travels to a card edge, so a card body that spills over needs no follow.
 - Navigation: the step dots are a labelled group of labelled buttons with exactly one `aria-current=step`, and the arrow keys move a step (`nav_ok`, `arrow_next`).
 - Loop length: sum of step durations and an observed wrap at 8× playback; target 45–90 s at 1× for the example.

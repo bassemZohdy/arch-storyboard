@@ -44,7 +44,10 @@ const nodeById = {}, edgeById = {}, groupById = {};
 // never fold. The export and the verifier always draw the expanded picture.
 const collapsed = new Set(), membersOf = {}, kidsOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {};
 const hiddenNode = (id) => { for (const k of collapsed) if (membersOf[k].includes(id)) return true; return false; };
-const hiddenEdge = (ed) => hiddenNode(ed.a) || hiddenNode(ed.b);
+// The outermost collapsed boundary that holds a card (null when the card is showing).
+const foldedIn = (id) => { let best = null; for (const k of collapsed) if (membersOf[k].includes(id) && (!best || DATA.groups.find((g) => g.id === k).w >= DATA.groups.find((g) => g.id === best).w)) best = k; return best; };
+// A wire is hidden only when both ends are folded into the same boundary; a wire to the outside is redrawn to the folded strip.
+const hiddenEdge = (ed) => { const a = foldedIn(ed.a); return !!a && a === foldedIn(ed.b); };
 DATA.groups.forEach((g) => {
   const e = el('g', { class: 'group', 'data-group': g.id }, layer('groups'));
   boxOf[g.id] = el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
@@ -78,14 +81,61 @@ function toggleGroup(id) {
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
   drawOutline();
 }
+const FOLD_H = 28; // height of a folded boundary: its title strip
+// Cut a wire (visible end first) where it enters a folded boundary, then bring it to the strip: a wire into a
+// boundary stays drawn and ends on the folded box instead of vanishing with the cards inside.
+function clipToFold(pts, gid) {
+  const g = DATA.groups.find((x) => x.id === gid), y0 = stripOf[gid], y1 = y0 + FOLD_H, x0 = g.x, x1 = g.x + g.w;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [p, q] = [pts[i], pts[i + 1]];
+    let lo = 0, hi = 1;
+    for (const [pv, qv, a, b] of [[p[0], q[0], x0, x1], [p[1], q[1], g.y, g.y + g.h]]) {
+      const d = qv - pv;
+      if (Math.abs(d) < 1e-9) { if (pv < a || pv > b) { lo = 2; break; } continue; }
+      let t0 = (a - pv) / d, t1 = (b - pv) / d; if (t0 > t1) [t0, t1] = [t1, t0];
+      lo = Math.max(lo, t0); hi = Math.min(hi, t1);
+    }
+    if (lo > hi || lo > 1 || lo < 0) continue;
+    const P = [p[0] + (q[0] - p[0]) * lo, p[1] + (q[1] - p[1]) * lo];
+    const Q = [Math.min(x1, Math.max(x0, P[0])), Math.min(y1, Math.max(y0, P[1]))];
+    const out = pts.slice(0, i + 1).map((v) => [...v]);
+    const horiz = Math.abs(p[1] - q[1]) < 1e-9;
+    if (horiz && Q[1] !== P[1]) {
+      if (i > 0 && Math.abs(pts[i - 1][0] - p[0]) < 1e-9) { out[i] = [p[0], Q[1]]; out.push([P[0], Q[1]]); } // slide the last run onto the strip
+      else { const mx = (p[0] + P[0]) / 2; out.push([mx, p[1]], [mx, Q[1]], [P[0], Q[1]]); } // no run to slide: jog half way, then enter the strip's side
+    } else { out.push(P); if (Q[0] !== P[0] || Q[1] !== P[1]) out.push(Q); }
+    return out;
+  }
+  return null;
+}
+function reroute(ed) {
+  const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
+  let pts = x.orig.pts.map((v) => [...v]);
+  const fa = foldedIn(ed.a), fb = foldedIn(ed.b);
+  if (fb) pts = clipToFold(pts, fb);
+  if (pts && fa) { const r = clipToFold([...pts].reverse(), fa); pts = r && r.reverse(); }
+  const moved = !!(fa || fb) && !hiddenEdge(ed);
+  if (moved && !pts) { x.e.style.display = 'none'; return; }
+  const cur = moved ? pts : x.orig.pts;
+  x.d = moved ? [rounded(cur), rounded([...cur].reverse())] : x.orig.d;
+  x.len = moved ? cur.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - cur[i][0], p[1] - cur[i][1]), 0) : x.orig.len;
+  x.e.querySelector('path').setAttribute('d', x.d[0]);
+  const lb = ed.label;
+  if (lb) {
+    let mx = lb.x + lb.w / 2, my = lb.y + lb.h / 2;
+    if (moved) { let best = -1; cur.slice(1).forEach((p, i) => { const l = Math.hypot(p[0] - cur[i][0], p[1] - cur[i][1]); if (l > best) { best = l; mx = (p[0] + cur[i][0]) / 2; my = (p[1] + cur[i][1]) / 2; } }); }
+    const bg = x.e.querySelector('.lbg'); if (bg) { bg.setAttribute('x', mx - lb.w / 2); bg.setAttribute('y', my - lb.h / 2); }
+    const tx = x.e.querySelector('.lb'); tx.setAttribute('x', mx); tx.setAttribute('y', my - lb.h / 2 + 12);
+  }
+}
 function applyCollapse() {
   DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
-  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdge(ed) ? 'none' : ''; });
+  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdge(ed) ? 'none' : ''; if (!hiddenEdge(ed)) reroute(ed); });
   DATA.groups.forEach((g) => {
     const e = groupById[g.id], on = collapsed.has(g.id);
     if (stripOf[g.id]) {
       boxOf[g.id].setAttribute('y', on ? stripOf[g.id] : g.y);
-      boxOf[g.id].setAttribute('height', on ? 24 : g.h);
+      boxOf[g.id].setAttribute('height', on ? FOLD_H : g.h);
       foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (on ? ' rotate(-90)' : ''));
       countOf[g.id].style.display = on ? '' : 'none';
       const hit = e.querySelector('.hit');
@@ -304,7 +354,8 @@ function drawOutline() {
   const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]));
   for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
     parts.push((g.title || g.id) + ' (collapsed)');
-  const wires = links.map((e) => `${name[e.a]} to ${name[e.b]}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`);
+  const who = (id) => { const f = foldedIn(id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : name[id]; }; // a folded card is named by its boundary
+  const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
   $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
 }
 function drawChrome() {

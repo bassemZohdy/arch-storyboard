@@ -142,7 +142,7 @@ The picture fits the stage by default: it scales down so you see all of it, and 
 
 While playing, the stage follows the moving packet on both axes. Scroll or drag yourself and the page stops following for the rest of the step (the next step re-arms it); with `prefers-reduced-motion` the page never auto-scrolls.
 
-Boundaries (group boxes) collapse: click a boundary's title row to fold it to a pill — its cards, chips and the wires that end inside hide, and a `+N` shows how many cards folded — and click again to expand. Nested boundaries fold with their parent. Folding is page-only state: exports and verifier screenshots always show the expanded picture.
+Boundaries (group boxes) collapse: click a boundary's title row to fold it to a pill — its cards, chips and the wires between them hide, wires to cards outside are redrawn to the pill, and a `+N` shows how many cards folded — and click again to expand. Nested boundaries fold with their parent. Folding is page-only state: exports and verifier screenshots always show the expanded picture.
 
 Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, speed and the seek slider in the footer; the caption and the checklist are announced to screen readers. On a touch screen, swipe the caption or the header left or right to change step.
 

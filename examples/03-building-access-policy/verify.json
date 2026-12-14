@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "spec.json",
-  "html_kb": 60.1,
+  "html_kb": 63.6,
   "steps": 4,
   "console_errors": [],
   "external_requests": [],
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 56.5,
-    "measured_8x_to_1x_s": 57.0,
+    "measured_8x_to_1x_s": 56.8,
     "in_45_90": true,
     "per_step_s": [
       10.8,
@@ -109,10 +109,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "771a2aa568b5",
+    "original": "cd6b4f2350af",
     "rebuilds": [
-      "771a2aa568b5",
-      "771a2aa568b5"
+      "cd6b4f2350af",
+      "cd6b4f2350af"
     ],
     "identical": true
   },

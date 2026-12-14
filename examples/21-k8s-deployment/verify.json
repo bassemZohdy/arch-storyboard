@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "spec.json",
-  "html_kb": 55.4,
+  "html_kb": 58.9,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -47,29 +47,29 @@
       {
         "group": "region",
         "expanded_px": 231.5,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 7,
-        "edges_hidden": 8
+        "edges_hidden": 7
       },
       {
         "group": "cluster",
         "expanded_px": 177.5,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 5,
-        "edges_hidden": 7
+        "edges_hidden": 5
       },
       {
         "group": "app",
         "expanded_px": 98,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 1,
-        "edges_hidden": 3
+        "edges_hidden": 0
       }
     ],
     "ok": true
@@ -135,10 +135,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "0acefe4f65a8",
+    "original": "2e0c7fad7b25",
     "rebuilds": [
-      "0acefe4f65a8",
-      "0acefe4f65a8"
+      "2e0c7fad7b25",
+      "2e0c7fad7b25"
     ],
     "identical": true
   },

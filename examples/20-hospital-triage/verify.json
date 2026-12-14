@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "spec.json",
-  "html_kb": 55.8,
+  "html_kb": 59.3,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 70.5,
-    "measured_8x_to_1x_s": 71.6,
+    "measured_8x_to_1x_s": 71.4,
     "in_45_90": true,
     "per_step_s": [
       23.2,
@@ -47,29 +47,29 @@
       {
         "group": "patient",
         "expanded_px": 102,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 2,
-        "edges_hidden": 2
+        "edges_hidden": 0
       },
       {
         "group": "nurse",
         "expanded_px": 102,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 3,
-        "edges_hidden": 5
+        "edges_hidden": 2
       },
       {
         "group": "doctor",
         "expanded_px": 170,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 3,
-        "edges_hidden": 6
+        "edges_hidden": 1
       }
     ],
     "ok": true
@@ -135,10 +135,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "9cc015f78c33",
+    "original": "cf2e31f55bd1",
     "rebuilds": [
-      "9cc015f78c33",
-      "9cc015f78c33"
+      "cf2e31f55bd1",
+      "cf2e31f55bd1"
     ],
     "identical": true
   },

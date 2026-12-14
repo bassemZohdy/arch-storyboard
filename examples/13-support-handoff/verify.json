@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "spec.json",
-  "html_kb": 54.8,
+  "html_kb": 58.3,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 75.5,
-    "measured_8x_to_1x_s": 76.4,
+    "measured_8x_to_1x_s": 76.6,
     "in_45_90": true,
     "per_step_s": [
       17.7,
@@ -47,29 +47,29 @@
       {
         "group": "customer",
         "expanded_px": 94,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 2,
-        "edges_hidden": 4
+        "edges_hidden": 0
       },
       {
         "group": "agent",
         "expanded_px": 154,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 4,
-        "edges_hidden": 8
+        "edges_hidden": 2
       },
       {
         "group": "specialist",
         "expanded_px": 94,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 2,
-        "edges_hidden": 3
+        "edges_hidden": 1
       }
     ],
     "ok": true
@@ -135,10 +135,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "ef7482e631d7",
+    "original": "49fe17b04b1c",
     "rebuilds": [
-      "ef7482e631d7",
-      "ef7482e631d7"
+      "49fe17b04b1c",
+      "49fe17b04b1c"
     ],
     "identical": true
   },

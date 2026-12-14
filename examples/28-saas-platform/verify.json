@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "spec.json",
-  "html_kb": 58.2,
+  "html_kb": 61.6,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 72.1,
-    "measured_8x_to_1x_s": 73.0,
+    "measured_8x_to_1x_s": 73.1,
     "in_45_90": true,
     "per_step_s": [
       24.7,
@@ -47,29 +47,29 @@
       {
         "group": "edge",
         "expanded_px": 109,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 2,
-        "edges_hidden": 7
+        "edges_hidden": 1
       },
       {
         "group": "core",
         "expanded_px": 446,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 6,
-        "edges_hidden": 12
+        "edges_hidden": 3
       },
       {
         "group": "data",
         "expanded_px": 270,
-        "folded_px": 24,
+        "folded_px": 28,
         "expanded": true,
         "folded": true,
         "cards_hidden": 3,
-        "edges_hidden": 3
+        "edges_hidden": 0
       }
     ],
     "ok": true
@@ -135,10 +135,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "2f9852dc106e",
+    "original": "15267ac88881",
     "rebuilds": [
-      "2f9852dc106e",
-      "2f9852dc106e"
+      "15267ac88881",
+      "15267ac88881"
     ],
     "identical": true
   },
