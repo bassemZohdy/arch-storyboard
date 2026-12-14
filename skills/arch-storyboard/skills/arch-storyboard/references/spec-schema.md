@@ -143,7 +143,7 @@ Two links running the same direction between one pair of nodes warn as **overwir
 
 ## Worked examples
 
-Complete specs with their built pages and step screenshots are in the repository's `examples/` folder (https://github.com/bassemZohdy/arch-storyboard/tree/main/examples). Start from `01-monolith-to-services`: 8 nodes, 7 links, 4 steps, no groups. `02-batch-to-streaming` adds one-way traffic and a retired path. `05-refund-process-flow` is a process flow with decisions and labelled links, `06-order-state-machine` a top-to-bottom state machine, `07-checkout-sequence` a sequence diagram.
+Complete specs with their built pages and step screenshots are in the repository's `examples/` folder. Start from `01-monolith-to-services`: 8 nodes, 7 links, 4 steps, no groups. `02-batch-to-streaming` adds one-way traffic and a retired path. `05-refund-process-flow` is a process flow with decisions and labelled links, `06-order-state-machine` a top-to-bottom state machine, `07-checkout-sequence` a sequence diagram.
 
 ## Authoring defaults (not enforced, but use these to avoid guessing)
 - **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them.
