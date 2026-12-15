@@ -162,3 +162,15 @@ test('the OpenCode skill copy is byte-identical to the root skill', () => {
   const drifted = files(root).filter((f) => !readFileSync(join(root, f)).equals(readFileSync(join(copy, f))));
   assert.deepEqual(drifted, [], 'stale copies: run node scripts/package-plugins.mjs');
 });
+
+test('the Claude directory edition is the plugin folder plus the listing links', () => {
+  const edition = join(root, 'directory/claude/arch-storyboard');
+  const files = (base) => walk(base).map((p) => relative(base, p).split(sep).join('/')).sort();
+  assert.deepEqual(files(edition), files(pluginDir), 'different files: run node scripts/package-plugins.mjs');
+  const manifest = '.claude-plugin/plugin.json';
+  const drifted = files(pluginDir).filter((f) => f !== manifest && !readFileSync(join(pluginDir, f)).equals(readFileSync(join(edition, f))));
+  assert.deepEqual(drifted, [], 'stale copies: run node scripts/package-plugins.mjs');
+  const { homepage, repository, documentationUrl, supportUrl, privacyPolicyUrl, ...rest } = JSON.parse(readFileSync(join(edition, manifest), 'utf8'));
+  assert.deepEqual(rest, JSON.parse(readFileSync(join(pluginDir, manifest), 'utf8')));
+  for (const link of [homepage, repository, documentationUrl, supportUrl, privacyPolicyUrl]) assert.match(link, /^https:\/\/github\.com\/bassemZohdy\/arch-storyboard/);
+});
