@@ -1,0 +1,22 @@
+{
+  "name": "arch-storyboard",
+  "displayName": "arch-storyboard",
+  "version": "1.3.1",
+  "description": "Build an offline animated diagram from a data-only spec and play it step by step: architecture (current to target), process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams, with light and dark themes, request/response packets and CHANGED/UNCHANGED states.",
+  "author": {
+    "name": "Bassem Reda Zohdy"
+  },
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "diagram",
+    "storyboard",
+    "animation",
+    "documentation"
+  ],
+  "homepage": "https://github.com/bassemZohdy/arch-storyboard",
+  "repository": "https://github.com/bassemZohdy/arch-storyboard",
+  "documentationUrl": "https://github.com/bassemZohdy/arch-storyboard#readme",
+  "supportUrl": "https://github.com/bassemZohdy/arch-storyboard/issues",
+  "privacyPolicyUrl": "https://github.com/bassemZohdy/arch-storyboard/blob/main/PRIVACY.md"
+}
