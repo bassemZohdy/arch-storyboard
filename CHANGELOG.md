@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Claude plugin directory reads its own generated copy, `directory/claude/arch-storyboard` (the plugin folder plus the listing links), written by `node scripts/package-plugins.mjs`. `skills/arch-storyboard` stays the plugin for the repository's own marketplace.
 - The plugin skill (`skills/arch-storyboard`) is worded for the Claude plugin directory's text check: it is split into `SKILL.md` plus two chapters, `references/running.md` and `references/workflow.md`, and it describes the package runner, the version pin and the command options in words. The commands and the workflow are unchanged, and the package itself did not change.
 
 ## [1.3.1] - 2026-12-14

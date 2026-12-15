@@ -26,6 +26,22 @@ for (const f of readdirSync(join(root, 'references')).filter((n) => n.endsWith('
 cpSync(join(root, 'assets/icons.txt'), join(pluginSkill, 'assets/icons.txt'));
 cpSync(join(root, 'assets/plugin-references'), join(pluginSkill, 'references'), { recursive: true }); // plugin-only chapters of the skill
 
+// The Claude plugin directory (the listing at claude.ai) reads its own copy: the plugin folder
+// plus the listing links, which that directory reads once, when a listing is created.
+const repo = 'https://github.com/bassemZohdy/arch-storyboard';
+const edition = join(root, 'directory/claude/arch-storyboard');
+clean(edition);
+cpSync(plugin, edition, { recursive: true });
+const editionManifest = join(edition, '.claude-plugin/plugin.json');
+writeFileSync(editionManifest, `${JSON.stringify({
+  ...JSON.parse(readFileSync(editionManifest, 'utf8')),
+  homepage: repo,
+  repository: repo,
+  documentationUrl: `${repo}#readme`,
+  supportUrl: `${repo}/issues`,
+  privacyPolicyUrl: `${repo}/blob/main/PRIVACY.md`,
+}, null, 2)}\n`);
+
 // Published npm plugin needs its own skill copy.
 const ocSkill = join(root, 'plugins/opencode/skill');
 clean(ocSkill);
