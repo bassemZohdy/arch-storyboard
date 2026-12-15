@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
 ### Added
 
 - Checkpoints: a step may list up to six named, seekable `checkpoints` (shown as a row of buttons under the scrubber, `?cp=N` in the URL), journeys may be `optional` (dashed, fainter) and a step may set `focus` to dim the cards and wires it does not use. Example 40 (`chat-agent`) shows two scenarios in one cluster.
