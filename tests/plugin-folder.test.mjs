@@ -163,13 +163,19 @@ test('the OpenCode skill copy is byte-identical to the root skill', () => {
   assert.deepEqual(drifted, [], 'stale copies: run node scripts/package-plugins.mjs');
 });
 
-test('the Claude directory edition is the plugin folder plus the listing links', () => {
+test('the Claude directory edition is the plugin folder plus the listing links, with no version in its text', async () => {
   const edition = join(root, 'directory/claude/arch-storyboard');
   const files = (base) => walk(base).map((p) => relative(base, p).split(sep).join('/')).sort();
   assert.deepEqual(files(edition), files(pluginDir), 'different files: run node scripts/package-plugins.mjs');
   const manifest = '.claude-plugin/plugin.json';
-  const drifted = files(pluginDir).filter((f) => f !== manifest && !readFileSync(join(pluginDir, f)).equals(readFileSync(join(edition, f))));
+  const { toDirectoryDoc } = await import(pathToFileURL(join(root, 'scripts/plugin-docs.mjs')).href);
+  const isRef = (f) => f.startsWith('skills/arch-storyboard/references/') && f.endsWith('.md');
+  const expected = (f) => (isRef(f) ? Buffer.from(toDirectoryDoc(readFileSync(join(pluginDir, f), 'utf8'), pkg.version)) : readFileSync(join(pluginDir, f)));
+  const drifted = files(pluginDir).filter((f) => f !== manifest && !expected(f).equals(readFileSync(join(edition, f))));
   assert.deepEqual(drifted, [], 'stale copies: run node scripts/package-plugins.mjs');
+  // The directory refuses a text change in a live plugin, so only the manifest may name the version.
+  const naming = files(edition).filter((f) => f !== manifest && /\.(md|txt|json)$/.test(f) && readFileSync(join(edition, f), 'utf8').includes(pkg.version));
+  assert.deepEqual(naming, [], 'the directory edition names the version outside its manifest');
   const { homepage, repository, documentationUrl, supportUrl, privacyPolicyUrl, ...rest } = JSON.parse(readFileSync(join(edition, manifest), 'utf8'));
   assert.deepEqual(rest, JSON.parse(readFileSync(join(pluginDir, manifest), 'utf8')));
   for (const link of [homepage, repository, documentationUrl, supportUrl, privacyPolicyUrl]) assert.match(link, /^https:\/\/github\.com\/bassemZohdy\/arch-storyboard/);

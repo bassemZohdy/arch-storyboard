@@ -2,7 +2,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { toPluginDoc } from './plugin-docs.mjs';
+import { toDirectoryDoc, toPluginDoc } from './plugin-docs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const skillFiles = ['SKILL.md', 'references', 'scripts', 'assets'];
@@ -27,11 +27,18 @@ cpSync(join(root, 'assets/icons.txt'), join(pluginSkill, 'assets/icons.txt'));
 cpSync(join(root, 'assets/plugin-references'), join(pluginSkill, 'references'), { recursive: true }); // plugin-only chapters of the skill
 
 // The Claude plugin directory (the listing at claude.ai) reads its own copy: the plugin folder
-// plus the listing links, which that directory reads once, when a listing is created.
+// plus the listing links, which that directory reads once, when a listing is created. Its references
+// name no version number (toDirectoryDoc), so a release changes only the manifest's version.
 const repo = 'https://github.com/bassemZohdy/arch-storyboard';
 const edition = join(root, 'directory/claude/arch-storyboard');
 clean(edition);
 cpSync(plugin, edition, { recursive: true });
+const editionRefs = join(edition, 'skills/arch-storyboard/references');
+for (const f of readdirSync(editionRefs).filter((n) => n.endsWith('.md'))) {
+  const doc = toDirectoryDoc(readFileSync(join(editionRefs, f), 'utf8'), version);
+  if (doc.includes(version)) throw new Error(`directory edition: ${f} still names version ${version}; extend toDirectoryDoc`);
+  writeFileSync(join(editionRefs, f), doc);
+}
 const editionManifest = join(edition, '.claude-plugin/plugin.json');
 writeFileSync(editionManifest, `${JSON.stringify({
   ...JSON.parse(readFileSync(editionManifest, 'utf8')),

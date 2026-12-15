@@ -10,10 +10,11 @@ The build also fails if `legend` has more than 6 entries (3 rows × 2), keeping 
 Alternatives rejected: headless-browser measurement (browser/font-version dependence) and a loose constant estimate (over-wide cards).
 
 ## Commands
+`VERSION` is this plugin's version; `running.md` says where to read it.
 ```bash
-arch-storyboard@1.4.0 validate spec.json
-arch-storyboard@1.4.0 build spec.json out/
-arch-storyboard@1.4.0 verify spec.json out/ --shots shots/
+arch-storyboard@VERSION validate spec.json
+arch-storyboard@VERSION build spec.json out/
+arch-storyboard@VERSION verify spec.json out/ --shots shots/
 ```
 `verify` needs Python Playwright, Pillow, NumPy and a browser: `CHROME_PATH` wins, then an installed Chrome or Chromium, then Playwright's own Chromium. It writes `verify.json` in the output folder (paths in it are relative to that folder) and exits 1 when a hard gate fails, listing the gates under `failed`: `offline`, `pause`, `controls`, `boundaries`, `follow`, `mode`, `themes`, `determinism`, `visible`. The loop length and the text size at 1920 px are targets and stay report-only. `verify-all.py` (next to it) runs it over every example and exits 1 when any fails. It verifies the page that is already in the output folder — rebuild (`arch-storyboard build`) after a runtime change or it verifies stale HTML.
 

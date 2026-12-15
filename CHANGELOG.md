@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The Claude directory edition (`directory/claude/arch-storyboard`) names no version number in its reference text: the agent reads the exact version from the plugin manifest. The directory refuses any text change in a live plugin, so a release now changes only the manifest's `version` there. `skills/arch-storyboard` keeps the literal pin.
+
 ## [1.4.0] - 2026-12-15
 
 ### Added
