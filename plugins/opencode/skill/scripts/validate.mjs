@@ -56,7 +56,7 @@ export function validate(s, opts = {}) {
   }
   ok(s.pacing === undefined || obj(s.pacing), '$.pacing', 'must be an object', 'use {speed, minHop, dwell, tail} or omit it');
   (s.steps || []).forEach((st, i) => {
-    for (const key of ['journeys', 'chips']) list(st[key], `$.steps[${i}].${key}`, 'object');
+    for (const key of ['journeys', 'chips', 'checkpoints']) list(st[key], `$.steps[${i}].${key}`, 'object');
     for (const key of ['appear', 'ghost']) list(st[key], `$.steps[${i}].${key}`, 'string');
     ok(st.badges === undefined || obj(st.badges), `$.steps[${i}].badges`, 'must be an object', 'map node ids to badge names or omit it');
   });
@@ -219,7 +219,7 @@ export function validate(s, opts = {}) {
       ok(typeof j.id === 'string' && !jids.has(j.id), `${q}.id`, 'missing or duplicate journey id', 'use a unique id within the step');
       ok(hasKey(traffic, j.kind), `${q}.kind`, 'unknown traffic kind', `add it to traffic or use ${Object.keys(traffic).join(', ')}`);
       ok(j.reply === undefined || hasKey(traffic, j.reply), `${q}.reply`, 'unknown traffic kind', 'use a key from traffic');
-      for (const flag of ['roundTrip', 'fizzle']) ok(j[flag] === undefined || typeof j[flag] === 'boolean',
+      for (const flag of ['roundTrip', 'fizzle', 'optional']) ok(j[flag] === undefined || typeof j[flag] === 'boolean',
         `${q}.${flag}`, 'must be a boolean', 'use true or false, or omit it');
       for (const map of ['via', 'replyVia']) {
         ok(j[map] === undefined || obj(j[map]), `${q}.${map}`, 'must be an object', 'map an edgeKind key to a traffic key');
@@ -245,6 +245,17 @@ export function validate(s, opts = {}) {
       ok(typeof c.text === 'string' && textWidth(c.text, 12) <= 240, `${q}.text`, 'chip text is too long for a status pill', 'shorten it to at most about 30 characters');
       ok(c.offset === undefined || Number.isFinite(c.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
       ok(Number.isFinite(c.dur) && c.dur > 0, `${q}.dur`, 'must be a positive number', 'set a duration in seconds');
+      const m = typeof c.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(c.at);
+      ok(Number.isFinite(c.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
+    });
+    ok(st.focus === undefined || typeof st.focus === 'boolean', `${p}.focus`, 'must be true or false', 'use focus: true to dim what no journey of the step touches, or omit it');
+    // Checkpoints: named, seekable moments in a step (the page shows them under the scrub bar and highlights the one playing).
+    ok((st.checkpoints || []).length <= 6, `${p}.checkpoints`, `${(st.checkpoints || []).length} checkpoints; more than 6 do not fit one row`, 'keep the 3-5 moments a reader needs, or split the step');
+    (st.checkpoints || []).forEach((c, k) => {
+      const q = `${p}.checkpoints[${k}]`;
+      ok(typeof c.label === 'string' && c.label.trim() && textWidth(c.label, 12) <= 200, `${q}.label`, 'must be a short non-empty string (about 28 characters)', 'name the moment in a few words, such as "Tools, if needed"');
+      ok(c.offset === undefined || Number.isFinite(c.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
+      ok(c.optional === undefined || typeof c.optional === 'boolean', `${q}.optional`, 'must be true or false', 'use optional: true for a moment that happens only sometimes, or omit it');
       const m = typeof c.at === 'string' && /^([\w-]+)\.(start|turn|end)$/.exec(c.at);
       ok(Number.isFinite(c.at) || (m && jids.has(m[1])), `${q}.at`, `bad timing reference "${c.at}"`, 'use seconds or a journey id plus .start/.turn/.end');
     });
@@ -282,7 +293,7 @@ export function validate(s, opts = {}) {
     const est = head + s.links.reduce((h, l) => h + (l.from === l.to ? 52 : 36), 0) + 22 * (s.frames || []).length + 34 * (s.phases || []).length + 25 - (s.links.length && s.links[s.links.length - 1].from === s.links[s.links.length - 1].to ? 5 : 0); // a closing self-message ends 5 px sooner than its row
     if (est > 588) warn('$.links', `${s.links.length} messages with ${(s.frames || []).length} frames and ${(s.phases || []).length} phases need about ${est} px; the stage shows 588 px, so the page opens at natural size and scrolls`, 'drop a phase (34 px), a frame (22 px) or a message (36 px), or split the story');
   }
-  s.steps.forEach((st, i) => { if (st.caption.length > 220) warn(`$.steps[${i}].caption`, `caption is ${st.caption.length} characters; over 220 it wraps past the footer`, 'shorten it, or move detail into a later step'); });
+  s.steps.forEach((st, i) => { if (st.caption.length > 220) warn(`$.steps[${i}].caption`, `caption is ${st.caption.length} characters; over 220 it takes four lines or more and pushes the picture up`, 'shorten it, or move detail into a later step'); });
   // Overwiring: the same pair drawn as several same-direction wires reads as one wire drawn twice. (An identical
   // from>to>kind repeat already failed above; a sequence exchanges several messages between two participants, and
   // both directions between one pair make a round trip, so sequence diagrams are excluded.)

@@ -245,6 +245,36 @@ def text_check(pg, N):
     return out
 
 
+JS_VISIBLE = """() => {
+  const bad = [], f = document.querySelector('footer').getBoundingClientRect();
+  for (const sel of ['#captext', '#cap', '#adds', '#legend', '#cps', '#title']) {
+    const e = document.querySelector(sel);
+    if (!e || e.hidden || !e.getClientRects().length) continue;
+    if (e.scrollHeight > e.clientHeight + 1 || (sel !== '#title' && e.scrollWidth > e.clientWidth + 1)) bad.push(sel);
+  }
+  const stage = document.getElementById('stage').getBoundingClientRect();
+  return { clipped: bad, footer_bottom: Math.round(f.bottom), stage_h: Math.round(stage.height), inner_h: innerHeight };
+}"""
+
+
+def visible_check(pg, N):
+    """Critical text stays visible at the supported widths: a caption (or any footer block) that needs more room than
+    it has is clipped, and a long caption must not squeeze the picture to nothing. Every step, four viewports."""
+    out = {'ok': True, 'problems': []}
+    for w, h in ((1280, 720), (1400, 800), (1920, 1080), (390, 844)):
+        pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(250)
+        for i in range(N):
+            pg.evaluate(f'window.__storyboard.go({i})'); pg.wait_for_timeout(60)
+            r = pg.evaluate(JS_VISIBLE)
+            if r['clipped']:
+                out['problems'].append(f'{w}x{h} step {i + 1}: clipped {", ".join(r["clipped"])}')
+            if w >= 900 and r['stage_h'] < 300:
+                out['problems'].append(f'{w}x{h} step {i + 1}: the footer leaves the picture only {r["stage_h"]} px')
+    pg.set_viewport_size({'width': 1280, 'height': 720}); pg.wait_for_timeout(250)
+    out['ok'] = not out['problems']
+    return out
+
+
 def determinism(spec, html_path):
     original = hashlib.sha256(html_path.read_bytes()).hexdigest()
     hashes = []
@@ -307,6 +337,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
         r['boundaries'] = boundaries_check(pg)
         r['follow'] = follow_check(pg, r['durations'])
         r['text'] = text_check(pg, N)
+        r['visible'] = visible_check(pg, N)
         r['mode'] = mode_check(pg, initial_mode)
         r['themes'] = theme_check(pg)
         r['console_errors_end'] = errs[:3]; r['external_requests_end'] = ext[:3]
@@ -352,6 +383,7 @@ def failed_checks(r):
         'follow': (r['follow'].get('follows', False) and r['follow'].get('manual_respected', False)) if r['follow']['applies'] else True,
         'mode': r['mode']['ok'],
         'themes': r['themes']['ok'],
+        'visible': r['visible']['ok'],
         'determinism': r['determinism']['identical'] if 'determinism' in r else True,
     }
     return [name for name, passed in gates.items() if not passed]

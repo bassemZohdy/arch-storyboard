@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "title": "Chat agent on OpenShift: two scenarios, one cluster",
+  "pacing": {
+    "speed": 120,
+    "minHop": 0.7,
+    "dwell": 0.5,
+    "tail": 2.5
+  },
+  "kinds": {
+    "user": {
+      "color": "#38bdf8",
+      "shape": "terminal"
+    },
+    "svc": {
+      "color": "#a5b4fc"
+    },
+    "db": {
+      "color": "#4ade80",
+      "shape": "database"
+    },
+    "ext": {
+      "color": "#fbbf24",
+      "shape": "cloud"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "trace": {
+      "color": "#94a3b8",
+      "width": 2,
+      "dash": "5 4"
+    },
+    "voice": {
+      "color": "#f59e0b",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "req": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "resp": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    },
+    "trace": {
+      "color": "#94a3b8",
+      "shape": "diamond",
+      "filled": false
+    },
+    "voice": {
+      "color": "#f59e0b",
+      "shape": "square",
+      "filled": true
+    }
+  },
+  "legend": [
+    {
+      "kind": "req",
+      "label": "Request"
+    },
+    {
+      "kind": "resp",
+      "label": "Return"
+    },
+    {
+      "kind": "trace",
+      "label": "Trace (async)"
+    },
+    {
+      "kind": "voice",
+      "label": "Audio"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "kind": "user",
+      "title": "Browser",
+      "sub": [
+        "chat UI"
+      ],
+      "size": [
+        120,
+        50
+      ],
+      "layer": 0,
+      "order": 2
+    },
+    {
+      "id": "gw",
+      "kind": "svc",
+      "title": "Gateway",
+      "sub": [
+        "auth + routing"
+      ],
+      "size": [
+        140,
+        50
+      ],
+      "layer": 1,
+      "order": 2,
+      "group": "chat"
+    },
+    {
+      "id": "chat",
+      "kind": "svc",
+      "title": "Chat service",
+      "sub": [
+        "sessions"
+      ],
+      "size": [
+        140,
+        50
+      ],
+      "layer": 2,
+      "order": 2,
+      "group": "chat"
+    },
+    {
+      "id": "agent",
+      "kind": "svc",
+      "title": "Agent",
+      "sub": [
+        "plans the turn"
+      ],
+      "size": [
+        140,
+        50
+      ],
+      "layer": 3,
+      "order": 2,
+      "group": "agents"
+    },
+    {
+      "id": "tools",
+      "kind": "svc",
+      "title": "Tools",
+      "sub": [
+        "search, calendar"
+      ],
+      "size": [
+        140,
+        50
+      ],
+      "layer": 4,
+      "order": 1,
+      "group": "agents"
+    },
+    {
+      "id": "store",
+      "kind": "db",
+      "title": "Session store",
+      "sub": [
+        "history"
+      ],
+      "size": [
+        140,
+        50
+      ],
+      "layer": 4,
+      "order": 3,
+      "group": "agents"
+    },
+    {
+      "id": "model",
+      "kind": "ext",
+      "title": "Model API",
+      "sub": [
+        "LLM"
+      ],
+      "size": [
+        170,
+        50
+      ],
+      "layer": 5,
+      "order": 2
+    },
+    {
+      "id": "trace",
+      "kind": "ext",
+      "title": "Trace backend",
+      "sub": [
+        "OTLP"
+      ],
+      "size": [
+        170,
+        50
+      ],
+      "layer": 5,
+      "order": 3
+    },
+    {
+      "id": "lk",
+      "kind": "ext",
+      "title": "LiveKit",
+      "sub": [
+        "voice rooms"
+      ],
+      "size": [
+        170,
+        50
+      ],
+      "layer": 5,
+      "order": 4,
+      "from": 2,
+      "newAt": 2
+    }
+  ],
+  "groups": [
+    {
+      "id": "os",
+      "title": "OpenShift cluster",
+      "spanLayers": true
+    },
+    {
+      "id": "chat",
+      "title": "Namespace chat",
+      "spanLayers": true,
+      "parent": "os"
+    },
+    {
+      "id": "agents",
+      "title": "Namespace agents",
+      "spanLayers": true,
+      "parent": "os"
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "user",
+      "to": "gw",
+      "kind": "call"
+    },
+    {
+      "id": "l2",
+      "from": "gw",
+      "to": "chat",
+      "kind": "call"
+    },
+    {
+      "id": "l3",
+      "from": "chat",
+      "to": "agent",
+      "kind": "call"
+    },
+    {
+      "id": "l4",
+      "from": "agent",
+      "to": "model",
+      "kind": "call",
+      "label": "prompt"
+    },
+    {
+      "id": "l5",
+      "from": "agent",
+      "to": "tools",
+      "kind": "call",
+      "label": "tool call"
+    },
+    {
+      "id": "l6",
+      "from": "agent",
+      "to": "store",
+      "kind": "call",
+      "label": "save"
+    },
+    {
+      "id": "l7",
+      "from": "agent",
+      "to": "trace",
+      "kind": "trace",
+      "label": "spans"
+    },
+    {
+      "id": "l8",
+      "from": "agent",
+      "to": "lk",
+      "kind": "voice",
+      "label": "audio",
+      "from_step": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "Chat: one turn",
+      "caption": "A message reaches the agent through the gateway and chat service. The agent asks the model, calls tools only if the model asks, saves the turn and replies. Traces leave in parallel and never block the reply.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "req",
+          "at": 0.4,
+          "links": [
+            "l1",
+            "l2",
+            "l3"
+          ]
+        },
+        {
+          "id": "m",
+          "kind": "req",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "l4"
+          ],
+          "roundTrip": true,
+          "reply": "resp"
+        },
+        {
+          "id": "t",
+          "kind": "req",
+          "at": "m.end",
+          "offset": 0.2,
+          "links": [
+            "l5"
+          ],
+          "roundTrip": true,
+          "reply": "resp",
+          "optional": true
+        },
+        {
+          "id": "s",
+          "kind": "req",
+          "at": "t.end",
+          "offset": 0.2,
+          "links": [
+            "l6"
+          ]
+        },
+        {
+          "id": "x",
+          "kind": "trace",
+          "at": "s.start",
+          "links": [
+            "l7"
+          ],
+          "optional": true
+        },
+        {
+          "id": "r",
+          "kind": "resp",
+          "at": "s.end",
+          "offset": 0.4,
+          "route": [
+            "agent",
+            "chat",
+            "gw",
+            "user"
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "label": "Model",
+          "at": "m.start"
+        },
+        {
+          "label": "Tools, if needed",
+          "at": "t.start",
+          "optional": true
+        },
+        {
+          "label": "Save",
+          "at": "s.start"
+        },
+        {
+          "label": "Reply",
+          "at": "r.start"
+        }
+      ]
+    },
+    {
+      "title": "Voice with LiveKit",
+      "caption": "For a voice session the agent joins a LiveKit room instead of replying over the gateway. The model call is the same; the tools, store and traces that this turn does not touch are dimmed, not hidden.",
+      "focus": true,
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "req",
+          "at": 0.4,
+          "links": [
+            "l1",
+            "l2",
+            "l3"
+          ]
+        },
+        {
+          "id": "v",
+          "kind": "voice",
+          "at": "a.end",
+          "offset": 0.2,
+          "links": [
+            "l8"
+          ],
+          "roundTrip": true,
+          "reply": "voice"
+        },
+        {
+          "id": "m",
+          "kind": "req",
+          "at": "v.end",
+          "offset": 0.2,
+          "links": [
+            "l4"
+          ],
+          "roundTrip": true,
+          "reply": "resp"
+        }
+      ],
+      "checkpoints": [
+        {
+          "label": "Join room",
+          "at": "a.start"
+        },
+        {
+          "label": "Audio in",
+          "at": "v.start"
+        },
+        {
+          "label": "Model",
+          "at": "m.start"
+        },
+        {
+          "label": "Audio out",
+          "at": "m.end"
+        }
+      ]
+    }
+  ]
+}

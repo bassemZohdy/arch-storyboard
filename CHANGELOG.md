@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Checkpoints: a step may list up to six named, seekable `checkpoints` (shown as a row of buttons under the scrubber, `?cp=N` in the URL), journeys may be `optional` (dashed, fainter) and a step may set `focus` to dim the cards and wires it does not use. Example 40 (`chat-agent`) shows two scenarios in one cluster.
+- A layer-spanning boundary may be the `parent` of other boundaries, so one cluster box can wrap two namespace boxes without enclosing outside services.
+- `export --profile document [--animated]`: a cropped still with title, caption and flow, a `summary.md`, and an opt-in self-contained animated SVG that works as a Markdown image and rests on its last frame under reduced motion. `gif.py` takes `--fps`, `--width` and `--max-kb`.
+- `verify.py` gate `visible`: captions, legend, title and checkpoints are not clipped and the stage keeps its height at 1280, 1400, 1920 and 390 px.
+
+### Fixed
+
+- A long caption was clipped when it needed more lines than the footer had; it now wraps and the footer keeps one height across steps.
+
 ### Changed
 
 - The plugin skill (`skills/arch-storyboard`) is worded for the Claude plugin directory's text check: it is split into `SKILL.md` plus two chapters, `references/running.md` and `references/workflow.md`, and it describes the package runner, the version pin and the command options in words. The commands and the workflow are unchanged, and the package itself did not change.

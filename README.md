@@ -8,7 +8,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 - Tests and how to run them: [`tests/README.md`](tests/README.md)
 - What changed: [`CHANGELOG.md`](CHANGELOG.md); open tasks: [`TODO.md`](TODO.md); current state and working rules: [`HANDOFF.md`](HANDOFF.md)
-- All thirty-nine examples on one page: [`docs/gallery.html`](docs/gallery.html)
+- All forty examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
 
@@ -60,6 +60,7 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/19-iot-telemetry`](examples/19-iot-telemetry) | A layered flow with two groups that span layers, queue, database and device shapes and fan-in bundling | a plant-floor to cloud pipeline |
 | [`examples/28-saas-platform`](examples/28-saas-platform) | A busier layered diagram: three groups, per-kind ports on a fan-out card, billing then tenant webhooks | 16 nodes, 3 steps |
 | [`examples/35-data-platform`](examples/35-data-platform) | A wide layered diagram that opens at natural size and follows the packet: twenty nodes over seven columns | 20 nodes, 3 steps |
+| [`examples/40-chat-agent`](examples/40-chat-agent) | Two scenarios in one OpenShift cluster: a cluster box around two namespace boxes, named checkpoints (Model → Tools if needed → Save → Reply), an optional parallel trace and dimmed unused paths | 9 nodes, 8 links, 2 steps |
 | [`examples/36-request-lifecycle`](examples/36-request-lifecycle) | A layered diagram drawn top to bottom, with an edge group and a spanning application group | 10 nodes, 3 steps |
 | [`examples/39-download-states`](examples/39-download-states) | A state machine of eight states with two loops, a hand-ported pause/resume pair and a wide picture that opens at natural size | 8 nodes, 11 links, 3 steps |
 
@@ -179,6 +180,8 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 
 `export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise).
 
+`export --profile document` is for READMEs and docs: `diagram.svg` is the last step cropped to the picture with its title, caption and flow underneath, and `summary.md` lists every step's flow. Add `--animated` for `diagram-animated.svg`, one self-contained looping SVG (no script, so it plays as `![](diagram-animated.svg)` on GitHub; with reduced motion on it shows the final frame). `scripts/gif.py --max-kb N` keeps a GIF inside a size budget by lowering the frame rate, then the width.
+
 ## Use it from npm
 
 The npm package ships a CLI, so no clone is needed (Node 20 or later):
@@ -191,7 +194,7 @@ npx arch-storyboard@1.3.1 fmt spec.json [--check]   # reading-order keys, two-sp
 npx arch-storyboard@1.3.1 diff old.json new.json [--full] [--json]   # nodes and links added, removed or changed; --full adds story and settings
 npx arch-storyboard@1.3.1 types   # the diagram types and their init templates
 npx arch-storyboard@1.3.1 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
-npx arch-storyboard@1.3.1 export spec.json svg/ [--png] [--theme light|dark]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
+npx arch-storyboard@1.3.1 export spec.json svg/ [--png] [--theme light|dark] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
 For `diff`, exit 0 means unchanged, 1 means differences and 2 means an input or usage error. Other commands return 0 on success. `verify` and `export --png` use `python3` (or the interpreter named in `ARCH_STORYBOARD_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.

@@ -9,9 +9,9 @@ import { outline } from './shapes.mjs';
 import { markerMarkup, endsOf } from './markers.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
-const read = (f) => readFileSync(join(dir, f), 'utf8');
+export const read = (f) => readFileSync(join(dir, f), 'utf8');
 const rnd = (v) => Math.round(v * 10) / 10;
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // The page holds the baked geometry as `const DATA={...};` on one line; read it back from a build.
 export const bakedData = (html) => {
@@ -36,7 +36,7 @@ const badgeOf = (data, n, step) => { const st = data.steps[step - 1], s = nodeSt
   return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
   : st?.badges?.[n.id] || n.badges[step]
   || data.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
-const rounded = (pts, r = 8) => {
+export const rounded = (pts, r = 8) => {
   let d = 'M' + pts[0].join(' ');
   for (let i = 1; i < pts.length - 1; i++) {
     const [p, q, s] = [pts[i - 1], pts[i], pts[i + 1]];
@@ -46,7 +46,7 @@ const rounded = (pts, r = 8) => {
   return d + ' L' + pts[pts.length - 1].join(' ');
 };
 
-const symbols = () => Object.fromEntries([...read('../assets/icons.txt').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]]));
+export const symbols = () => Object.fromEntries([...read('../assets/icons.txt').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]]));
 // The page's own rules for what a step shows; motion-only rules (trail, packets, chips) are left out.
 const pageCss = () => read('style.css').split('\n').filter((l) => /^(text\{|\.group|\.frame|\.abar|\.node|\.edge)|\.bdg/.test(l)).join('\n');
 
@@ -87,6 +87,11 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
   };
 
+  // Focus: cards and wires no journey of the step touches are drawn lighter, never removed (same rule as the page).
+  const stp = data.steps[step - 1] || {}, usedE = new Set(), usedN = new Set();
+  for (const j of stp.journeys || []) for (const [id] of j.hops) { const e = data.edges.find((x) => x.id === id); usedE.add(id); usedN.add(e.a); usedN.add(e.b); }
+  for (const c of stp.chips || []) usedN.add(c.node);
+  const dimE = (id) => stp.focus && !usedE.has(id) ? ' opacity="0.38"' : '', dimN = (id) => stp.focus && !usedN.has(id) ? ' opacity="0.38"' : '';
   const groups = data.groups.filter((g) => step >= (g.from || 1)).map((g) => {
     let tx = g.x + 12, icon = '';
     if (g.icon) { icon = useIcon(g.icon, `x="${tx}" y="${rnd(g.y + 5)}" width="15" height="15"${asAttrs(cssAttrs(['.group use'], themeVars))}`); tx += 20; }
@@ -105,7 +110,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
     const ghost = s === 'ghost' ? asAttrs(cssAttrs(['.edge[data-state=ghost]'], themeVars)) : '', lb = ed.label;
     const label = lb ? (lb.beside ? '' : `<rect class="lbg" x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="4"${asAttrs(cssAttrs(['.edge .lbg'], themeVars))}/>`) + text({ class: 'lb', x: rnd(lb.x + lb.w / 2), y: lb.y + 12, 'font-size': 12, 'text-anchor': 'middle', fill: themeVars['--sub'] }, lb.text) : '';
-    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}><path d="${rounded(ed.pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} ${(() => { const e = endsOf(k); return (e.end !== 'none' ? ` marker-end="url(#m-${esc(ed.kind)}-end)"` : '') + (e.start !== 'none' ? ` marker-start="url(#m-${esc(ed.kind)}-start)"` : ''); })()}/>${label}</g>`;
+    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}${dimE(ed.id)}><path d="${rounded(ed.pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} ${(() => { const e = endsOf(k); return (e.end !== 'none' ? ` marker-end="url(#m-${esc(ed.kind)}-end)"` : '') + (e.start !== 'none' ? ` marker-start="url(#m-${esc(ed.kind)}-start)"` : ''); })()}/>${label}</g>`;
   });
   const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off');
   const nodeSvg = shown.map((n) => {
@@ -118,7 +123,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const body = d ? `<path class="card" d="${d}"${asAttrs(card)}/>` : `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>`;
     const rules = (n.rules || []).map((y) => `<path class="rule" d="M0 ${y}H${n.w}"${asAttrs(cssAttrs(['.node .rule'], vars))}/>`).join('');
     const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}), ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : l.cls === 'sh' ? { 'font-size': 11, 'font-weight': 700, fill: t.muted } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
-    return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
+    return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${dimN(n.id)}${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
       + `${life}${body}${rules}${icon}${lines}</g>`;
   });
   const badges = shown.map((n) => [n, badgeOf(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {
@@ -158,7 +163,17 @@ export function exportSteps(specPath, outDir, theme = 'dark') {
 import { isMain } from './main.mjs';
 if (isMain(import.meta.url)) {
   const [spec, out, ...rest] = process.argv.slice(2);
-  if (!spec || !out) { process.stderr.write('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark]\n'); process.exit(2); }
-  const files = exportSteps(spec, out, rest[rest.indexOf('--theme') + 1] === 'light' ? 'light' : 'dark');
-  console.log(`${spec} -> ${files.length} SVGs in ${out}`);
+  if (!spec || !out) { process.stderr.write('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark] [--profile document [--animated]]\n'); process.exit(2); }
+  const theme = rest.includes('--theme') ? (rest[rest.indexOf('--theme') + 1] === 'dark' ? 'dark' : 'light') : null;
+  if (rest.includes('--profile')) {
+    const profile = rest[rest.indexOf('--profile') + 1];
+    if (profile !== 'document') { process.stderr.write(`export: unknown profile "${profile}". Fix: use --profile document\n`); process.exit(2); }
+    import('./export-doc.mjs').then(({ exportDocument }) => { // after this module has finished loading: export-doc imports from here
+      const files = exportDocument(spec, out, { theme: theme || 'light', animated: rest.includes('--animated') });
+      console.log(`${spec} -> ${files.map((f) => f.split('/').pop()).join(', ')} in ${out}`);
+    });
+  } else {
+    const files = exportSteps(spec, out, theme || 'dark');
+    console.log(`${spec} -> ${files.length} SVGs in ${out}`);
+  }
 }

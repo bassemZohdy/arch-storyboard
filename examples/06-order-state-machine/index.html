@@ -26,8 +26,17 @@ footer section{min-width:0;overflow:hidden}
 h2{font-size:15px;margin:0;display:inline}
 h3{font-size:12px;line-height:12px;margin:0 0 1px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
 #capmeta{display:inline;font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
-#captext{margin:1px 0 0;color:var(--sub);font-size:12px;line-height:16px;max-height:32px;overflow:hidden}
+#captext{margin:1px 0 0;color:var(--sub);font-size:12px;line-height:16px} /* wraps in full: the footer grows, and the page sets min-height to the longest caption so a step change never moves the picture */
 #scrub{display:flex;gap:9px;align-items:center}
+#cps{list-style:none;margin:3px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 0;align-items:center}
+#cps[hidden]{display:none}
+#cps li{display:flex;align-items:center}
+#cps li+li::before{content:"\2192";color:var(--mute);font-size:11px;margin:0 3px}
+#cps button{font:inherit;font-size:12px;line-height:14px;padding:1px 7px;min-height:0;border-radius:9px;color:var(--mute);background:transparent;border:1px solid var(--line)}
+#cps button.opt{border-style:dashed;font-style:italic}
+#cps button[aria-current=step]{color:var(--ink);background:var(--li);border-color:var(--acc);font-weight:700}
+.dim{filter:opacity(.38)}
+.trail.opt{stroke-dasharray:6 5}
 #seek{flex:1;accent-color:var(--acc)}
 #clk{font:700 12px monospace;color:var(--mute);width:46px;text-align:right}
 #addlist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
@@ -104,7 +113,6 @@ button,select{white-space:nowrap}
   #ctl{flex-wrap:wrap}
   footer{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
   footer section{overflow:visible}
-  #captext{max-height:none}
   #legbody{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 }
 @media(pointer:coarse){button,select{min-height:40px;padding:6px 12px}#dots button{width:40px;height:40px}#seek{height:32px}}
@@ -151,7 +159,8 @@ button,select{white-space:nowrap}
 </svg></main>
 <footer>
   <section id="cap" aria-live="polite"><p id="outline" class="sr"></p><div id="capmeta"></div><h2 id="captitle"></h2><p id="captext"></p>
-    <div id="scrub"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub within the step"><span id="clk">0.0 s</span></div></section>
+    <div id="scrub"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub within the step"><span id="clk">0.0 s</span></div>
+    <ol id="cps" aria-label="Checkpoints in this step" hidden></ol></section>
   <section id="adds"><h3>What we add</h3><ul id="addlist"></ul></section>
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
@@ -393,7 +402,7 @@ const edgeState = (ed, step) => {
   const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
   return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
 };
-let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [];
+let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
 const S = { playing: true, loop: true, rate: 1 };
 const resolve = (ref, off, T) => {
   let t = 0;
@@ -448,17 +457,20 @@ function buildTimeline(step) {
   const h0 = (st.journeys || [])[0]?.hops[0];
   revealEls = fresh.length ? fresh : h0 ? [edgeById[h0[0]].e] : [];
   let end = 0;
-  const hop = (h, kind, fizzle, t) => {
+  playedHops = [];
+  const hop = (h, kind, fizzle, t, optional) => {
     const ed = edgeById[h[0]], d = ed.d[h[1] === 1 ? 0 : 1];
     const hd = Math.max(P.minHop, (fizzle ? ed.len * .72 : ed.len) / P.speed);
-    const pk = el('g', { class: 'pk' }, layer('packets'));
+    playedHops.push({ edge: h[0], dir: h[1], kind, start: t, dur: hd, fizzle: !!fizzle, optional: !!optional });
+    const pk = el('g', { class: 'pk' + (optional ? ' opt' : '') }, layer('packets'));
     pk.style.offsetPath = `path("${d}")`;
     shape(pk, kind);
     if (hiddenEdge(ed)) pk.style.display = 'none'; // the packet travels a wire folded into a collapsed boundary
-    tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: 1, offset: 0 },
-      { offsetDistance: fizzle ? '72%' : '100%', opacity: 1, offset: .93 },
+    const top = optional ? .6 : 1; // an optional branch is drawn lighter: it happens only sometimes
+    tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: top, offset: 0 },
+      { offsetDistance: fizzle ? '72%' : '100%', opacity: top, offset: .93 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
-    const tr = el('path', { class: 'trail', d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
+    const tr = el('path', { class: 'trail' + (optional ? ' opt' : ''), d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
     if (hiddenEdge(ed)) tr.style.display = 'none';
     tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
     const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
@@ -468,11 +480,11 @@ function buildTimeline(step) {
   (st.journeys || []).forEach((j) => {
     const t0 = resolve(j.at, j.offset, T);
     let t = t0;
-    j.hops.forEach((h) => { t = hop(h, j.via?.[edgeById[h[0]].kind] || j.kind, j.fizzle, t); });
+    j.hops.forEach((h) => { t = hop(h, j.via?.[edgeById[h[0]].kind] || j.kind, j.fizzle, t, j.optional); });
     T[j.id] = { start: t0, turn: t, end: t };
     if (j.roundTrip) {
       t += P.dwell;
-      [...j.hops].reverse().forEach((h) => { t = hop([h[0], -h[1]], j.replyVia?.[edgeById[h[0]].kind] || j.reply || j.kind, false, t); });
+      [...j.hops].reverse().forEach((h) => { t = hop([h[0], -h[1]], j.replyVia?.[edgeById[h[0]].kind] || j.reply || j.kind, false, t, j.optional); });
       T[j.id].end = t;
     }
     end = Math.max(end, t);
@@ -493,6 +505,15 @@ function buildTimeline(step) {
     tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
     end = Math.max(end, at + c.dur);
   });
+  // Focus: dim the cards and wires no journey of this step touches. They stay drawn, so the topology is still there.
+  const used = { nodes: new Set(), edges: new Set() };
+  (st.journeys || []).forEach((j) => j.hops.forEach(([id]) => { used.edges.add(id); used.nodes.add(edgeById[id].a); used.nodes.add(edgeById[id].b); }));
+  (st.chips || []).forEach((c) => used.nodes.add(c.node));
+  DATA.nodes.forEach((n) => nodeById[n.id].e.classList.toggle('dim', !!st.focus && !used.nodes.has(n.id)));
+  DATA.edges.forEach((e) => edgeById[e.id].e.classList.toggle('dim', !!st.focus && !used.edges.has(e.id)));
+  // Checkpoints: named moments the reader can jump to, in time order.
+  cps = (st.checkpoints || []).map((c) => ({ label: c.label, optional: !!c.optional, ms: sec(resolve(c.at, c.offset, T)) })).sort((a, b) => a.ms - b.ms);
+  drawCheckpoints();
   dur = sec(end + P.tail);
   stepDurations[step] = dur;
   tasks.forEach((k) => anims.push(k.el.animate(k.kf, { delay: k.delay, duration: k.dur,
@@ -507,6 +528,20 @@ function buildTimeline(step) {
   };
 }
 const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
+function drawCheckpoints() {
+  const ol = $('#cps'); ol.replaceChildren(); ol.hidden = !cps.length;
+  cps.forEach((c, i) => {
+    const b = html('button', { type: 'button', className: c.optional ? 'opt' : '', title: `Jump to ${c.label} (${(c.ms / 1000).toFixed(1)} s)${c.optional ? ', only sometimes' : ''}`,
+      'aria-label': `Jump to ${c.label}${c.optional ? ' (optional)' : ''}` }, html('li', {}, ol), c.label);
+    b.onclick = () => seekCheckpoint(i);
+  });
+}
+// Jump to a checkpoint; it keeps playing when it was playing, and stays put when paused.
+function seekCheckpoint(i) { if (cps[i]) seek(Math.min(cps[i].ms, dur - 1)); }
+function markCheckpoint(t) {
+  let on = -1; cps.forEach((c, i) => { if (c.ms <= t + 1) on = i; });
+  [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+}
 function setPlaying(p) {
   // With looping off the clock stops on the last frame. Play starts a fresh run.
   if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
@@ -670,6 +705,7 @@ function follow(now) {
   const t = (master && master.currentTime) || 0;
   $('#seek').value = Math.round(t / Math.max(1, dur - 1) * 1000);
   $('#clk').textContent = (t / 1000).toFixed(1) + ' s';
+  if (cps.length) markCheckpoint(t);
   requestAnimationFrame(tick);
 })();
 // Printing shows the finished step: stop and jump to the end of this step's animation.
@@ -678,7 +714,7 @@ document.documentElement.style.setProperty('--vw', DATA.view[2]); document.docum
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
   go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
   mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
-  toggleGroup, collapsed: () => [...collapsed],
+  toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
 const q = new URLSearchParams(location.search);
 applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry
@@ -700,8 +736,21 @@ setMode(!q.has('fit') && ((DATA.scale ?? 1) < 1 || matchMedia('(max-width:900px)
 tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// A caption wraps in full. Reserve the height of the longest one at this width so the footer, and with it the
+// picture, does not move when the step changes. Re-measured when the width changes or the fonts arrive.
+function fitCaption() {
+  const p = $('#captext'), keep = p.textContent;
+  p.style.minHeight = '0';
+  let tall = 0;
+  for (const s of DATA.steps) { p.textContent = s.caption; tall = Math.max(tall, p.offsetHeight); }
+  p.textContent = keep; p.style.minHeight = tall + 'px';
+}
+addEventListener('resize', fitCaption);
+document.fonts?.ready.then(fitCaption);
 go((parseInt(q.get('step'), 10) || 1) - 1);
+fitCaption();
 if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }
+if (q.has('cp')) { const i = (parseInt(q.get('cp'), 10) || 1) - 1; if (q.has('paused')) setPlaying(false); seekCheckpoint(i); } // ?cp=N jumps to the Nth checkpoint of the step
 })();
 
 </script>

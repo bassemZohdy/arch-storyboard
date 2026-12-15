@@ -1,0 +1,177 @@
+// Document profile: what a README, a wiki page or a design doc needs from a storyboard.
+//   diagram.svg           a cropped still of the finished picture with the title, the caption and the flow written under it
+//   summary.md            the flow in a few lines, one per step, with the checkpoints; embeds the still
+//   diagram-animated.svg  (--animated) the whole loop as one self-contained SVG: CSS animation only, no script, so it plays
+//                         as an ordinary Markdown image; prefers-reduced-motion and viewers that ignore CSS animation get
+//                         the still (the finished picture, with its caption)
+// Every piece of text is drawn inside the viewBox, wrapped to the picture's width, so nothing is clipped in a document.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { bakedData, esc, read, renderStep, symbols } from './export.mjs';
+import { textWidth } from './metrics.mjs';
+import { stepTimeline } from './timing.mjs';
+
+const dir = dirname(fileURLToPath(import.meta.url));
+const rnd = (v) => Math.round(v * 100) / 100;
+const FONT = 'Arial,Helvetica,sans-serif';
+
+// Greedy wrap by the same fixed advance widths the build uses for text fit.
+export function wrap(text, px, width) {
+  const lines = []; let line = '';
+  for (const word of String(text).split(/\s+/).filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && textWidth(next, px) > width) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+const flowOf = (data, i) => {
+  const cps = (data.steps[i].checkpoints || []);
+  return cps.length ? cps.map((c) => c.label + (c.optional && !/\b(if|optional|maybe)\b/i.test(c.label) ? ' (if needed)' : '')).join(' → ') : '';
+};
+
+// The band under a picture: title, caption, flow. Returns the markup and its height for a picture `w` wide.
+function band(data, i, w, vars, y0) {
+  const st = data.steps[i], pad = 14, inner = w - 2 * pad;
+  const rows = [];
+  rows.push({ text: [data.title, st.title].filter(Boolean).join(' – '), px: 14, weight: 700, fill: vars['--ink'], gap: 20, lines: wrap([data.title, st.title].filter(Boolean).join(' – '), 14, inner) });
+  rows.push({ px: 12, weight: 400, fill: vars['--sub'], gap: 16, lines: wrap(st.caption, 12, inner) });
+  const flow = flowOf(data, i);
+  if (flow) rows.push({ px: 12, weight: 700, fill: vars['--mute'], gap: 16, lines: wrap('Flow: ' + flow, 12, inner) });
+  let y = y0 + pad, out = '';
+  for (const r of rows) for (const l of r.lines) {
+    y += r.gap;
+    out += `<text x="${pad}" y="${rnd(y - 4)}" font-family="${FONT}" font-size="${r.px}" font-weight="${r.weight}" fill="${r.fill}">${esc(l)}</text>`;
+    r.last = y;
+  }
+  return { markup: out, height: Math.ceil(y - y0 + pad - 2) };
+}
+
+// A still of step `i` (0-based): the picture exactly as renderStep draws it, plus the band, in one viewBox.
+function still(data, i, theme, icons) {
+  const svg = renderStep(data, i + 1, icons, theme), vars = data.vars[theme];
+  const [x, y, w, h] = data.view, b = band(data, i, w, vars, 0);
+  const open = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img">`;
+  const body = svg.slice(open.length, svg.lastIndexOf('</svg>'));
+  return { w, h: h + b.height, x, y, body, band: b, bandMarkup: `<rect x="${x}" y="${y + h}" width="${w}" height="${b.height}" fill="${vars['--bg']}"/><g transform="translate(${x} ${y + h})">${b.markup}</g>`, h0: h, title: `${data.title}` };
+}
+
+export function renderStill(data, theme = 'light', icons = symbols(), step = data.steps.length - 1) {
+  const s = still(data, step, theme, icons);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${s.x} ${s.y} ${s.w} ${s.h}" width="${s.w}" height="${s.h}" role="img">${s.body}${s.bandMarkup}</svg>\n`;
+}
+
+// ---- animated ----------------------------------------------------------------------------------------------------
+const packetShape = (t) => {
+  const r = 6.5, fill = t.filled ? t.color : 'var(--bg)', a = `fill="${fill}" stroke="${t.color}" stroke-width="2"`;
+  if (t.shape === 'circle') return `<circle ${a} r="${r}"/>`;
+  if (t.shape === 'square') return `<rect ${a} x="${-1.4 * r}" y="${-1.4 * r}" width="${2.8 * r}" height="${2.8 * r}" rx="3"/>`;
+  if (t.shape === 'diamond') return `<path ${a} d="M0 ${-1.5 * r}L${1.5 * r} 0 0 ${1.5 * r} ${-1.5 * r} 0Z"/>`;
+  return `<path ${a} d="M0 ${-1.5 * r}L${1.4 * r} ${1.1 * r}H${-1.4 * r}Z"/>`;
+};
+const roundedPath = (pts, r = 8) => {
+  let d = 'M' + pts[0].join(' ');
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p, q, s] = [pts[i - 1], pts[i], pts[i + 1]];
+    const l1 = Math.hypot(q[0] - p[0], q[1] - p[1]), l2 = Math.hypot(s[0] - q[0], s[1] - q[1]), k = Math.min(r, l1 / 2, l2 / 2);
+    d += ` L${rnd(q[0] - (q[0] - p[0]) / l1 * k)} ${rnd(q[1] - (q[1] - p[1]) / l1 * k)} Q${q[0]} ${q[1]} ${rnd(q[0] + (s[0] - q[0]) / l2 * k)} ${rnd(q[1] + (s[1] - q[1]) / l2 * k)}`;
+  }
+  return d + ' L' + pts[pts.length - 1].join(' ');
+};
+
+export function renderAnimated(data, theme = 'light', icons = symbols()) {
+  const N = data.steps.length, stills = data.steps.map((_, i) => still(data, i, theme, icons));
+  const [x, y, w, h0] = data.view, vars = data.vars[theme];
+  const bandH = Math.max(...stills.map((s) => s.band.height)), H = h0 + bandH;
+  const lines = data.steps.map((_, i) => stepTimeline(data, i));
+  const start = lines.reduce((a, l, i) => (a.push(i ? a[i - 1] + lines[i - 1].total : 0), a), []);
+  const TOTAL = start[N - 1] + lines[N - 1].total, pct = (t) => rnd(t / TOTAL * 100);
+  const FADE = .3, css = [], parts = [];
+  const anim = (name) => `animation:${name} ${rnd(TOTAL)}s linear infinite`;
+
+  // defs: every marker and icon any step uses, once.
+  const defs = new Map();
+  for (const s of stills) for (const m of s.body.matchAll(/<(marker|symbol) id="([^"]+)"[\s\S]*?<\/\1>/g)) defs.set(m[2], m[0]);
+  // The first step's picture is the base layer; each later step fades in over it (every frame paints its own background).
+  const frame = (s) => s.body.slice(s.body.indexOf('</defs>') + 7).replace(/<title>[\s\S]*?<\/title>|<desc>[\s\S]*?<\/desc>/g, '');
+  stills.forEach((s, i) => {
+    const content = frame(s).replace(/<rect x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" fill="[^"]*"\/>/, (m) => m) // keep the picture's own background
+      + `<rect x="${x}" y="${y + h0}" width="${w}" height="${bandH}" fill="${vars['--bg']}"/><g transform="translate(${x} ${y + h0})">${s.band.markup}</g>`;
+    if (i === 0) { parts.push(`<g class="fr" data-step="1">${content}</g>`); return; }
+    const a = pct(start[i]), b = pct(start[i] + FADE);
+    css.push(`@keyframes f${i}{0%{opacity:0}${a}%{opacity:0}${b}%{opacity:1}100%{opacity:1}}.f${i}{${anim('f' + i)}}`);
+    parts.push(`<g class="fr f${i}" data-step="${i + 1}">${content}</g>`);
+  });
+
+  // packets and chips, laid over the frames on the step's own clock
+  const nodes = new Map(data.nodes.map((n) => [n.id, n])), edges = new Map(data.edges.map((e) => [e.id, e]));
+  const over = [];
+  let pk = 0, ck = 0;
+  lines.forEach((tl, i) => {
+    for (const hop of tl.hops) {
+      const ed = edges.get(hop.edge), pts = hop.dir === 1 ? ed.pts : [...ed.pts].reverse(), traffic = data.traffic[hop.kind];
+      const t0 = start[i] + hop.start, t1 = t0 + hop.dur, top = hop.optional ? .6 : 1, name = `p${pk++}`;
+      const end = hop.fizzle ? 72 : 100;
+      const a = pct(t0), a2 = pct(t0 + .04), b = pct(t1), b2 = pct(t1 + .06);
+      css.push(`@keyframes ${name}{0%,${a}%{opacity:0;offset-distance:0%}${a2}%{opacity:${top};offset-distance:0%}${b}%{opacity:${top};offset-distance:${end}%}${b2}%,100%{opacity:0;offset-distance:${end}%}}`);
+      css.push(`.${name}{offset-path:path("${roundedPath(pts)}");${anim(name)}}`);
+      over.push(`<g class="pk ${name}">${packetShape(traffic)}</g>`);
+    }
+    // chips: first free row per node, like the page
+    const rows = new Map();
+    for (const c of [...tl.chips].sort((a, b) => a.at - b.at)) {
+      const n = nodes.get(c.node), cw = data.chipW[c.text];
+      if (!rows.has(c.node)) rows.set(c.node, []);
+      const ends = rows.get(c.node);
+      let slot = ends.findIndex((e) => e <= c.at); if (slot < 0) slot = ends.length;
+      ends[slot] = c.at + c.dur;
+      const cx = Math.max(x + 4, Math.min(x + w - cw - 4, n.x + n.w / 2 - cw / 2)), cy = n.y + n.h + 2 + slot * 21, name = `c${ck++}`;
+      const t0 = start[i] + c.at, t1 = t0 + c.dur;
+      css.push(`@keyframes ${name}{0%,${pct(t0)}%{opacity:0}${pct(t0 + .15)}%,${pct(t1 - .15)}%{opacity:1}${pct(t1)}%,100%{opacity:0}}.${name}{${anim(name)}}`);
+      over.push(`<g class="chip t-${c.tone} ${name}" transform="translate(${rnd(cx)} ${rnd(cy)})"><rect width="${cw}" height="19" rx="9"/><text x="${cw / 2}" y="13.5" font-family="${FONT}">${esc(c.text)}</text></g>`);
+    }
+  });
+
+  const chipCss = read('style.css').split('\n').filter((l) => /^\.chip/.test(l)).join('\n');
+  const stat = `:root{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';')}}\n.pk,.chip{opacity:0}.pk{offset-rotate:0deg}\n${chipCss}`;
+  // A viewer that ignores CSS animation, or a reader who asked for less motion, gets the finished still: later frames
+  // stack on top of earlier ones at full opacity, and packets and chips stay hidden.
+  const reduce = `@media (prefers-reduced-motion:reduce){.fr,.pk,.chip{animation:none!important}}`;
+  const title = [data.title, 'animated'].join(' – ');
+  const desc = data.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.caption}`).join(' ');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${H}" width="${w}" height="${H}" role="img"><title>${esc(title)}</title><desc>${esc(desc)}</desc>`
+    + `<defs>${[...defs.values()].join('')}<style>${stat}\n${css.join('\n')}\n${reduce}</style></defs>`
+    + parts.join('') + `<g class="over">${over.join('')}</g></svg>\n`;
+}
+
+// ---- markdown summary --------------------------------------------------------------------------------------------
+const md = (s) => String(s).replace(/([\\`*_{}\[\]<>#|])/g, '\\$1');
+export function renderSummary(data, files) {
+  const out = [`# ${md(data.title)}`, '', `![${md(data.title)}](${files.still})`, ''];
+  if (files.animated) out.push(`Animated: [${files.animated}](${files.animated}) (plays as an image; reduced motion shows the still).`, '');
+  out.push(`The story takes ${data.steps.length} step${data.steps.length > 1 ? 's' : ''}:`, '');
+  data.steps.forEach((s, i) => {
+    const flow = flowOf(data, i);
+    out.push(`${i + 1}. **${md(s.title)}** – ${md(s.caption)}${flow ? ` Flow: ${md(flow)}.` : ''}`);
+  });
+  return out.join('\n') + '\n';
+}
+
+export function exportDocument(specPath, outDir, { theme = 'light', animated = false } = {}) {
+  const tmp = mkdtempSync(join(tmpdir(), 'arch-storyboard-doc-'));
+  try {
+    const built = spawnSync(process.execPath, [join(dir, 'build.mjs'), specPath, tmp], { encoding: 'utf8' });
+    if (built.status !== 0) { process.stderr.write(built.stderr); process.exit(built.status || 1); }
+    const data = bakedData(readFileSync(join(tmp, 'index.html'), 'utf8')), icons = symbols();
+    mkdirSync(outDir, { recursive: true });
+    const files = { still: 'diagram.svg', ...(animated ? { animated: 'diagram-animated.svg' } : {}) };
+    writeFileSync(join(outDir, files.still), renderStill(data, theme, icons));
+    if (animated) writeFileSync(join(outDir, files.animated), renderAnimated(data, theme, icons));
+    writeFileSync(join(outDir, 'summary.md'), renderSummary(data, files));
+    return [...Object.values(files), 'summary.md'].map((f) => join(outDir, f));
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}

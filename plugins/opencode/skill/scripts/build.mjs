@@ -39,8 +39,11 @@ const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, tex
 const badgesFor = (n) => badgesOf(spec, n);
 const badgesOn = (n) => badgesFor(n).size > 0;
 // ELK cannot keep a compound node that spans partitions in the right layer: compute those boxes from members.
-for (const g of (spec.groups || []).filter((x) => x.spanLayers)) {
-  const m = spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id]);
+// A layer-spanning boundary may hold other boundaries (an OpenShift cluster around two namespaces): children are boxed
+// first, then the parent wraps its own cards and its children's boxes, so it never encloses a card outside the tree.
+const depthOf = (g) => { let d = 0; for (let c = g; c && c.parent; c = (spec.groups || []).find((x) => x.id === c.parent)) d++; return d; };
+for (const g of (spec.groups || []).filter((x) => x.spanLayers).sort((a, b) => depthOf(b) - depthOf(a))) {
+  const m = [...spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id]), ...(spec.groups || []).filter((c) => c.parent === g.id).map((c) => geo.groups[c.id]).filter(Boolean)];
   if (!m.length) die(`group ${g.id} has no members`, 'set group on some nodes');
   // The title text ends about 19 px below the box top and a badge pokes 12 px above its card. Where a badge on a top
   // card lies under the title text, leave 12 px more above the cards so the badge never covers the title; where it does

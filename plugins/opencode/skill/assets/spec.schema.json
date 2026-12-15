@@ -483,6 +483,23 @@
           "caption": {
             "type": "string"
           },
+          "focus": {
+            "type": "boolean"
+          },
+          "checkpoints": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["label", "at"],
+              "properties": {
+                "label": { "type": "string" },
+                "at": { "type": ["number", "string"] },
+                "offset": { "type": "number" },
+                "optional": { "type": "boolean" }
+              }
+            }
+          },
           "journeys": {
             "type": "array",
             "items": {
@@ -535,6 +552,9 @@
                   "type": "boolean"
                 },
                 "fizzle": {
+                  "type": "boolean"
+                },
+                "optional": {
                   "type": "boolean"
                 },
                 "reply": {

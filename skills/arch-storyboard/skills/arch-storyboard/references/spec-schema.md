@@ -196,3 +196,10 @@ Set `"diagram": "tree"`. Every node but the root names its `parent`; no `links` 
 
 ## Mind maps
 In a `"diagram": "tree"` spec, `"side": "both"` puts the first-level branches alternately right and left of the root (a first-level node may set `"side": "left"` or `"right"`; its descendants follow it). Each half is laid out as a normal tree and the left half is mirrored, so the picture is about half as tall. See `examples/16-mind-map`.
+
+## Checkpoints, focus and nested boundaries
+
+- `steps[].checkpoints`: up to 6 `{label, at, offset?, optional?}`. `at` is a time in seconds or `journeyId.start|turn|end`. They render as buttons under the scrubber; a click seeks there. `optional: true` marks a branch that happens only sometimes (dashed button).
+- `journeys[].optional: true`: drawn dashed with a fainter packet (a parallel or conditional branch).
+- `steps[].focus: true`: cards and wires the step's journeys do not touch are dimmed, not hidden.
+- A `spanLayers` group may be the `parent` of other groups (spanning or not). Its box wraps the child boxes and never an outside card.

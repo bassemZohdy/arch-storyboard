@@ -23,8 +23,17 @@ footer section{min-width:0;overflow:hidden}
 h2{font-size:15px;margin:0;display:inline}
 h3{font-size:12px;line-height:12px;margin:0 0 1px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
 #capmeta{display:inline;font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
-#captext{margin:1px 0 0;color:var(--sub);font-size:12px;line-height:16px;max-height:32px;overflow:hidden}
+#captext{margin:1px 0 0;color:var(--sub);font-size:12px;line-height:16px} /* wraps in full: the footer grows, and the page sets min-height to the longest caption so a step change never moves the picture */
 #scrub{display:flex;gap:9px;align-items:center}
+#cps{list-style:none;margin:3px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 0;align-items:center}
+#cps[hidden]{display:none}
+#cps li{display:flex;align-items:center}
+#cps li+li::before{content:"\2192";color:var(--mute);font-size:11px;margin:0 3px}
+#cps button{font:inherit;font-size:12px;line-height:14px;padding:1px 7px;min-height:0;border-radius:9px;color:var(--mute);background:transparent;border:1px solid var(--line)}
+#cps button.opt{border-style:dashed;font-style:italic}
+#cps button[aria-current=step]{color:var(--ink);background:var(--li);border-color:var(--acc);font-weight:700}
+.dim{filter:opacity(.38)}
+.trail.opt{stroke-dasharray:6 5}
 #seek{flex:1;accent-color:var(--acc)}
 #clk{font:700 12px monospace;color:var(--mute);width:46px;text-align:right}
 #addlist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
@@ -101,7 +110,6 @@ button,select{white-space:nowrap}
   #ctl{flex-wrap:wrap}
   footer{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
   footer section{overflow:visible}
-  #captext{max-height:none}
   #legbody{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 }
 @media(pointer:coarse){button,select{min-height:40px;padding:6px 12px}#dots button{width:40px;height:40px}#seek{height:32px}}
