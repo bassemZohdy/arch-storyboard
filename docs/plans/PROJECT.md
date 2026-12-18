@@ -10,7 +10,7 @@ A diagram type is in scope when it can be told as a story in steps. The archnime
 
 ## Out of scope
 
-Search, zoom and perspectives; Dagre and force layouts; GIF and video export; an editor UI; static diagrams with no story. Process flows, state machines and sequence diagrams were brought into scope on 2026-11-30. Class, entity-relationship and timeline (Gantt-style) diagrams, first listed here as static types, came into scope in 1.2.0 as stepped stories, with swimlanes, deployment views, trees and mind maps; so did disclosure, as boundaries that fold.
+Search, zoom and perspectives; Dagre and force layouts; video export; an editor UI; static diagrams with no story. Process flows, state machines and sequence diagrams were brought into scope on 2026-11-30. GIF export, first listed here, came into scope on 2026-12-13 as `scripts/gif.py`: a README or a chat shows a GIF inline, where it cannot run the page. Class, entity-relationship and timeline (Gantt-style) diagrams, first listed here as static types, came into scope in 1.2.0 as stepped stories, with swimlanes, deployment views, trees and mind maps; so did disclosure, as boundaries that fold.
 
 ## Decisions
 

@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 75.5,
-    "measured_8x_to_1x_s": 76.4,
+    "measured_8x_to_1x_s": 77.0,
     "in_45_90": true,
     "per_step_s": [
       17.7,
@@ -103,6 +103,12 @@
   "visible": {
     "ok": true,
     "problems": []
+  },
+  "exports": {
+    "ok": true,
+    "frames": 5,
+    "problems": [],
+    "gif_frames": []
   },
   "mode": {
     "initial": "fit",

@@ -11,6 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 import numpy as np
 from playwright.sync_api import sync_playwright
+from frame_checks import exports_check, fit_frames
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -338,6 +339,10 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
         r['follow'] = follow_check(pg, r['durations'])
         r['text'] = text_check(pg, N)
         r['visible'] = visible_check(pg, N)
+        r['exports'] = exports_check(b, spec, html_path)
+        gif = b.new_page(viewport={'width': 1280, 'height': 720})
+        r['exports']['gif_frames'] = fit_frames(gif, URL, N); gif.close()
+        r['exports']['ok'] = r['exports']['ok'] and not r['exports']['gif_frames']
         r['mode'] = mode_check(pg, initial_mode)
         r['themes'] = theme_check(pg)
         r['console_errors_end'] = errs[:3]; r['external_requests_end'] = ext[:3]
@@ -384,6 +389,7 @@ def failed_checks(r):
         'mode': r['mode']['ok'],
         'themes': r['themes']['ok'],
         'visible': r['visible']['ok'],
+        'exports': r['exports']['ok'],
         'determinism': r['determinism']['identical'] if 'determinism' in r else True,
     }
     return [name for name, passed in gates.items() if not passed]

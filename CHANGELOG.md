@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `verify.py` gate `exports`: the per-step SVGs, the document still, the animated SVG and the GIF's source frames are checked for text or boundaries cut by the frame, and for boundary boxes that leave a member out or cover an outside card. `gif.py` reports a cut frame when it records. The checks live in `scripts/frame_checks.py`.
+
+### Fixed
+
+- The README, `TODO.md` and the project plan no longer call GIF export out of scope: `scripts/gif.py` has shipped since 1.3.0.
+
 ### Changed
 
 - The Claude directory edition (`directory/claude/arch-storyboard`) names no version number in its reference text: the agent reads the exact version from the plugin manifest. The directory refuses any text change in a live plugin, so a release now changes only the manifest's `version` there. `skills/arch-storyboard` keeps the literal pin.

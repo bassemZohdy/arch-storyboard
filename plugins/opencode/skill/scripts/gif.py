@@ -5,10 +5,11 @@ Frames are seeked (`?step=N&paused&t=S`), not recorded, so the file is the same 
 README or a chat can show inline. Budgets: --width is the most it will be and --max-kb the most it will weigh; when the first
 encode is over the size budget it drops every other frame (halving the fps) and then narrows the picture in steps of 15 %,
 stopping at 400 px, and says what it did. --max-kb 0 turns the size budget off."""
-import argparse, io, os, shutil
+import argparse, io, os, shutil, sys
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from frame_checks import fit_frames
 
 CHROME = next((c for c in (os.environ.get('CHROME_PATH'), shutil.which('google-chrome'), shutil.which('chromium')) if c), None)
 
@@ -24,6 +25,8 @@ with sync_playwright() as pw:
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.goto(f'{url}?step=1&paused&t=0&theme={a.theme}&fit'); pg.wait_for_timeout(300)
     n = pg.evaluate('window.__storyboard.total()')
+    cut = fit_frames(pg, url, n, a.theme)  # a frame that cuts the caption or a card is said, not hidden
+    for c in cut: print(f'gif: {c}', file=sys.stderr)
     durs = [v / 1000 for v in pg.evaluate('(N)=>{const s=window.__storyboard,o=[];for(let i=0;i<N;i++){s.go(i);o.push(s.duration())}return o}', n)]  # seconds per step at 1x
     for i in range(n):
         d = durs[i]

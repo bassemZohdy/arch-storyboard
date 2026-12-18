@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01406
+    "resume_diff": 0.01379
   },
   "durations": [
     24.202,
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 53.1,
-    "measured_8x_to_1x_s": 53.6,
+    "measured_8x_to_1x_s": 54.0,
     "in_45_90": true,
     "per_step_s": [
       24.2,
@@ -75,6 +75,12 @@
   "visible": {
     "ok": true,
     "problems": []
+  },
+  "exports": {
+    "ok": true,
+    "frames": 5,
+    "problems": [],
+    "gif_frames": []
   },
   "mode": {
     "initial": "fit",
