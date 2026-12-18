@@ -2,10 +2,10 @@
 
 Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md`, by release and task id; open tasks are in `TODO.md`; this file holds the current state and the working rules.
 
-## State (2026-12-15)
+## State (2026-12-18)
 
-- `main` holds 1.4.0, ready to tag: every version and `npx` pin is bumped and the changes are under `[1.4.0]` in `CHANGELOG.md`. 1.3.1 is published (tag `v1.3.1`, npm). Pushing tag `v1.4.0` publishes 1.4.0.
-- Last published: `arch-storyboard@1.3.1` on npm, tag `v1.2.1`, GitHub release with notes from the changelog.
+- `main` holds 1.4.1, ready to tag: every version and `npx` pin is bumped and the changes are under `[1.4.1]` in `CHANGELOG.md`. 1.4.0 is published (tag `v1.4.0`, npm, both packages). Pushing tag `v1.4.1` publishes 1.4.1.
+- Last published: `arch-storyboard@1.4.0` and `opencode-arch-storyboard@1.4.0` on npm, tag `v1.2.1`, GitHub release with notes from the changelog.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 - Uncommitted on branch `claude/bold-noether-8o3hwm`: the example campaign (examples 17–25, TASK-098…123 in `TODO.md`) and the skill fixes it found. `[Unreleased]` in `CHANGELOG.md` lists them.

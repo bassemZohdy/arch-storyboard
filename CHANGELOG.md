@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-18
+
 ### Added
 
 - `verify.py` gate `exports`: the per-step SVGs, the document still, the animated SVG and the GIF's source frames are checked for text or boundaries cut by the frame, and for boundary boxes that leave a member out or cover an outside card. `gif.py` reports a cut frame when it records. The checks live in `scripts/frame_checks.py`.
