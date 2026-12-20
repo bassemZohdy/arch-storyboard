@@ -19,7 +19,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md): the empty v1.2.0 release notes (a manual step on GitHub), the `NPM_TOKEN` renewal and the directory appeal.
+The open tasks are in [`TODO.md`](TODO.md): the `NPM_TOKEN` renewal and the directory appeal.
 
 ## Working rules
 

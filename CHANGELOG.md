@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **TASK-089** — The v1.2.0 GitHub release has its notes: the `[1.2.0]` section of this file, written with `scripts/release-notes.mjs` as the release workflow does.
 - **TASK-161** — `TODO.md` holds open tasks only again (the finished example campaign is in the 1.3.0 to 1.4.1 sections here); `HANDOFF.md` records the released state and what the Claude plugin directory refused and why (TASK-162).
 
 ## [1.4.1] - 2026-12-18
