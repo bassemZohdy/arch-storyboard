@@ -79,5 +79,5 @@ test('a step opened in natural mode scrolls to what it adds; a manual scroll and
 test('the runtime reveals a step through one function that every step change calls', () => {
   const js = readFileSync(join(root, 'scripts/runtime.js'), 'utf8');
   assert.match(js, /function reveal\(\)/);
-  assert.match(js, /drawChrome\(\);\n  reveal\(\);/);
+  assert.match(js, /drawChrome\(\);\r?\n  reveal\(\);/);
 });

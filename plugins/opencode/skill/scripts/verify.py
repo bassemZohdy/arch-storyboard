@@ -12,13 +12,11 @@ from PIL import Image, ImageChops, ImageDraw
 import numpy as np
 from playwright.sync_api import sync_playwright
 from frame_checks import exports_check, fit_frames
+from browser import chrome_path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-# CHROME_PATH wins, then an installed Chrome or Chromium; None lets Playwright start its own Chromium.
-CHROME = next((c for c in (os.environ.get('CHROME_PATH'), shutil.which('google-chrome'), shutil.which('google-chrome-stable'),
-                           shutil.which('chrome'), shutil.which('chromium'), shutil.which('chromium-browser'),
-                           '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') if c and Path(c).is_file()), None)
+CHROME = chrome_path()  # None lets Playwright start its own Chromium
 
 JS_TEXT = """()=>{
   let total=0, small=0, minpx=1e9, n=0;

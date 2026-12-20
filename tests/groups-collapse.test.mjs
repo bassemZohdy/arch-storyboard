@@ -112,7 +112,7 @@ test('a group title folds its boundary and the fold survives a step change', (t)
 
 test('a nested boundary folds with its parent: the parent members hold the kid cards (deployment)', (t) => {
   const html = readFileSync(build('14-deployment-regions'), 'utf8');
-  const data = JSON.parse(/const DATA=(.*?);\n/s.exec(html)[1]);
+  const data = JSON.parse(/const DATA=(.*?);\r?\n/s.exec(html)[1]);
   const parents = data.groups.filter((g) => g.kids.length);
   assert.ok(parents.length, 'example 14 has nested groups');
   for (const g of parents) for (const id of g.kids) {

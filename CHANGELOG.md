@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **TASK-160** — Windows: `verify` and `scripts/gif.py` find a Chrome installed in the usual Windows folders (per user, then the two Program Files folders). They looked only on the PATH and at the macOS app, and then failed when Playwright had no Chromium of its own. The search lives in one module, `scripts/browser.py`, which the frame-check test driver uses too; that test now skips when no browser starts.
+- **TASK-160** — `node scripts/package-plugins.mjs` on a checkout with CRLF line endings no longer drops the two lines that tell the Claude directory edition where to read its version; generated reference docs are written with LF. The tests pass on such a checkout (CRLF-tolerant comparisons, a `file:` URL turned into a path the Windows way, no call to `cat`).
+
+### Changed
+
+- **TASK-161** — `TODO.md` holds open tasks only again (the finished example campaign is in the 1.3.0 to 1.4.1 sections here); `HANDOFF.md` records the released state and what the Claude plugin directory refused and why (TASK-162).
+
 ## [1.4.1] - 2026-12-18
 
 ### Added

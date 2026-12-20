@@ -1,6 +1,6 @@
 // Shared by the browser tests: build an example (or a spec object) into a temp folder and open it in headless Chrome.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -16,5 +16,5 @@ export const buildSpec = (spec) => {
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), dir]);
   return dir;
 };
-export const buildExample = (name) => buildSpec(JSON.parse(execFileSync('cat', [join(root, 'examples', name, 'spec.json')], { encoding: 'utf8' })));
+export const buildExample = (name) => buildSpec(JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8')));
 export const url = (dir, query = '') => pathToFileURL(join(dir, 'index.html')).href + query;

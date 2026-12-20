@@ -39,7 +39,7 @@ test('a link running against the flow direction is counted', () => {
 test('a link label sits beside a short line instead of cutting a stub before the arrowhead', () => {
   const out = mkdtempSync(join(tmpdir(), 'asb-lb-'));
   execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples/05-refund-process-flow/spec.json'), out]);
-  const edges = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges.filter((e) => e.label);
+  const edges = JSON.parse(/const DATA=(.*?);\r?\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges.filter((e) => e.label);
   for (const e of edges) {
     if (e.label.beside) continue;
     const segs = e.pts.slice(1).map((q, i) => Math.hypot(q[0] - e.pts[i][0], q[1] - e.pts[i][1]));
@@ -51,7 +51,7 @@ test('every link ends in a straight run at least as long as its arrowhead and it
   for (const name of readdirSync(join(root, 'examples'))) {
     const out = mkdtempSync(join(tmpdir(), 'asb-ar-'));
     execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), out]);
-    const data = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]), edges = data.edges;
+    const data = JSON.parse(/const DATA=(.*?);\r?\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]), edges = data.edges;
     for (const e of edges) {
       const [s0, s1] = e.pts; // a start marker (UML triangle, diamond) needs the same straight run
       if (e.pts.length > 2 && (data.edgeKinds[e.kind]?.start ?? 'none') !== 'none') assert.ok(Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) >= 20, `${name}: link ${e.id} starts with a ${Math.hypot(s1[0] - s0[0], s1[1] - s0[1])} px segment under its marker`);
@@ -65,7 +65,7 @@ test('a route has no 1-5 px step left by the layout engine', async () => {
   for (const name of readdirSync(join(root, 'examples'))) {
     const out = mkdtempSync(join(tmpdir(), 'asb-jg-'));
     execFileSync('node', [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), out]);
-    const edges = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges;
+    const edges = JSON.parse(/const DATA=(.*?);\r?\n/s.exec(readFileSync(join(out, 'index.html'), 'utf8'))[1]).edges;
     for (const e of edges) e.pts.slice(1, -1).forEach((p, i) => {
       const q = e.pts[i + 2], d = Math.hypot(q[0] - p[0], q[1] - p[1]);
       assert.ok(d === 0 || d >= 6 || e.pts.length <= 3, `${name}: link ${e.id} has a ${d} px step`);
@@ -76,7 +76,7 @@ test('a route has no 1-5 px step left by the layout engine', async () => {
 // TASK-139: a route that loops outside every card is part of the picture: no wire point may lie outside the view.
 test('every link stays inside the view of its page', () => {
   for (const name of readdirSync(join(root, 'examples'))) {
-    const data = JSON.parse(/const DATA=(.*?);\n/s.exec(readFileSync(join(root, 'examples', name, 'index.html'), 'utf8'))[1]), [vx, vy, vw, vh] = data.view;
+    const data = JSON.parse(/const DATA=(.*?);\r?\n/s.exec(readFileSync(join(root, 'examples', name, 'index.html'), 'utf8'))[1]), [vx, vy, vw, vh] = data.view;
     for (const e of data.edges) for (const [x, y] of e.pts) assert.ok(x >= vx && x <= vx + vw && y >= vy && y <= vy + vh, `${name}: link ${e.id} reaches (${x}, ${y}) outside the view ${data.view}`);
   }
 });

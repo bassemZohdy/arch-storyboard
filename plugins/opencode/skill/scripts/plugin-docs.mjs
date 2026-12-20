@@ -13,12 +13,16 @@ const rules = (version) => {
   ];
 };
 
-export const toPluginDoc = (text, version) => rules(version).reduce((t, [from, to]) => t.replace(from, to), text);
+// Generated docs are always LF, whatever the checkout's line endings (core.autocrlf writes CRLF on Windows).
+const toLf = (text) => text.replace(/\r\n/g, '\n');
+
+export const toPluginDoc = (text, version) => rules(version).reduce((t, [from, to]) => t.replace(from, to), toLf(text));
 
 // The Claude plugin directory refuses an update that changes a live plugin's text, so its edition names no
 // version number: the agent reads it from the plugin manifest, the one file a release has to change.
 const WHERE = "This plugin's version is the `version` field of its plugin manifest, the JSON file in the hidden manifest folder at the top of this plugin (the plugin's top folder is two folders above this skill). Read it once, before the first command, and use that exact number wherever this skill says \"this plugin's version\" or shows `VERSION`.";
-export const toDirectoryDoc = (text, version) => {
+export const toDirectoryDoc = (input, version) => {
+  const text = toLf(input);
   const v = version.replace(/[.+]/g, '\\$&');
   const out = text
     .replace(new RegExp(`arch-storyboard@${v}`, 'g'), 'arch-storyboard@VERSION')

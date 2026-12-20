@@ -11,9 +11,15 @@ import { root } from './helpers-browser.mjs';
 const py = process.env.ARCH_STORYBOARD_PYTHON || 'python3';
 const skip = spawnSync(py, ['-c', 'import playwright, PIL']).status !== 0 && 'python playwright not installed';
 const ex = join(root, 'examples/40-chat-agent'), page = join(ex, 'index.html');
-const run = (...args) => JSON.parse(execFileSync(py, [join(root, 'tests/frame_checks_driver.py'), ...args], { encoding: 'utf8' }));
+// The driver exits 3 when no browser can be started: the test then skips (t.skip) instead of failing.
+const run = (t, ...args) => {
+  const r = spawnSync(py, [join(root, 'tests/frame_checks_driver.py'), ...args], { encoding: 'utf8' });
+  if (r.status === 3) { t.skip(r.stderr.trim()); return null; }
+  if (r.status !== 0) throw new Error(`frame_checks_driver exited ${r.status}: ${r.stderr}`);
+  return JSON.parse(r.stdout);
+};
 
-test('the real exports of the nested-boundary example pass, and broken frames are reported', { skip }, () => {
+test('the real exports of the nested-boundary example pass, and broken frames are reported', { skip }, (t) => {
   const out = mkdtempSync(join(tmpdir(), 'asb-fr-'));
   execFileSync(process.execPath, [join(root, 'scripts/export.mjs'), join(ex, 'spec.json'), out]);
   execFileSync(process.execPath, [join(root, 'scripts/export.mjs'), join(ex, 'spec.json'), join(out, 'doc'), '--profile', 'document', '--animated']);
@@ -26,17 +32,20 @@ test('the real exports of the nested-boundary example pass, and broken frames ar
   writeFileSync(join(out, 'short.svg'), step.replace(os[0], os[1] + (os[2] - 400)));
   // A cluster box that reaches too far swallows an outside service.
   writeFileSync(join(out, 'wide.svg'), step.replace(os[0], os[1] + (+os[2] + 250)));
-  const r = run('svg', page, join(out, 'step-1.svg'), join(out, 'step-2.svg'), join(out, 'doc/diagram.svg'), join(out, 'doc/diagram-animated.svg'), join(out, 'cropped.svg'), join(out, 'short.svg'), join(out, 'wide.svg'));
+  const r = run(t, 'svg', page, join(out, 'step-1.svg'), join(out, 'step-2.svg'), join(out, 'doc/diagram.svg'), join(out, 'doc/diagram-animated.svg'), join(out, 'cropped.svg'), join(out, 'short.svg'), join(out, 'wide.svg'));
+  if (!r) return;
   for (const f of ['step-1.svg', 'step-2.svg', 'diagram.svg', 'diagram-animated.svg']) { assert.deepEqual(r[f].problems, [], f); assert.ok(r[f].texts > 10, f); }
   assert.ok(r['cropped.svg'].problems.some((p) => /text outside the frame/.test(p)), JSON.stringify(r['cropped.svg']));
   assert.ok(r['short.svg'].problems.some((p) => /boundary os does not enclose/.test(p)), JSON.stringify(r['short.svg']));
   assert.ok(r['wide.svg'].problems.some((p) => /boundary os covers outside card/.test(p)), JSON.stringify(r['wide.svg']));
 });
 
-test('GIF frames: the page in fit mode shows the whole caption and picture, and a clipped caption is reported', { skip }, () => {
-  assert.deepEqual(run('fit', page), []);
-  const bad = run('fit', page, '#captext{min-height:0!important;max-height:14px;overflow:hidden}');
+test('GIF frames: the page in fit mode shows the whole caption and picture, and a clipped caption is reported', { skip }, (t) => {
+  const fit = run(t, 'fit', page);
+  if (!fit) return;
+  assert.deepEqual(fit, []);
+  const bad = run(t, 'fit', page, '#captext{min-height:0!important;max-height:14px;overflow:hidden}');
   assert.ok(bad.some((p) => /clipped #captext/.test(p)), JSON.stringify(bad));
-  const cut = run('fit', page, '.node[data-id="lk"]{transform:translate(4000px,0)!important}');
+  const cut = run(t, 'fit', page, '.node[data-id="lk"]{transform:translate(4000px,0)!important}');
   assert.ok(cut.some((p) => /outside the stage: lk/.test(p)), JSON.stringify(cut));
 });

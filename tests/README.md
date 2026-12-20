@@ -1,6 +1,6 @@
 # Tests
 
-The test inputs are the sixteen worked examples in `../examples/`; this folder holds only test code and one generated output folder.
+The test inputs are the worked examples in `../examples/`; this folder holds only test code and one generated output folder.
 
 - `*.test.mjs` — node tests for the validator, builder, CLI, export, packaging and docs. `examples.test.mjs` builds every example; `hardening.test.mjs` feeds the validator and the build malformed and hostile specs (markup in text, bad colours and kind names, wrong field shapes) and checks a symlinked install; `plugin-folder.test.mjs` and `skill-docs.test.mjs` hold the generated plugin copies and the docs to the code.
 - `fixtures/large-diagram.json` — a picture too large for one screen, for the natural-size mode and two-axis following.

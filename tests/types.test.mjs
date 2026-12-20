@@ -49,6 +49,6 @@ test('the README links every template example and the CLI usage lists every temp
 
 test('references/types.md is the table the registry generates', async () => {
   const { typesDoc } = await import('../scripts/types-doc.mjs');
-  assert.equal(read(path(base, 'references/types.md'), 'utf8'), typesDoc(), 'run: node scripts/types-doc.mjs');
+  assert.equal(read(path(base, 'references/types.md'), 'utf8').replace(/\r\n/g, '\n'), typesDoc(), 'run: node scripts/types-doc.mjs');
   for (const t of Object.keys(REG)) assert.ok(typesDoc().includes(t === 'layered' ? '(omit)' : `\`${t}\``), t);
 });

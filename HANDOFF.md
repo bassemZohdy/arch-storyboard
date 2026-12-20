@@ -2,17 +2,24 @@
 
 Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md`, by release and task id; open tasks are in `TODO.md`; this file holds the current state and the working rules.
 
-## State (2026-12-18)
+## State (2026-12-20)
 
-- `main` holds 1.4.1, ready to tag: every version and `npx` pin is bumped and the changes are under `[1.4.1]` in `CHANGELOG.md`. 1.4.0 is published (tag `v1.4.0`, npm, both packages). Pushing tag `v1.4.1` publishes 1.4.1.
-- Last published: `arch-storyboard@1.4.0` and `opencode-arch-storyboard@1.4.0` on npm, tag `v1.2.1`, GitHub release with notes from the changelog.
+- 1.4.1 is released: tag `v1.4.1`, `arch-storyboard@1.4.1` and `opencode-arch-storyboard@1.4.1` on npm, GitHub release with notes from the changelog. `main` is at that tag.
+- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160): Chrome discovery, the plugin generator and the tests on a CRLF checkout.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
-- Uncommitted on branch `claude/bold-noether-8o3hwm`: the example campaign (examples 17–25, TASK-098…123 in `TODO.md`) and the skill fixes it found. `[Unreleased]` in `CHANGELOG.md` lists them.
+## Claude plugin directory
+
+- The listing reads `directory/claude/arch-storyboard` on the default branch (developer portal, the plugin's Settings tab). A push that changes that folder is scanned within minutes as a new version.
+- Live: 1.3.1 (commit `eb9e8cd`). Every later version (1.4.0 three times, 1.4.1) passed validation and the security scan and was then refused by the automated policy review with one blocking finding, "Needs a person's approval". The first refused commit differs from the live one only in the version number, so this is the review of what the plugin does (it has Claude fetch and run the npm package), not a defect in the files.
+- The way forward is an appeal on the plugin's Review tab (TASK-162). There is one appeal per decision, and a new version closes an open appeal unless it is refused for the same reason: do not push a change to the directory folder, and do not release, while an appeal is open.
+- Do not reword the skill to get a version past the check. The appeal says plainly what runs: the author's own package, pinned to the manifest version, published from this repository with npm provenance, fetched only after the user agrees.
+- Shipping the builder inside the plugin is not an option: `elkjs` alone is 1.6 MB minified, and the directory holds any non-image file over 256 KiB and any code it cannot read.
+- The directory stops validating a repository whose `.gitattributes` rewrites file contents, so this repository has none (see Gotchas, line endings).
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md): the empty v1.2.0 release notes (a manual step on GitHub) and the `NPM_TOKEN` renewal. Nothing else is pending.
+The open tasks are in [`TODO.md`](TODO.md): the empty v1.2.0 release notes (a manual step on GitHub), the `NPM_TOKEN` renewal and the directory appeal.
 
 ## Working rules
 
@@ -31,7 +38,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 ```
 
 - Without Python, Playwright and a browser the browser tests skip themselves; CI's `test` jobs run that way, and its `verify` job covers the real page.
-- `verify.py` looks for `CHROME_PATH`, then an installed Chrome or Chromium, then Playwright's own Chromium.
+- `verify.py` and `gif.py` look for `CHROME_PATH`, then an installed Chrome or Chromium (PATH, the macOS app, the Windows install folders; `scripts/browser.py`), then Playwright's own Chromium.
 - The Node browser tests in `tests/keys.test.mjs` need the `playwright` npm package resolvable (it is not a dev dependency).
 - `python3 tests/change-test.py` regenerates `tests/change-test-output/`.
 
@@ -51,4 +58,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 - The build fails below `scale` 0.6; `tests/fixtures/large-diagram.json` sits at 0.76. Do not shrink the fixture below the floor.
 - A test that calls `t.skip()` must return right after it: Node 20 fails a skipped test that then throws.
 - Node resolves symlinks in `import.meta.url` but not in `process.argv[1]`; use `isMain` from `scripts/main.mjs` for "run as a script" checks.
+- Line endings: a Windows checkout with `core.autocrlf=true` holds CRLF text. The generator writes LF and the tests compare text with LF, so both work there; a test that matches a file with a regular expression must allow `\r?\n`. There is no `.gitattributes` to force LF because the Claude plugin directory stops validating a repository whose `.gitattributes` rewrites file contents, and its docs do not say whether line-ending attributes count.
+- After `node scripts/package-plugins.mjs` on such a checkout, `git status` may list generated files as modified although `git diff --ignore-cr-at-eol` is empty; `git add` clears them.
+- On Windows the `.venv/bin` paths above are `.venv\Scripts`, and `plugins/claude/skills/arch-storyboard/` holds its four symlinks as small text files unless git symlinks are enabled.
 - `package.json` `overrides` force `glob` 15, `minimatch` 11 and `tar` 8 under `@opencode/plugin` to keep `npm audit` at 0. Remove them when `@opencode/plugin` updates those itself, and rerun `npm audit`.

@@ -5,13 +5,14 @@ Frames are seeked (`?step=N&paused&t=S`), not recorded, so the file is the same 
 README or a chat can show inline. Budgets: --width is the most it will be and --max-kb the most it will weigh; when the first
 encode is over the size budget it drops every other frame (halving the fps) and then narrows the picture in steps of 15 %,
 stopping at 400 px, and says what it did. --max-kb 0 turns the size budget off."""
-import argparse, io, os, shutil, sys
+import argparse, io, os, sys
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from frame_checks import fit_frames
+from browser import chrome_path
 
-CHROME = next((c for c in (os.environ.get('CHROME_PATH'), shutil.which('google-chrome'), shutil.which('chromium')) if c), None)
+CHROME = chrome_path()  # None lets Playwright start its own Chromium
 
 ap = argparse.ArgumentParser()
 ap.add_argument('page'); ap.add_argument('out')

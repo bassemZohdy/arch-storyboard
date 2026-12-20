@@ -102,5 +102,5 @@ test('a swimlane label that touches a card tells the author to raise gap', async
   const s = JSON.parse(readFileSync(new URL('../examples/20-hospital-triage/spec.json', import.meta.url), 'utf8'));
   s.gap = 30; s.links.find((l) => l.label).label = 'needs review by the doctor';
   const dir = mkdtempSync(join(tmpdir(), 'asb-sw-')); writeFileSync(join(dir, 's.json'), JSON.stringify(s));
-  assert.throws(() => execFileSync('node', [new URL('../scripts/build.mjs', import.meta.url).pathname, join(dir, 's.json'), dir], { stdio: 'pipe' }), (e) => /raise gap/.test(String(e.stderr)));
+  assert.throws(() => execFileSync('node', [fileURLToPath(new URL('../scripts/build.mjs', import.meta.url)), join(dir, 's.json'), dir], { stdio: 'pipe' }), (e) => /raise gap/.test(String(e.stderr)));
 });

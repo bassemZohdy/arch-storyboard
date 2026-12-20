@@ -102,7 +102,7 @@ const toPluginDoc = async (text) => (await import(pathToFileURL(join(root, 'scri
 test('FEAT-002.3 every root reference is generated into the plugin', async () => {
   assert.ok(rootRefs.length >= 4, 'expected the four root references');
   for (const f of rootRefs) {
-    const have = readFileSync(join(refsDir, f), 'utf8');
+    const have = readFileSync(join(refsDir, f), 'utf8').replace(/\r\n/g, '\n');
     assert.equal(have, await toPluginDoc(readFileSync(join(root, 'references', f), 'utf8')), `${f} drifted from the root`);
   }
 });
@@ -170,8 +170,10 @@ test('the Claude directory edition is the plugin folder plus the listing links, 
   const manifest = '.claude-plugin/plugin.json';
   const { toDirectoryDoc } = await import(pathToFileURL(join(root, 'scripts/plugin-docs.mjs')).href);
   const isRef = (f) => f.startsWith('skills/arch-storyboard/references/') && f.endsWith('.md');
-  const expected = (f) => (isRef(f) ? Buffer.from(toDirectoryDoc(readFileSync(join(pluginDir, f), 'utf8'), pkg.version)) : readFileSync(join(pluginDir, f)));
-  const drifted = files(pluginDir).filter((f) => f !== manifest && !expected(f).equals(readFileSync(join(edition, f))));
+  // Text is compared with LF line endings (a Windows checkout may hold CRLF); the PNG is compared byte for byte.
+  const comparable = (f, buf) => (f.endsWith('.png') ? buf : Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n')));
+  const expected = (f) => comparable(f, isRef(f) ? Buffer.from(toDirectoryDoc(readFileSync(join(pluginDir, f), 'utf8'), pkg.version)) : readFileSync(join(pluginDir, f)));
+  const drifted = files(pluginDir).filter((f) => f !== manifest && !expected(f).equals(comparable(f, readFileSync(join(edition, f)))));
   assert.deepEqual(drifted, [], 'stale copies: run node scripts/package-plugins.mjs');
   // The directory refuses a text change in a live plugin, so only the manifest may name the version.
   const naming = files(edition).filter((f) => f !== manifest && /\.(md|txt|json)$/.test(f) && readFileSync(join(edition, f), 'utf8').includes(pkg.version));
