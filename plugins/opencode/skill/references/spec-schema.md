@@ -8,7 +8,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 |---|---|---|
 | `version` | yes | must be `1` |
 | `title` | yes | page title |
-| `diagram` | no | `"layered"` (default: architecture, flow, state machine) or `"sequence"` |
+| `diagram` | no | `"layered"` (default: architecture, flow, state machine), `"sequence"`, `"timeline"`, `"entity"`, `"class"`, `"swimlane"`, `"deployment"` or `"tree"` (also mind maps). `references/types.md` says when to use each; the sections below give their fields |
 | `direction` | no | `"RIGHT"` (default) or `"DOWN"`; layers become rows in `DOWN` |
 | `theme` | no | `{bg, panel, card, ink, muted}` hex colours for the dark theme |
 | `lightTheme` | no | the same keys for the light theme |
@@ -64,6 +64,8 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 - Otherwise give `layer`; ELK creates the compound box.
 - On the page a boundary folds: its title row is a button that hides the member cards, their badges and chips and the wires that run between them, and shrinks the box to the title (a nested group folds with its parent). A wire from a folded card to a card outside stays drawn and is redrawn to end on the folded title strip. Sequence phases have no cards and never fold. The fold is page-only state; the export and the verifier draw the expanded picture.
 - `from` is the first visible step.
+- Spacing inside a box ELK lays out (no `spanLayers`): `gapNode` is the space between rows (default 42), `gapLayer` the space between columns (default 36) and `padBottom` the space under the last card (default 28). `gapLayer` matters only when the box holds more than one column, as in a deployment diagram: raise it when a link label or chip needs room, lower it when the picture is too wide.
+- `titleTop: true` puts the title at the top of such a box instead of the bottom. Deployment boundaries and `spanLayers` groups have it at the top already.
 
 ### Large diagrams and evidence discipline
 
@@ -199,7 +201,7 @@ In a `"diagram": "tree"` spec, `"side": "both"` puts the first-level branches al
 
 ## Checkpoints, focus and nested boundaries
 
-- `steps[].checkpoints`: up to 6 `{label, at, offset?, optional?}`. `at` is a time in seconds or `journeyId.start|turn|end`. They render as buttons under the scrubber; a click seeks there. `optional: true` marks a branch that happens only sometimes (dashed button).
+- `steps[].checkpoints`: up to 6 `{label, at, offset?, optional?}`. `at` is a time in seconds or `journeyId.start|turn|end`. They render as buttons under the scrubber; a click seeks there. `?step=N&cp=M` in the page URL opens step N at its Mth checkpoint (both count from 1); add `&paused` to hold it there. `optional: true` marks a branch that happens only sometimes (dashed button).
 - `journeys[].optional: true`: drawn dashed with a fainter packet (a parallel or conditional branch).
 - `steps[].focus: true`: cards and wires the step's journeys do not touch are dimmed, not hidden.
 - A `spanLayers` group may be the `parent` of other groups (spanning or not). Its box wraps the child boxes and never an outside card.

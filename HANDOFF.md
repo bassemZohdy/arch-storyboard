@@ -5,21 +5,21 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-22)
 
 - 1.4.1 is released: tag `v1.4.1`, `arch-storyboard@1.4.1` and `opencode-arch-storyboard@1.4.1` on npm, GitHub release with notes from the changelog. `main` is ahead of that tag by the unreleased work below.
-- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160) and the fixes of the second audit (TASK-163 to TASK-170), one of them a security fix (TASK-164), the warning about unknown spec fields (TASK-172), and Node 22 as the minimum (TASK-173, not yet in the plugin's own text). None of it changes `directory/claude/arch-storyboard`; the release waits for the appeal below.
+- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160) and the fixes of the second audit (TASK-163 to TASK-170), one of them a security fix (TASK-164), the warning about unknown spec fields (TASK-172), and Node 22 as the minimum (TASK-173, not yet in the plugin's own text). The reference docs update (TASK-171) is the only part that changes `directory/claude/arch-storyboard`, and it describes warnings that the pinned 1.4.1 does not give yet, so it goes to `main` only after the appeal below is answered, with the next release.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Claude plugin directory
 
 - The listing reads `directory/claude/arch-storyboard` on the default branch (developer portal, the plugin's Settings tab). Every push to `main` is scanned within minutes as a new version, whether or not it touches that folder: `d9dbb9b` (2026-12-21) left it unchanged and was scanned and refused like the versions before it.
 - Live: 1.3.1 (commit `eb9e8cd`). Every later version (1.4.0 three times, 1.4.1) passed validation and the security scan and was then refused by the automated policy review with one blocking finding, "Needs a person's approval". The first refused commit differs from the live one only in the version number, so this is the review of what the plugin does (it has Claude fetch and run the npm package), not a defect in the files.
-- The refusal of v1.4.1 is under appeal: case CASE-2A7A520E, sent 2026-12-20 from the plugin's Review tab (TASK-162); replies show on the case page. There is one appeal per decision, and a new version closes an open appeal unless it is refused for the same reason: that push left the appeal open (checked 2026-12-22), but four earlier appeals for this plugin ended as "No longer needed" (the one read, CASE-859563F4, was closed automatically because a newer version arrived), so keep pushes to `main` few, and do not change the directory folder or release, while an appeal is open.
+- The refusal of v1.4.1 is under appeal: case CASE-2A7A520E, sent 2026-12-20 from the plugin's Review tab (TASK-162); replies show on the case page. There is one appeal per decision, and a new version closes an open appeal unless it is refused for the same reason: that push and the next two (`8ac02a1`, `9622cdd`) left the appeal open (checked 2026-12-22), but four earlier appeals for this plugin ended as "No longer needed" (the one read, CASE-859563F4, was closed automatically because a newer version arrived), so keep pushes to `main` few, and do not change the directory folder or release, while an appeal is open.
 - Do not reword the skill to get a version past the check. The appeal says plainly what runs: the author's own package, pinned to the manifest version, published from this repository with npm provenance, fetched only after the user agrees.
 - Shipping the builder inside the plugin is not an option: `elkjs` alone is 1.6 MB minified, and the directory holds any non-image file over 256 KiB and any code it cannot read.
 - The directory stops validating a repository whose `.gitattributes` rewrites file contents, so this repository has none (see Gotchas, line endings).
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 (the directory appeal) holds the next release, TASK-171 and the rest of TASK-173.
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 (the directory appeal) holds the next release and the rest of TASK-173.
 
 ## Working rules
 
