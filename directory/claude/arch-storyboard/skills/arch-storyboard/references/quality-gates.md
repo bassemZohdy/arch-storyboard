@@ -24,7 +24,15 @@ arch-storyboard@VERSION verify spec.json out/ --shots shots/
 
 ## Warnings
 
-`validate` and `build` print `Warning at <path>` lines, and `--json` returns them in `warnings`, for: more nodes or links than the diagram type's budget (24 nodes and 40 links on a layered diagram, 12 messages in a sequence), a sequence whose messages, frames and phases are taller than the 588 px stage, a self-loop drawn with no ports, more than 10 steps, a caption over 220 characters, two links running the same way between one pair of nodes (overwired), an ambiguous journey between visible parallel links, a node with no link, a `kinds`, `edgeKinds` or `traffic` key nothing uses, and a `source` path that is gone (with `--root DIR`). Some types add their own: a class that is implemented but is not an interface, a swimlane with no steps, a deployment group that only wraps one other group, a tree more than four levels deep. Warnings never fail the build; `validate --strict` exits 1 on any of them, for CI.
+`validate` and `build` print `Warning at <path>` lines, and `--json` returns them in `warnings`, for:
+
+- **Fields**: a field the format does not know, which has no effect (the closest known name is suggested; keys that start with `$` are left alone), a `direction` on a type that ignores it, a `kinds`, `edgeKinds` or `traffic` key nothing uses, and a `source` path that is gone (with `--root DIR`).
+- **Never shown**: a node, link or group that starts after the last step and that no step brings in.
+- **Size**: more nodes or links than the diagram type's budget (24 nodes and 40 links on a layered diagram), a sequence whose messages, frames and phases are taller than the 588 px stage (there is no limit on the number of messages), more than 10 steps, and a caption over 220 characters.
+- **Links**: a node with no link, two links running the same way between one pair of nodes (overwired), two links running opposite ways between one pair with no ports, a self-loop drawn with no ports, and an ambiguous journey between visible parallel links.
+- **One type only**: a sequence frame that covers messages it does not list, two linked timeline tasks in one row with no room for the arrow, a class that is implemented but is not an interface, a swimlane with no steps or with an empty row, a deployment group that only wraps one other group, and a tree more than four levels deep.
+
+Warnings never fail the build; `validate --strict` exits 1 on any of them, for CI.
 
 ## What verify checks
 - 0 console/page errors and 0 external requests from a `file://` load.
