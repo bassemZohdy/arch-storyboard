@@ -51,8 +51,8 @@
   "steps": [
     { "title": "Flow", "caption": "Packets travel the long way round.",
       "journeys": [
-        { "id": "j", "kind": "flow", "at": 0.4, "route": ["a", "b", "hub", "l0", "c4", "m1", "m2", "m3", "c5"], "hops": [] },
-        { "id": "k", "kind": "flow", "at": "j.start", "offset": 0.6, "route": ["hub", "l9", "c4", "c6"], "hops": [] }
+        { "id": "j", "kind": "flow", "at": 0.4, "route": ["a", "b", "hub", "l0", "c4", "m1", "m2", "m3", "c5"] },
+        { "id": "k", "kind": "flow", "at": "j.start", "offset": 0.6, "route": ["hub", "l9", "c4", "c6"] }
       ] }
   ]
 }

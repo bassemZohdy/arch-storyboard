@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TASK-172** — `validate` and `build` warn about a field the spec format does not know and name the closest one: `form_step` on a link says `rename it to "from_step"`. Such a typo used to do nothing, silently. It is a warning, so only `validate --strict` fails on it; a key that starts with `$`, such as `$schema` or `$comment`, is left alone. The known names come from `assets/spec.schema.json`, which now also describes the entries of `kinds`, `traffic`, `legend`, `badgeRules` and `checklist`.
+
 ### Security
 
 - **TASK-164** — A chip's `tone` was written into the animated SVG (`export --profile document --animated`) without escaping, so an untrusted spec could add an attribute such as `onload` to it. It is escaped, and `validate` now accepts only `def`, `ok`, `warn` and `idle`.

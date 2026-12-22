@@ -5,7 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-22)
 
 - 1.4.1 is released: tag `v1.4.1`, `arch-storyboard@1.4.1` and `opencode-arch-storyboard@1.4.1` on npm, GitHub release with notes from the changelog. `main` is ahead of that tag by the unreleased work below.
-- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160) and the fixes of the second audit (TASK-163 to TASK-170), one of them a security fix (TASK-164). None of it changes `directory/claude/arch-storyboard`; the release waits for the appeal below.
+- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160) and the fixes of the second audit (TASK-163 to TASK-170), one of them a security fix (TASK-164), and the warning about unknown spec fields (TASK-172). None of it changes `directory/claude/arch-storyboard`; the release waits for the appeal below.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Claude plugin directory
@@ -27,6 +27,7 @@ The open tasks are in [`TODO.md`](TODO.md). TASK-162 (the directory appeal) hold
 - After a runtime, style or template change, rebuild every example (`node scripts/rebuild-examples.mjs`, which exits 1 if any build fails) and re-verify (`python3 scripts/verify-all.py`). `verify.py` checks the page already in the output folder, so an un-rebuilt page is verified stale.
 - Spec text is data: anything from a spec that reaches the page goes through `textContent`, `setAttribute` or the escaped `DATA` block, and anything that reaches the stylesheet is validated as `#rrggbb`.
 - A new validator rule fails with `Invalid spec at <path>: <problem>. Fix: <fix>`; a raw `TypeError` on a malformed spec is a bug.
+- A new spec field goes into `assets/spec.schema.json` too: `validate` warns about any field the schema does not name.
 
 ## Running everything
 
