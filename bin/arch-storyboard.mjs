@@ -57,6 +57,8 @@ if (name === '--help' || name === '-h') { process.stdout.write(usage()); process
 const command = Object.hasOwn(commands, name) && commands[name];
 if (!command) fail(`${name ? `Unknown command: ${name}\n` : ''}${usage()}`);
 const flagged = command.flag && rawArgs.includes(command.flag);
+// --png renders the step SVGs, which the document profile does not write: refuse the pair before anything runs.
+if (flagged && rawArgs.includes('--profile')) fail(`export --png renders the step SVGs, and --profile document writes none. Fix: run them separately, or drop --png`);
 const args = command.flag ? rawArgs.filter((a) => a !== command.flag) : rawArgs;
 // `verify --help` goes to the script's own parser; the others need their positional arguments.
 if (args.length < command.min && !(name === 'verify' && args.includes('--help')) && !(name === 'diff' && args.includes('--json'))) fail(`Missing arguments for ${name}.\n${usage()}`);

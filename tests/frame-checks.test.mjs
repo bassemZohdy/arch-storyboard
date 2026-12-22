@@ -49,3 +49,13 @@ test('GIF frames: the page in fit mode shows the whole caption and picture, and 
   const cut = run(t, 'fit', page, '.node[data-id="lk"]{transform:translate(4000px,0)!important}');
   assert.ok(cut.some((p) => /outside the stage: lk/.test(p)), JSON.stringify(cut));
 });
+
+// Windows decodes text with the ANSI code page unless told otherwise: every text read, text write and text-mode subprocess
+// in the Python checks passes encoding='utf8', so non-ASCII node and group ids match and the boundary checks do not pass by accident.
+test('the Python checks read, write and decode text as UTF-8', () => {
+  for (const f of ['verify.py', 'verify-all.py', 'frame_checks.py']) {
+    readFileSync(join(root, 'scripts', f), 'utf8').split('\n').forEach((line, i) => {
+      if (/\.(read_text|write_text)\(|text=True/.test(line)) assert.match(line, /encoding=['"]utf-?8['"]/, `${f}:${i + 1}: ${line.trim()}`);
+    });
+  }
+});

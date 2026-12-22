@@ -163,6 +163,7 @@ A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a s
 | `?step=N&paused&t=3.2` | freezes step N at 3.2 s, for a repeatable screenshot |
 | `?theme=light`, `?theme=dark` | fixes the theme |
 | `?fit` | opens the scaled overview of a large picture |
+| `?step=N&cp=M` | opens step N at its Mth checkpoint |
 
 ## Light and dark
 
@@ -178,7 +179,7 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 
 `python3 scripts/gif.py examples/05-refund-process-flow/index.html out.gif` writes an animated GIF of the whole loop in fit mode (the full diagram, `--fps 3`, `--width 800` by default, about 0.4 MB for a 60 s loop); every example folder carries one as `animation.gif`, made by `sh scripts/gifs-all.sh`. A GIF shows inline on GitHub and in chat; a per-step SVG is better for slides and documents. Screenshots in `screenshots/` are taken in fit mode too, so a wide diagram is whole.
 
-`export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise).
+`export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise). Exporting a shorter story into the same folder removes the `step-N` files left from the longer one.
 
 `export --profile document` is for READMEs and docs: `diagram.svg` is the last step cropped to the picture with its title, caption and flow underneath, and `summary.md` lists every step's flow. Add `--animated` for `diagram-animated.svg`, one self-contained looping SVG (no script, so it plays as `![](diagram-animated.svg)` on GitHub; with reduced motion on it shows the final frame). `scripts/gif.py --max-kb N` keeps a GIF inside a size budget by lowering the frame rate, then the width.
 
@@ -209,7 +210,7 @@ node bin/arch-storyboard.mjs diff old.json new.json --full --json
 
 The default comparison checks nodes and links by id plus the step count. It ignores JSON object key order. Add `--full` to include node and link ordering, changed fields in matching step positions, and top-level settings such as groups, phases, pacing or theme. Step numbers start at 1. Adding or removing a step changes the count and can shift later positions.
 
-Use `--json` with either mode to read `different` and `changes` in CI. Invalid input yields an `error` instead. The flags are available in source ahead of the next npm release.
+Use `--json` with either mode to read `different` and `changes` in CI. Invalid input yields an `error` instead.
 
 ## Install the Claude Code plugin
 
@@ -241,7 +242,7 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 
 ## Releasing (CI)
 
-CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 20 and 22, regenerates the plugin copies and fails on drift; a second job (`verify`) installs Python with Playwright, builds one example and the large fixture and runs `scripts/verify.py` on both in the runner's Chrome. A release is a tag:
+CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 20, 22 and 24 and on Windows, regenerates the plugin copies and fails on drift; a second job (`verify`) installs Python with Playwright, builds one example and the large fixture and runs `scripts/verify.py` on both in the runner's Chrome. A release is a tag:
 
 1. Bump `version` in `package.json` **and** `plugins/opencode/package.json` (they must match), and the version in the two plugin manifests (`plugins/claude/.claude-plugin/plugin.json`, `skills/arch-storyboard/.claude-plugin/plugin.json`). Change every pinned `arch-storyboard@<version>` in the docs and the plugin `SKILL.md`, then run `node scripts/package-plugins.mjs`. Move the `CHANGELOG.md` `[Unreleased]` notes into a `## [<version>] - <date>` section, commit, then `git tag v<version> && git push --tags` (publishing a GitHub release for a new tag in the web UI creates the tag too).
 2. The release workflow (`.github/workflows/release.yml`) re-runs the tests and the drift check, publishes both npm packages (`arch-storyboard`, `opencode-arch-storyboard`) with provenance, and creates a GitHub release whose notes are the changelog section (`scripts/release-notes.mjs`).

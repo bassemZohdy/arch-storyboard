@@ -1,9 +1,9 @@
 // Static export: one standalone SVG per step, drawn from the geometry the build baked into the page.
 // Usage: node scripts/export.mjs spec.json out-dir   -> out-dir/step-1.svg ... step-N.svg
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { outline } from './shapes.mjs';
 import { markerMarkup, endsOf } from './markers.mjs';
@@ -143,6 +143,18 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     + `<g id="L-groups">${groups.join('')}</g><g id="L-frames">${frames}</g><g id="L-bars">${bars}</g><g id="L-edges">${edges.join('')}</g><g id="L-nodes">${nodeSvg.join('')}</g><g id="L-badges">${badges.join('')}</g></svg>\n`;
 }
 
+// Step files above the step count come from an earlier, longer export into the same folder: remove them, and the PNG of the
+// same step (rendered from that SVG). Returns the names removed; nothing else in the folder is touched.
+export function pruneStale(outDir, count) {
+  const stale = readdirSync(outDir).map((f) => /^step-(\d+)\.svg$/.exec(f)).filter((m) => m && Number(m[1]) > count).map((m) => Number(m[1])).sort((a, b) => a - b);
+  const removed = [];
+  for (const n of stale) for (const name of [`step-${n}.svg`, `step-${n}.png`]) {
+    const file = join(outDir, name);
+    if (existsSync(file)) { rmSync(file); removed.push(name); }
+  }
+  return removed;
+}
+
 export function exportSteps(specPath, outDir, theme = 'dark') {
   const tmp = mkdtempSync(join(tmpdir(), 'arch-storyboard-export-'));
   try {
@@ -156,24 +168,46 @@ export function exportSteps(specPath, outDir, theme = 'dark') {
       writeFileSync(file, renderStep(data, i + 1, icons, theme));
       return file;
     });
-    return files;
+    return { files, removed: pruneStale(outDir, data.steps.length) };
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
 import { isMain } from './main.mjs';
+// Options after <spec.json> <out-dir>. An unknown option, a missing value or an unknown theme is refused rather than ignored:
+// a typo must not quietly change the output (--theme purple used to give the light theme).
+export const THEMES = ['light', 'dark'];
+export function parseOptions(rest) {
+  const o = { theme: null, profile: null, animated: false };
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i];
+    if (a === '--animated') o.animated = true;
+    else if (a === '--theme' || a === '--profile') {
+      const v = rest[i + 1];
+      if (v === undefined || v.startsWith('--')) throw new Error(`export: ${a} needs a value. Fix: give ${a === '--theme' ? 'light or dark' : 'document'} after ${a}`);
+      if (a === '--profile') o.profile = v;
+      else if (THEMES.includes(v)) o.theme = v;
+      else throw new Error(`export: unknown theme "${v}". Fix: use --theme light or --theme dark`);
+      i++;
+    } else throw new Error(`export: unknown option "${a}". Fix: use --theme, --profile or --animated`);
+  }
+  if (o.profile !== null && o.profile !== 'document') throw new Error(`export: unknown profile "${o.profile}". Fix: use --profile document`);
+  if (o.animated && o.profile !== 'document') throw new Error('export: --animated needs --profile document. Fix: add --profile document, or drop --animated');
+  return o;
+}
+
 if (isMain(import.meta.url)) {
   const [spec, out, ...rest] = process.argv.slice(2);
-  if (!spec || !out) { process.stderr.write('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark] [--profile document [--animated]]\n'); process.exit(2); }
-  const theme = rest.includes('--theme') ? (rest[rest.indexOf('--theme') + 1] === 'dark' ? 'dark' : 'light') : null;
-  if (rest.includes('--profile')) {
-    const profile = rest[rest.indexOf('--profile') + 1];
-    if (profile !== 'document') { process.stderr.write(`export: unknown profile "${profile}". Fix: use --profile document\n`); process.exit(2); }
+  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) { process.stderr.write('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark] [--profile document [--animated]]\n'); process.exit(2); }
+  let o;
+  try { o = parseOptions(rest); } catch (e) { process.stderr.write(`${e.message}\n`); process.exit(2); }
+  if (o.profile) {
     import('./export-doc.mjs').then(({ exportDocument }) => { // after this module has finished loading: export-doc imports from here
-      const files = exportDocument(spec, out, { theme: theme || 'light', animated: rest.includes('--animated') });
-      console.log(`${spec} -> ${files.map((f) => f.split('/').pop()).join(', ')} in ${out}`);
+      const files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated });
+      console.log(`${spec} -> ${files.map((f) => basename(f)).join(', ')} in ${out}`);
     });
   } else {
-    const files = exportSteps(spec, out, theme || 'dark');
+    const { files, removed } = exportSteps(spec, out, o.theme || 'dark');
     console.log(`${spec} -> ${files.length} SVGs in ${out}`);
+    if (removed.length) console.log(`removed ${removed.join(', ')}`);
   }
 }

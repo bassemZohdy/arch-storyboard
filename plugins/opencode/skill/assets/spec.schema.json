@@ -158,7 +158,12 @@
             "type": "boolean"
           },
           "gapNode": {
-            "type": "number"
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "gapLayer": {
+            "type": "number",
+            "exclusiveMinimum": 0
           },
           "padBottom": {
             "type": "number"
@@ -246,7 +251,8 @@
             "type": "object"
           },
           "gap": {
-            "type": "number"
+            "type": "number",
+            "exclusiveMinimum": 0
           },
           "spread": {
             "type": "boolean"
@@ -597,6 +603,14 @@
                 },
                 "offset": {
                   "type": "number"
+                },
+                "tone": {
+                  "enum": [
+                    "def",
+                    "ok",
+                    "warn",
+                    "idle"
+                  ]
                 },
                 "dur": {
                   "type": "number",

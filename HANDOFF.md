@@ -2,10 +2,10 @@
 
 Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md`, by release and task id; open tasks are in `TODO.md`; this file holds the current state and the working rules.
 
-## State (2026-12-20)
+## State (2026-12-22)
 
-- 1.4.1 is released: tag `v1.4.1`, `arch-storyboard@1.4.1` and `opencode-arch-storyboard@1.4.1` on npm, GitHub release with notes from the changelog. `main` is at that tag.
-- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160): Chrome discovery, the plugin generator and the tests on a CRLF checkout.
+- 1.4.1 is released: tag `v1.4.1`, `arch-storyboard@1.4.1` and `opencode-arch-storyboard@1.4.1` on npm, GitHub release with notes from the changelog. `main` is ahead of that tag by the unreleased work below.
+- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160) and the fixes of the second audit (TASK-163 to TASK-170), one of them a security fix (TASK-164). None of it changes `directory/claude/arch-storyboard`; the release waits for the appeal below.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Claude plugin directory
@@ -19,7 +19,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md): the `NPM_TOKEN` renewal and the directory appeal.
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 (the directory appeal) holds the next release and TASK-171.
 
 ## Working rules
 
@@ -40,6 +40,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 - Without Python, Playwright and a browser the browser tests skip themselves; CI's `test` jobs run that way, and its `verify` job covers the real page.
 - `verify.py` and `gif.py` look for `CHROME_PATH`, then an installed Chrome or Chromium (PATH, the macOS app, the Windows install folders; `scripts/browser.py`), then Playwright's own Chromium.
 - The Node browser tests in `tests/keys.test.mjs` need the `playwright` npm package resolvable (it is not a dev dependency).
+- `npm install --no-save playwright` makes it resolvable; `npm ci` removes it again.
 - `python3 tests/change-test.py` regenerates `tests/change-test-output/`.
 
 ## Releasing

@@ -37,3 +37,10 @@ test('a typo in --check or a non-object input cannot overwrite the file', () => 
     assert.equal(readFileSync(f, 'utf8'), input);
   }
 });
+test('--check treats CRLF and LF as the same; writing keeps LF', () => {
+  const f = join(mkdtempSync(join(tmpdir(), 'asb-fmt-')), 's.json');
+  writeFileSync(f, format(messy).replace(/\n/g, '\r\n'));
+  assert.equal(bin('fmt', f, '--check').status, 0, 'a CRLF checkout of a formatted file passes');
+  assert.equal(bin('fmt', f).status, 0);
+  assert.equal(readFileSync(f, 'utf8'), format(messy), 'written with LF');
+});

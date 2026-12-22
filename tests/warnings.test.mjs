@@ -110,3 +110,23 @@ test('two opposite links between plain cards warn; ports clear it', () => {
   s.links.forEach((l) => { l.from = l.from.split('.')[0]; l.to = l.to.split('.')[0]; });
   assert.ok(validate(s).some((x) => /opposite directions/.test(x.problem)));
 });
+
+// A part that no step shows warns (advice only): a node, link or group that starts after the last step and that no step
+// brings in through its own ghost list, a step's appear or a step's ghost. The example set never warns (see above).
+test('a node, link or group that starts after the last step and is never shown warns; a shown one does not', () => {
+  const N = () => spec().steps.length;
+  const unshown = (s, id) => { s.steps.forEach((st) => { st.appear = (st.appear || []).filter((x) => x !== id); st.ghost = (st.ghost || []).filter((x) => x !== id); }); };
+  const late = (mutate) => { const s = spec(); s.steps.forEach((st) => { delete st.journeys; delete st.chips; delete st.badges; }); const n = N(); mutate(s, n); return validate(s).filter((w) => /no step shows/.test(w.problem)); };
+  const node = (s, n) => { s.nodes[0].from = n + 1; unshown(s, s.nodes[0].id); };
+  assert.deepEqual(late((s, n) => node(s, n)).map((w) => w.path), ['$.nodes[0]']);
+  assert.deepEqual(late((s, n) => { node(s, n); s.steps[n - 1].appear = [s.nodes[0].id]; }), [], 'a step appear shows it');
+  assert.deepEqual(late((s, n) => { node(s, n); s.steps[0].ghost = [s.nodes[0].id]; }), [], 'a step ghost shows it');
+  assert.deepEqual(late((s, n) => { node(s, n); s.nodes[0].ghost = [n]; }), [], 'its own ghost within range shows it');
+  assert.equal(late((s, n) => { node(s, n); s.nodes[0].ghost = [n + 2]; }).length, 1, 'a ghost past the last step does not');
+  const link = (s, n) => { s.links[0].from_step = n + 1; };
+  assert.deepEqual(late((s, n) => link(s, n)).map((w) => w.path), ['$.links[0]']);
+  assert.deepEqual(late((s, n) => { link(s, n); s.links[0].ghost = [n]; }), [], 'an in-range ghost shows the link');
+  const group = (s, n) => { s.groups = [{ id: 'late', title: 'Late', from: n + 1, layer: 0 }]; s.nodes[1].group = 'late'; };
+  assert.deepEqual(late((s, n) => group(s, n)).map((w) => w.path), ['$.groups[0]']);
+  assert.deepEqual(late((s, n) => { group(s, n); s.groups[0].from = n; }), [], 'a group that starts on the last step is shown');
+});

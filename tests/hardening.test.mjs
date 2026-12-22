@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from '../scripts/validate.mjs';
+import { launch, skip as browserSkip } from './helpers-browser.mjs';
 import { bakedData } from '../scripts/export.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -128,4 +129,56 @@ test('a changed page invalidates the old verification even when layout counts ar
   writeFileSync(report, JSON.stringify({ ...first, ok: true, failed: [] }));
   s.steps[0].caption += ' Changed.';
   assert.deepEqual(build(), { layout: first.layout });
+});
+
+// Validator fields: a chip tone must be one of the four the page styles, an order a finite number, a gap a positive number.
+// The schema says the same, so editors and the validator agree.
+test('a chip tone outside def|ok|warn|idle, a non-finite order and a non-positive gap fail with their JSON path', () => {
+  const chipped = () => { const s = spec(); s.steps[0].chips = [{ node: s.nodes[0].id, text: 'x', at: 0, dur: 1, tone: 'ok' }]; return s; };
+  assert.doesNotThrow(() => validate(chipped()));
+  const toned = chipped(); toned.steps[0].chips[0].tone = 'x" onload="y';
+  assert.throws(() => validate(toned), (e) => e.message.startsWith('Invalid spec at $.steps[0].chips[0].tone:'));
+  const fails = (mutate, path) => { const s = spec(); mutate(s); assert.throws(() => validate(s), (e) => e.message.startsWith(`Invalid spec at ${path}:`), path); };
+  fails((s) => { s.nodes[0].order = 'first'; }, '$.nodes[0].order');
+  fails((s) => { s.nodes[0].order = Infinity; }, '$.nodes[0].order');
+  fails((s) => { s.nodes[0].gap = 'wide'; }, '$.nodes[0].gap');
+  fails((s) => { s.groups = [{ id: 'g', title: 'G', layer: 0, gapLayer: 'wide' }]; s.nodes[0].group = 'g'; }, '$.groups[0].gapLayer');
+  fails((s) => { s.nodes[0].gap = 0; }, '$.nodes[0].gap');
+  fails((s) => { s.nodes[0].gap = -4; }, '$.nodes[0].gap');
+  const ok = spec(); ok.nodes[0].order = 2.5; ok.nodes[0].gap = 40;
+  assert.doesNotThrow(() => validate(ok));
+});
+
+test('the schema lists chip tone with its four values and rejects a non-positive node gap', async () => {
+  const Ajv = (await import('ajv')).default;
+  const conforms = new Ajv({ allErrors: true }).compile(JSON.parse(readFileSync(join(root, 'assets/spec.schema.json'), 'utf8')));
+  const withChip = (chip) => { const s = spec(); s.steps[0].chips = [{ node: s.nodes[0].id, text: 'x', at: 0, dur: 1, ...chip }]; return s; };
+  for (const tone of ['def', 'ok', 'warn', 'idle']) assert.ok(conforms(withChip({ tone })), tone);
+  assert.equal(conforms(withChip({ tone: 'bad' })), false, 'an unlisted tone');
+  const gap = spec(); gap.nodes[0].gap = 0;
+  assert.equal(conforms(gap), false, 'a zero gap');
+});
+
+// The browser helper tries CHROME_PATH, then the installed Chrome (channel "chrome"), then Playwright's own Chromium: a CHROME_PATH
+// that does not start must not stop the browser tests on a machine that has Chrome.
+test('the browser helper falls back from a CHROME_PATH that does not start', { skip: browserSkip }, async () => {
+  const before = process.env.CHROME_PATH;
+  process.env.CHROME_PATH = join(root, 'tests', 'no-such-chrome-binary');
+  try {
+    const browser = await launch();
+    assert.ok(browser.isConnected(), 'a browser started');
+    await browser.close();
+  } finally { if (before === undefined) delete process.env.CHROME_PATH; else process.env.CHROME_PATH = before; }
+});
+
+test('spec text that contains a template placeholder stays text: the page still holds its data and one runtime', () => {
+  const s = spec(), all = '/*THEME*/ /*CSS*/ <!--ICONS--> /*DATA*/ /*JS*/ /*TITLE*/';
+  s.title = `T ${all}`; s.steps[0].caption = `C ${all}`;
+  const dir = mkdtempSync(join(tmpdir(), 'asb-ph-'));
+  writeFileSync(join(dir, 'spec.json'), JSON.stringify(s));
+  execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), dir]);
+  const html = readFileSync(join(dir, 'index.html'), 'utf8'), data = bakedData(html);
+  assert.equal(data.title, s.title);
+  assert.equal(data.steps[0].caption, s.steps[0].caption);
+  assert.equal(html.split('window.__storyboard =').length, 2, 'the runtime is in the page once');
 });

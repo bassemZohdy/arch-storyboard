@@ -14,9 +14,9 @@ for d in sorted((root / 'examples').iterdir()):
         continue
     t0 = time.time()
     r = subprocess.run([sys.executable, str(root / 'scripts/verify.py'), str(d / 'spec.json'), str(d)],
-                       capture_output=True, text=True)  # verify.py finds the browser itself (CHROME_PATH overrides)
+                       capture_output=True, text=True, encoding='utf8', errors='replace')  # verify.py finds the browser itself (CHROME_PATH overrides)
     vj = d / 'verify.json'
-    v = json.loads(vj.read_text()) if vj.exists() else {}
+    v = json.loads(vj.read_text(encoding='utf8')) if vj.exists() else {}
     if r.returncode != 0:
         bad += 1
         if v.get('failed'):  # the page was measured and a gate failed

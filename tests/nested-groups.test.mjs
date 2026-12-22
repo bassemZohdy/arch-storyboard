@@ -5,7 +5,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bakedData, renderStep } from '../scripts/export.mjs';
-import { buildSpec, launch, skip, url } from './helpers-browser.mjs';
+import { buildSpec, launch, root, skip, url } from './helpers-browser.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { validate } from '../scripts/validate.mjs';
 
 const node = (id, title, layer, order, group) => ({ id, kind: 'svc', title, sub: [], size: [130, 44], layer, order, ...(group ? { group } : {}) });
 const spec = () => ({ version: 1, title: 'nested', kinds: { svc: { color: '#a5b4fc' } }, edgeKinds: { c: { color: '#64748b', width: 2 } },
@@ -49,4 +53,21 @@ test('in the player the parent boundary folds both namespaces and keeps the wire
     const edges = await page.$$eval('.edge', (e) => e.filter((x) => x.style.display !== 'none').length);
     assert.ok(edges >= 3, 'wires from the folded cluster to Browser, Model API and LiveKit stay drawn');
   } finally { await browser.close(); }
+});
+
+// Group parents are checked for every diagram type, before the type's own checks: an unknown parent, a group that is its own
+// parent and a loop (spanning or not) fail validation, and build fails fast with the message instead of walking the loop.
+test('a parent that is unknown, its own group or part of a loop fails in every diagram type, and build fails fast', () => {
+  const fails = (mutate, path, problem) => { const s = spec(); mutate(s); assert.throws(() => validate(s), (e) => e.message.startsWith(`Invalid spec at ${path}:`) && e.message.includes(problem), path); };
+  fails((s) => { s.groups[1].parent = 'nowhere'; }, '$.groups[1].parent', 'unknown parent group "nowhere"');
+  fails((s) => { s.groups[1].parent = 'a'; }, '$.groups[1].parent', 'group "a" is its own parent');
+  fails((s) => { s.groups[0].parent = 'a'; }, '$.groups[0].parent', 'groups nest in a loop: os > a > os');
+  fails((s) => { s.groups.forEach((g) => { delete g.spanLayers; g.layer = 0; }); s.groups[0].parent = 'a'; }, '$.groups[0].parent', 'groups nest in a loop');
+  const dir = mkdtempSync(join(tmpdir(), 'asb-loop-'));
+  const s = spec(); s.groups[0].parent = 'a';
+  writeFileSync(join(dir, 'spec.json'), JSON.stringify(s));
+  const r = spawnSync(process.execPath, [join(root, 'scripts/build.mjs'), join(dir, 'spec.json'), dir], { encoding: 'utf8', timeout: 30000 });
+  assert.equal(r.status, 1, 'build exits 1 instead of hanging');
+  assert.match(r.stderr, /^Invalid spec at \$\.groups\[0\]\.parent: groups nest in a loop/);
+  assert.doesNotMatch(r.stderr, /\n\s+at /, 'no stack');
 });
