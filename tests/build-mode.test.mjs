@@ -158,6 +158,7 @@ test('scripts/verify.py covers the large picture: mode, follow, determinism', (t
   }
   const v = JSON.parse(readFileSync(join(dir, 'verify.json'), 'utf8'));
   assert.equal(v.steps, 1);
+  assert.equal(v.browser, 'chrome');
   assert.ok(v.mode.ok && v.mode.initial === 'natural', JSON.stringify(v.mode));
   assert.ok(v.follow.applies && v.follow.follows && v.follow.manual_respected, JSON.stringify(v.follow));
   assert.ok(v.determinism.identical, v.determinism);

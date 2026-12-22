@@ -30,7 +30,7 @@ const commands = {
     then: { script: 'scripts/export_png.py', interpreters: python, pass: (a) => [a[1]], missing: `arch-storyboard export --png needs ${pythonNeeds}` },
   },
   verify: {
-    script: 'scripts/verify.py', min: 2, args: '<spec.json> <out-dir> [--shots DIR] [--label NAME] [--no-determinism]',
+    script: 'scripts/verify.py', min: 2, args: '<spec.json> <out-dir> [--shots DIR] [--label NAME] [--no-determinism] [--browser chrome|firefox|webkit]',
     interpreters: python,
     missing: `arch-storyboard verify needs python3 with Pillow, numpy and playwright and a Chrome install (pip install pillow numpy playwright). Set ARCH_STORYBOARD_PYTHON to use a specific interpreter.`,
   },

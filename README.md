@@ -39,7 +39,7 @@ node scripts/build.mjs   examples/01-monolith-to-services/spec.json out/
 python3 scripts/verify.py examples/01-monolith-to-services/spec.json out/ --shots shots/   # optional
 ```
 
-The built `out/index.html` works from `file://` with no network. `validate` and `build` name the failing JSON path and the fix, and exit 1 on a problem. `verify` opens the page in headless Chrome (Python 3 with Pillow, numpy and playwright), writes `verify.json` and exits 1 when a hard gate fails; the gates are in [`references/quality-gates.md`](references/quality-gates.md). Tests: `npm test`; see [`tests/README.md`](tests/README.md).
+The built `out/index.html` works from `file://` with no network. `validate` and `build` name the failing JSON path and the fix, and exit 1 on a problem. `verify` opens the page in headless Chrome (Python 3 with Pillow, numpy and playwright), or in Firefox or WebKit with `--browser firefox|webkit`, writes `verify.json` and exits 1 when a hard gate fails; the gates are in [`references/quality-gates.md`](references/quality-gates.md). Tests: `npm test`; see [`tests/README.md`](tests/README.md).
 
 ## Examples
 
@@ -242,13 +242,13 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 
 ## Releasing (CI)
 
-CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and 24 and on Windows, regenerates the plugin copies and fails on drift; a second job (`verify`) installs Python with Playwright, builds one example and the large fixture and runs `scripts/verify.py` on both in the runner's Chrome. A release is a tag:
+CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and 24 and on Windows, regenerates the plugin copies and fails on drift; a second job (`verify`) installs Python with Playwright, builds one example and the large fixture and runs `scripts/verify.py` on both in the runner's Chrome; a third (`browsers`) runs it on four pages in Firefox and in WebKit. A release is a tag:
 
 1. Bump `version` in `package.json` **and** `plugins/opencode/package.json` (they must match), and the version in the two plugin manifests (`plugins/claude/.claude-plugin/plugin.json`, `skills/arch-storyboard/.claude-plugin/plugin.json`). Change every pinned `arch-storyboard@<version>` in the docs and the plugin `SKILL.md`, then run `node scripts/package-plugins.mjs`. Move the `CHANGELOG.md` `[Unreleased]` notes into a `## [<version>] - <date>` section, commit, then `git tag v<version> && git push --tags` (publishing a GitHub release for a new tag in the web UI creates the tag too).
 2. The release workflow (`.github/workflows/release.yml`) re-runs the tests and the drift check, publishes both npm packages (`arch-storyboard`, `opencode-arch-storyboard`) with provenance, and creates a GitHub release whose notes are the changelog section (`scripts/release-notes.mjs`).
 3. One-time setup: put an npm token in the repository secret `NPM_TOKEN`. A granular token needs read and write access to both packages; without it the publish step fails with `E404` on `PUT`. The Claude marketplace plugin needs no publishing — it installs from this repository.
 4. The workflow can be re-run: a package version that is already on npm is skipped, and an existing GitHub release gets its notes updated.
-5. The browser and PNG tests skip themselves in the `test` and release jobs, which have no Python browser stack; the CI `verify` job checks two real pages on every push. Run `python3 tests/change-test.py` and `python3 scripts/verify-all.py` locally for the full gates before tagging.
+5. The browser and PNG tests skip themselves in the `test` and release jobs, which have no Python browser stack; the CI `verify` and `browsers` jobs check real pages on every push. Run `python3 tests/change-test.py` and `python3 scripts/verify-all.py` locally for the full gates before tagging.
 
 ## Licensing and dependencies
 
@@ -262,6 +262,6 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and
 - Out of scope: static diagrams, user stories, editor UIs, and video export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.
-- Verified in headless Chrome only. Free-form graphs beyond the examples are not claimed as verified.
+- Every example is verified in headless Chrome; four pages also in Firefox and in WebKit, the engine of Safari, on every push. Safari itself, and phones, are not tested. Free-form graphs beyond the examples are not claimed as verified.
 - A spec is data, and the build treats it as untrusted: text is escaped, colours must be `#rrggbb` and kind names plain identifiers, so spec text cannot add markup or script to the page.
 - Open tasks are in [`TODO.md`](TODO.md); finished work is in [`CHANGELOG.md`](CHANGELOG.md).
