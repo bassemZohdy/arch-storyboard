@@ -9,6 +9,7 @@ import { TYPES, NAMES } from './types.mjs';
 import { MARKER_NAMES } from './markers.mjs';
 import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
+import { parseSpec } from './read-spec.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
@@ -21,6 +22,26 @@ const ICONS = new Set([...readFileSync(new URL('../assets/icons.txt', import.met
 // A source is a URL, or a repository path with an optional #L<n> line.
 const SOURCE = /^(https?:\/\/\S+|[^\s#][^\s#]*(#L\d+)?)$/;
 const isUrl = (v) => /^https?:\/\//.test(v);
+// Chip tones the page styles (.chip.t-def ... in style.css); anything else would draw an unstyled chip.
+const TONES = ['def', 'ok', 'warn', 'idle'];
+
+// Group parents nest boxes in every diagram type, so the check runs for all of them, before the type's own checks: a parent
+// must name a group, a group cannot be its own parent, and no chain may loop (build walks the chain for layer spans, and ELK
+// fails on a loop).
+const checkGroupParents = (s, ok) => {
+  const groups = s.groups || [], ids = new Set(groups.map((g) => g.id));
+  groups.forEach((g, i) => {
+    const p = `$.groups[${i}]`;
+    ok(g.parent === undefined || ids.has(g.parent), `${p}.parent`, `unknown parent group "${g.parent}"`, 'name a group from groups[] or omit parent');
+    if (g.parent === undefined) return;
+    ok(g.parent !== g.id, `${p}.parent`, `group "${g.id}" is its own parent`, 'name another group as the parent, or omit parent');
+    const seen = [g.id];
+    for (let c = groups.find((x) => x.id === g.parent); c; c = groups.find((x) => x.id === c.parent)) {
+      ok(!seen.includes(c.id), `${p}.parent`, `groups nest in a loop: ${[...seen, c.id].join(' > ')}`, 'remove one parent link');
+      seen.push(c.id);
+    }
+  });
+};
 
 // Returns warnings (never failures): with opts.root, a source path that no longer exists. A part that arrives
 // after step 1 (from or from_step above 1) is target state, so a missing path is expected and skipped.
@@ -66,6 +87,7 @@ export function validate(s, opts = {}) {
   const flat = T.flat, seq = s.diagram === 'sequence';
   const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {};
   ok(s.diagram === undefined || NAMES.includes(s.diagram), '$.diagram', `must be one of ${NAMES.map((x) => `"${x}"`).join(', ')}`, 'omit it for an architecture or flow diagram, or name another type');
+  checkGroupParents(s, ok);
   T.spec?.(s, ok);
   ok(s.direction === undefined || ['RIGHT', 'DOWN'].includes(s.direction), '$.direction', 'must be "RIGHT" or "DOWN"', 'use RIGHT for left-to-right or DOWN for top-to-bottom');
   const checkShape = (path, name) => ok(name === undefined || name === 'card' || hasKey(NODE_SHAPES, name), path, `unknown shape "${name}"`, `use card, ${Object.keys(NODE_SHAPES).join(', ')}`);
@@ -129,6 +151,8 @@ export function validate(s, opts = {}) {
     ok(Array.isArray(n.sub) && n.sub.every((x) => typeof x === 'string'), `${p}.sub`, 'must be an array of strings', 'use [] or short single-line strings');
     ok(Array.isArray(n.size) && n.size.length === 2 && n.size.every((v) => typeof v === 'number' && v > 0), `${p}.size`, 'must be [width, height]', 'give a positive [w,h] size hint');
     ok(Number.isInteger(n.layer) && n.layer >= 0, `${p}.layer`, 'must be a non-negative integer', 'set the layout intent layer (column) as 0, 1, 2, ...');
+    ok(n.order === undefined || Number.isFinite(n.order), `${p}.order`, 'must be a number', 'use a number that sorts the card within its layer, or omit it');
+    ok(n.gap === undefined || (Number.isFinite(n.gap) && n.gap > 0), `${p}.gap`, 'must be a positive number', 'use a row gap in pixels, or omit it');
     ok(n.ports === undefined || Array.isArray(n.ports), `${p}.ports`, 'must be an array of "SIDE:name" strings', 'list ports like ["W:in", "E:out"] or omit them');
     n.ports ??= []; // ports are optional: a layered spec that names none gets bundled wires at build time
     ok(n.ports.every((v) => typeof v === 'string' && /^[EWNS]:[\w-]+$/.test(v)), `${p}.ports`, 'ports must be "SIDE:name"', 'list ports like ["W:in", "E:out"]');
@@ -196,6 +220,7 @@ export function validate(s, opts = {}) {
     seenGroups.add(g.id);
     ok(!g.spanLayers || g.layer === undefined, `${p}.layer`, 'a layer-spanning group needs no layer', 'remove layer or set spanLayers false');
     ok(g.gapNode === undefined || (typeof g.gapNode === 'number' && g.gapNode > 0), `${p}.gapNode`, 'must be a positive number', 'use a positive row gap or omit it');
+    ok(g.gapLayer === undefined || (Number.isFinite(g.gapLayer) && g.gapLayer > 0), `${p}.gapLayer`, 'must be a positive number', 'use a positive column gap or omit it');
     ok(g.padBottom === undefined || (typeof g.padBottom === 'number' && g.padBottom >= 0), `${p}.padBottom`, 'must be a non-negative number', 'use a padding number or omit it');
     if (!g.spanLayers) ok(Number.isInteger(g.layer) && g.layer >= 0, `${p}.layer`, 'must be a non-negative integer', 'set the group layer hint');
     const members = [...s.nodes.filter((n) => n.group === g.id), ...(s.groups || []).filter((c) => c.parent === g.id)];
@@ -242,6 +267,7 @@ export function validate(s, opts = {}) {
       const q = `${p}.chips[${k}]`;
       ok(ids.has(c.node), `${q}.node`, 'unknown node', 'use an id from nodes[]');
       ok(present(c.node), `${q}.node`, ...absent(c.node));
+      ok(c.tone === undefined || TONES.includes(c.tone), `${q}.tone`, `unknown tone "${c.tone}"`, `use one of ${TONES.join(', ')} or omit it`);
       ok(typeof c.text === 'string' && textWidth(c.text, 12) <= 240, `${q}.text`, 'chip text is too long for a status pill', 'shorten it to at most about 30 characters');
       ok(c.offset === undefined || Number.isFinite(c.offset), `${q}.offset`, 'must be a number of seconds', 'use seconds like 0.4 or omit it');
       ok(Number.isFinite(c.dur) && c.dur > 0, `${q}.dur`, 'must be a positive number', 'set a duration in seconds');
@@ -271,6 +297,15 @@ export function validate(s, opts = {}) {
     ok(typeof c.label === 'string' && c.label.length, `$.checklist[${i}].label`, 'must be a non-empty string', 'say in a few words what the step adds');
   });
   T.after?.(s, warn);
+  // A part that starts after the last step is drawn only when a step or its own ghost list brings it in. Otherwise no step
+  // shows it, and the reader never sees it: advice only.
+  const last = s.steps.length, listed = (id, key) => s.steps.some((st) => (st[key] || []).includes(id));
+  s.nodes.forEach((n, i) => { if ((n.from || 1) > last && !(n.ghost || []).some((k) => k <= last) && !listed(n.id, 'appear') && !listed(n.id, 'ghost'))
+    warn(`$.nodes[${i}]`, `node "${n.id}" starts at step ${n.from} but no step shows it (the spec has ${last} steps)`, `start it at step ${last} or earlier, list it in a step's appear, or give it a ghost step within range`); });
+  s.links.forEach((l, i) => { if ((l.from_step || 1) > last && !(l.ghost || []).some((k) => k <= last))
+    warn(`$.links[${i}]`, `link "${l.id}" starts at step ${l.from_step} but no step shows it (the spec has ${last} steps)`, `start it at step ${last} or earlier, or give it a ghost step within range`); });
+  (s.groups || []).forEach((g, i) => { if ((g.from || 1) > last)
+    warn(`$.groups[${i}]`, `group "${g.id}" starts at step ${g.from} but no step shows it (the spec has ${last} steps)`, `start it at step ${last} or earlier`); });
   // Density budgets and unused definitions: advice only, never a failure.
   // A frame is a box from its first to its last message: a message between them that the frame does not list is drawn inside it.
   if (s.diagram === 'sequence') {
@@ -348,7 +383,7 @@ if (isMain(import.meta.url)) {
         argv.some((a) => a.startsWith('--') && !['--json', '--root', '--strict'].includes(a)))
       throw new Error('Usage: arch-storyboard validate <spec.json> [--json] [--root DIR] [--strict]');
     const [file] = files;
-    const s = JSON.parse(readFileSync(file, 'utf8'));
+    const s = parseSpec(file);
     const warnings = validate(s, { root }), strict = argv.includes('--strict');
     if (json) console.log(JSON.stringify(verdict({ ok: !(strict && warnings.length), nodes: s.nodes.length, links: s.links.length, steps: s.steps.length, warnings }), null, 2));
     else {

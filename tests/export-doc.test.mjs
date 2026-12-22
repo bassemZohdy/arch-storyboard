@@ -7,6 +7,8 @@ import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { bakedData } from '../scripts/export.mjs';
+import { renderAnimated } from '../scripts/export-doc.mjs';
 import { launch, root, skip } from './helpers-browser.mjs';
 
 const spec = join(root, 'examples/40-chat-agent/spec.json');
@@ -69,4 +71,28 @@ test('gif.py respects its size budget', { skip }, () => {
   const html = join(root, 'examples/05-refund-process-flow/index.html');
   execFileSync('python3', [join(root, 'scripts/gif.py'), html, g, '--max-kb', '500'], { env: process.env });
   assert.ok(statSync(g).size <= 520 * 1024);
+});
+
+// Spec text reaches the animated SVG as markup: a chip tone is escaped even though validation rejects such a tone (this
+// calls renderAnimated on baked data, bypassing validate), and a packet's traffic icon is drawn and its symbol defined.
+const built = (name) => {
+  const dir = mkdtempSync(join(tmpdir(), 'asb-doc-built-'));
+  execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), join(root, 'examples', name, 'spec.json'), dir]);
+  return bakedData(readFileSync(join(dir, 'index.html'), 'utf8'));
+};
+test('a hostile chip tone cannot add an attribute to the animated SVG', () => {
+  const data = built('03-building-access-policy');
+  let chips = 0;
+  data.steps.forEach((st) => (st.chips || []).forEach((c) => { c.tone = 'x" onload="y'; chips++; }));
+  assert.ok(chips > 0, 'the example has chips to test');
+  const svg = renderAnimated(data, 'light');
+  assert.doesNotMatch(svg, /onload="/, "no raw quote turns the tone into an attribute");
+  assert.match(svg, /<g class="chip t-x&quot; onload=&quot;y /);
+});
+test('the animated SVG draws a packet icon inside the packet and defines its symbol once', () => {
+  const svg = renderAnimated(built('03-building-access-policy'), 'light');
+  assert.equal((svg.match(/<symbol id="i-robot"/g) || []).length, 1, 'the symbol is defined once');
+  assert.ok(svg.indexOf('<symbol id="i-robot"') < svg.indexOf('</defs>'), 'the symbol is in defs');
+  const packets = svg.match(/<g class="pk [^"]+">[\s\S]*?<\/g>/g) || [];
+  assert.ok(packets.some((p) => /<use href="#i-robot" [^>]*color="#[0-9a-fA-F]{6}"/.test(p)), 'a packet carries the robot icon in its colour');
 });

@@ -1,7 +1,7 @@
 {
   "label": "example",
   "spec": "spec.json",
-  "html_kb": 63.7,
+  "html_kb": 64.4,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -23,7 +23,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00708
+    "resume_diff": 0.0072
   },
   "durations": [
     14.49,
@@ -32,7 +32,7 @@
   ],
   "loop": {
     "sum_1x_s": 48.0,
-    "measured_8x_to_1x_s": 49.2,
+    "measured_8x_to_1x_s": 48.4,
     "in_45_90": true,
     "per_step_s": [
       14.5,
@@ -104,11 +104,11 @@
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 243.3
+      "mean_grey": 243.1
     },
     "dark": {
       "applied": true,
-      "mean_grey": 21.8
+      "mean_grey": 22.3
     },
     "toggle": true,
     "ok": true
@@ -117,10 +117,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "f63e6d35182c",
+    "original": "ae21d9d6a91c",
     "rebuilds": [
-      "f63e6d35182c",
-      "f63e6d35182c"
+      "ae21d9d6a91c",
+      "ae21d9d6a91c"
     ],
     "identical": true
   },

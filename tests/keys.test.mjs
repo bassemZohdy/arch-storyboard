@@ -6,9 +6,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 import { createRequire } from 'node:module';
+import { launch } from './helpers-browser.mjs';
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /* skipped below */ }
 test('Home and End jump to the first and last step; l toggles the loop; t toggles the theme', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(join(root, 'examples/05-refund-process-flow/index.html')).href + '?paused&theme=light');
@@ -22,7 +23,7 @@ test('Home and End jump to the first and last step; l toggles the loop; t toggle
 });
 
 test('a screen-reader outline lists the parts shown at the current step and the picture is named', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(join(root, 'examples/05-refund-process-flow/index.html')).href + '?paused&step=1');
@@ -37,7 +38,7 @@ test('a screen-reader outline lists the parts shown at the current step and the 
 });
 
 test('printing hides the controls and keeps the picture and caption; forced colours keep lines visible', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(join(root, 'examples/05-refund-process-flow/index.html')).href + '?paused&step=3');
@@ -54,7 +55,7 @@ test('printing hides the controls and keeps the picture and caption; forced colo
 });
 
 test('responsive: a phone gets a wrapped header and a pannable natural-size picture, a laptop and a 4K screen fit without page scroll', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   const url = pathToFileURL(join(root, 'examples/13-support-handoff/index.html')).href + '?paused&step=3';
   try {
     for (const [w, h] of [[390, 844], [768, 1024], [1280, 720], [1920, 1080], [3840, 2160]]) {
@@ -73,7 +74,7 @@ test('responsive: a phone gets a wrapped header and a pannable natural-size pict
 });
 
 test('a phone can switch the picture to fit the screen and back; a laptop is offered the button too', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   const url = pathToFileURL(join(root, 'examples/13-support-handoff/index.html')).href + '?paused&step=3';
   try {
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 } }); await phone.goto(url);
@@ -88,7 +89,7 @@ test('a phone can switch the picture to fit the screen and back; a laptop is off
 });
 
 test('on a phone the stage scrolls along with the moving packet while playing', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto(pathToFileURL(join(root, 'examples/13-support-handoff/index.html')).href + '?step=3');
@@ -98,7 +99,7 @@ test('on a phone the stage scrolls along with the moving packet while playing', 
 });
 
 test('swiping the caption changes step on a touch screen', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
@@ -117,7 +118,7 @@ test('swiping the caption changes step on a touch screen', { skip: !chromium && 
 });
 
 test('between phone and laptop widths no legend text is cut off', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     for (const w of [700, 1000, 1100, 1280]) for (const ex of ['05-refund-process-flow', '04-smart-city-agent']) {
       const page = await browser.newPage({ viewport: { width: w, height: 720 } });
@@ -130,7 +131,7 @@ test('between phone and laptop widths no legend text is cut off', { skip: !chrom
 });
 
 test('header buttons never break their labels onto two lines at any width', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     for (const w of [390, 700, 1000, 1180, 1280]) {
       const page = await browser.newPage({ viewport: { width: w, height: 720 } });
@@ -143,7 +144,7 @@ test('header buttons never break their labels onto two lines at any width', { sk
 });
 
 test('Space presses a button the keyboard focused, and plays or pauses everywhere else', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(join(root, 'examples/05-refund-process-flow/index.html')).href + '?paused&theme=light');
@@ -163,7 +164,7 @@ test('Space presses a button the keyboard focused, and plays or pauses everywher
 });
 
 test('checklist buttons navigate by keyboard and the outline tracks previews, dimming and folded cards', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     const page = await browser.newPage();
     const open = (name) => page.goto(pathToFileURL(join(root, 'examples', name, 'index.html')).href + '?paused');
@@ -193,7 +194,7 @@ test('checklist buttons navigate by keyboard and the outline tracks previews, di
 });
 
 test('Play restarts a completed, non-looping story and a frozen timestamp stays in range', { skip: !chromium && 'playwright not installed' }, async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(join(root, 'examples/05-refund-process-flow/index.html')).href + '?step=4&paused&loop=0&t=999');
@@ -219,7 +220,7 @@ test('overlapping chips reuse the first free row when the shorter chip ends', { 
   ];
   writeFileSync(file, JSON.stringify(s));
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs'), file, dir]);
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  const browser = await launch();
   try {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(join(dir, 'index.html')).href + '?paused&t=2');

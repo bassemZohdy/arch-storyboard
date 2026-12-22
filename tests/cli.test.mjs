@@ -127,3 +127,63 @@ test('incomplete or mistyped flags cannot silently bypass validation or select a
   assert.equal(missing.status, 2);
   assert.match(JSON.parse(missing.stdout).error, /Usage/);
 });
+
+// CLI input: a UTF-8 byte-order mark reads like any file, a missing or invalid spec names the file and the fix, and an
+// expected error prints its message only (no source line, no stack); --json still prints a verdict.
+const tmp = (name) => join(mkdtempSync(join(tmpdir(), 'as-cli-')), name);
+const stackLine = /\n\s+at /;
+test('a UTF-8 byte-order mark is stripped by validate, build, fmt and diff', () => {
+  const bom = tmp('bom.json');
+  writeFileSync(bom, '\uFEFF' + readFileSync(cityAgent, 'utf8'));
+  assert.equal(run(['validate', bom]).status, 0, 'validate');
+  assert.equal(run(['build', bom, tmp('out')]).status, 0, 'build');
+  const d = run(['diff', bom, cityAgent]);
+  assert.doesNotMatch(d.stderr, /Unexpected token/, 'diff');
+  assert.ok(d.stdout.length > 0, 'diff prints its result');
+  const f = tmp('fmt.json'); writeFileSync(f, '\uFEFF' + readFileSync(cityAgent, 'utf8'));
+  assert.equal(run(['fmt', f, '--check']).status, 1, 'a BOM counts as unformatted');
+  assert.equal(run(['fmt', f]).status, 0, 'fmt');
+  assert.notEqual(readFileSync(f, 'utf8').charCodeAt(0), 0xfeff, 'fmt removes the BOM');
+});
+test('a missing spec names the file and the fix; validate --json still prints a verdict', () => {
+  const missing = tmp('nope.json');
+  const r = run(['validate', missing]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Cannot read .*nope\.json.*Fix: /);
+  assert.doesNotMatch(r.stderr, stackLine);
+  const j = JSON.parse(run(['validate', missing, '--json']).stdout);
+  assert.equal(j.ok, false);
+  assert.match(j.problems[0].fix, /existing spec/);
+});
+test('an invalid JSON spec names the file and says to make it valid JSON; build prints no stack', () => {
+  const bad = tmp('bad.json'); writeFileSync(bad, '{nope');
+  const r = run(['build', bad, tmp('out')]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Invalid JSON in .*bad\.json: .*Fix: make the file valid JSON/);
+  assert.doesNotMatch(r.stderr, stackLine);
+});
+test('build prints only the message of an expected spec error, and a JSON verdict with --json', () => {
+  const bad = tmp('empty.json'); writeFileSync(bad, '{}');
+  const r = run(['build', bad, tmp('out')]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^Invalid spec at \$\.version: /);
+  assert.equal(r.stderr.trim().split('\n').length, 1, 'one line, no source excerpt');
+  assert.doesNotMatch(r.stderr, stackLine);
+  const j = JSON.parse(run(['build', bad, tmp('out'), '--json']).stdout);
+  assert.equal(j.ok, false);
+  assert.equal(j.problems[0].path, '$.version');
+});
+test('export.mjs passes build errors on without a stack', () => {
+  const bad = tmp('empty.json'); writeFileSync(bad, '{}');
+  const r = spawnSync(process.execPath, [join(root, 'scripts/export.mjs'), bad, tmp('svg')], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^Invalid spec at \$\.version/);
+  assert.doesNotMatch(r.stderr, stackLine);
+});
+test('export --profile document --png is refused up front with exit 2, and writes nothing', () => {
+  const out = tmp('doc');
+  const r = run(['export', cityAgent, out, '--profile', 'document', '--png']);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--png.*--profile document.*Fix: /s);
+  assert.equal(existsSync(join(out, 'diagram.svg')), false);
+});

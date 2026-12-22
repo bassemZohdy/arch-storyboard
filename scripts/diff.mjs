@@ -1,5 +1,5 @@
 // Compare authored JSON, before type defaults, generated links or layout can change it.
-import { readFileSync } from 'node:fs';
+import { parseSpec } from './read-spec.mjs';
 import { isDeepStrictEqual as same } from 'node:util';
 import { isMain } from './main.mjs';
 
@@ -68,14 +68,14 @@ if (isMain(import.meta.url)) {
   try {
     if (files.length !== 2 || args.some((x) => x.startsWith('--') && !['--json', '--full'].includes(x)))
       throw new Error('Usage: arch-storyboard diff <old.json> <new.json> [--full] [--json]');
-    const [a, b] = files.map((file) => JSON.parse(readFileSync(file, 'utf8')));
+    const [a, b] = files.map((file) => parseSpec(file));
     const changes = compareSpecs(a, b, { full });
     if (json) console.log(JSON.stringify({ different: changes.length > 0, changes }, null, 2));
     else console.log(changes.length ? changes.map(describe).join('\n') : full ? 'No difference.' : 'No difference in nodes, links or step count.');
     process.exitCode = changes.length ? 1 : 0;
   } catch (e) {
     if (json) console.log(JSON.stringify({ error: e.message }));
-    else console.error(`${e.message}. Fix: pass two valid spec files`);
+    else console.error(e.message.includes('Fix:') ? e.message : `${e.message}. Fix: pass two valid spec files`);
     process.exitCode = 2;
   }
 }

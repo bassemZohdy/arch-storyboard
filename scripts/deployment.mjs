@@ -18,18 +18,11 @@ export const deployment = {
     assignLayers(s); // layers come from the links, as in the layered diagrams
   },
   spec(s, ok) {
-    const groups = s.groups || [], ids = new Set(groups.map((g) => g.id));
+    const groups = s.groups || [];
     ok(groups.length, '$.groups', 'a deployment view needs at least one group', 'declare regions or clusters like [{"id":"eu","title":"EU region"}]');
     groups.forEach((g, i) => {
-      const p = `$.groups[${i}]`;
-      ok(g.parent === undefined || ids.has(g.parent), `${p}.parent`, `unknown parent group "${g.parent}"`, 'name a group from groups[] or omit parent');
-      if (g.parent === undefined) return;
-      const seen = [g.id];
-      for (let c = groups.find((x) => x.id === g.parent); c; c = groups.find((x) => x.id === c.parent)) {
-        ok(!seen.includes(c.id), `${p}.parent`, `groups nest in a loop: ${[...seen, c.id].join(' > ')}`, 'remove one parent link');
-        seen.push(c.id);
-      }
-      const depth = chainOf(groups, g.id).length;
+      if (g.parent === undefined) return; // parents (unknown, self, loops) are checked for every type in validate.mjs
+      const p = `$.groups[${i}]`, depth = chainOf(groups, g.id).length;
       ok(depth <= MAX_DEPTH, `${p}.parent`, `nests ${depth} levels deep (${chainOf(groups, g.id).reverse().join(' > ')}); at most ${MAX_DEPTH} allowed`, 'flatten one level, or split the view in two');
     });
   },

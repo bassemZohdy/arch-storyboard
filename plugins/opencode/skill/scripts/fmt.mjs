@@ -1,7 +1,8 @@
 // `arch-storyboard fmt <spec.json> [--check]`: writes a spec with its top-level keys in reading order, `id` first in
 // every item, two-space indent and a final newline. `--check` changes nothing and exits 1 when the file would change.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { isMain } from './main.mjs';
+import { readSpecText, stripBom } from './read-spec.mjs';
 
 const ORDER = ['version', 'diagram', 'title', 'direction', 'side', 'gap', 'unit', 'pacing', 'theme', 'lightTheme', 'kinds', 'edgeKinds', 'traffic', 'legend',
   'lanes', 'groups', 'nodes', 'links', 'frames', 'phases', 'steps', 'checklist', 'badgeRules'];
@@ -20,8 +21,10 @@ export function format(text) {
 if (isMain(import.meta.url)) {
   const [file, flag, extra] = process.argv.slice(2);
   if (!file || file.startsWith('--') || (flag !== undefined && flag !== '--check') || extra !== undefined) { console.error('Usage: arch-storyboard fmt <spec.json> [--check]'); process.exit(2); }
-  let input, out;
-  try { input = readFileSync(file, 'utf8'); out = format(input); } catch (e) { console.error(`${file}: ${e.message}. Fix: make the file valid JSON`); process.exit(1); }
-  if (flag === '--check') { if (input !== out) { console.error(`${file} is not formatted. Fix: run arch-storyboard fmt ${file}`); process.exit(1); } console.log(`${file} is formatted`); }
+  // --check compares the raw text, so a byte-order mark counts as unformatted; CRLF and LF count as the same (a Windows checkout).
+  let raw, out;
+  try { raw = readSpecText(file); } catch (e) { console.error(e.message); process.exit(1); }
+  try { out = format(stripBom(raw)); } catch (e) { console.error(`${file}: ${e.message}. Fix: make the file valid JSON`); process.exit(1); }
+  if (flag === '--check') { if (raw.replace(/\r\n/g, '\n') !== out) { console.error(`${file} is not formatted. Fix: run arch-storyboard fmt ${file}`); process.exit(1); } console.log(`${file} is formatted`); }
   else { writeFileSync(file, out); console.log(`Formatted ${file}`); }
 }

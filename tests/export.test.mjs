@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -220,3 +220,36 @@ for (const dir of readdirSync(join(root, 'examples'), { withFileTypes: true }).f
     }
   });
 }
+
+// The static export's command line and output: unknown options and themes are refused, a shorter export removes the step
+// files an earlier longer one left, the document profile names its files without folders, and the bin refuses --png with it.
+const cli = (...args) => spawnSync(process.execPath, [exporter, ...args], { encoding: 'utf8' });
+const four = join(root, 'examples/03-building-access-policy/spec.json');
+test('export rejects an unknown option, an unknown or missing theme and --animated without the document profile, exit 2', () => {
+  for (const args of [['--bogus'], ['--theme', 'purple'], ['--theme'], ['--animated']]) {
+    const r = cli(four, mkdtempSync(join(tmpdir(), 'as-export-')), ...args);
+    assert.equal(r.status, 2, args.join(' '));
+    assert.match(r.stderr, /^export: .*Fix: /m, args.join(' '));
+  }
+});
+test('a shorter export removes the step SVGs an earlier longer export left, and their PNGs; other files stay', () => {
+  const out = mkdtempSync(join(tmpdir(), 'as-export-'));
+  assert.equal(cli(four, out).status, 0);
+  writeFileSync(join(out, 'step-4.png'), 'old'); writeFileSync(join(out, 'step-2.png'), 'kept'); writeFileSync(join(out, 'step-5.png'), 'orphan');
+  writeFileSync(join(out, 'notes.txt'), 'mine');
+  const s = JSON.parse(readFileSync(four, 'utf8')); s.steps = s.steps.slice(0, 2); s.checklist = [];
+  const short = join(mkdtempSync(join(tmpdir(), 'as-export-')), 'short.json'); writeFileSync(short, JSON.stringify(s));
+  const r = cli(short, out);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(readdirSync(out).filter((f) => /^step-\d+\.svg$/.test(f)).sort(), ['step-1.svg', 'step-2.svg']);
+  assert.equal(existsSync(join(out, 'step-4.png')), false, 'the PNG of a removed SVG goes');
+  assert.equal(existsSync(join(out, 'step-2.png')), true, 'a PNG whose SVG stays is kept');
+  assert.equal(existsSync(join(out, 'step-5.png')), true, 'a PNG without any SVG is not touched');
+  assert.equal(readFileSync(join(out, 'notes.txt'), 'utf8'), 'mine');
+  assert.match(r.stdout, /removed step-3\.svg, step-4\.svg, step-4\.png/);
+});
+test('the document profile names its files without their folder', () => {
+  const r = cli(four, mkdtempSync(join(tmpdir(), 'as-export-')), '--profile', 'document');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, / -> diagram\.svg, summary\.md in /);
+});

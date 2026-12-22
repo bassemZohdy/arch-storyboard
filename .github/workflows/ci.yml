@@ -1,4 +1,4 @@
-# Test on every push to main and every pull request, on both supported Node lines.
+# Test on every push to main and every pull request, on every supported Node line, and on Windows (a CRLF checkout).
 # Also guards the generated provider artifacts: regenerating the plugin copies must produce no drift.
 name: ci
 
@@ -13,11 +13,18 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22]
+        os: [ubuntu-latest]
+        node: [20, 22, 24]
+        include:
+          - os: windows-latest # Node 24: `npm test` passes a glob, which cmd does not expand and Node 20 does not either
+            node: 24
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

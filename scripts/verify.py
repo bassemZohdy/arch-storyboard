@@ -279,7 +279,7 @@ def determinism(spec, html_path):
     hashes = []
     for _ in range(2):
         d = Path(tempfile.mkdtemp())
-        r = subprocess.run(['node', str(HERE / 'build.mjs'), str(spec), str(d)], capture_output=True, text=True)
+        r = subprocess.run(['node', str(HERE / 'build.mjs'), str(spec), str(d)], capture_output=True, text=True, encoding='utf8')
         hashes.append(hashlib.sha256((d / 'index.html').read_bytes()).hexdigest() if r.returncode == 0 else 'BUILD_FAILED')
         shutil.rmtree(d)
     return {'original': original[:12], 'rebuilds': [h[:12] for h in hashes], 'identical': all(h == original for h in hashes)}
@@ -368,9 +368,9 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
     r['ok'] = not r['failed']
     prior = outdir / 'verify.json'  # build.mjs writes the layout counts here; keep them
     if prior.exists():
-        lay = json.loads(prior.read_text()).get('layout')
+        lay = json.loads(prior.read_text(encoding='utf8')).get('layout')
         if lay: r['layout'] = lay
-    prior.write_text(json.dumps(r, indent=2))
+    prior.write_text(json.dumps(r, indent=2), encoding='utf8')
     return r
 
 

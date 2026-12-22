@@ -7,13 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **TASK-164** — A chip's `tone` was written into the animated SVG (`export --profile document --animated`) without escaping, so an untrusted spec could add an attribute such as `onload` to it. It is escaped, and `validate` now accepts only `def`, `ok`, `warn` and `idle`.
+
 ### Fixed
 
+- **TASK-163** — Boundaries that name each other as `parent` made `build` run forever, or dump the source of the layout engine, unless the diagram was a deployment view. `validate` now rejects a loop, an unknown parent and a boundary that is its own parent, for every type.
+- **TASK-163** — `validate` rejects an `order` that is not a number and a `gap` or `gapLayer` that is not a positive number (they were ignored), and warns about a node, link or boundary that starts after the last step and is never shown.
+- **TASK-164** — A title or caption that contains one of the page template's placeholders, such as `/*JS*/`, no longer breaks the page.
+- **TASK-165** — `validate`, `build`, `fmt` and `diff` read a file that starts with a byte-order mark (Windows PowerShell writes one), and name the file and the fix when it is missing or is not JSON. `build` prints the problem and the fix only, with no stack trace. `fmt --check` accepts CRLF line endings.
+- **TASK-166** — `export` refuses an unknown option or theme (`--theme purple` gave the light theme), `--animated` without `--profile document`, and `--png` with `--profile document`. A shorter export into the same folder removes the `step-N.svg` files (and their PNGs) left by a longer one, and says so. The animated SVG draws the traffic icon on a packet, as the page does.
+- **TASK-167** — The browser tab shows the spec's title; every page was called "Architecture storyboard". Screen readers no longer have the running clock and the checkpoint buttons announced as they change; the caption and the outline still are.
+- **TASK-168** — On Windows, `verify` misread names with accents or other non-ASCII letters, so its boundary checks on exported frames passed without checking anything.
 - **TASK-160** — Windows: `verify` and `scripts/gif.py` find a Chrome installed in the usual Windows folders (per user, then the two Program Files folders). They looked only on the PATH and at the macOS app, and then failed when Playwright had no Chromium of its own. The search lives in one module, `scripts/browser.py`, which the frame-check test driver uses too; that test now skips when no browser starts.
 - **TASK-160** — `node scripts/package-plugins.mjs` on a checkout with CRLF line endings no longer drops the two lines that tell the Claude directory edition where to read its version; generated reference docs are written with LF. The tests pass on such a checkout (CRLF-tolerant comparisons, a `file:` URL turned into a path the Windows way, no call to `cat`).
 
 ### Changed
 
+- **TASK-169** — CI also runs the tests on Node 24 and on Windows. The browser tests use an installed Chrome when `CHROME_PATH` is not set, as their README said.
+- **TASK-170** — `docs/RESULT.md` lists the measured results of all forty examples (it listed sixteen); the README documents `?cp=M` and no longer calls the `diff` flags unreleased.
 - **TASK-089** — The v1.2.0 GitHub release has its notes: the `[1.2.0]` section of this file, written with `scripts/release-notes.mjs` as the release workflow does.
 - **TASK-161** — `TODO.md` holds open tasks only again (the finished example campaign is in the 1.3.0 to 1.4.1 sections here); `HANDOFF.md` records the released state and what the Claude plugin directory refused and why (TASK-162).
 

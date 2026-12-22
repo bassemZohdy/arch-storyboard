@@ -50,7 +50,7 @@ def groups_of(html_path):
     code = ("import('" + (HERE / 'export.mjs').as_uri() + "').then(m=>{const d=m.bakedData(require('fs').readFileSync(process.argv[1],'utf8'));"
             "const ids=d.nodes.map(n=>n.id);console.log(JSON.stringify((d.groups||[]).map(g=>({id:g.id,kids:g.kids||[],members:g.members||[],"
             "outside:ids.filter(i=>!(g.members||[]).includes(i))}))))})")
-    r = subprocess.run(['node', '-e', code, str(html_path)], capture_output=True, text=True)
+    r = subprocess.run(['node', '-e', code, str(html_path)], capture_output=True, text=True, encoding='utf8')
     return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else []
 
 
@@ -76,7 +76,7 @@ def exports_check(browser, spec, html_path):
     tmp = Path(tempfile.mkdtemp())
     try:
         for args, sub in (([], 'steps'), (['--profile', 'document', '--animated'], 'doc')):
-            r = subprocess.run(['node', str(HERE / 'export.mjs'), str(spec), str(tmp / sub), *args], capture_output=True, text=True)
+            r = subprocess.run(['node', str(HERE / 'export.mjs'), str(spec), str(tmp / sub), *args], capture_output=True, text=True, encoding='utf8')
             if r.returncode != 0:
                 out['problems'].append(f'export {" ".join(args) or "(steps)"} failed: {(r.stderr or r.stdout).strip()[:160]}')
                 continue

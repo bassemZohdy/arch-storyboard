@@ -121,3 +121,15 @@ test('FIX-026: a 12 px group bottom padding keeps the title below the last card'
   for (const g of m.groups) assert.deepEqual(g.overlap, [], `${g.group} title is covered by a card`);
   assert.ok(m.groups.every((g) => g.inside), 'title must stay inside its group box');
 });
+
+// The page title is the spec's, escaped (a title with "$&" or a closing tag stays text). The scrubber row and the checkpoint
+// list are silent for screen readers: their clock changes every frame, and only the caption and outline are announced.
+test('the page title is the spec title, escaped, and the scrubber and checkpoints are not announced', () => {
+  const s = spec('05-refund-process-flow'); s.title = 'Refunds $& </title><script>alert(1)</script>';
+  const { html } = build(s);
+  assert.match(html, /<title>Refunds \$&amp; &lt;\/title&gt;&lt;script&gt;alert\(1\)&lt;\/script&gt;<\/title>/);
+  assert.equal(html.match(/<\/title>/g).length, 1, 'the title element closes once');
+  assert.match(html, /<section id="cap" aria-live="polite">/, 'the caption is still announced');
+  assert.match(html, /<div id="scrub" aria-live="off">/, 'the scrubber row, with the clock, is silent');
+  assert.match(html, /<ol id="cps" aria-live="off"/, 'the checkpoints are silent');
+});

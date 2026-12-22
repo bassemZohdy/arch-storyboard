@@ -66,12 +66,14 @@ export function renderStill(data, theme = 'light', icons = symbols(), step = dat
 }
 
 // ---- animated ----------------------------------------------------------------------------------------------------
-const packetShape = (t) => {
+// A packet is its shape, with the traffic kind's icon drawn over it as the page does (same size, the page's ink colour).
+const packetShape = (t, ink) => {
   const r = 6.5, fill = t.filled ? t.color : 'var(--bg)', a = `fill="${fill}" stroke="${t.color}" stroke-width="2"`;
-  if (t.shape === 'circle') return `<circle ${a} r="${r}"/>`;
-  if (t.shape === 'square') return `<rect ${a} x="${-1.4 * r}" y="${-1.4 * r}" width="${2.8 * r}" height="${2.8 * r}" rx="3"/>`;
-  if (t.shape === 'diamond') return `<path ${a} d="M0 ${-1.5 * r}L${1.5 * r} 0 0 ${1.5 * r} ${-1.5 * r} 0Z"/>`;
-  return `<path ${a} d="M0 ${-1.5 * r}L${1.4 * r} ${1.1 * r}H${-1.4 * r}Z"/>`;
+  const body = t.shape === 'circle' ? `<circle ${a} r="${r}"/>`
+    : t.shape === 'square' ? `<rect ${a} x="${-1.4 * r}" y="${-1.4 * r}" width="${2.8 * r}" height="${2.8 * r}" rx="3"/>`
+    : t.shape === 'diamond' ? `<path ${a} d="M0 ${-1.5 * r}L${1.5 * r} 0 0 ${1.5 * r} ${-1.5 * r} 0Z"/>`
+    : `<path ${a} d="M0 ${-1.5 * r}L${1.4 * r} ${1.1 * r}H${-1.4 * r}Z"/>`;
+  return body + (t.icon ? `<use href="#i-${esc(t.icon)}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" color="${ink}"/>` : '');
 };
 const roundedPath = (pts, r = 8) => {
   let d = 'M' + pts[0].join(' ');
@@ -96,6 +98,8 @@ export function renderAnimated(data, theme = 'light', icons = symbols()) {
   // defs: every marker and icon any step uses, once.
   const defs = new Map();
   for (const s of stills) for (const m of s.body.matchAll(/<(marker|symbol) id="([^"]+)"[\s\S]*?<\/\1>/g)) defs.set(m[2], m[0]);
+  // Packet icons are drawn on every packet of their kind, so their symbols are defined here whether or not a card shows them.
+  for (const t of Object.values(data.traffic)) if (t.icon && icons[`i-${t.icon}`]) defs.set(`i-${t.icon}`, icons[`i-${t.icon}`]);
   // The first step's picture is the base layer; each later step fades in over it (every frame paints its own background).
   const frame = (s) => s.body.slice(s.body.indexOf('</defs>') + 7).replace(/<title>[\s\S]*?<\/title>|<desc>[\s\S]*?<\/desc>/g, '');
   stills.forEach((s, i) => {
@@ -119,7 +123,7 @@ export function renderAnimated(data, theme = 'light', icons = symbols()) {
       const a = pct(t0), a2 = pct(t0 + .04), b = pct(t1), b2 = pct(t1 + .06);
       css.push(`@keyframes ${name}{0%,${a}%{opacity:0;offset-distance:0%}${a2}%{opacity:${top};offset-distance:0%}${b}%{opacity:${top};offset-distance:${end}%}${b2}%,100%{opacity:0;offset-distance:${end}%}}`);
       css.push(`.${name}{offset-path:path("${roundedPath(pts)}");${anim(name)}}`);
-      over.push(`<g class="pk ${name}">${packetShape(traffic)}</g>`);
+      over.push(`<g class="pk ${name}">${packetShape(traffic, vars['--ink'])}</g>`);
     }
     // chips: first free row per node, like the page
     const rows = new Map();
@@ -132,7 +136,7 @@ export function renderAnimated(data, theme = 'light', icons = symbols()) {
       const cx = Math.max(x + 4, Math.min(x + w - cw - 4, n.x + n.w / 2 - cw / 2)), cy = n.y + n.h + 2 + slot * 21, name = `c${ck++}`;
       const t0 = start[i] + c.at, t1 = t0 + c.dur;
       css.push(`@keyframes ${name}{0%,${pct(t0)}%{opacity:0}${pct(t0 + .15)}%,${pct(t1 - .15)}%{opacity:1}${pct(t1)}%,100%{opacity:0}}.${name}{${anim(name)}}`);
-      over.push(`<g class="chip t-${c.tone} ${name}" transform="translate(${rnd(cx)} ${rnd(cy)})"><rect width="${cw}" height="19" rx="9"/><text x="${cw / 2}" y="13.5" font-family="${FONT}">${esc(c.text)}</text></g>`);
+      over.push(`<g class="chip t-${esc(c.tone)} ${name}" transform="translate(${rnd(cx)} ${rnd(cy)})"><rect width="${cw}" height="19" rx="9"/><text x="${cw / 2}" y="13.5" font-family="${FONT}">${esc(c.text)}</text></g>`);
     }
   });
 

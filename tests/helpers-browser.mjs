@@ -9,7 +9,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /* the tests skip */ }
 export const skip = !chromium && 'playwright not installed';
-export const launch = (args = []) => chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args });
+// Launch order: CHROME_PATH, then the installed Chrome (channel "chrome"), then Playwright's own Chromium. A candidate that does not
+// start falls through to the next; the first failure is reported when none starts.
+export const launch = async (args = []) => {
+  const candidates = [...(process.env.CHROME_PATH ? [{ executablePath: process.env.CHROME_PATH }] : []), { channel: 'chrome' }, {}];
+  let first;
+  for (const options of candidates) {
+    try { return await chromium.launch({ ...options, args }); } catch (e) { first ??= e; }
+  }
+  throw first;
+};
 export const buildSpec = (spec) => {
   const dir = mkdtempSync(join(tmpdir(), 'asb-t-'));
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(spec));

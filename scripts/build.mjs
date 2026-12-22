@@ -12,11 +12,15 @@ import { layoutNode } from './sections.mjs';
 import { badgesOf } from './badges.mjs';
 import { layoutQuality } from './quality.mjs';
 import { chainOf } from './deployment.mjs';
-import { verdict, failure } from './verdict.mjs';
+import { verdict, failure, expected } from './verdict.mjs';
+import { parseSpec } from './read-spec.mjs';
+import { esc } from './export.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const json = process.argv.includes('--json'), pos = process.argv.slice(2).filter((a) => a !== '--json');
-if (json) process.on('uncaughtException', (e) => { console.log(JSON.stringify(failure(e), null, 2)); process.exit(1); });
+// An expected error (a bad spec, a failed build check, an unreadable file) prints its message only; anything else prints its stack.
+// With --json the verdict is printed instead.
+process.on('uncaughtException', (e) => { if (json) console.log(JSON.stringify(failure(e), null, 2)); else console.error(expected(e) ? e.message : e.stack); process.exit(1); });
 if (pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
   const usage = 'Usage: arch-storyboard build <spec.json> <out-dir> [--json]';
   if (json) console.log(JSON.stringify(failure(new Error(usage))));
@@ -26,7 +30,7 @@ if (pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
 const [specPath, outDir] = pos;
 const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); };
 const t0 = performance.now();
-const spec = JSON.parse(readFileSync(specPath, 'utf8'));
+const spec = parseSpec(specPath);
 const warnings = validate(spec);
 const type = typeOf(spec);
 type.expand?.(spec);
@@ -187,8 +191,12 @@ const data = {
 const read = (f) => readFileSync(join(dir, f), 'utf8');
 // Spec text is data: `<` is written as \u003c so a caption can never close the inline script or open a comment.
 const html = read('template.html').replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
-  .replace('<!--ICONS-->', () => read('../assets/icons.txt')).replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')
-  .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('markers.mjs').replace(/^export /gm, '') + read('runtime.js'));
+  .replace('<!--ICONS-->', () => read('../assets/icons.txt'))
+  .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('markers.mjs').replace(/^export /gm, '') + read('runtime.js'))
+  // Spec text goes in last, from the bottom of the page up: each placeholder is then the first match, so a caption or a title
+  // that itself contains one (`/*JS*/`) is never filled in. The title is escaped, so markup in it stays text.
+  .replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')
+  .replace('/*TITLE*/', () => esc(spec.title));
 mkdirSync(outDir, { recursive: true });
 const page = join(outDir, 'index.html');
 const changed = !existsSync(page) || readFileSync(page, 'utf8') !== html;
