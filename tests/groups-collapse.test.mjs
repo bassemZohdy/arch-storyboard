@@ -2,11 +2,12 @@
 // and the wires that end inside, and shrinks the box to its title row; nested groups fold with their parent.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runPython } from './helpers-python.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = (name) => {
@@ -17,23 +18,13 @@ const build = (name) => {
 
 // Drive the real page in headless Chrome like footer-title.test.mjs does. Exit 3 means no Chrome.
 const PY = `
-import glob, json, os, shutil, sys
+import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from page_browser import launch
 path = sys.argv[1]
 with sync_playwright() as p:
-    candidates = [os.environ.get('CHROME_PATH'), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', shutil.which('google-chrome'), shutil.which('chrome')]
-    try:
-        candidates.append(p.chromium.executable_path)
-    except Exception:
-        pass
-    for pat in ('AppData/Local/ms-playwright/chromium-*/chrome-win64/chrome.exe',
-                '.cache/ms-playwright/chromium-*/chrome-linux/chrome'):
-        candidates += sorted(glob.glob(str(Path.home() / pat)))
-    chrome = next((c for c in candidates if c and Path(c).is_file()), None)
-    if not chrome:
-        sys.exit(3)
-    b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox'])
+    b = launch(p)
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.goto(Path(path).resolve().as_uri() + '?step=1&paused&t=0.4', wait_until='load')
     pg.wait_for_timeout(250)
@@ -98,17 +89,8 @@ with sync_playwright() as p:
     assert pg.evaluate("() => document.querySelector('.node[data-id=\\"agent\\"]').style.display") == 'none'
     b.close()
 `;
-const python = ['python3', 'python'].find((py) =>
-  spawnSync(py, ['-c', 'import playwright'], { stdio: 'ignore' }).status === 0);
-const pyFile = join(mkdtempSync(join(tmpdir(), 'asb-fold-')), 'fold.py');
-writeFileSync(pyFile, PY);
-
-test('a group title folds its boundary and the fold survives a step change', (t) => {
-  if (!python) return t.skip('python deps missing');
-  const r = spawnSync(python, [pyFile, build('04-smart-city-agent')], { encoding: 'utf8' });
-  if (r.status === 3) return t.skip('no Chrome available');
-  assert.equal(r.status, 0, `${r.error || ''} ${r.stderr}`);
-});
+test('a group title folds its boundary and the fold survives a step change', (t) =>
+  runPython(t, { modules: ['playwright'], source: PY, args: [build('04-smart-city-agent')] }));
 
 test('a nested boundary folds with its parent: the parent members hold the kid cards (deployment)', (t) => {
   const html = readFileSync(build('14-deployment-regions'), 'utf8');

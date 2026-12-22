@@ -1,12 +1,13 @@
 // FIX-019 / FIX-026: the footer shows every checklist row; a tight group bottom padding cannot hide a group title.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakedData, renderStep } from '../scripts/export.mjs';
+import { runPython } from './helpers-python.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = (name) => JSON.parse(readFileSync(join(root, 'examples', name, 'spec.json'), 'utf8'));
@@ -21,23 +22,13 @@ const build = (s) => {
 
 // Measure the real page with the same text-size gate scripts/verify.py uses. Exit 3 means no Chrome.
 const PY = `
-import glob, json, os, shutil, sys
+import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from page_browser import launch
 path = sys.argv[1]
 with sync_playwright() as p:
-    candidates = [os.environ.get('CHROME_PATH'), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', shutil.which('google-chrome'), shutil.which('chrome')]
-    try:
-        candidates.append(p.chromium.executable_path)
-    except Exception:
-        pass
-    for pat in ('AppData/Local/ms-playwright/chromium-*/chrome-win64/chrome.exe',
-                '.cache/ms-playwright/chromium-*/chrome-linux/chrome'):
-        candidates += sorted(glob.glob(str(Path.home() / pat)))
-    chrome = next((c for c in candidates if c and Path(c).is_file()), None)
-    if not chrome:
-        sys.exit(3)
-    b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox'])
+    b = launch(p)
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.goto(Path(path).resolve().as_uri() + '?step=7&paused&t=1', wait_until='load')
     pg.wait_for_timeout(250)
@@ -72,16 +63,10 @@ with sync_playwright() as p:
     print(json.dumps(pg.evaluate(js)))
     b.close()
 `;
-const python = ['python3', 'python'].find((py) =>
-  spawnSync(py, ['-c', 'import PIL, numpy, playwright'], { stdio: 'ignore' }).status === 0);
-const pyFile = join(mkdtempSync(join(tmpdir(), 'asb-measure-')), 'measure.py');
-writeFileSync(pyFile, PY);
+// Returns the measurements, or null after a skip.
 const measure = (t, file) => {
-  if (!python) return t.skip('python deps missing');
-  const r = spawnSync(python, [pyFile, file], { encoding: 'utf8' });
-  if (r.status === 3) return t.skip('no Chrome available');
-  assert.equal(r.status, 0, `${r.error || ''} ${r.stderr}`);
-  return JSON.parse(r.stdout);
+  const out = runPython(t, { modules: ['PIL', 'numpy', 'playwright'], source: PY, args: [file] });
+  return out && JSON.parse(out);
 };
 
 test('FIX-019: all four checklist rows are visible without shrinking 12 px text or scrolling', (t) => {

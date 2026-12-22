@@ -2,11 +2,12 @@
 // not left below the fold. Drives the real page in headless Chrome (exit 3 from the script means no Chrome).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runPython } from './helpers-python.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The OAuth example with a second phase and three self-messages is about 780 px high: natural mode at 1:1, and
@@ -24,22 +25,13 @@ const tall = () => {
   return join(dir, 'index.html');
 };
 const PY = `
-import glob, os, shutil, sys
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from page_browser import launch
 path = sys.argv[1]
 with sync_playwright() as p:
-    candidates = [os.environ.get('CHROME_PATH'), shutil.which('google-chrome'), shutil.which('chrome')]
-    try:
-        candidates.append(p.chromium.executable_path)
-    except Exception:
-        pass
-    for pat in ('.cache/ms-playwright/chromium-*/chrome-linux*/chrome',):
-        candidates += sorted(glob.glob(str(Path.home() / pat)))
-    chrome = next((c for c in candidates if c and Path(c).is_file()), None)
-    if not chrome:
-        sys.exit(3)
-    b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox'])
+    b = launch(p)
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     top = lambda: pg.evaluate("() => document.querySelector('#stage').scrollTop")
     url = Path(path).resolve().as_uri()
@@ -65,16 +57,8 @@ with sync_playwright() as p:
     assert top() == 0, 'the fit overview shows everything and never scrolls: %s' % top()
     b.close()
 `;
-const python = ['python3', 'python'].find((py) => spawnSync(py, ['-c', 'import playwright'], { stdio: 'ignore' }).status === 0);
-
-test('a step opened in natural mode scrolls to what it adds; a manual scroll and the fit overview are left alone', (t) => {
-  if (!python) return t.skip('python deps missing');
-  const pyFile = join(mkdtempSync(join(tmpdir(), 'asb-reveal-py-')), 'reveal.py');
-  writeFileSync(pyFile, PY);
-  const r = spawnSync(python, [pyFile, tall()], { encoding: 'utf8' });
-  if (r.status === 3) return t.skip('no Chrome available');
-  assert.equal(r.status, 0, `${r.error || ''} ${r.stderr}`);
-});
+test('a step opened in natural mode scrolls to what it adds; a manual scroll and the fit overview are left alone', (t) =>
+  runPython(t, { modules: ['playwright'], source: PY, args: [tall()] }));
 
 test('the runtime reveals a step through one function that every step change calls', () => {
   const js = readFileSync(join(root, 'scripts/runtime.js'), 'utf8');

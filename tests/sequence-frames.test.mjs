@@ -2,13 +2,14 @@
 // revealed with the from_step of their messages, identically on the page and in the SVG export.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync, execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { validate } from '../scripts/validate.mjs';
+import { runPython } from './helpers-python.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = () => ({
@@ -114,23 +115,13 @@ test('FEAT-027 the SVG export draws the frame and bars with the right kind, labe
 
 // The real page runtime, measured in a browser like footer-title.test.mjs does. Skipped without Python+Chrome.
 const PY = `
-import glob, json, os, shutil, sys
+import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from page_browser import launch
 path, steps = sys.argv[1], int(sys.argv[2])
 with sync_playwright() as p:
-    candidates = [os.environ.get('CHROME_PATH'), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', shutil.which('google-chrome'), shutil.which('chrome')]
-    try:
-        candidates.append(p.chromium.executable_path)
-    except Exception:
-        pass
-    for pat in ('AppData/Local/ms-playwright/chromium-*/chrome-win64/chrome.exe',
-                '.cache/ms-playwright/chromium-*/chrome-linux/chrome'):
-        candidates += sorted(glob.glob(str(Path.home() / pat)))
-    chrome = next((c for c in candidates if c and Path(c).is_file()), None)
-    if not chrome:
-        sys.exit(3)
-    b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox'])
+    b = launch(p)
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     out = {}
     for step in range(1, steps + 1):
@@ -150,19 +141,12 @@ with sync_playwright() as p:
     print(json.dumps(out))
     b.close()
 `;
-const python = ['python3', 'python'].find((py) =>
-  spawnSync(py, ['-c', 'import PIL, numpy, playwright'], { stdio: 'ignore' }).status === 0);
-
 test('FEAT-027 the page reveals the frame and bars with the from_step, laid out like the SVG', (t) => {
   const s = spec();
   const { dir } = build(s);
-  if (!python) return t.skip('python deps missing');
-  const pyFile = join(mkdtempSync(join(tmpdir(), 'asb-f027py-')), 'frames.py');
-  writeFileSync(pyFile, PY);
-  const r = spawnSync(python, [pyFile, join(dir, 'index.html'), String(s.steps.length)], { encoding: 'utf8' });
-  if (r.status === 3) return t.skip('no Chrome available');
-  assert.equal(r.status, 0, `${r.error || ''} ${r.stderr}`);
-  const steps = JSON.parse(r.stdout);
+  const out = runPython(t, { modules: ['PIL', 'numpy', 'playwright'], source: PY, args: [join(dir, 'index.html'), String(s.steps.length)] });
+  if (!out) return;
+  const steps = JSON.parse(out);
   assert.deepEqual(steps[1].frames, { f1: 'off' }, 'the frame is off before its from_step');
   assert.deepEqual(steps[1].bars, { 'm1.a': 'on', 'm2.c': 'off' });
   assert.deepEqual(steps[2].frames, { f1: 'on' }, 'the frame is on from its from_step');

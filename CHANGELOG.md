@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **TASK-169** — CI also runs the tests on Node 24 and on Windows. The browser tests use an installed Chrome when `CHROME_PATH` is not set, as their README said.
+- **TASK-174** — The page tests find Chrome the way `verify` does (`scripts/browser.py`), through one launch helper. Six test files carried their own lookup without the Windows install folders: without `CHROME_PATH` one skipped on Windows and five ran on the oldest Chromium in Playwright's cache. A browser that does not start skips the test and says why.
 - **TASK-170** — `docs/RESULT.md` lists the measured results of all forty examples (it listed sixteen); the README documents `?cp=M` and no longer calls the `diff` flags unreleased.
 - **TASK-089** — The v1.2.0 GitHub release has its notes: the `[1.2.0]` section of this file, written with `scripts/release-notes.mjs` as the release workflow does.
 - **TASK-161** — `TODO.md` holds open tasks only again (the finished example campaign is in the 1.3.0 to 1.4.1 sections here); `HANDOFF.md` records the released state and what the Claude plugin directory refused and why (TASK-162).
