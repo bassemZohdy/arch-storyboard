@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { validate } from '../scripts/validate.mjs';
+import { runPython } from './helpers-python.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = () => ({
@@ -110,23 +111,13 @@ test('TASK-014 export: a step ghost is dimmed and dashed by attributes, like a n
 
 // The real page runtime, measured in a browser like footer-title.test.mjs does. Skipped without Python+Chrome.
 const PY = `
-import glob, json, os, shutil, sys
+import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from page_browser import launch
 path, steps = sys.argv[1], int(sys.argv[2])
 with sync_playwright() as p:
-    candidates = [os.environ.get('CHROME_PATH'), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', shutil.which('google-chrome'), shutil.which('chrome')]
-    try:
-        candidates.append(p.chromium.executable_path)
-    except Exception:
-        pass
-    for pat in ('AppData/Local/ms-playwright/chromium-*/chrome-win64/chrome.exe',
-                '.cache/ms-playwright/chromium-*/chrome-linux/chrome'):
-        candidates += sorted(glob.glob(str(Path.home() / pat)))
-    chrome = next((c for c in candidates if c and Path(c).is_file()), None)
-    if not chrome:
-        sys.exit(3)
-    b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox'])
+    b = launch(p)
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     out = {}
     for step in range(1, steps + 1):
@@ -139,19 +130,12 @@ with sync_playwright() as p:
     print(json.dumps(out))
     b.close()
 `;
-const python = ['python3', 'python'].find((py) =>
-  spawnSync(py, ['-c', 'import PIL, numpy, playwright'], { stdio: 'ignore' }).status === 0);
-
 test('TASK-014 the page runtime applies the same step appear/ghost states and badges', (t) => {
   const s = spec();
   const { dir } = build(s);
-  if (!python) return t.skip('python deps missing');
-  const pyFile = join(mkdtempSync(join(tmpdir(), 'asb-t014py-')), 'states.py');
-  writeFileSync(pyFile, PY);
-  const r = spawnSync(python, [pyFile, join(dir, 'index.html'), String(s.steps.length)], { encoding: 'utf8' });
-  if (r.status === 3) return t.skip('no Chrome available');
-  assert.equal(r.status, 0, `${r.error || ''} ${r.stderr}`);
-  const steps = JSON.parse(r.stdout);
+  const out = runPython(t, { modules: ['PIL', 'numpy', 'playwright'], source: PY, args: [join(dir, 'index.html'), String(s.steps.length)] });
+  if (!out) return;
+  const steps = JSON.parse(out);
   assert.deepEqual(steps[1].nodes.svc, 'off');
   assert.deepEqual(steps[2].nodes.svc, 'on', 'svc is shown at its appear step');
   assert.deepEqual(steps[2].nodes.alt, 'ghost', 'alt is dimmed at its step-ghost step');

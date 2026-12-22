@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakedData } from '../scripts/export.mjs';
+import { findPython, runPython } from './helpers-python.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = (specObject) => {
@@ -56,23 +57,13 @@ test('a large picture bakes a scale under 1; small examples stay at or above 1',
 
 // Drive the real page in headless Chrome. Exit 3 means no Chrome.
 const PY = `
-import glob, json, os, shutil, sys
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from page_browser import launch
 path, big = sys.argv[1], sys.argv[2] == 'big'
 with sync_playwright() as p:
-    candidates = [os.environ.get('CHROME_PATH'), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', shutil.which('google-chrome'), shutil.which('chrome')]
-    try:
-        candidates.append(p.chromium.executable_path)
-    except Exception:
-        pass
-    for pat in ('AppData/Local/ms-playwright/chromium-*/chrome-win64/chrome.exe',
-                '.cache/ms-playwright/chromium-*/chrome-linux/chrome'):
-        candidates += sorted(glob.glob(str(Path.home() / pat)))
-    chrome = next((c for c in candidates if c and Path(c).is_file()), None)
-    if not chrome:
-        sys.exit(3)
-    b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox'])
+    b = launch(p)
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.goto(Path(path).resolve().as_uri() + '?step=1&paused&t=0.2', wait_until='load')
     pg.wait_for_timeout(250)
@@ -144,17 +135,8 @@ with sync_playwright() as p:
     assert nav['label'] and nav['labelled'] and nav['current'] == 1, nav
     b.close()
 `;
-const python = ['python3', 'python'].find((py) =>
-  spawnSync(py, ['-c', 'import playwright'], { stdio: 'ignore' }).status === 0);
-const pyFile = join(mkdtempSync(join(tmpdir(), 'asb-mode-')), 'mode.py');
-writeFileSync(pyFile, PY);
-
-const browserCase = (name, spec, expectBig) => (t) => {
-  if (!python) return t.skip('python deps missing');
-  const r = spawnSync(python, [pyFile, build(spec), expectBig ? 'big' : 'small'], { encoding: 'utf8' });
-  if (r.status === 3) return t.skip('no Chrome available');
-  assert.equal(r.status, 0, `${r.error || ''} ${r.stderr}`);
-};
+const browserCase = (name, spec, expectBig) => (t) =>
+  runPython(t, { modules: ['playwright'], source: PY, args: [build(spec), expectBig ? 'big' : 'small'] });
 
 test('a large picture: natural default, fit overview, two-axis following that yields to manual scroll and reduced motion',
   browserCase('big', big(), true));
@@ -162,6 +144,7 @@ test('a small example keeps the fit default and the button toggles; step control
   browserCase('small', JSON.parse(readFileSync(join(root, 'examples/01-monolith-to-services/spec.json'), 'utf8')), false));
 
 test('scripts/verify.py covers the large picture: mode, follow, determinism', (t) => {
+  const python = findPython(['playwright']);
   if (!python) return t.skip('python deps missing');
   const dir = mkdtempSync(join(tmpdir(), 'asb-vfy-'));
   const spec = join(root, 'tests/fixtures/large-diagram.json');

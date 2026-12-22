@@ -26,7 +26,7 @@ export CHROME_PATH=/path/to/chrome    # optional: else an installed Chrome or Ch
 npm test
 ```
 
-A full run reports no skipped test. CI runs the plain tests on Node 20, 22 and 24 and on Windows, and, in a second job, builds and verifies one example and the large fixture in Chrome.
+A full run reports no skipped test. CI runs the plain tests on Node 22 and 24 and on Windows, and, in a second job, builds and verifies one example and the large fixture in Chrome.
 
 To rebuild and re-verify an example (run verifications one after another; concurrent Chrome instances contend on macOS):
 ```bash
