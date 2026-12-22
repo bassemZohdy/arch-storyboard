@@ -5,7 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-22)
 
 - 1.4.1 is released: tag `v1.4.1`, `arch-storyboard@1.4.1` and `opencode-arch-storyboard@1.4.1` on npm, GitHub release with notes from the changelog. `main` is ahead of that tag by the unreleased work below.
-- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160) and the fixes of the second audit (TASK-163 to TASK-170), one of them a security fix (TASK-164), and the warning about unknown spec fields (TASK-172). None of it changes `directory/claude/arch-storyboard`; the release waits for the appeal below.
+- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160) and the fixes of the second audit (TASK-163 to TASK-170), one of them a security fix (TASK-164), the warning about unknown spec fields (TASK-172), and Node 22 as the minimum (TASK-173, not yet in the plugin's own text). None of it changes `directory/claude/arch-storyboard`; the release waits for the appeal below.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Claude plugin directory
@@ -19,7 +19,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 (the directory appeal) holds the next release and TASK-171.
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 (the directory appeal) holds the next release, TASK-171 and the rest of TASK-173.
 
 ## Working rules
 

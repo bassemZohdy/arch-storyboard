@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **TASK-173** — Node 22 or later is required; Node 20 has been out of support since April 2026. CI tests Node 22 and 24, and releases are built on Node 22.
 - **TASK-169** — CI also runs the tests on Node 24 and on Windows. The browser tests use an installed Chrome when `CHROME_PATH` is not set, as their README said.
 - **TASK-174** — The page tests find Chrome the way `verify` does (`scripts/browser.py`), through one launch helper. Six test files carried their own lookup without the Windows install folders: without `CHROME_PATH` one skipped on Windows and five ran on the oldest Chromium in Playwright's cache. A browser that does not start skips the test and says why.
 - **TASK-170** — `docs/RESULT.md` lists the measured results of all forty examples (it listed sixteen); the README documents `?cp=M` and no longer calls the `diff` flags unreleased.

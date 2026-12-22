@@ -72,7 +72,7 @@ test('FEAT-002.2 SKILL.md frontmatter has name, description and compatibility', 
   const fm = frontmatter(skillOnly());
   assert.equal(fm.name, 'arch-storyboard');
   assert.ok(fm.description && fm.description.length > 40 && fm.description.length <= 1024, 'description length');
-  assert.match(fm.compatibility, /Node 20/);
+  assert.match(fm.compatibility, /Node 20/); // what the pinned 1.4.1 needs; becomes 22 with the next release (TASK-173)
   assert.match(fm.compatibility, /package runner/);
 });
 
@@ -135,12 +135,13 @@ test('FEAT-002.3 the stale marketplace/plugins copy is gone', () => {
 const docs = ['README.md', 'plugins/README.md', 'plugins/claude/README.md'];
 const doc = (p) => readFileSync(join(root, p), 'utf8');
 
-test('TASK-003 README and plugins/README name the pinned npx, the plugin path and Node 20', () => {
+test('TASK-003 README and plugins/README name the pinned npx, the plugin path and the Node version of package.json', () => {
+  const node = pkg.engines.node.match(/\d+/)[0];
   for (const p of ['README.md', 'plugins/README.md']) {
     const text = doc(p);
     assert.ok(text.includes(`npx arch-storyboard@${pkg.version}`), `${p}: pinned npx call missing`);
     assert.ok(text.includes('skills/arch-storyboard'), `${p}: plugin path missing`);
-    assert.match(text, /Node 20/, `${p}: Node requirement missing`);
+    assert.ok(text.includes(`Node ${node} or later`), `${p}: Node requirement missing`);
   }
 });
 
