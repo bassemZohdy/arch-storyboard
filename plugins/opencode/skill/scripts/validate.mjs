@@ -10,6 +10,7 @@ import { MARKER_NAMES } from './markers.mjs';
 import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
+import { unknownFields } from './unknown-fields.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
@@ -81,6 +82,7 @@ export function validate(s, opts = {}) {
     for (const key of ['appear', 'ghost']) list(st[key], `$.steps[${i}].${key}`, 'string');
     ok(st.badges === undefined || obj(st.badges), `$.steps[${i}].badges`, 'must be an object', 'map node ids to badge names or omit it');
   });
+  const unknown = unknownFields(s); // read as the author wrote it, before prep and the checks below add generated fields
   T.prep?.(s); // defaults first: a type may derive its links
   for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && (s[key].length || (key === 'links' && TYPES[s.diagram]?.emptyLinks)), `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
@@ -226,7 +228,7 @@ export function validate(s, opts = {}) {
     const members = [...s.nodes.filter((n) => n.group === g.id), ...(s.groups || []).filter((c) => c.parent === g.id)];
     ok(members.length, `${p}.id`, 'no nodes belong to this group', 'set group on at least one node or delete the group');
   });
-  const warnings = [], warn = (path, problem, fix) => warnings.push({ path, problem, fix });
+  const warnings = [...unknown], warn = (path, problem, fix) => warnings.push({ path, problem, fix });
   const resolveJourney = journeyResolver(s.links, portOf, T.reversed, ok, warn);
   const nodeById = new Map(s.nodes.map((n) => [n.id, n]));
   s.steps.forEach((st, i) => {

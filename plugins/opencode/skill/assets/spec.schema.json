@@ -70,7 +70,26 @@
       }
     },
     "kinds": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "light": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string"
+          }
+        }
+      }
     },
     "edgeKinds": {
       "type": "object",
@@ -79,6 +98,10 @@
         "properties": {
           "color": {
             "type": "string"
+          },
+          "light": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
           },
           "dash": {
             "type": "string"
@@ -118,16 +141,93 @@
       }
     },
     "traffic": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "light": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string"
+          },
+          "filled": {
+            "type": "boolean"
+          },
+          "trail": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
     },
     "legend": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": ["kind", "label"]
+          }
+        ]
+      }
     },
     "badgeRules": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "badge": {
+            "type": "string"
+          }
+        },
+        "required": ["from", "kinds", "badge"]
+      }
     },
     "checklist": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": ["step", "label"]
+      }
     },
     "groups": {
       "type": "array",
@@ -153,6 +253,9 @@
           "layer": {
             "type": "integer",
             "minimum": 0
+          },
+          "titleTop": {
+            "type": "boolean"
           },
           "spanLayers": {
             "type": "boolean"
