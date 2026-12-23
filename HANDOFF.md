@@ -5,7 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-22)
 
 - 1.4.1 is released: tag `v1.4.1`, `arch-storyboard@1.4.1` and `opencode-arch-storyboard@1.4.1` on npm, GitHub release with notes from the changelog. `main` is ahead of that tag by the unreleased work below.
-- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160) and the fixes of the second audit (TASK-163 to TASK-170), one of them a security fix (TASK-164), the warning about unknown spec fields (TASK-172), and Node 22 as the minimum (TASK-173, not yet in the plugin's own text). The reference docs update (TASK-171) is the only part that changes `directory/claude/arch-storyboard`; it was merged on 2026-12-22 while the appeal below was open, by the owner's decision, and it describes two warnings (an unknown field, a part that starts after the last step) that the pinned 1.4.1 does not give. The release comes later: progress on the work goes first.
+- `[Unreleased]` in `CHANGELOG.md` holds the Windows fixes (TASK-160) and the fixes of the second audit (TASK-163 to TASK-170), one of them a security fix (TASK-164), the warning about unknown spec fields (TASK-172), Node 22 as the minimum (TASK-173, not yet in the plugin's own text), and `verify` in Firefox and WebKit with the selector fix it led to (TASK-175). The reference docs update (TASK-171) is the only part that changes `directory/claude/arch-storyboard`; it was merged on 2026-12-22 while the appeal below was open, by the owner's decision, and it describes two warnings (an unknown field, a part that starts after the last step) that the pinned 1.4.1 does not give. The release comes later: progress on the work goes first.
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Claude plugin directory
@@ -19,7 +19,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 (the directory appeal) holds the next release and the rest of TASK-173.
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 (the directory appeal) holds the next release, the rest of TASK-173 and TASK-176.
 
 ## Working rules
 
@@ -39,6 +39,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 ```
 
 - Without Python, Playwright and a browser the browser tests skip themselves; CI's `test` jobs run that way, and its `verify` job covers the real page.
+- `verify.py --browser firefox|webkit` runs the gates in Playwright's own build of that engine (`python -m playwright install firefox webkit`); write to a folder outside `examples/`, whose `verify.json` files are Chrome's. CI's `browsers` job does this on every push, with WebKit on macOS, where native controls look as in Safari.
 - `verify.py` and `gif.py` look for `CHROME_PATH`, then an installed Chrome or Chromium (PATH, the macOS app, the Windows install folders; `scripts/browser.py`), then Playwright's own Chromium.
 - A page test written in Python starts its browser with `launch` from `tests/page_browser.py` and runs through `runPython` in `tests/helpers-python.mjs`; do not add another Chrome lookup.
 - The Node browser tests in `tests/keys.test.mjs` need the `playwright` npm package resolvable (it is not a dev dependency).

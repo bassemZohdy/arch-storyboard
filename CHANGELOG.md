@@ -11,12 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **TASK-172** — `validate` and `build` warn about a field the spec format does not know and name the closest one: `form_step` on a link says `rename it to "from_step"`. Such a typo used to do nothing, silently. It is a warning, so only `validate --strict` fails on it; a key that starts with `$`, such as `$schema` or `$comment`, is left alone. The known names come from `assets/spec.schema.json`, which now also describes the entries of `kinds`, `traffic`, `legend`, `badgeRules` and `checklist`.
 
+- **TASK-175** — `verify --browser firefox|webkit` runs every gate in Firefox or in WebKit, the engine of Safari; Chrome stays the default, and `verify.json` names the browser. A browser that does not start gives one line and exit 1. CI verifies four pages in both engines on every push. The `themes` gate also fails when a header control is light in the dark theme or dark in the light one.
+
 ### Security
 
 - **TASK-164** — A chip's `tone` was written into the animated SVG (`export --profile document --animated`) without escaping, so an untrusted spec could add an attribute such as `onload` to it. It is escaped, and `validate` now accepts only `def`, `ok`, `warn` and `idle`.
 
 ### Fixed
 
+- **TASK-175** — In WebKit (Safari's engine) the speed selector could not be read in the dark theme: the browser drew its own light button under the page's light text. The page draws the selector itself now, in every browser. All examples are rebuilt.
 - **TASK-163** — Boundaries that name each other as `parent` made `build` run forever, or dump the source of the layout engine, unless the diagram was a deployment view. `validate` now rejects a loop, an unknown parent and a boundary that is its own parent, for every type.
 - **TASK-163** — `validate` rejects an `order` that is not a number and a `gap` or `gapLayer` that is not a positive number (they were ignored), and warns about a node, link or boundary that starts after the last step and is never shown.
 - **TASK-164** — A title or caption that contains one of the page template's placeholders, such as `/*JS*/`, no longer breaks the page.

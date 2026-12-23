@@ -12,7 +12,8 @@ h1{font-size:16px;margin:0;white-space:nowrap;font-weight:700}
 #dots button.done{border-color:var(--ok);color:var(--ok)}
 #ctl{display:flex;gap:5px;align-items:center}
 button,select{background:var(--ctl);color:var(--ink);border:1px solid var(--ctlb);border-radius:6px;padding:5px 9px;font:700 12px Arial;cursor:pointer}
-button:hover,select:hover{background:var(--hover)}
+button:hover,select:hover{background-color:var(--hover)}
+select{-webkit-appearance:none;appearance:none;padding-right:22px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-position:right 12px center,right 7px center;background-repeat:no-repeat}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #loop[aria-pressed=false]{color:var(--mute)}
 #stage{flex:1;min-height:0;padding:4px}
@@ -115,7 +116,7 @@ button,select{white-space:nowrap}
   footer section{overflow:visible}
   #legbody{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 }
-@media(pointer:coarse){button,select{min-height:40px;padding:6px 12px}#dots button{width:40px;height:40px}#seek{height:32px}}
+@media(pointer:coarse){button,select{min-height:40px;padding:6px 12px}select{padding-right:22px}#dots button{width:40px;height:40px}#seek{height:32px}}
 @media(min-width:1800px) and (min-height:900px){header,footer{zoom:1.2}}
 @media(min-width:2400px) and (min-height:1200px){header,footer{zoom:1.6}}
 @media print{header,#scrub,#adds{display:none!important}html,body{height:auto;background:#fff;color:#000}main#stage{flex:none;height:60vh;min-height:360px}}

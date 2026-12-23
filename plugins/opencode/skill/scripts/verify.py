@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Headless-Chrome verification ported from evidence/measure/measure.py.
+"""Headless-browser verification (Chrome by default; Firefox or WebKit with --browser) ported from evidence/measure/measure.py.
 Checks console/network (offline), pause freeze, controls and navigation a11y, picture mode and readability in
 both modes, boundary folding, two-axis animation following (and manual-scroll respect), text size, scroll,
 loop length, themes and determinism; optional per-step screenshots.
-Usage: python3 scripts/verify.py SPEC OUT [--shots DIR] [--label NAME] [--no-determinism]
-Exit code 1 when a hard gate fails; verify.json then lists the gates under "failed".
+Usage: python3 scripts/verify.py SPEC OUT [--shots DIR] [--label NAME] [--no-determinism] [--browser chrome|firefox|webkit]
+Exit code 1 when a hard gate fails or the browser cannot start; verify.json then lists the gates under "failed".
 """
 import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -12,11 +12,10 @@ from PIL import Image, ImageChops, ImageDraw
 import numpy as np
 from playwright.sync_api import sync_playwright
 from frame_checks import exports_check, fit_frames
-from browser import chrome_path
+from browser import BROWSERS, launch as launch_browser
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-CHROME = chrome_path()  # None lets Playwright start its own Chromium
 
 JS_TEXT = """()=>{
   let total=0, small=0, minpx=1e9, n=0;
@@ -298,27 +297,58 @@ def contact_sheet(files, out):
     sheet.quantize(128).save(out, optimize=True)
 
 
+def control_greys(pg):
+    """Mean grey of each visible header control outside the step dots (the buttons and the speed select), by id."""
+    ids = pg.evaluate("""() => [...document.querySelectorAll('header button, header select')]
+      .filter((e) => e.id && !e.closest('#dots') && e.getClientRects().length).map((e) => e.id)""")
+    return {i: round(float(np.asarray(Image.open(io.BytesIO(pg.locator('#' + i).screenshot())).convert('L')).mean()), 1) for i in ids}
+
+
 def theme_check(pg):
-    """Both themes apply from the URL, the button switches, and light is visibly lighter than dark."""
+    """Both themes apply from the URL, the button switches, light is visibly lighter than dark, and each header control
+    is dark in dark and light in light (controls_off_theme names those that are not)."""
     out = {}
     for t in ('light', 'dark'):
         pg.goto(f'{URL}?step=1&paused&t=1&theme={t}', wait_until='load'); pg.wait_for_timeout(300)
         out[t] = {'applied': pg.evaluate('document.documentElement.dataset.theme') == t, 'mean_grey': round(float(np.asarray(shot(pg)).mean()), 1)}
+        greys = control_greys(pg)
+        out[t]['controls'] = greys
+        out[t]['controls_off_theme'] = [i for i, g in greys.items() if (g < 128) != (t == 'dark')]
     pg.click('#theme'); pg.wait_for_timeout(200)
     out['toggle'] = pg.evaluate('document.documentElement.dataset.theme') == 'light'
-    out['ok'] = bool(out['light']['applied'] and out['dark']['applied'] and out['toggle'] and out['light']['mean_grey'] > out['dark']['mean_grey'] + 60)
+    out['ok'] = bool(out['light']['applied'] and out['dark']['applied'] and out['toggle'] and out['light']['mean_grey'] > out['dark']['mean_grey'] + 60
+                     and not out['light']['controls_off_theme'] and not out['dark']['controls_off_theme'])
     return out
 
 
-def verify(spec, outdir, shots=None, label='example', do_det=True):
+def start(pw, name):
+    """Starts the browser for a run; when it cannot start, prints one line to stderr and exits 1 (no traceback).
+
+    Args:
+        pw: the object yielded by sync_playwright().
+        name: one of BROWSERS.
+
+    Returns:
+        the Playwright browser.
+    """
+    try:
+        return launch_browser(pw, name)
+    except Exception as e:  # Playwright raises when the engine is not installed or the Chrome given will not start
+        first = (str(e).splitlines() or [type(e).__name__])[0]
+        hint = '' if name == 'chrome' else f' (install it with: python -m playwright install {name})'
+        print(f'verify: could not start {name}: {first}{hint}', file=sys.stderr)
+        sys.exit(1)
+
+
+def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chrome'):
     global URL
     spec, outdir = Path(spec).resolve(), Path(outdir).resolve()
     html_path = outdir / 'index.html'
     URL = html_path.as_uri()
     # Paths are written relative to the output folder: verify.json is committed and must not name a home directory.
-    r = {'label': label, 'spec': os.path.relpath(spec, outdir).replace(os.sep, '/'), 'html_kb': round(html_path.stat().st_size / 1024, 1)}
+    r = {'label': label, 'browser': browser, 'spec': os.path.relpath(spec, outdir).replace(os.sep, '/'), 'html_kb': round(html_path.stat().st_size / 1024, 1)}
     with sync_playwright() as pw:
-        b = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        b = start(pw, browser)
         pg = b.new_page(viewport={'width': 1280, 'height': 720})
         errs, ext = [], []
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
@@ -350,7 +380,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True):
         shots = Path(shots).resolve(); shots.mkdir(parents=True, exist_ok=True)
         files = []
         with sync_playwright() as pw:
-            b = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+            b = start(pw, browser)
             pg = b.new_page(viewport={'width': 1280, 'height': 720})
             for theme, folder in (('light', shots), ('dark', shots / 'dark')):
                 folder.mkdir(exist_ok=True); files = []
@@ -398,8 +428,9 @@ if __name__ == '__main__':
     a.add_argument('spec'); a.add_argument('out')
     a.add_argument('--shots'); a.add_argument('--label', default='example')
     a.add_argument('--no-determinism', action='store_true')
+    a.add_argument('--browser', choices=BROWSERS, default='chrome', help='engine to run the gates in (default: chrome)')
     x = a.parse_args()
-    result = verify(x.spec, x.out, x.shots, x.label, not x.no_determinism)
+    result = verify(x.spec, x.out, x.shots, x.label, not x.no_determinism, x.browser)
     print(json.dumps(result, indent=2))
     if result['failed']:
         print('verify: failed ' + ', '.join(result['failed']), file=sys.stderr)

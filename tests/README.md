@@ -26,10 +26,17 @@ export CHROME_PATH=/path/to/chrome    # optional: else an installed Chrome or Ch
 npm test
 ```
 
-A full run reports no skipped test. CI runs the plain tests on Node 22 and 24 and on Windows, and, in a second job, builds and verifies one example and the large fixture in Chrome.
+A full run reports no skipped test. CI runs the plain tests on Node 22 and 24 and on Windows, and, in a second job, builds and verifies one example and the large fixture in Chrome. A third job verifies three examples and the large fixture in Firefox (Linux) and in WebKit (macOS).
 
 To rebuild and re-verify an example (run verifications one after another; concurrent Chrome instances contend on macOS):
 ```bash
 node scripts/build.mjs examples/01-monolith-to-services/spec.json examples/01-monolith-to-services
 python3 scripts/verify.py examples/01-monolith-to-services/spec.json examples/01-monolith-to-services --shots examples/01-monolith-to-services/screenshots
+```
+
+To run the same gates in another engine, install Playwright's build of it once and name it. Write to a folder outside `examples/`: the committed `verify.json` files are Chrome's.
+```bash
+python3 -m playwright install firefox webkit
+node scripts/build.mjs examples/01-monolith-to-services/spec.json /tmp/asb
+python3 scripts/verify.py examples/01-monolith-to-services/spec.json /tmp/asb --browser webkit
 ```

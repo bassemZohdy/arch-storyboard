@@ -62,3 +62,36 @@ jobs:
         run: |
           node scripts/build.mjs tests/fixtures/large-diagram.json /tmp/asb-large
           .venv/bin/python scripts/verify.py tests/fixtures/large-diagram.json /tmp/asb-large
+
+  # The same gates in the other two engines a reader may open the page in. WebKit runs on macOS, where it draws the
+  # native controls as Safari does. The page is built first and verified as delivered.
+  browsers:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            os: ubuntu-latest
+          - browser: webkit
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Python deps and the browser (Playwright's own build)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet playwright pillow numpy
+          .venv/bin/python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Verify an architecture, a sequence, a deployment view and the large fixture
+        run: |
+          for spec in examples/01-monolith-to-services/spec.json examples/07-checkout-sequence/spec.json \
+                      examples/14-deployment-regions/spec.json tests/fixtures/large-diagram.json; do
+            out="$RUNNER_TEMP/$(echo "$spec" | tr '/.' '--')"
+            node scripts/build.mjs "$spec" "$out"
+            .venv/bin/python scripts/verify.py "$spec" "$out" --browser ${{ matrix.browser }} --no-determinism
+          done
