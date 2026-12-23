@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **TASK-179** — The npm packages no longer contain Python bytecode. Both 1.5.0 packages shipped one stray file, `scripts/__pycache__/browser.cpython-314.pyc`, which the release run had written while testing.
+
 ## [1.5.0] - 2026-12-23
 
 ### Added

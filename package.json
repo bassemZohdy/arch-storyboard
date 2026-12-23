@@ -22,7 +22,8 @@
     "assets",
     "tests/README.md",
     "examples/*/spec.json",
-    "plugins/README.md"
+    "plugins/README.md",
+    "!**/__pycache__"
   ],
   "pi": {
     "skills": ["./"],
