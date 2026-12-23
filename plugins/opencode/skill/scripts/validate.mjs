@@ -11,6 +11,7 @@ import { contentHeight, sectionLines, autoSize } from './sections.mjs';
 import { verdict, failure } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { unknownFields } from './unknown-fields.mjs';
+import { checkClosed } from './closed-check.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
@@ -299,6 +300,7 @@ export function validate(s, opts = {}) {
     ok(typeof c.label === 'string' && c.label.length, `$.checklist[${i}].label`, 'must be a non-empty string', 'say in a few words what the step adds');
   });
   T.after?.(s, warn);
+  checkClosed(s, ok, warn); // after the steps, so a malformed journey fails there first (closed boundaries, sub lines and zoom)
   // A part that starts after the last step is drawn only when a step or its own ghost list brings it in. Otherwise no step
   // shows it, and the reader never sees it: advice only.
   const last = s.steps.length, listed = (id, key) => s.steps.some((st) => (st[key] || []).includes(id));

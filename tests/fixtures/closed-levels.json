@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "title": "Closed levels",
+  "kinds": { "svc": { "color": "#a5b4fc" } },
+  "edgeKinds": { "c": { "color": "#64748b", "width": 2 } },
+  "traffic": { "t": { "color": "#38bdf8", "shape": "circle", "filled": true, "icon": "key" } },
+  "legend": [{ "kind": "t", "label": "Token" }],
+  "groups": [
+    { "id": "sys", "title": "Agent system", "icon": "robot", "spanLayers": true, "sub": ["[Software system]"], "closed": [1] },
+    { "id": "ctr", "title": "Planner container", "spanLayers": true, "parent": "sys", "sub": ["[Container: Python]"], "closed": [2] }
+  ],
+  "nodes": [
+    { "id": "user", "kind": "svc", "title": "User", "sub": ["[Person]"], "size": [220, 52], "layer": 0, "order": 1 },
+    { "id": "gw", "kind": "svc", "title": "Gateway", "sub": ["[Container]"], "size": [220, 52], "layer": 1, "order": 1, "group": "sys" },
+    { "id": "planner", "kind": "svc", "title": "Planner", "sub": ["[Component]"], "size": [220, 52], "layer": 2, "order": 1, "group": "ctr" },
+    { "id": "tools", "kind": "svc", "title": "Tool router", "sub": ["[Component]"], "size": [220, 52], "layer": 2, "order": 2, "group": "ctr" },
+    { "id": "mcp", "kind": "svc", "title": "MCP server", "sub": ["[Container]"], "size": [220, 52], "layer": 3, "order": 1 },
+    { "id": "llm", "kind": "svc", "title": "Model API", "sub": ["[Software system]"], "size": [220, 52], "layer": 3, "order": 2 }
+  ],
+  "links": [
+    { "id": "l_user", "from": "user", "to": "gw", "kind": "c" },
+    { "id": "l_gw", "from": "gw", "to": "planner", "kind": "c" },
+    { "id": "l_tools", "from": "planner", "to": "tools", "kind": "c" },
+    { "id": "l_mcp", "from": "tools", "to": "mcp", "kind": "c", "label": "MCP" },
+    { "id": "l_llm", "from": "planner", "to": "llm", "kind": "c" }
+  ],
+  "steps": [
+    { "title": "Context", "caption": "The user talks to the agent system.", "zoom": "sys",
+      "journeys": [{ "id": "j1", "kind": "t", "at": 0.4, "route": ["user", "gw"] }] },
+    { "title": "Containers", "caption": "The planner container is a box of its own.",
+      "journeys": [{ "id": "j2", "kind": "t", "at": 0.4, "route": ["user", "gw", "planner", "llm"] }] },
+    { "title": "Components", "caption": "Inside the planner the tools are called.", "zoom": "ctr",
+      "journeys": [{ "id": "j3", "kind": "t", "at": 0.4, "route": ["user", "gw", "planner", "tools", "mcp"] }] }
+  ]
+}

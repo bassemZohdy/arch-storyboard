@@ -4,7 +4,7 @@ Generated from the type registry; do not edit by hand (maintainers regenerate it
 
 | `diagram` | Use it for | Fields you write | Start from |
 |---|---|---|---|
-| (omit) | Architecture, process flow or state machine on layers and ports | nodes (layer, ports), links (from, to, kind), steps | `init architecture` (examples/01-monolith-to-services), `init streaming` (examples/02-batch-to-streaming), `init flow` (examples/05-refund-process-flow), `init state` (examples/06-order-state-machine) |
+| (omit) | Architecture, process flow or state machine on layers and ports | nodes (layer, ports), links (from, to, kind), steps | `init architecture` (examples/01-monolith-to-services), `init streaming` (examples/02-batch-to-streaming), `init c4` (examples/41-agent-c4-levels), `init flow` (examples/05-refund-process-flow), `init state` (examples/06-order-state-machine) |
 | `sequence` | Participants, lifelines and messages in order, with frames and phases | nodes (participants), links (messages), frames?, phases?, steps | `init sequence` (examples/07-checkout-sequence) |
 | `timeline` | Tasks as bars on a time axis with dependencies | nodes (start, end, row), unit?, steps | `init timeline` (examples/10-project-timeline) |
 | `entity` | Entities with typed fields and crow's-foot relationships | nodes (fields), links (card), steps | `init entity` (examples/11-shop-data-model) |

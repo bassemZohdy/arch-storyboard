@@ -31,7 +31,9 @@ JS_SVG_FRAME = """(groups) => {
 # One GIF frame: the page in fit mode at the size gif.py captures. The caption must not be clipped and every card and
 # boundary must be inside the stage, or the recording shows a cut picture.
 JS_FIT_FRAME = """() => {
-  const bad = [], s = document.getElementById('stage').getBoundingClientRect();
+  const bad = [], s = document.getElementById('stage').getBoundingClientRect(), cam = window.__storyboard.camera?.() || null;
+  // A zoomed step frames what its camera points at: the rest of the picture lies outside the view and is not required on screen.
+  const inView = (d) => !cam || !d || (d.x >= cam[0] && d.x + d.w <= cam[0] + cam[2] && d.y >= cam[1] && d.y + d.h <= cam[1] + cam[3]);
   for (const sel of ['#captext', '#cap', '#adds', '#legend', '#cps', '#title']) {
     const e = document.querySelector(sel);
     if (!e || e.hidden || !e.getClientRects().length) continue;
@@ -39,6 +41,7 @@ JS_FIT_FRAME = """() => {
   }
   for (const e of document.querySelectorAll('.node,.group')) {
     const r = e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).display === 'none') continue;
+    if (!inView(e.dataset.id ? DATA.nodes.find((n) => n.id === e.dataset.id) : DATA.groups.find((g) => g.id === e.dataset.group))) continue;
     if (r.left < s.left - 1 || r.top < s.top - 1 || r.right > s.right + 1 || r.bottom > s.bottom + 1) bad.push('outside the stage: ' + (e.dataset.id || e.dataset.group));
   }
   return bad;
@@ -96,6 +99,6 @@ def fit_frames(pg, url, n, theme='light'):
     """Problems in the frames a GIF is cut from: every step of the page in fit mode at the current viewport."""
     bad = []
     for i in range(n):
-        pg.goto(f'{url}?step={i + 1}&paused&t=0&theme={theme}&fit'); pg.wait_for_timeout(120)
+        pg.goto(f'{url}?step={i + 1}&paused&t=1&theme={theme}&fit'); pg.wait_for_timeout(120)  # t=1 s: a zoom (0.9 s) has finished
         bad += [f'step {i + 1}: {p}' for p in pg.evaluate(JS_FIT_FRAME)]
     return bad

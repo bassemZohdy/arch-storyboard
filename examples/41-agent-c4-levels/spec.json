@@ -1,0 +1,778 @@
+{
+  "version": 1,
+  "title": "A support agent on three C4 levels",
+  "pacing": {
+    "speed": 210,
+    "minHop": 0.5,
+    "dwell": 0.5,
+    "tail": 1.8
+  },
+  "kinds": {
+    "person": {
+      "color": "#38bdf8",
+      "icon": "user"
+    },
+    "container": {
+      "color": "#a5b4fc",
+      "icon": "server"
+    },
+    "agent": {
+      "color": "#fb923c",
+      "icon": "robot"
+    },
+    "gate": {
+      "color": "#facc15",
+      "icon": "shield"
+    },
+    "store": {
+      "color": "#4ade80",
+      "shape": "database"
+    },
+    "external": {
+      "color": "#f87171",
+      "icon": "tool"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "tool": {
+      "color": "#f87171",
+      "width": 2,
+      "dash": "6 4"
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true
+    },
+    "response": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    },
+    "agent-call": {
+      "color": "#fb923c",
+      "shape": "square",
+      "filled": true,
+      "icon": "robot"
+    },
+    "agent-result": {
+      "color": "#fb923c",
+      "shape": "diamond",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Question"
+    },
+    {
+      "kind": "response",
+      "label": "Answer"
+    },
+    {
+      "kind": "agent-call",
+      "label": "Agent call"
+    },
+    {
+      "kind": "agent-result",
+      "label": "Result"
+    },
+    {
+      "kind": "tool",
+      "label": "External"
+    }
+  ],
+  "groups": [
+    {
+      "id": "system",
+      "title": "Support agent",
+      "sub": [
+        "[Software system]",
+        "answers order questions and opens tickets"
+      ],
+      "icon": "robot",
+      "spanLayers": true,
+      "closed": [
+        1
+      ]
+    },
+    {
+      "id": "agent",
+      "title": "Agent orchestrator",
+      "sub": [
+        "[Container: agent runtime]",
+        "plans, calls tools, checks the answer"
+      ],
+      "icon": "robot",
+      "spanLayers": true,
+      "parent": "system",
+      "closed": [
+        2
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "customer",
+      "kind": "person",
+      "title": "Customer",
+      "sub": [
+        "[Person]"
+      ],
+      "size": [
+        116,
+        46
+      ],
+      "layer": 0,
+      "order": 1
+    },
+    {
+      "id": "chat",
+      "kind": "container",
+      "icon": "chat",
+      "title": "Chat app",
+      "sub": [
+        "[Container: web]"
+      ],
+      "size": [
+        150,
+        46
+      ],
+      "layer": 1,
+      "order": 1,
+      "group": "system"
+    },
+    {
+      "id": "planner",
+      "kind": "agent",
+      "title": "Planner",
+      "sub": [
+        "[Component]",
+        "picks the next step"
+      ],
+      "size": [
+        164,
+        62
+      ],
+      "layer": 2,
+      "order": 1,
+      "group": "agent"
+    },
+    {
+      "id": "caller",
+      "kind": "agent",
+      "icon": "tool",
+      "title": "Tool caller",
+      "sub": [
+        "[Component]"
+      ],
+      "size": [
+        142,
+        46
+      ],
+      "layer": 3,
+      "order": 2,
+      "group": "agent"
+    },
+    {
+      "id": "check",
+      "kind": "gate",
+      "title": "Answer check",
+      "sub": [
+        "[Quality gate]"
+      ],
+      "size": [
+        142,
+        46
+      ],
+      "layer": 3,
+      "order": 3,
+      "group": "agent"
+    },
+    {
+      "id": "gateway",
+      "kind": "container",
+      "title": "Model gateway",
+      "sub": [
+        "[Container: API]"
+      ],
+      "size": [
+        154,
+        46
+      ],
+      "layer": 4,
+      "order": 0,
+      "group": "system"
+    },
+    {
+      "id": "mcp_orders",
+      "kind": "container",
+      "title": "Orders MCP",
+      "sub": [
+        "[Container: MCP]"
+      ],
+      "size": [
+        154,
+        46
+      ],
+      "layer": 4,
+      "order": 1,
+      "group": "system"
+    },
+    {
+      "id": "mcp_tickets",
+      "kind": "container",
+      "title": "Tickets MCP",
+      "sub": [
+        "[Container: MCP]"
+      ],
+      "size": [
+        154,
+        46
+      ],
+      "layer": 4,
+      "order": 2,
+      "group": "system"
+    },
+    {
+      "id": "memory",
+      "kind": "store",
+      "title": "Memory",
+      "sub": [
+        "[Container: store]"
+      ],
+      "size": [
+        154,
+        58
+      ],
+      "layer": 4,
+      "order": 3,
+      "group": "system"
+    },
+    {
+      "id": "llm",
+      "kind": "external",
+      "icon": "model",
+      "title": "Language model",
+      "sub": [
+        "[External system]"
+      ],
+      "size": [
+        158,
+        46
+      ],
+      "layer": 5,
+      "order": 0
+    },
+    {
+      "id": "orders",
+      "kind": "external",
+      "title": "Order system",
+      "sub": [
+        "[External tool]"
+      ],
+      "size": [
+        158,
+        46
+      ],
+      "layer": 5,
+      "order": 1
+    },
+    {
+      "id": "tickets",
+      "kind": "external",
+      "title": "Ticket system",
+      "sub": [
+        "[External tool]"
+      ],
+      "size": [
+        158,
+        46
+      ],
+      "layer": 5,
+      "order": 2
+    }
+  ],
+  "links": [
+    {
+      "id": "ask",
+      "from": "customer",
+      "to": "chat",
+      "kind": "call",
+      "label": "HTTPS"
+    },
+    {
+      "id": "turn",
+      "from": "chat",
+      "to": "planner",
+      "kind": "call"
+    },
+    {
+      "id": "use",
+      "from": "planner",
+      "to": "caller",
+      "kind": "call"
+    },
+    {
+      "id": "draft",
+      "from": "planner",
+      "to": "check",
+      "kind": "call"
+    },
+    {
+      "id": "think",
+      "from": "planner",
+      "to": "gateway",
+      "kind": "call"
+    },
+    {
+      "id": "call_orders",
+      "from": "caller",
+      "to": "mcp_orders",
+      "kind": "call"
+    },
+    {
+      "id": "call_tickets",
+      "from": "caller",
+      "to": "mcp_tickets",
+      "kind": "call"
+    },
+    {
+      "id": "save",
+      "from": "check",
+      "to": "memory",
+      "kind": "call"
+    },
+    {
+      "id": "prompt",
+      "from": "gateway",
+      "to": "llm",
+      "kind": "tool",
+      "label": "HTTPS"
+    },
+    {
+      "id": "order",
+      "from": "mcp_orders",
+      "to": "orders",
+      "kind": "tool",
+      "label": "REST"
+    },
+    {
+      "id": "ticket",
+      "from": "mcp_tickets",
+      "to": "tickets",
+      "kind": "tool",
+      "label": "REST"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Context: the agent is one box",
+      "caption": "Seen from outside, a customer asks and the system answers. It leans on a language model and two outside tools, and nothing here says how it decides.",
+      "journeys": [
+        {
+          "id": "q",
+          "kind": "request",
+          "at": 0.6,
+          "links": [
+            "ask"
+          ]
+        },
+        {
+          "id": "m",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "q.end",
+          "offset": 0.4,
+          "links": [
+            "prompt"
+          ]
+        },
+        {
+          "id": "o",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "m.end",
+          "offset": 0.3,
+          "links": [
+            "order"
+          ]
+        },
+        {
+          "id": "a",
+          "kind": "response",
+          "at": "o.end",
+          "offset": 0.4,
+          "route": [
+            "chat",
+            "customer"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "customer",
+          "text": "where is my order?",
+          "at": 0.2,
+          "dur": 2
+        },
+        {
+          "node": "llm",
+          "text": "prompt in, plan out",
+          "at": "m.turn",
+          "dur": 1.8
+        },
+        {
+          "node": "orders",
+          "text": "order status",
+          "at": "o.turn",
+          "dur": 1.8
+        },
+        {
+          "node": "customer",
+          "text": "arrives on Friday",
+          "at": "a.end",
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Containers: what runs inside",
+      "caption": "Open the box. A chat app talks to the agent orchestrator. The orchestrator reaches the model through a gateway and each tool through its own MCP server, and keeps a memory.",
+      "journeys": [
+        {
+          "id": "q",
+          "kind": "request",
+          "at": 1,
+          "route": [
+            "customer",
+            "chat",
+            "planner"
+          ]
+        },
+        {
+          "id": "m",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "q.end",
+          "offset": 0.3,
+          "route": [
+            "planner",
+            "gateway",
+            "llm"
+          ]
+        },
+        {
+          "id": "o",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "m.end",
+          "offset": 0.3,
+          "route": [
+            "caller",
+            "mcp_orders",
+            "orders"
+          ]
+        },
+        {
+          "id": "s",
+          "kind": "agent-call",
+          "at": "o.end",
+          "offset": 0.3,
+          "route": [
+            "check",
+            "memory"
+          ]
+        },
+        {
+          "id": "a",
+          "kind": "response",
+          "at": "s.start",
+          "offset": 0.2,
+          "route": [
+            "planner",
+            "chat",
+            "customer"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "gateway",
+          "text": "picks the model",
+          "at": "m.start",
+          "offset": 0.5,
+          "dur": 1.8
+        },
+        {
+          "node": "mcp_orders",
+          "text": "get_order",
+          "at": "o.start",
+          "offset": 0.4,
+          "dur": 1.8
+        },
+        {
+          "node": "memory",
+          "text": "turn saved",
+          "at": "s.end",
+          "dur": 1.6,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Components: how the agent decides",
+      "caption": "Zoom in on the orchestrator. The planner asks the model what to do next, hands a tool call to the tool caller and drafts an answer. The check sends a weak draft back, so the loop runs again.",
+      "zoom": "agent",
+      "journeys": [
+        {
+          "id": "m",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": 1.3,
+          "route": [
+            "planner",
+            "gateway"
+          ]
+        },
+        {
+          "id": "o",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "m.end",
+          "offset": 0.3,
+          "route": [
+            "planner",
+            "caller",
+            "mcp_orders"
+          ]
+        },
+        {
+          "id": "d1",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "o.end",
+          "offset": 0.5,
+          "route": [
+            "planner",
+            "check"
+          ]
+        },
+        {
+          "id": "m2",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "d1.end",
+          "offset": 0.4,
+          "route": [
+            "planner",
+            "gateway"
+          ]
+        },
+        {
+          "id": "d2",
+          "kind": "agent-call",
+          "at": "m2.end",
+          "offset": 0.4,
+          "route": [
+            "planner",
+            "check",
+            "memory"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "planner",
+          "text": "next: look up order",
+          "at": "m.end",
+          "dur": 1.6
+        },
+        {
+          "node": "planner",
+          "text": "draft answer",
+          "at": "o.end",
+          "dur": 1.4
+        },
+        {
+          "node": "check",
+          "text": "no delivery date",
+          "at": "d1.turn",
+          "dur": 1.6,
+          "tone": "warn"
+        },
+        {
+          "node": "planner",
+          "text": "adds the date",
+          "at": "m2.end",
+          "dur": 1.4
+        },
+        {
+          "node": "check",
+          "text": "good to send",
+          "at": "d2.start",
+          "offset": 0.7,
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ],
+      "checkpoints": [
+        {
+          "label": "Plan",
+          "at": "m.start"
+        },
+        {
+          "label": "Tool call",
+          "at": "o.start"
+        },
+        {
+          "label": "Check fails",
+          "at": "d1.turn"
+        },
+        {
+          "label": "Plan again",
+          "at": "m2.start"
+        },
+        {
+          "label": "Check passes",
+          "at": "d2.start"
+        }
+      ]
+    },
+    {
+      "title": "One question through every level",
+      "caption": "Back out, with every box open. The same question now crosses all three levels, and a second tool opens a ticket because the parcel is late.",
+      "journeys": [
+        {
+          "id": "q",
+          "kind": "request",
+          "at": 1,
+          "route": [
+            "customer",
+            "chat",
+            "planner"
+          ]
+        },
+        {
+          "id": "m",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "q.end",
+          "offset": 0.2,
+          "route": [
+            "planner",
+            "gateway",
+            "llm"
+          ]
+        },
+        {
+          "id": "o",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "m.end",
+          "offset": 0.2,
+          "route": [
+            "planner",
+            "caller",
+            "mcp_orders",
+            "orders"
+          ]
+        },
+        {
+          "id": "t",
+          "kind": "agent-call",
+          "reply": "agent-result",
+          "roundTrip": true,
+          "at": "o.end",
+          "offset": 0.2,
+          "route": [
+            "planner",
+            "caller",
+            "mcp_tickets",
+            "tickets"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "agent-call",
+          "at": "t.end",
+          "offset": 0.2,
+          "route": [
+            "planner",
+            "check",
+            "memory"
+          ]
+        },
+        {
+          "id": "a",
+          "kind": "response",
+          "at": "d.end",
+          "offset": 0.2,
+          "route": [
+            "planner",
+            "chat",
+            "customer"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "orders",
+          "text": "two days late",
+          "at": "o.turn",
+          "dur": 1.8,
+          "tone": "warn"
+        },
+        {
+          "node": "tickets",
+          "text": "ticket opened",
+          "at": "t.turn",
+          "dur": 1.8
+        },
+        {
+          "node": "customer",
+          "text": "late, we are on it",
+          "at": "a.end",
+          "dur": 1.6,
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Context",
+      "step": 1
+    },
+    {
+      "label": "Containers",
+      "step": 2
+    },
+    {
+      "label": "Components",
+      "step": 3
+    },
+    {
+      "label": "All levels",
+      "step": 4
+    }
+  ]
+}

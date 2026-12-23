@@ -65,6 +65,10 @@ text{font-family:inherit;fill:var(--ink)}
 .group .fold{fill:var(--mute);transition:transform .15s}
 .group .gcount{font-size:11px;fill:var(--mute);letter-spacing:0;text-transform:none}
 .group[data-state=off] .hit{pointer-events:none}
+.group.closed .box{fill:var(--card);stroke:var(--mute);stroke-width:1.6;stroke-dasharray:none}
+.group .lab .ct{font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;fill:var(--ink);text-anchor:middle}
+.group .lab .cs{font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;fill:var(--mute);text-anchor:middle}
+.group .lab use{color:var(--mute)}
 .node .card{fill:var(--card);stroke:var(--c);stroke-width:1.5}
 .node .bar{fill:var(--c)}
 .node .glow{fill:none;stroke-width:3;opacity:0}
@@ -154,6 +158,8 @@ button,select{white-space:nowrap}
 <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.3M12 18.7V22M2 12h3.3M18.7 12H22M4.9 4.9l2.3 2.3M16.8 16.8l2.3 2.3M4.9 19.1l2.3-2.3M16.8 7.2l2.3-2.3"/></g></symbol>
 <symbol id="i-server" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/><path d="M7 7h.01M7 17h.01"/></g></symbol>
 <symbol id="i-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h3a1 1 0 0 1 1 1v11M3 21h18"/><path d="M9 7h2M9 11h2M9 15h2"/></g></symbol>
+<symbol id="i-model" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/><path d="M19 3v4M17 5h4"/></g></symbol>
+<symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4.5 4.5 0 0 1 5.8-1.6l-3 3 .6 2.2 2.2.6 1.7-1.7a4.5 4.5 0 0 1-6.3 4.9L8.6 20.8a2.1 2.1 0 0 1-3-3l6.9-6.9a4.5 4.5 0 0 1 2-4.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 </defs>
   <g id="L-groups"></g><g id="L-frames"></g><g id="L-bars"></g><g id="L-edges"></g><g id="L-nodes"></g><g id="L-trail"></g><g id="L-packets"></g><g id="L-chips"></g><g id="L-badges"></g>
   <rect id="clock" width="1" height="1" opacity="0"/>
@@ -167,8 +173,6 @@ button,select{white-space:nowrap}
 </footer>
 <script>
 const DATA={"title":"Download manager: eight states and two loops","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-idle":"#94a3b8","--k-busy":"#38bdf8","--k-ok":"#4ade80","--k-bad":"#f87171","--k-warn":"#fbbf24","--e-go":"#64748b","--e-wait":"#fbbf24","--e-bad":"#f87171","--t-go":"#38bdf8","--t-wait":"#fbbf24","--t-bad":"#f87171"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-idle":"#8593a6","--k-busy":"#2d97c6","--k-ok":"#37a660","--k-bad":"#ec6b6b","--k-warn":"#b08619","--e-go":"#64748b","--e-wait":"#b08619","--e-bad":"#ec6b6b","--t-go":"#2d97c6","--t-wait":"#b08619","--t-bad":"#ec6b6b"}},"kinds":{"idle":{"color":"var(--k-idle)","shape":"terminal"},"busy":{"color":"var(--k-busy)","shape":"terminal"},"ok":{"color":"var(--k-ok)","shape":"terminal"},"bad":{"color":"var(--k-bad)","shape":"terminal"},"warn":{"color":"var(--k-warn)","shape":"terminal"}},"edgeKinds":{"go":{"color":"var(--e-go)","width":2},"wait":{"color":"var(--e-wait)","width":2,"dash":"5 4"},"bad":{"color":"var(--e-bad)","width":2}},"traffic":{"go":{"color":"var(--t-go)","shape":"circle","filled":true},"wait":{"color":"var(--t-wait)","shape":"diamond","filled":false},"bad":{"color":"var(--t-bad)","shape":"square","filled":true}},"legend":[{"kind":"go","label":"Progress"},{"kind":"wait","label":"Wait"},{"kind":"bad","label":"Error"}],"badgeRules":[],"pacing":{"speed":60,"minHop":1.2,"dwell":2,"tail":4},"steps":[{"title":"The happy start","caption":"A download waits for a slot, connects and starts receiving bytes.","journeys":[{"id":"a","kind":"go","at":0.4,"route":["q","con","dl"],"hops":[["start",1],["open",1]]}]},{"title":"Pause, finish, check","caption":"The user may pause and resume; the last byte moves the file to a hash check.","journeys":[{"id":"b","kind":"wait","at":0.4,"route":["dl","pa","dl"],"hops":[["pause",1],["resume",1]]},{"id":"c","kind":"go","at":3.6,"route":["dl","ver","done"],"hops":[["fin",1],["ok",1]]}]},{"title":"When it goes wrong","caption":"Timeouts and dropped connections wait and retry; three misses, or a wrong hash, end in Failed.","journeys":[{"id":"d","kind":"bad","at":0.4,"route":["con","re","con"],"hops":[["err",1],["again",1]]},{"id":"e","kind":"bad","at":3.6,"route":["dl","re","fail"],"hops":[["err2",1],["giveup",1]]},{"id":"f","kind":"bad","at":6.8,"route":["ver","fail"],"hops":[["bad",1]]}]}],"checklist":[],"view":[2,2,1412,296],"scale":0.9008498583569405,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"q","kind":"idle","shape":"terminal","mid":1,"title":"Queued","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Queued","cls":"t","h":16,"y":24.5,"x":75},{"text":"waiting for a slot","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-idle)","cx":85,"x":10,"y":149,"w":150,"h":56},{"id":"con","kind":"busy","shape":"terminal","mid":1,"title":"Connecting","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Connecting","cls":"t","h":16,"y":24.5,"x":75},{"text":"open the socket","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-busy)","cx":373,"x":298,"y":149,"w":150,"h":56},{"id":"dl","kind":"busy","shape":"terminal","mid":1,"title":"Downloading","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Downloading","cls":"t","h":16,"y":24.5,"x":75},{"text":"bytes arrive","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-busy)","cx":668,"x":593,"y":69,"w":150,"h":56},{"id":"done","kind":"ok","shape":"terminal","mid":1,"title":"Done","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Done","cls":"t","h":16,"y":24.5,"x":75},{"text":"file saved","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-ok)","cx":1323,"x":1248,"y":10,"w":150,"h":56},{"id":"pa","kind":"idle","shape":"terminal","mid":1,"title":"Paused","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Paused","cls":"t","h":16,"y":24.5,"x":75},{"text":"by the user","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-idle)","cx":1005,"x":930,"y":101,"w":150,"h":56},{"id":"fail","kind":"bad","shape":"terminal","mid":1,"title":"Failed","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Failed","cls":"t","h":16,"y":24.5,"x":75},{"text":"gave up","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-bad)","cx":1323,"x":1248,"y":92,"w":150,"h":56},{"id":"re","kind":"warn","shape":"terminal","mid":1,"title":"Retrying","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Retrying","cls":"t","h":16,"y":24.5,"x":75},{"text":"back-off wait","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-warn)","cx":1005,"x":930,"y":218,"w":150,"h":56},{"id":"ver","kind":"busy","shape":"terminal","mid":1,"title":"Verifying","from":2,"ghost":[1],"newAt":2,"badges":{},"lines":[{"text":"Verifying","cls":"t","h":16,"y":24.5,"x":75},{"text":"check the hash","cls":"s","h":15,"y":39.5,"x":75}],"color":"var(--k-busy)","cx":1005,"x":930,"y":19,"w":150,"h":56}],"edges":[{"id":"start","kind":"go","a":"q","b":"con","from":1,"ghost":[],"pts":[[161,177],[297,177]],"label":{"text":"slot free","x":195,"y":156,"w":68,"h":16,"beside":true}},{"id":"open","kind":"go","a":"con","b":"dl","from":1,"ghost":[],"pts":[[449,168],[459,168],[459,88],[592,88]],"label":{"text":"connected","x":488,"y":67,"w":75,"h":16,"beside":true}},{"id":"fin","kind":"go","a":"dl","b":"ver","from":2,"ghost":[1],"pts":[[744,83],[754,83],[754,47],[929,47]],"label":{"text":"last byte","x":806.5,"y":39,"w":70,"h":16}},{"id":"ok","kind":"go","a":"ver","b":"done","from":2,"ghost":[1],"pts":[[1081,38],[1247,38]],"label":{"text":"hash matches","x":1115,"y":17,"w":98,"h":16,"beside":true}},{"id":"pause","kind":"wait","a":"dl","b":"pa","from":2,"ghost":[1],"pts":[[744,97],[905,97],[905,120],[929,120]],"label":{"text":"user pauses","x":780,"y":76,"w":89,"h":16,"beside":true}},{"id":"resume","kind":"go","a":"pa","b":"dl","from":2,"ghost":[1],"pts":[[929,139],[754,139],[754,160],[568,160],[568,107],[592,107]],"label":{"text":"user resumes","x":613,"y":152,"w":96,"h":16}},{"id":"err","kind":"bad","a":"con","b":"re","from":3,"ghost":[2],"pts":[[449,187],[1005,187],[1005,217]],"label":{"text":"timeout","x":697.5,"y":179,"w":59,"h":16}},{"id":"err2","kind":"bad","a":"dl","b":"re","from":3,"ghost":[2],"pts":[[744,111],[764,111],[764,227],[905,227],[905,237],[929,237]],"label":{"text":"connection drops","x":776,"y":206,"w":117,"h":16,"beside":true}},{"id":"again","kind":"wait","a":"re","b":"con","from":3,"ghost":[2],"pts":[[929,256],[905,256],[905,265],[373,265],[373,206]],"label":{"text":"after 5 s","x":602.5,"y":257,"w":73,"h":16}},{"id":"giveup","kind":"bad","a":"re","b":"fail","from":3,"ghost":[2],"pts":[[1081,246],[1223,246],[1223,130],[1247,130]],"label":{"text":"3 tries used","x":1105.5,"y":225,"w":93,"h":16,"beside":true}},{"id":"bad","kind":"bad","a":"ver","b":"fail","from":3,"ghost":[2],"pts":[[1081,57],[1091,57],[1091,103],[1223,103],[1223,111],[1247,111]],"label":{"text":"hash differs","x":1113,"y":82,"w":88,"h":16,"beside":true}}],"frames":[],"bars":[]};
-// Node outlines drawn inside the same w x h box as a card, so layout and overlap checks do not change.
-// mid: text is centred and the icon is dropped; dy: text shift; fit: share of the width text may use; pad: extra side padding.
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
   cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
@@ -180,10 +184,6 @@ const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
   decision: `M${w / 2} 0L${w} ${m}L${w / 2} ${h}L0 ${m}Z`,
   terminal: `M${m} 0H${w - m}A${m} ${m} 0 0 1 ${w - m} ${h}H${m}A${m} ${m} 0 0 1 ${m} 0Z`,
 })[s]; };
-// Link end markers, one table for the page and the SVG export. Each is drawn pointing along +x with its tip at x = w
-// (where the line meets the card), in a box w x 10 and scaled by the link's stroke width like any marker.
-// Names: arrow (default end), arrow-open, triangle (inheritance), diamond (aggregation), diamond-filled (composition),
-// one, many, zero-one, zero-many (crow's foot), none.
 const S = (c, extra = '') => `stroke="${c}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" ${extra}`;
 const foot = (x0, w, c) => `<path d="M${x0} 5L${w} 0.6M${x0} 5L${w} 5M${x0} 5L${w} 9.4" fill="none" ${S(c)}/>`;
 const MARKERS = {
@@ -198,13 +198,71 @@ const MARKERS = {
   'zero-many': { w: 16, draw: (c, bg) => `<circle cx="3.4" cy="5" r="2.6" fill="${bg}" ${S(c)}/>${foot(6.6, 15.4, c)}`, ref: 15.4 },
 };
 const MARKER_NAMES = [...Object.keys(MARKERS), 'none'];
-// Markup of one <marker> element. `which` is "end" or "start"; a start marker is drawn mirrored by the renderer.
 const markerMarkup = (id, name, color, bg, which = 'end') => {
   const m = MARKERS[name];
   return `<marker id="${id}" viewBox="0 0 ${m.w} 10" refX="${m.ref}" refY="5" markerWidth="${+(.7 * m.w).toFixed(2)}" markerHeight="7" orient="${which === 'start' ? 'auto-start-reverse' : 'auto'}">${m.draw(color, bg)}</marker>`;
 };
 const endsOf = (kind) => ({ end: kind.end ?? 'arrow', start: kind.start ?? 'none' });
-// Vanilla Web Animations player. All content and all visual semantics come from DATA; no libraries.
+const FOLD_H = 28;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const stripY = (g) => Math.max(g.y + 1, g.titleY - 17);
+function boxesOf(g) {
+  const box = { x0: g.x, x1: g.x + g.w, y0: g.y, y1: g.y + g.h }, y0 = stripY(g);
+  return { box, strip: g.closed?.length ? box : { ...box, y0, y1: y0 + FOLD_H } };
+}
+function cutToBox(pts, box, strip = box) {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [p, q] = [pts[i], pts[i + 1]];
+    let lo = 0, hi = 1;
+    for (const [pv, qv, a, b] of [[p[0], q[0], box.x0, box.x1], [p[1], q[1], box.y0, box.y1]]) {
+      const d = qv - pv;
+      if (Math.abs(d) < 1e-9) { if (pv < a || pv > b) { lo = 2; break; } continue; }
+      let t0 = (a - pv) / d, t1 = (b - pv) / d; if (t0 > t1) [t0, t1] = [t1, t0];
+      lo = Math.max(lo, t0); hi = Math.min(hi, t1);
+    }
+    if (lo > hi || lo > 1 || lo < 0) continue;
+    const P = [p[0] + (q[0] - p[0]) * lo, p[1] + (q[1] - p[1]) * lo];
+    const Q = [clamp(P[0], strip.x0, strip.x1), clamp(P[1], strip.y0, strip.y1)];
+    const out = pts.slice(0, i + 1).map((v) => [...v]);
+    const moved = Math.abs(Q[0] - P[0]) > 1e-6 || Math.abs(Q[1] - P[1]) > 1e-6;
+    if (Math.abs(p[1] - q[1]) < 1e-9 && Math.abs(Q[1] - P[1]) > 1e-6) {
+      if (i > 0 && Math.abs(pts[i - 1][0] - p[0]) < 1e-9) { out[i] = [p[0], Q[1]]; out.push([P[0], Q[1]]); } // slide the last run onto the strip
+      else { const mx = (p[0] + P[0]) / 2; out.push([mx, p[1]], [mx, Q[1]], [P[0], Q[1]]); } // no run to slide: jog half way, then enter the strip's side
+    } else { out.push(P); if (moved) out.push(Q); }
+    return out;
+  }
+  return null;
+}
+function foldWire(pts, fa, fb, boxes) {
+  let out = pts;
+  if (fb) { const { box, strip } = boxes(fb); out = cutToBox(out, box, strip); }
+  if (out && fa) { const { box, strip } = boxes(fa); const r = cutToBox([...out].reverse(), box, strip); out = r && r.reverse(); }
+  return out;
+}
+function labelCentre(lb, pts, boxes) {
+  const home = [lb.x + lb.w / 2, lb.y + lb.h / 2];
+  if (!boxes.some((b) => lb.x < b.x1 && lb.x + lb.w > b.x0 && lb.y < b.y1 && lb.y + lb.h > b.y0)) return home;
+  let best = -1, p = pts[0], q = pts[0];
+  pts.slice(1).forEach((r, i) => { const l = Math.hypot(r[0] - pts[i][0], r[1] - pts[i][1]); if (l > best) { best = l; p = pts[i]; q = r; } });
+  const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  if (!lb.beside) return mid;
+  return Math.abs(p[1] - q[1]) < 1e-9 ? [mid[0], mid[1] - 2 - lb.h / 2] : [mid[0] + 4 + lb.w / 2, mid[1]];
+}
+function hiddenIds(groups, collapsed) {
+  const nodes = new Set(), kids = new Set();
+  for (const g of groups) if (collapsed.has(g.id)) { g.members.forEach((m) => nodes.add(m)); g.kids.forEach((k) => kids.add(k)); }
+  return { nodes, groups: kids };
+}
+function foldedIn(groups, collapsed, id) {
+  let best = null;
+  for (const g of groups) if (collapsed.has(g.id) && g.members.includes(id) && (!best || g.w >= best.w)) best = g;
+  return best ? best.id : null;
+}
+function hiddenEdge(groups, collapsed, a, b) { const f = foldedIn(groups, collapsed, a); return !!f && f === foldedIn(groups, collapsed, b); }
+function drawnPaths(groups, closed, edges) {
+  const boxes = (id) => boxesOf(groups.find((g) => g.id === id));
+  return new Map(edges.map((e) => [e.id, hiddenEdge(groups, closed, e.a, e.b) ? null : foldWire(e.pts, foldedIn(groups, closed, e.a), foldedIn(groups, closed, e.b), boxes)]));
+}
 (() => {
 const NS = 'http://www.w3.org/2000/svg', N = DATA.steps.length, V = DATA.view;
 const P = { speed: 330, minHop: .34, dwell: .5, tail: 1.2, ...DATA.pacing };
@@ -218,7 +276,6 @@ const cap = (s) => s.replace(/(^|-)(\w)/g, (_, a, c) => a + c.toUpperCase());
 $('#title').textContent = DATA.title;
 $('#svg').setAttribute('viewBox', V.join(' '));
 
-// Edge markers and packet shapes are drawn from spec data, so new kinds need no code.
 for (const [k, v] of Object.entries(DATA.edgeKinds)) {
   const ends = endsOf(v);
   for (const which of ['end', 'start']) if (ends[which] !== 'none') $('#defs').insertAdjacentHTML('beforeend', markerMarkup(`m-${k}-${which}`, ends[which], v.color, 'var(--bg)', which));
@@ -245,27 +302,31 @@ const rounded = (pts, r = 8) => {
   return d + ' L' + pts[pts.length - 1].join(' ');
 };
 const nodeById = {}, edgeById = {}, groupById = {};
-// Collapsible boundaries: a group with cards folds to its title row, hiding the cards, their badges and
-// chips, and the wires that end inside (nested groups fold with their parent). Phases have no cards and
-// never fold. The export and the verifier always draw the expanded picture.
-const collapsed = new Set(), membersOf = {}, kidsOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {};
-const hiddenNode = (id) => { for (const k of collapsed) if (membersOf[k].includes(id)) return true; return false; };
-// The outermost collapsed boundary that holds a card (null when the card is showing).
-const foldedIn = (id) => { let best = null; for (const k of collapsed) if (membersOf[k].includes(id) && (!best || DATA.groups.find((g) => g.id === k).w >= DATA.groups.find((g) => g.id === best).w)) best = k; return best; };
-// A wire is hidden only when both ends are folded into the same boundary; a wire to the outside is redrawn to the folded strip.
-const hiddenEdge = (ed) => { const a = foldedIn(ed.a); return !!a && a === foldedIn(ed.b); };
+const collapsed = new Set(), membersOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {}, labOf = {};
+let H = hiddenIds(DATA.groups, collapsed); // what the current folds hide; applyCollapse refreshes it
+const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, collapsed, ed.a, ed.b);
+const boxes = (id) => boxesOf(DATA.groups.find((g) => g.id === id));
+const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed; // only a boundary the spec closes has `closed`
 DATA.groups.forEach((g) => {
-  const e = el('g', { class: 'group', 'data-group': g.id }, layer('groups'));
-  boxOf[g.id] = el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+  const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
+  boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+  const head = el('g', { class: 'head' }, e); // the title row: hidden while a closed box shows its label instead
   let x = g.x + 12;
-  if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, e); x += 20; }
-  el('text', { x, y: g.titleY }, e, g.title);
+  if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, head); x += 20; }
+  el('text', { x, y: g.titleY }, head, g.title);
   groupById[g.id] = e;
-  membersOf[g.id] = g.members || [], kidsOf[g.id] = g.kids || [];
+  membersOf[g.id] = g.members || [];
+  if (g.closed) { // the closed box's own text, centred: icon, title, then the sub lines
+    const L = g.label, lab = el('g', { class: 'lab' }, e);
+    if (g.icon) el('use', { href: '#i-' + g.icon, x: L.x - L.icon / 2, y: L.iconY, width: L.icon, height: L.icon }, lab);
+    el('text', { class: 'ct', x: L.x, y: L.titleY }, lab, L.title);
+    L.lines.forEach((l) => el('text', { class: 'cs', x: L.x, y: l.y }, lab, l.text));
+    labOf[g.id] = lab;
+  }
   if (membersOf[g.id].length) {
-    stripOf[g.id] = Math.max(g.y + 1, g.titleY - 17);
-    foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, e);
-    countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, e, '+' + membersOf[g.id].length);
+    stripOf[g.id] = stripY(g);
+    foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, head);
+    countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, head, '+' + membersOf[g.id].length);
     countOf[g.id].style.display = 'none';
     const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
       role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title || g.id} boundary` }, e);
@@ -273,8 +334,6 @@ DATA.groups.forEach((g) => {
     hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleGroup(g.id); } });
   }
 });
-// Fold or unfold one boundary: swap the boxes and visibility in place, then rebuild this step's animation
-// at the same time position, so packets and chips respect the hidden cards and wires.
 function toggleGroup(id) {
   collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
   applyCollapse();
@@ -285,70 +344,48 @@ function toggleGroup(id) {
   anims.forEach((a) => a.pause());
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
+  if (closedGroup(id)) zoomClick(id);
   drawOutline();
-}
-const FOLD_H = 28; // height of a folded boundary: its title strip
-// Cut a wire (visible end first) where it enters a folded boundary, then bring it to the strip: a wire into a
-// boundary stays drawn and ends on the folded box instead of vanishing with the cards inside.
-function clipToFold(pts, gid) {
-  const g = DATA.groups.find((x) => x.id === gid), y0 = stripOf[gid], y1 = y0 + FOLD_H, x0 = g.x, x1 = g.x + g.w;
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const [p, q] = [pts[i], pts[i + 1]];
-    let lo = 0, hi = 1;
-    for (const [pv, qv, a, b] of [[p[0], q[0], x0, x1], [p[1], q[1], g.y, g.y + g.h]]) {
-      const d = qv - pv;
-      if (Math.abs(d) < 1e-9) { if (pv < a || pv > b) { lo = 2; break; } continue; }
-      let t0 = (a - pv) / d, t1 = (b - pv) / d; if (t0 > t1) [t0, t1] = [t1, t0];
-      lo = Math.max(lo, t0); hi = Math.min(hi, t1);
-    }
-    if (lo > hi || lo > 1 || lo < 0) continue;
-    const P = [p[0] + (q[0] - p[0]) * lo, p[1] + (q[1] - p[1]) * lo];
-    const Q = [Math.min(x1, Math.max(x0, P[0])), Math.min(y1, Math.max(y0, P[1]))];
-    const out = pts.slice(0, i + 1).map((v) => [...v]);
-    const horiz = Math.abs(p[1] - q[1]) < 1e-9;
-    if (horiz && Q[1] !== P[1]) {
-      if (i > 0 && Math.abs(pts[i - 1][0] - p[0]) < 1e-9) { out[i] = [p[0], Q[1]]; out.push([P[0], Q[1]]); } // slide the last run onto the strip
-      else { const mx = (p[0] + P[0]) / 2; out.push([mx, p[1]], [mx, Q[1]], [P[0], Q[1]]); } // no run to slide: jog half way, then enter the strip's side
-    } else { out.push(P); if (Q[0] !== P[0] || Q[1] !== P[1]) out.push(Q); }
-    return out;
-  }
-  return null;
 }
 function reroute(ed) {
   const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
-  let pts = x.orig.pts.map((v) => [...v]);
-  const fa = foldedIn(ed.a), fb = foldedIn(ed.b);
-  if (fb) pts = clipToFold(pts, fb);
-  if (pts && fa) { const r = clipToFold([...pts].reverse(), fa); pts = r && r.reverse(); }
-  const moved = !!(fa || fb) && !hiddenEdge(ed);
+  const fa = foldedIn(DATA.groups, collapsed, ed.a), fb = foldedIn(DATA.groups, collapsed, ed.b);
+  const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
+  const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
   if (moved && !pts) { x.e.style.display = 'none'; return; }
-  const cur = moved ? pts : x.orig.pts;
-  x.d = moved ? [rounded(cur), rounded([...cur].reverse())] : x.orig.d;
-  x.len = moved ? cur.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - cur[i][0], p[1] - cur[i][1]), 0) : x.orig.len;
+  x.d = moved ? [rounded(pts), rounded([...pts].reverse())] : x.orig.d;
+  x.len = moved ? pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) : x.orig.len;
   x.e.querySelector('path').setAttribute('d', x.d[0]);
   const lb = ed.label;
   if (lb) {
-    let mx = lb.x + lb.w / 2, my = lb.y + lb.h / 2;
-    if (moved) { let best = -1; cur.slice(1).forEach((p, i) => { const l = Math.hypot(p[0] - cur[i][0], p[1] - cur[i][1]); if (l > best) { best = l; mx = (p[0] + cur[i][0]) / 2; my = (p[1] + cur[i][1]) / 2; } }); }
+    const [mx, my] = labelCentre(lb, moved ? pts : x.orig.pts, moved ? [fa, fb].filter(Boolean).map((id) => boxes(id).box) : []);
     const bg = x.e.querySelector('.lbg'); if (bg) { bg.setAttribute('x', mx - lb.w / 2); bg.setAttribute('y', my - lb.h / 2); }
     const tx = x.e.querySelector('.lb'); tx.setAttribute('x', mx); tx.setAttribute('y', my - lb.h / 2 + 12);
   }
 }
 function applyCollapse() {
+  H = hiddenIds(DATA.groups, collapsed);
   DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
-  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdge(ed) ? 'none' : ''; if (!hiddenEdge(ed)) reroute(ed); });
+  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdgeOf(ed) ? 'none' : ''; reroute(ed); }); // always: a hidden wire restores its own path and length
   DATA.groups.forEach((g) => {
-    const e = groupById[g.id], on = collapsed.has(g.id);
+    const e = groupById[g.id], on = collapsed.has(g.id), closed = closedGroup(g.id), shut = on && closed;
     if (stripOf[g.id]) {
-      boxOf[g.id].setAttribute('y', on ? stripOf[g.id] : g.y);
-      boxOf[g.id].setAttribute('height', on ? FOLD_H : g.h);
-      foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (on ? ' rotate(-90)' : ''));
-      countOf[g.id].style.display = on ? '' : 'none';
-      const hit = e.querySelector('.hit');
+      const { strip } = boxes(g.id), fold = on && !closed; // a boundary the spec does not close folds to its title strip
+      boxOf[g.id].setAttribute('y', fold ? strip.y0 : g.y);
+      boxOf[g.id].setAttribute('height', fold ? strip.y1 - strip.y0 : g.h);
+      foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (fold ? ' rotate(-90)' : ''));
+      countOf[g.id].style.display = fold ? '' : 'none';
+      const hit = e.querySelector('.hit'); // a closed box is a button over its whole area; an open one closes from its title row
+      hit.setAttribute('y', shut ? g.y + 2 : stripOf[g.id]);
+      hit.setAttribute('height', shut ? g.h - 4 : 22);
       hit.setAttribute('aria-expanded', String(!on));
-      hit.setAttribute('aria-label', `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
+      hit.setAttribute('aria-label', closed ? `${on ? 'Open' : 'Close'} ${g.title || g.id}` : `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
     }
-    e.style.display = [...collapsed].some((k) => kidsOf[k]?.includes(g.id)) ? 'none' : '';
+    e.dataset.closed = String(shut);
+    e.classList.toggle('closed', shut); // the closed box's solid outline (style.css)
+    e.querySelector('.head').style.display = shut ? 'none' : '';
+    if (labOf[g.id]) labOf[g.id].style.display = shut ? '' : 'none';
+    e.style.display = H.groups.has(g.id) ? 'none' : '';
   });
 }
 DATA.edges.forEach((ed) => {
@@ -374,7 +411,6 @@ DATA.nodes.forEach((n) => {
   el('rect', { height: 16, rx: 8, y: -12 }, b); el('text', { y: 0 }, b);
   nodeById[n.id] = { ...n, e: g, glow, b, cx: n.cx };
 });
-// Sequence frames and activation bars: drawn once from baked geometry, revealed per step in buildTimeline.
 const frameById = {}, barById = {};
 DATA.frames.forEach((f) => {
   const g = el('g', { class: 'frame', 'data-frame': f.id }, layer('frames'));
@@ -391,11 +427,9 @@ DATA.bars.forEach((b) => {
 });
 
 const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
-// A step's own appear/ghost lists override the node's from/ghost for that step only, then its own rules resume.
 const nodeState = (n, step) => { const st = DATA.steps[step - 1];
   return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
 const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
-  // A ghost badge only for a node-level ghost: a step-level ghost is dimmed without NOT YET.
   return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
   : st?.badges?.[n.id] || n.badges[step]
   || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
@@ -443,7 +477,6 @@ function buildTimeline(step) {
     const hit = e.querySelector('.hit');
     if (hit) hit.setAttribute('tabindex', s === 'on' ? '0' : '-1'); // a boundary that has not appeared is not foldable yet
   });
-  // A frame shows from its from step; a bar from the from step of the message that activates it.
   DATA.frames.forEach((f) => {
     const e = frameById[f.id], s = step + 1 >= (f.from || 1) ? 'on' : 'off';
     if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
@@ -454,9 +487,11 @@ function buildTimeline(step) {
     if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
     e.dataset.state = s;
   });
+  reopened.forEach((e) => { tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 }); fresh.push(e); }); // what a step opens fades in as new
+  reopened = [];
   shown = now;
   const h0 = (st.journeys || [])[0]?.hops[0];
-  revealEls = fresh.length ? fresh : h0 ? [edgeById[h0[0]].e] : [];
+  revealEls = st.zoom && groupById[st.zoom] ? [groupById[st.zoom]] : fresh.length ? fresh : h0 ? [edgeById[h0[0]].e] : []; // a zoomed step reveals its boundary
   let end = 0;
   playedHops = [];
   const hop = (h, kind, fizzle, t, optional) => {
@@ -466,13 +501,13 @@ function buildTimeline(step) {
     const pk = el('g', { class: 'pk' + (optional ? ' opt' : '') }, layer('packets'));
     pk.style.offsetPath = `path("${d}")`;
     shape(pk, kind);
-    if (hiddenEdge(ed)) pk.style.display = 'none'; // the packet travels a wire folded into a collapsed boundary
+    if (hiddenEdgeOf(ed)) pk.style.display = 'none'; // the packet travels a wire folded into a collapsed boundary
     const top = optional ? .6 : 1; // an optional branch is drawn lighter: it happens only sometimes
     tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: top, offset: 0 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: top, offset: .93 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
     const tr = el('path', { class: 'trail' + (optional ? ' opt' : ''), d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
-    if (hiddenEdge(ed)) tr.style.display = 'none';
+    if (hiddenEdgeOf(ed)) tr.style.display = 'none';
     tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
     const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
     if (dest && !fizzle) tasks.push({ el: dest.glow, kf: [{ opacity: 0, stroke: color(kind) }, { opacity: .9, stroke: color(kind) }, { opacity: 0, stroke: color(kind) }], delay: Math.max(0, sec(t + hd) - 100), dur: 700 });
@@ -490,7 +525,6 @@ function buildTimeline(step) {
     }
     end = Math.max(end, t);
   });
-  // Reuse the first free row, even when an earlier chip ended before a longer neighbour.
   const rows = new Map();
   (st.chips || []).map((c) => ({ c, at: resolve(c.at, c.offset, T) })).sort((a, b) => a.at - b.at).forEach(({ c, at }) => {
     const n = nodeById[c.node], w = DATA.chipW[c.text];
@@ -506,13 +540,11 @@ function buildTimeline(step) {
     tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
     end = Math.max(end, at + c.dur);
   });
-  // Focus: dim the cards and wires no journey of this step touches. They stay drawn, so the topology is still there.
   const used = { nodes: new Set(), edges: new Set() };
   (st.journeys || []).forEach((j) => j.hops.forEach(([id]) => { used.edges.add(id); used.nodes.add(edgeById[id].a); used.nodes.add(edgeById[id].b); }));
   (st.chips || []).forEach((c) => used.nodes.add(c.node));
   DATA.nodes.forEach((n) => nodeById[n.id].e.classList.toggle('dim', !!st.focus && !used.nodes.has(n.id)));
   DATA.edges.forEach((e) => edgeById[e.id].e.classList.toggle('dim', !!st.focus && !used.edges.has(e.id)));
-  // Checkpoints: named moments the reader can jump to, in time order.
   cps = (st.checkpoints || []).map((c) => ({ label: c.label, optional: !!c.optional, ms: sec(resolve(c.at, c.offset, T)) })).sort((a, b) => a.ms - b.ms);
   drawCheckpoints();
   dur = sec(end + P.tail);
@@ -537,14 +569,12 @@ function drawCheckpoints() {
     b.onclick = () => seekCheckpoint(i);
   });
 }
-// Jump to a checkpoint; it keeps playing when it was playing, and stays put when paused.
 function seekCheckpoint(i) { if (cps[i]) seek(Math.min(cps[i].ms, dur - 1)); }
 function markCheckpoint(t) {
   let on = -1; cps.forEach((c, i) => { if (c.ms <= t + 1) on = i; });
   [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
 function setPlaying(p) {
-  // With looping off the clock stops on the last frame. Play starts a fresh run.
   if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
     S.playing = true;
     go(0);
@@ -555,10 +585,56 @@ function setPlaying(p) {
   else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
   syncUI();
 }
+const ZOOM_MS = 900, ZOOM_PAD = 24, FULL = DATA.view.slice();
+let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, reopened = [];
+const isNatural = () => document.documentElement.classList.contains('natural');
+const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+function boxView(id) {
+  const g = DATA.groups.find((x) => x.id === id), r = $('#svg').getBoundingClientRect();
+  if (!r.width || !r.height) return FULL;
+  const s0 = Math.min(r.width / FULL[2], r.height / FULL[3]), ar = r.width / r.height;
+  const want = Math.max(g.w + 2 * ZOOM_PAD, (g.h + 2 * ZOOM_PAD) * ar), w = Math.min(r.width / s0, Math.max(r.width / (2 * s0), want)), h = w / ar;
+  return [g.x + g.w / 2 - w / 2, g.y + g.h / 2 - h / 2, w, h];
+}
+const viewOf = (target) => (target ? boxView(target) : FULL);
+const stepZoom = (i) => { const z = DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
+const stepCam = (t) => (reducedMotion.matches ? viewOf(camTo) : mix(camFrom, viewOf(camTo), ease(Math.min(1, Math.max(0, t) / ZOOM_MS))));
+function cameraNow() {
+  if (isNatural()) return FULL;
+  const step = stepCam((master && master.currentTime) || 0);
+  if (!click) return step;
+  const p = Math.min(1, (performance.now() - click.t0) / ZOOM_MS);
+  if (p < 1) return mix(click.from, click.to === null ? step : viewOf(click.to), ease(p));
+  if (click.hold) return viewOf(click.to);
+  click = null;
+  return step;
+}
+function zoomClick(id) {
+  if (isNatural()) return;
+  const g = DATA.groups.find((x) => x.id === id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
+  if (!collapsed.has(id)) { click = { from, to: id, hold: true, t0 }; return; }
+  const c = stepCam((master && master.currentTime) || 0), cx = c[0] + c[2] / 2, cy = c[1] + c[3] / 2;
+  const inside = cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h;
+  click = inside ? { from, to: '', hold: true, t0 } : { from, to: null, hold: false, t0 };
+}
+function showView(v) { camLast = v; const s = v.map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
+function syncClosed(step) {
+  const wasN = H.nodes, wasG = H.groups, wasE = new Set(DATA.edges.filter(hiddenEdgeOf).map((e) => e.id));
+  DATA.groups.forEach((g) => { if (g.closed) (g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
+  applyCollapse();
+  reopened = [
+    ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
+    ...DATA.edges.filter((ed) => wasE.has(ed.id) && !hiddenEdgeOf(ed) && edgeState(ed, step + 1) !== 'off').map((ed) => edgeById[ed.id].e),
+    ...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && step + 1 >= (g.from || 1)).map((g) => groupById[g.id]),
+  ];
+}
 function go(i) {
   cur = Math.max(0, Math.min(N - 1, i));
   manualScroll = false; // a new step re-arms the animation following after a manual scroll
   anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
+  syncClosed(cur);
+  camFrom = camLast.slice(); camTo = stepZoom(cur); click = null;
   buildTimeline(cur);
   anims.forEach((a) => { a.pause(); a.currentTime = 0; });
   setPlaying(S.playing);
@@ -577,16 +653,15 @@ DATA.checklist.forEach((a) => {
   html('span', {}, button, a.label);
   a.li = li;
 });
-// Use the same step states and folded boundaries as the picture.
 function drawOutline() {
   const name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
   const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
-  const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdge(e));
+  const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
   const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
   const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]));
   for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
     parts.push((g.title || g.id) + ' (collapsed)');
-  const who = (id) => { const f = foldedIn(id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : name[id]; }; // a folded card is named by its boundary
+  const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : name[id]; }; // a folded card is named by its boundary
   const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
   $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
 }
@@ -617,7 +692,6 @@ $('#pp').onclick = () => setPlaying(!S.playing);
 $('#loop').onclick = () => { S.loop = !S.loop; syncUI(); };
 $('#rate').onchange = (e) => rate(+e.target.value);
 $('#seek').oninput = (e) => { if (S.playing) setPlaying(false); seek(e.target.value / 1000 * (dur - 1)); };
-// Swipe the caption or header to change step (the picture itself keeps its own touch panning).
 let swipe = null;
 for (const area of [$('#cap'), document.querySelector('header')]) {
   area.addEventListener('touchstart', (e) => { swipe = e.touches.length === 1 && !e.target.closest('button,select,input') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
@@ -628,7 +702,6 @@ for (const area of [$('#cap'), document.querySelector('header')]) {
   }, { passive: true });
 }
 addEventListener('keydown', (e) => {
-  // A fold button stops Space/Enter itself before this sees it. Browser shortcuts (Ctrl+L, Cmd+T, Alt+Left) are not ours.
   if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'ArrowRight') go(cur + 1);
   else if (e.key === 'ArrowLeft') go(cur - 1);
@@ -636,11 +709,8 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'End') go(N - 1);
   else if (e.key === 'l') { S.loop = !S.loop; syncUI(); }
   else if (e.key === 't') $('#theme').click();
-  // Space plays or pauses, except on a button reached with Tab: there it presses that button, as a keyboard
-  // user expects. A button focused by a mouse click or a touch keeps Space as play/pause.
   else if (e.key === ' ' && !(tabbed && e.target.matches('button,[role=button]'))) { e.preventDefault(); setPlaying(!S.playing); }
 });
-// How focus last moved: Tab sets it, a pointer press clears it. (:focus-visible cannot tell: any key press turns it on.)
 let tabbed = false;
 addEventListener('keydown', (e) => { if (e.key === 'Tab') tabbed = true; }, true);
 addEventListener('pointerdown', () => { tabbed = false; }, true);
@@ -652,17 +722,11 @@ DATA.legend.forEach((item) => {
   if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
   else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
 });
-// In natural mode the picture scrolls on both axes: keep the moving packet in view on both. A manual scroll,
-// touch or pointer press wins for the rest of the step (a new step re-arms), and reduced motion never
-// auto-scrolls. The fit overview shows the whole picture and needs no following.
 let lastFollow = 0, manualScroll = false, chased = null;
 const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit')) manualScroll = true; }); // a fold click is not a scroll intent
-// A step that opens in natural mode (a dot, Next, ?step=N) scrolls to what it adds: the cards and boundaries that
-// appear, or else the first wire a packet travels. Content that does not fit the stage aligns its top left corner
-// instead of centring. A manual scroll or reduced motion leaves the stage alone.
 function reveal() {
   if (reducedMotion.matches || manualScroll || !revealEls.length || !document.documentElement.classList.contains('natural')) return;
   if (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2) return;
@@ -682,9 +746,6 @@ function follow(now) {
   if (now - lastFollow < 250 || (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2)) return;
   lastFollow = now;
   const s = stage.getBoundingClientRect(), pw = s.width * 0.2, ph = s.height * 0.2;
-  // Several packets may fly at once. Stay with the one being chased while it is still flying; only then pick
-  // the one that sticks out of the stage furthest. Re-picking every tick made the stage swing between two
-  // packets at opposite edges.
   const flying = (c) => { if (c.style.display === 'none' || +getComputedStyle(c).opacity <= 0.5) return null; // folded into a collapsed boundary, or faded
     const b = c.getBoundingClientRect(); return b.width || b.height ? b : null; };
   let pk = chased && chased.isConnected && flying(chased) ? chased : null, worst = 0;
@@ -696,7 +757,6 @@ function follow(now) {
   chased = pk;
   if (!pk) return;
   const r = pk.getBoundingClientRect();
-  // One scrollBy for both axes: a second smooth scroll on the stage would abort the first.
   const dx = r.left < s.left + pw ? r.left - s.left - s.width * 0.4 : r.right > s.right - pw ? r.right - s.right + s.width * 0.4 : 0;
   const dy = r.top < s.top + ph ? r.top - s.top - s.height * 0.4 : r.bottom > s.bottom - ph ? r.bottom - s.bottom + s.height * 0.4 : 0;
   if (dx || dy) stage.scrollBy({ left: dx, top: dy, behavior: 'smooth' });
@@ -707,25 +767,21 @@ function follow(now) {
   $('#seek').value = Math.round(t / Math.max(1, dur - 1) * 1000);
   $('#clk').textContent = (t / 1000).toFixed(1) + ' s';
   if (cps.length) markCheckpoint(t);
+  showView(cameraNow());
   requestAnimationFrame(tick);
 })();
-// Printing shows the finished step: stop and jump to the end of this step's animation.
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
-  go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
+  go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view, camera: () => camLast.slice(),
   mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
   toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
 const q = new URLSearchParams(location.search);
 applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry
-// Theme: ?theme=dark|light wins, then the system setting; light when there is no preference.
 const root = document.documentElement, tb = $('#theme');
 const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };
 setTheme(['dark', 'light'].includes(q.get('theme')) ? q.get('theme') : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-// Picture mode: 'fit' scales the whole view into the stage, 'natural' shows it at readable size with two-axis
-// scrolling. A large picture (the build says its scale at 1280x720 is under 1) and a small screen open natural;
-// `?fit` forces the overview. The Fit button toggles at every size.
 const fitBtn = $('#fit'), setMode = (natural) => {
   document.documentElement.classList.toggle('natural', natural);
   fitBtn.setAttribute('aria-pressed', String(!natural));
@@ -737,8 +793,6 @@ setMode(!q.has('fit') && ((DATA.scale ?? 1) < 1 || matchMedia('(max-width:900px)
 tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-// A caption wraps in full. Reserve the height of the longest one at this width so the footer, and with it the
-// picture, does not move when the step changes. Re-measured when the width changes or the fonts arrive.
 function fitCaption() {
   const p = $('#captext'), keep = p.textContent;
   p.style.minHeight = '0';

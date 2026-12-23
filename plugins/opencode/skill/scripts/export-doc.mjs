@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { bakedData, esc, read, renderStep, symbols } from './export.mjs';
 import { textWidth } from './metrics.mjs';
 import { stepTimeline } from './timing.mjs';
+import { drawnPaths, hiddenIds } from './closed.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const rnd = (v) => Math.round(v * 100) / 100;
@@ -116,8 +117,11 @@ export function renderAnimated(data, theme = 'light', icons = symbols()) {
   const over = [];
   let pk = 0, ck = 0;
   lines.forEach((tl, i) => {
+    // A closed box hides its cards, chips and wires: a hidden packet is not drawn, and a cut wire carries its packet on the part drawn.
+    const closed = new Set((data.groups || []).filter((g) => (g.closed || []).includes(i + 1)).map((g) => g.id)), hid = hiddenIds(data.groups || [], closed), drawn = drawnPaths(data.groups || [], closed, data.edges);
     for (const hop of tl.hops) {
-      const ed = edges.get(hop.edge), pts = hop.dir === 1 ? ed.pts : [...ed.pts].reverse(), traffic = data.traffic[hop.kind];
+      const base = drawn.get(hop.edge); if (!base) continue;
+      const ed = edges.get(hop.edge), pts = hop.dir === 1 ? base : [...base].reverse(), traffic = data.traffic[hop.kind];
       const t0 = start[i] + hop.start, t1 = t0 + hop.dur, top = hop.optional ? .6 : 1, name = `p${pk++}`;
       const end = hop.fizzle ? 72 : 100;
       const a = pct(t0), a2 = pct(t0 + .04), b = pct(t1), b2 = pct(t1 + .06);
@@ -133,6 +137,7 @@ export function renderAnimated(data, theme = 'light', icons = symbols()) {
       const ends = rows.get(c.node);
       let slot = ends.findIndex((e) => e <= c.at); if (slot < 0) slot = ends.length;
       ends[slot] = c.at + c.dur;
+      if (hid.nodes.has(c.node)) continue; // the slot is still taken, as on the page, so the visible chips keep their rows
       const cx = Math.max(x + 4, Math.min(x + w - cw - 4, n.x + n.w / 2 - cw / 2)), cy = n.y + n.h + 2 + slot * 21, name = `c${ck++}`;
       const t0 = start[i] + c.at, t1 = t0 + c.dur;
       css.push(`@keyframes ${name}{0%,${pct(t0)}%{opacity:0}${pct(t0 + .15)}%,${pct(t1 - .15)}%{opacity:1}${pct(t1)}%,100%{opacity:0}}.${name}{${anim(name)}}`);

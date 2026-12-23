@@ -64,6 +64,8 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 - Otherwise give `layer`; ELK creates the compound box.
 - On the page a boundary folds: its title row is a button that hides the member cards, their badges and chips and the wires that run between them, and shrinks the box to the title (a nested group folds with its parent). A wire from a folded card to a card outside stays drawn and is redrawn to end on the folded title strip. Sequence phases have no cards and never fold. The fold is page-only state; the export and the verifier draw the expanded picture.
 - `from` is the first visible step.
+- `closed: [steps]` lists the steps in which the boundary is drawn as one solid box at its full size, with its icon, title and `sub` lines in the middle. Its cards, their badges and chips, its inner boundaries and the wires between them are hidden, and a wire to the outside ends at the edge of the box. The layout is always the one with everything open. It is part of the story, so the exports draw it too. On the page the box is a button: it opens and zooms in, its title row closes it again, and the next step returns to the spec.
+- `sub: ["[Software system]", ...]` gives the lines under the title of a closed box. They show only while it is closed.
 - Spacing inside a box ELK lays out (no `spanLayers`): `gapNode` is the space between rows (default 42), `gapLayer` the space between columns (default 36) and `padBottom` the space under the last card (default 28). `gapLayer` matters only when the box holds more than one column, as in a deployment diagram: raise it when a link label or chip needs room, lower it when the picture is too wide.
 - `titleTop: true` puts the title at the top of such a box instead of the bottom. Deployment boundaries and `spanLayers` groups have it at the top already.
 
@@ -203,5 +205,6 @@ In a `"diagram": "tree"` spec, `"side": "both"` puts the first-level branches al
 
 - `steps[].checkpoints`: up to 6 `{label, at, offset?, optional?}`. `at` is a time in seconds or `journeyId.start|turn|end`. They render as buttons under the scrubber; a click seeks there. `?step=N&cp=M` in the page URL opens step N at its Mth checkpoint (both count from 1); add `&paused` to hold it there. `optional: true` marks a branch that happens only sometimes (dashed button).
 - `journeys[].optional: true`: drawn dashed with a fainter packet (a parallel or conditional branch).
+- `steps[].zoom: "group id"`: the camera moves to that boundary in the first 0.9 s of the step, at most twice the size of the whole picture; a step without it shows the whole picture. The boundary must have appeared and may not sit inside a closed one. Start the step's first journey at `1` or later. At natural size the page scrolls to the boundary instead, and the SVG and PNG exports always show the whole picture.
 - `steps[].focus: true`: cards and wires the step's journeys do not touch are dimmed, not hidden.
 - A `spanLayers` group may be the `parent` of other groups (spanning or not). Its box wraps the child boxes and never an outside card.
