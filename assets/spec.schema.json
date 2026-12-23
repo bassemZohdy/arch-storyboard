@@ -273,6 +273,21 @@
           },
           "parent": {
             "type": "string"
+          },
+          "closed": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Steps in which the boundary is drawn closed."
+          },
+          "sub": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Lines under the title of the closed box."
           }
         }
       }
@@ -594,6 +609,10 @@
           },
           "focus": {
             "type": "boolean"
+          },
+          "zoom": {
+            "type": "string",
+            "description": "A group id: the camera moves to that boundary during the step."
           },
           "checkpoints": {
             "type": "array",

@@ -86,10 +86,11 @@ def boundaries_check(pg):
     # Only boundaries that have appeared (a not-yet-visible group has data-state=off and pointer-events:none).
     groups = pg.locator('.group[data-state=on]').filter(has=pg.locator('.hit'))
     count = groups.count()
+    shown = [i for i in range(count) if groups.nth(i).is_visible()]  # a boundary inside a closed one is hidden, and has no box to click
     if pg.locator('#loop').get_attribute('aria-pressed') == 'true':
         pg.locator('#loop').click()  # a wrap would go(0) and reset the fold-adjacent state mid-check
-    out = {'groups': pg.locator('.group').count(), 'foldable': count, 'folds': []}
-    for index in range(min(count, 3)):
+    out = {'groups': pg.locator('.group').count(), 'foldable': len(shown), 'folds': []}
+    for index in shown[:3]:
         group = groups.nth(index)
         name = group.get_attribute('data-group')
         hit = group.locator('.hit')
@@ -100,6 +101,20 @@ def boundaries_check(pg):
                 hidden: [...document.querySelectorAll('.node')].filter(n => n.style.display === 'none').length,
                 hiddenEdges: [...document.querySelectorAll('.edge')].filter(e => e.style.display === 'none').length
             })""")
+        if group.locator('.lab').count():  # a closed box (TASK-177): it is a button over its whole area and never shrinks
+            start_open = state()['expanded'] == 'true'
+            if start_open:
+                hit.click(); pg.wait_for_timeout(150)  # to closed, so the open and shut states are both measured
+            hit.click(); pg.wait_for_timeout(150)
+            opened = state()
+            hit.click(); pg.wait_for_timeout(150)
+            shut = state()
+            if start_open:
+                hit.click(); pg.wait_for_timeout(150)  # back to the state it started in
+            out['folds'].append({'group': name, 'closed_box': True, 'expanded_px': opened['h'], 'folded_px': shut['h'],
+                                 'expanded': opened['expanded'] == 'true', 'folded': shut['expanded'] == 'false',
+                                 'cards_hidden': shut['hidden'] - opened['hidden'], 'edges_hidden': shut['hiddenEdges'] - opened['hiddenEdges']})
+            continue
         was = state()
         hit.click()
         pg.wait_for_timeout(150)
@@ -109,7 +124,7 @@ def boundaries_check(pg):
                              'cards_hidden': now['hidden'] - was['hidden'], 'edges_hidden': now['hiddenEdges'] - was['hiddenEdges']})
         hit.click()  # expand again for the checks that follow
         pg.wait_for_timeout(150)
-    out['ok'] = all(f['folded'] and f['cards_hidden'] > 0 and f['folded_px'] < f['expanded_px'] for f in out['folds'])
+    out['ok'] = all(f['folded'] and f['cards_hidden'] > 0 and (f['folded_px'] == f['expanded_px'] if f.get('closed_box') else f['folded_px'] < f['expanded_px']) for f in out['folds'])
     return out
 
 

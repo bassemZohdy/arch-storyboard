@@ -39,6 +39,18 @@ const geo = await layout(spec);
 const rnd = (v) => Math.round(v * 10) / 10;
 const hit = (a, b, m = 1) => a.x < b.x + b.w - m && b.x < a.x + a.w - m && a.y < b.y + b.h - m && b.y < a.y + a.h - m;
 
+// A closed box's text is centred in it: the icon (24 px), the title as written (16 px bold) and the sub lines (13 px). The
+// page's CSS (.group .lab) sets those sizes and the export reads them from there; only the fit check uses them here, since the
+// box is known only after layout. A text that does not fit fails the build.
+const closedLabel = (g, r) => {
+  const sub = g.sub || [], iconH = g.icon ? 24 : 0, title = String(g.title ?? '');
+  const block = iconH + 16 + (sub.length ? 18 + 17 * (sub.length - 1) : 0) + 4;
+  const widest = Math.max(textWidth(title, 16), ...sub.map((t) => textWidth(t, 13)));
+  if (widest > r.w - 24) die(`group ${g.id}: closed box text is ${Math.ceil(widest)} px wide but the box is ${r.w} px`, 'shorten the title or the sub lines, or widen the group with another member');
+  if (block + 8 > r.h) die(`group ${g.id}: closed box text needs ${block + 8} px of height but the box is ${r.h} px`, 'shorten the sub lines, or give the group more room');
+  const top = r.y + (r.h - block) / 2;
+  return { x: rnd(r.x + r.w / 2), icon: iconH, iconY: rnd(top), title, titleY: rnd(top + iconH + 16), lines: sub.map((text, k) => ({ text, y: rnd(top + iconH + 34 + 17 * k) })) };
+};
 const badgeW = Object.fromEntries(Object.entries(BADGES).map(([k, v]) => [k, textWidth(v, 12) + 14]));
 const badgesFor = (n) => badgesOf(spec, n);
 const badgesOn = (n) => badgesFor(n).size > 0;
@@ -162,8 +174,10 @@ const data = {
     const titleY = g.phase ? r.y + 13 : g.spanLayers || g.titleTop ? r.y + 18 : // a phase title sits 5 px higher so the first message's label (15 px below the band top) clears it
        Math.max(r.y + r.h - 6, last + 14);
     const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };
+    // A boundary the spec closes carries its steps and its box text (label); the page reads nothing else of it.
+    const closed = g.closed || [];
     return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY), members, kids,
-      ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
+      ...(closed.length ? { closed, label: closedLabel(g, box) } : {}), ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
   }),
   nodes: spec.nodes.map((n) => {
     const shape = n.shape || kinds[n.kind]?.shape, sx = NODE_SHAPES[shape] || {};
@@ -189,10 +203,12 @@ const data = {
   }),
 };
 const read = (f) => readFileSync(join(dir, f), 'utf8');
+// The page carries the project's JavaScript, not its comments: full-line // comments are dropped here (never inside spec text).
+const inlined = (f) => read(f).replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/^export /gm, '');
 // Spec text is data: `<` is written as \u003c so a caption can never close the inline script or open a comment.
 const html = read('template.html').replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
   .replace('<!--ICONS-->', () => read('../assets/icons.txt'))
-  .replace('/*JS*/', () => read('shapes.mjs').replace(/^export /gm, '') + read('markers.mjs').replace(/^export /gm, '') + read('runtime.js'))
+  .replace('/*JS*/', () => ['shapes.mjs', 'markers.mjs', 'closed.mjs', 'runtime.js'].map(inlined).join(''))
   // Spec text goes in last, from the bottom of the page up: each placeholder is then the first match, so a caption or a title
   // that itself contains one (`/*JS*/`) is never filled in. The title is escaped, so markup in it stays text.
   .replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')

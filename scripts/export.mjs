@@ -7,6 +7,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { outline } from './shapes.mjs';
 import { markerMarkup, endsOf } from './markers.mjs';
+import { boxesOf, foldedIn, foldWire, hiddenEdge, hiddenIds, labelCentre } from './closed.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 export const read = (f) => readFileSync(join(dir, f), 'utf8');
@@ -63,7 +64,7 @@ const cssRules = () => [...pageCss().matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, s
   sels: sel.split(',').map((s) => s.trim()),
   decls: body.split(';').map((d) => d.trim()).filter(Boolean).map((d) => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]),
 }));
-const PRESENTATION = new Set(['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'color']);
+const PRESENTATION = new Set(['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'color', 'font-size', 'font-weight']);
 const cssAttrs = (selectors, vars = {}) => {
   const out = {};
   for (const rule of cssRules()) {
@@ -92,7 +93,19 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   for (const j of stp.journeys || []) for (const [id] of j.hops) { const e = data.edges.find((x) => x.id === id); usedE.add(id); usedN.add(e.a); usedN.add(e.b); }
   for (const c of stp.chips || []) usedN.add(c.node);
   const dimE = (id) => stp.focus && !usedE.has(id) ? ' opacity="0.38"' : '', dimN = (id) => stp.focus && !usedN.has(id) ? ' opacity="0.38"' : '';
-  const groups = data.groups.filter((g) => step >= (g.from || 1)).map((g) => {
+  // Boundaries the step closes are drawn as one box, and their members and wires into them are left out (TASK-177).
+  const closedNow = new Set(data.groups.filter((g) => (g.closed || []).includes(step)).map((g) => g.id));
+  const hid = hiddenIds(data.groups, closedNow), folded = (id) => foldedIn(data.groups, closedNow, id);
+  const boxes = (id) => boxesOf(data.groups.find((g) => g.id === id));
+  const groups = data.groups.filter((g) => step >= (g.from || 1) && !hid.groups.has(g.id)).map((g) => {
+    if (closedNow.has(g.id)) {
+      const L = g.label, rect = cssAttrs(['.group rect', '.group.closed .box'], themeVars);
+      const iconUse = useIcon(g.icon, `x="${rnd(L.x - L.icon / 2)}" y="${L.iconY}" width="${L.icon}" height="${L.icon}"${asAttrs(cssAttrs(['.group use'], themeVars))}`);
+      // The texts take the page's own rules for the closed texts (style.css, .group .lab): one set of sizes and colours.
+      const sub = L.lines.map((l) => text({ class: 'cs', x: L.x, y: l.y, 'text-anchor': 'middle', ...cssAttrs(['.group .lab .cs'], themeVars) }, l.text)).join('');
+      return `<g class="group closed" data-group="${esc(g.id)}" data-state="on"><rect class="box" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(rect)}/>${iconUse}<g class="lab">`
+        + text({ class: 'ct', x: L.x, y: L.titleY, 'text-anchor': 'middle', ...cssAttrs(['.group .lab .ct'], themeVars) }, L.title) + sub + '</g></g>';
+    }
     let tx = g.x + 12, icon = '';
     if (g.icon) { icon = useIcon(g.icon, `x="${tx}" y="${rnd(g.y + 5)}" width="15" height="15"${asAttrs(cssAttrs(['.group use'], themeVars))}`); tx += 20; }
     const ty = rnd(g.titleY ?? (g.spanLayers ? g.y + 18 : g.y + g.h - 6));
@@ -106,13 +119,20 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const vars = { ...themeVars, '--c': col(nodes.get(b.node)?.color || 'var(--k0)') };
     return `<g class="abar" data-bar="${esc(b.id)}" data-state="on"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"${asAttrs(cssAttrs(['.abar rect'], vars))}/></g>`;
   }).join('');
-  const edges = data.edges.map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
+  // A wire into a closed box is cut where it enters the box; the label moves to the part of the wire that is left.
+  const edges = data.edges.filter((ed) => !hiddenEdge(data.groups, closedNow, ed.a, ed.b)).map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
+    const pts = foldWire(ed.pts, folded(ed.a), folded(ed.b), boxes);
+    if (!pts) return '';
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
     const ghost = s === 'ghost' ? asAttrs(cssAttrs(['.edge[data-state=ghost]'], themeVars)) : '', lb = ed.label;
-    const label = lb ? (lb.beside ? '' : `<rect class="lbg" x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="4"${asAttrs(cssAttrs(['.edge .lbg'], themeVars))}/>`) + text({ class: 'lb', x: rnd(lb.x + lb.w / 2), y: lb.y + 12, 'font-size': 12, 'text-anchor': 'middle', fill: themeVars['--sub'] }, lb.text) : '';
-    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}${dimE(ed.id)}><path d="${rounded(ed.pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} ${(() => { const e = endsOf(k); return (e.end !== 'none' ? ` marker-end="url(#m-${esc(ed.kind)}-end)"` : '') + (e.start !== 'none' ? ` marker-start="url(#m-${esc(ed.kind)}-start)"` : ''); })()}/>${label}</g>`;
-  });
-  const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off');
+    // A label moves only when its box touches a boundary the wire was cut at (labelCentre, shared with the page).
+    const folds = pts !== ed.pts ? [folded(ed.a), folded(ed.b)].filter(Boolean).map((id) => boxes(id).box) : [];
+    const [cx, cy] = lb ? labelCentre(lb, pts, folds) : [];
+    const label = lb ? (lb.beside ? '' : `<rect class="lbg" x="${rnd(cx - lb.w / 2)}" y="${rnd(cy - lb.h / 2)}" width="${lb.w}" height="${lb.h}" rx="4"${asAttrs(cssAttrs(['.edge .lbg'], themeVars))}/>`)
+      + text({ class: 'lb', x: rnd(cx), y: rnd(cy - lb.h / 2 + 12), 'font-size': 12, 'text-anchor': 'middle', fill: themeVars['--sub'] }, lb.text) : '';
+    return `<g class="edge" data-id="${esc(ed.id)}" data-kind="${esc(ed.kind)}" data-state="${s}"${ghost}${dimE(ed.id)}><path d="${rounded(pts)}" stroke="${col(k.color)}" stroke-width="${k.width || 2}"${dash}${asAttrs({ fill: cssAttrs(['.edge path']).fill || 'none' })} ${(() => { const e = endsOf(k); return (e.end !== 'none' ? ` marker-end="url(#m-${esc(ed.kind)}-end)"` : '') + (e.start !== 'none' ? ` marker-start="url(#m-${esc(ed.kind)}-start)"` : ''); })()}/>${label}</g>`;
+  }).filter(Boolean);
+  const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off' && !hid.nodes.has(n.id));
   const nodeSvg = shown.map((n) => {
     const badge = badgeOf(data, n, step), state = nodeState(data, n, step), vars = { ...themeVars, '--c': col(n.color) };
     const ghost = state === 'ghost', changed = badge === 'changed';

@@ -8,13 +8,14 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 - Provider plugin packaging: [`plugins/README.md`](plugins/README.md)
 - Tests and how to run them: [`tests/README.md`](tests/README.md)
 - What changed: [`CHANGELOG.md`](CHANGELOG.md); open tasks: [`TODO.md`](TODO.md); current state and working rules: [`HANDOFF.md`](HANDOFF.md)
-- All forty examples on one page: [`docs/gallery.html`](docs/gallery.html)
+- All forty-three examples on one page: [`docs/gallery.html`](docs/gallery.html)
 
 ## What it draws
 
 | Diagram | What the story shows | Example |
 |---|---|---|
 | Architecture | A system moving from its current to its target state, with NEW, CHANGED and UNCHANGED parts | [`01`](examples/01-monolith-to-services) to [`04`](examples/04-smart-city-agent), [`08`](examples/08-release-pipeline) |
+| C4 levels | One system as context, containers and components in one picture: a step opens a box and zooms into it | [`41`](examples/41-agent-c4-levels) |
 | Process or activity flow | Steps, decisions and labelled branches, and how the flow changes | [`05`](examples/05-refund-process-flow) |
 | State machine | States and labelled transitions, left to right or top to bottom | [`06`](examples/06-order-state-machine) |
 | Entity-relationship | Entities with typed fields and crow's-foot relationships, added step by step | [`11`](examples/11-shop-data-model) |
@@ -26,7 +27,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence) |
 | Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
 
-Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree` and `mindmap`.
+Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree` and `mindmap`.
 
 Every page has step dots, Back/Play/Next, a speed control, a loop switch, a caption per step, a checklist of what each step adds and a legend.
 
@@ -63,6 +64,9 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/40-chat-agent`](examples/40-chat-agent) | Two scenarios in one OpenShift cluster: a cluster box around two namespace boxes, named checkpoints (Model → Tools if needed → Save → Reply), an optional parallel trace and dimmed unused paths | 9 nodes, 8 links, 2 steps |
 | [`examples/36-request-lifecycle`](examples/36-request-lifecycle) | A layered diagram drawn top to bottom, with an edge group and a spanning application group | 10 nodes, 3 steps |
 | [`examples/39-download-states`](examples/39-download-states) | A state machine of eight states with two loops, a hand-ported pause/resume pair and a wide picture that opens at natural size | 8 nodes, 11 links, 3 steps |
+| [`examples/41-agent-c4-levels`](examples/41-agent-c4-levels) | A support agent on three C4 levels: a closed system box opens into containers, then a zoom into the orchestrator shows its loop | 12 nodes, 4 steps |
+| [`examples/42-agent-decision-loop`](examples/42-agent-decision-loop) | An agent's decision loop drawn twice, as a flow and as a state machine that moves with it, with a limit that hands over to a person | 12 nodes, 3 steps |
+| [`examples/43-agent-token-hops`](examples/43-agent-token-hops) | A token passed on for a user: the agent swaps the user's token for its own, every hop checks it, and the shortcut is refused | 7 nodes, 4 steps |
 
 ### Sequence
 
@@ -144,6 +148,8 @@ The picture fits the stage by default: it scales down so you see all of it, and 
 While playing, the stage follows the moving packet on both axes. Scroll or drag yourself and the page stops following for the rest of the step (the next step re-arms it); with `prefers-reduced-motion` the page never auto-scrolls.
 
 Boundaries (group boxes) collapse: click a boundary's title row to fold it to a pill — its cards, chips and the wires between them hide, wires to cards outside are redrawn to the pill, and a `+N` shows how many cards folded — and click again to expand. Nested boundaries fold with their parent. Folding is page-only state: exports and verifier screenshots always show the expanded picture.
+
+A story can also draw a boundary closed: in the steps a group lists in `closed` it is one solid box with a name and a type, and `"zoom": "group id"` on a step moves the camera into it. Click a closed box to open it and zoom in; click its title row to close it. The exports draw closed boxes too, and always show the whole picture. [`references/c4.md`](references/c4.md) uses this to tell the C4 levels of a system, AI agents included.
 
 Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, speed and the seek slider in the footer; the caption and the checklist are announced to screen readers. On a touch screen, swipe the caption or the header left or right to change step.
 

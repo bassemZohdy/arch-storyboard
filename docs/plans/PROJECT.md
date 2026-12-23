@@ -10,10 +10,11 @@ A diagram type is in scope when it can be told as a story in steps. The archnime
 
 ## Out of scope
 
-Search, zoom and perspectives; Dagre and force layouts; video export; an editor UI; static diagrams with no story. Process flows, state machines and sequence diagrams were brought into scope on 2026-11-30. GIF export, first listed here, came into scope on 2026-12-13 as `scripts/gif.py`: a README or a chat shows a GIF inline, where it cannot run the page. Class, entity-relationship and timeline (Gantt-style) diagrams, first listed here as static types, came into scope in 1.2.0 as stepped stories, with swimlanes, deployment views, trees and mind maps; so did disclosure, as boundaries that fold.
+Search, free zoom and pan, and perspectives; Dagre and force layouts; video export; an editor UI; static diagrams with no story. Process flows, state machines and sequence diagrams were brought into scope on 2026-11-30. GIF export, first listed here, came into scope on 2026-12-13 as `scripts/gif.py`: a README or a chat shows a GIF inline, where it cannot run the page. Class, entity-relationship and timeline (Gantt-style) diagrams, first listed here as static types, came into scope in 1.2.0 as stepped stories, with swimlanes, deployment views, trees and mind maps; so did disclosure, as boundaries that fold.
 
 ## Decisions
 
+- Decision taken 2026-12-23 (TASK-177): a step may draw a boundary closed and zoom to it, so one picture tells the C4 levels of a system; free zoom stays out. The evaluation, with what was dropped, is in `docs/plans/TASK-177-c4-agentic.md`.
 - Decision recorded 2026-12-11 (release 1.2.0): timeline, entity-relationship, class, swimlane, deployment and tree (mind map) diagrams are in scope, each told in steps; a picture larger than one screen opens at natural size and scrolls in place of failing the build; the page limit went from 60 KB to 100 KB for folding, following and the picture modes; a spec is treated as untrusted input (escaped text, hex colours, identifier kind names).
 - Decision taken 2026-11-30: light and dark themes, node shapes, process flows, state machines and sequence diagrams are in scope; the code limit went from 700 to 1000 to 2000 lines for them, and the 60 KB page limit stays.
 - Decision taken 2026-11-30: examples use generic names only (no organisation or product names), live in one `examples/` folder ordered from simplest to fullest, and are the test inputs.
@@ -27,7 +28,7 @@ Search, zoom and perspectives; Dagre and force layouts; video export; an editor 
 
 ## Revisions
 
-- 2026-12-23 · Version 1.5.0 prepared: a warning for unknown spec fields, `verify` in Firefox and WebKit, Node 22 as the minimum and the fixes of the second audit; no scope change.
+- 2026-12-23 · Version 1.5.0 prepared: a warning for unknown spec fields, `verify` in Firefox and WebKit, Node 22 as the minimum, the fixes of the second audit, and C4 levels in one picture (closed boundaries and zoom, TASK-177), which brings zooming between a boundary and what is inside it into scope.
 - 2026-12-13 · Version 1.3.0 prepared: journey routing, schema and diff fixes from pull request #1, with `diff --full` and `--json`; no scope change.
 - 2026-12-14 · Version 1.3.1 prepared: a folded boundary keeps its wires to the outside; no scope change.
 - 2026-12-15 · Version 1.4.0 prepared: checkpoints, focus, nested boundaries, document export profile and wrapped captions; no scope change.

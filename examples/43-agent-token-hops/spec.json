@@ -1,0 +1,544 @@
+{
+  "version": 1,
+  "title": "An agent acts for a user: the token, hop by hop",
+  "pacing": {
+    "speed": 200,
+    "minHop": 0.8,
+    "dwell": 0.6,
+    "tail": 2
+  },
+  "kinds": {
+    "person": {
+      "color": "#38bdf8",
+      "icon": "user"
+    },
+    "app": {
+      "color": "#a5b4fc",
+      "icon": "globe"
+    },
+    "agent": {
+      "color": "#fb923c",
+      "icon": "robot"
+    },
+    "trust": {
+      "color": "#facc15",
+      "icon": "key"
+    },
+    "tool": {
+      "color": "#f87171",
+      "icon": "tool"
+    },
+    "data": {
+      "color": "#4ade80",
+      "shape": "database"
+    }
+  },
+  "edgeKinds": {
+    "call": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "trust": {
+      "color": "#facc15",
+      "width": 2,
+      "dash": "5 4"
+    }
+  },
+  "traffic": {
+    "request": {
+      "color": "#a5b4fc",
+      "shape": "circle",
+      "filled": true
+    },
+    "user-token": {
+      "color": "#38bdf8",
+      "shape": "circle",
+      "filled": true,
+      "icon": "key"
+    },
+    "agent-token": {
+      "color": "#fb923c",
+      "shape": "square",
+      "filled": true,
+      "icon": "key"
+    },
+    "result": {
+      "color": "#4ade80",
+      "shape": "circle",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "request",
+      "label": "Request"
+    },
+    {
+      "kind": "user-token",
+      "label": "Ana's token"
+    },
+    {
+      "kind": "agent-token",
+      "label": "Agent for Ana"
+    },
+    {
+      "kind": "result",
+      "label": "Result"
+    },
+    {
+      "kind": "trust",
+      "label": "Token service"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ana",
+      "kind": "person",
+      "title": "Ana",
+      "sub": [
+        "the user"
+      ],
+      "size": [
+        112,
+        48
+      ],
+      "layer": 0,
+      "order": 1,
+      "gap": 60
+    },
+    {
+      "id": "app",
+      "kind": "app",
+      "title": "Web app",
+      "sub": [
+        "signs Ana in"
+      ],
+      "size": [
+        130,
+        48
+      ],
+      "layer": 1,
+      "order": 1,
+      "gap": 60
+    },
+    {
+      "id": "agent",
+      "kind": "agent",
+      "title": "Agent",
+      "sub": [
+        "acts for Ana"
+      ],
+      "size": [
+        130,
+        48
+      ],
+      "layer": 2,
+      "order": 1,
+      "gap": 60
+    },
+    {
+      "id": "sts",
+      "kind": "trust",
+      "title": "Token service",
+      "sub": [
+        "issues and swaps"
+      ],
+      "size": [
+        152,
+        48
+      ],
+      "layer": 3,
+      "order": 0,
+      "gap": 60
+    },
+    {
+      "id": "mcp",
+      "kind": "tool",
+      "title": "Orders MCP",
+      "sub": [
+        "checks audience"
+      ],
+      "size": [
+        150,
+        48
+      ],
+      "layer": 4,
+      "order": 1,
+      "from": 2,
+      "newAt": 2,
+      "gap": 60
+    },
+    {
+      "id": "api",
+      "kind": "tool",
+      "icon": "server",
+      "title": "Order API",
+      "sub": [
+        "checks both names"
+      ],
+      "size": [
+        158,
+        48
+      ],
+      "layer": 5,
+      "order": 1,
+      "from": 2,
+      "newAt": 2,
+      "gap": 60
+    },
+    {
+      "id": "log",
+      "kind": "data",
+      "title": "Audit log",
+      "sub": [
+        "who, for whom"
+      ],
+      "size": [
+        140,
+        60
+      ],
+      "layer": 5,
+      "order": 2,
+      "from": 3,
+      "newAt": 3,
+      "gap": 60
+    }
+  ],
+  "links": [
+    {
+      "id": "ask",
+      "from": "ana",
+      "to": "app",
+      "kind": "call"
+    },
+    {
+      "id": "login",
+      "from": "app",
+      "to": "sts",
+      "kind": "trust",
+      "label": "sign in"
+    },
+    {
+      "id": "pass",
+      "from": "app",
+      "to": "agent",
+      "kind": "call"
+    },
+    {
+      "id": "swap",
+      "from": "agent",
+      "to": "sts",
+      "kind": "trust",
+      "label": "swap",
+      "from_step": 2
+    },
+    {
+      "id": "use",
+      "from": "agent",
+      "to": "mcp",
+      "kind": "call",
+      "from_step": 2
+    },
+    {
+      "id": "onward",
+      "from": "mcp",
+      "to": "api",
+      "kind": "call",
+      "from_step": 2
+    },
+    {
+      "id": "write",
+      "from": "mcp",
+      "to": "log",
+      "kind": "call",
+      "from_step": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "Sign in: a token that names Ana",
+      "caption": "Ana signs in to the web app. The token service answers with a token that says who she is and which app it is for. The app hands her request and that token to the agent.",
+      "journeys": [
+        {
+          "id": "q",
+          "kind": "request",
+          "at": 0.5,
+          "route": [
+            "ana",
+            "app"
+          ]
+        },
+        {
+          "id": "l",
+          "kind": "request",
+          "reply": "user-token",
+          "roundTrip": true,
+          "at": "q.end",
+          "offset": 0.3,
+          "route": [
+            "app",
+            "sts"
+          ]
+        },
+        {
+          "id": "p",
+          "kind": "user-token",
+          "at": "l.end",
+          "offset": 1.6,
+          "route": [
+            "app",
+            "agent"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "ana",
+          "text": "show my orders",
+          "at": 0.2,
+          "dur": 1.8
+        },
+        {
+          "node": "app",
+          "text": "user: ana",
+          "at": "l.end",
+          "dur": 2.4
+        },
+        {
+          "node": "app",
+          "text": "for: this app",
+          "at": "l.end",
+          "offset": 0.1,
+          "dur": 2.3
+        },
+        {
+          "node": "agent",
+          "text": "holds her token",
+          "at": "p.end",
+          "dur": 2
+        }
+      ]
+    },
+    {
+      "title": "Swap it: a token of the agent, for Ana",
+      "caption": "The agent does not send her token on. It swaps it for a new one that names both of them, works for the orders tool only and expires in minutes. That token travels the next two hops.",
+      "journeys": [
+        {
+          "id": "s",
+          "kind": "user-token",
+          "reply": "agent-token",
+          "roundTrip": true,
+          "at": 0.9,
+          "route": [
+            "agent",
+            "sts"
+          ]
+        },
+        {
+          "id": "u",
+          "kind": "agent-token",
+          "at": "s.end",
+          "offset": 1.8,
+          "route": [
+            "agent",
+            "mcp"
+          ]
+        },
+        {
+          "id": "o",
+          "kind": "agent-token",
+          "at": "u.end",
+          "offset": 1.2,
+          "route": [
+            "mcp",
+            "api"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "result",
+          "at": "o.end",
+          "offset": 1.4,
+          "route": [
+            "api",
+            "mcp",
+            "agent",
+            "app",
+            "ana"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "agent",
+          "text": "user: ana, by: agent",
+          "at": "s.end",
+          "dur": 2.6
+        },
+        {
+          "node": "agent",
+          "text": "for: orders, 5 min",
+          "at": "s.end",
+          "offset": 0.1,
+          "dur": 2.5
+        },
+        {
+          "node": "mcp",
+          "text": "for: orders, ok",
+          "at": "u.end",
+          "dur": 1.8,
+          "tone": "ok"
+        },
+        {
+          "node": "api",
+          "text": "ana may read",
+          "at": "o.end",
+          "dur": 1.8,
+          "tone": "ok"
+        },
+        {
+          "node": "ana",
+          "text": "3 orders",
+          "at": "r.end",
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "Every hop leaves a trace",
+      "caption": "Because the token names both, the log can say that the agent read the orders and that it did so for Ana. With a shared service account, only the account would show.",
+      "journeys": [
+        {
+          "id": "u",
+          "kind": "agent-token",
+          "at": 1,
+          "route": [
+            "agent",
+            "mcp",
+            "api"
+          ]
+        },
+        {
+          "id": "w",
+          "kind": "agent-token",
+          "at": "u.end",
+          "offset": 0.6,
+          "route": [
+            "mcp",
+            "log"
+          ]
+        },
+        {
+          "id": "r",
+          "kind": "result",
+          "at": "w.end",
+          "offset": 0.5,
+          "route": [
+            "api",
+            "mcp",
+            "agent",
+            "app",
+            "ana"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "api",
+          "text": "both names checked",
+          "at": "u.end",
+          "dur": 2,
+          "tone": "ok"
+        },
+        {
+          "node": "log",
+          "text": "agent, for ana",
+          "at": "w.end",
+          "dur": 2.6
+        }
+      ]
+    },
+    {
+      "title": "The shortcut that fails",
+      "caption": "Passing her own token on would be easier, and it is refused: it was made for the web app, so the orders tool turns it away. A stolen token is just as useless there.",
+      "journeys": [
+        {
+          "id": "x",
+          "kind": "user-token",
+          "at": 0.9,
+          "route": [
+            "agent",
+            "mcp"
+          ],
+          "fizzle": true
+        },
+        {
+          "id": "s",
+          "kind": "user-token",
+          "reply": "agent-token",
+          "roundTrip": true,
+          "at": "x.end",
+          "offset": 1.8,
+          "route": [
+            "agent",
+            "sts"
+          ]
+        },
+        {
+          "id": "u",
+          "kind": "agent-token",
+          "at": "s.end",
+          "offset": 0.8,
+          "route": [
+            "agent",
+            "mcp",
+            "api"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "agent",
+          "text": "sends her token",
+          "at": 0.4,
+          "dur": 1.8,
+          "tone": "warn"
+        },
+        {
+          "node": "mcp",
+          "text": "not for this tool",
+          "at": "x.end",
+          "dur": 2,
+          "tone": "warn"
+        },
+        {
+          "node": "api",
+          "text": "accepted",
+          "at": "u.end",
+          "offset": -0.8,
+          "dur": 2,
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Token for Ana",
+      "step": 1
+    },
+    {
+      "label": "Token swap",
+      "step": 2
+    },
+    {
+      "label": "Audit trail",
+      "step": 3
+    },
+    {
+      "label": "Refused shortcut",
+      "step": 4
+    }
+  ]
+}

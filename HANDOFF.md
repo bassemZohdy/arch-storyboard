@@ -6,14 +6,14 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 - 1.5.0 is prepared: every version and pin is bumped and the changes are under `[1.5.0]` in `CHANGELOG.md`. Pushing the tag `v1.5.0` publishes it; until then the pins name a version npm does not have. Set the date in the changelog heading to the day of the tag.
 - Last published: 1.4.1 (tag `v1.4.1`, `arch-storyboard@1.4.1` and `opencode-arch-storyboard@1.4.1` on npm, GitHub release with notes from the changelog).
-- 1.5.0 changes the text of `directory/claude/arch-storyboard` as well as its version (TASK-171, TASK-173, TASK-176).
+- 1.5.0 changes the text of `directory/claude/arch-storyboard` as well as its version (TASK-171, TASK-173, TASK-176, TASK-177).
 - Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
 
 ## Claude plugin directory
 
 - The listing reads `directory/claude/arch-storyboard` on the default branch (developer portal, the plugin's Settings tab). Every push to `main` is scanned within minutes as a new version, whether or not it touches that folder: `d9dbb9b` (2026-12-21) left it unchanged and was scanned and refused like the versions before it.
 - Live: 1.3.1 (commit `eb9e8cd`). Every later version (1.4.0 three times, 1.4.1) passed validation and the security scan and was then refused by the automated policy review with one blocking finding, "Needs a person's approval". The first refused commit differs from the live one only in the version number, so this is the review of what the plugin does (it has Claude fetch and run the npm package), not a defect in the files.
-- The refusal of v1.4.1 is under appeal: case CASE-2A7A520E, sent 2026-12-20 from the plugin's Review tab (TASK-162); replies show on the case page. There is one appeal per decision, and a new version closes an open appeal unless it is refused for the same reason: that push and the next four (`8ac02a1`, `9622cdd`, `e3238e9`, `fff49fb`) left the appeal open (checked 2026-12-23), but four earlier appeals for this plugin ended as "No longer needed" (the one read, CASE-859563F4, was closed automatically because a newer version arrived), so keep pushes to `main` few, and do not change the directory folder or release, while an appeal is open.
+- The refusal of v1.4.1 is under appeal: case CASE-2A7A520E, sent 2026-12-20 from the plugin's Review tab (TASK-162); replies show on the case page. There is one appeal per decision, and a new version closes an open appeal unless it is refused for the same reason: that push and the next seven (`8ac02a1`, `9622cdd`, `e3238e9`, `fff49fb`, `c7eabc4`, `b604794`, `a224b33`) left the appeal open (checked 2026-12-23), but four earlier appeals for this plugin ended as "No longer needed" (the one read, CASE-859563F4, was closed automatically because a newer version arrived), so keep pushes to `main` few, and do not change the directory folder or release, while an appeal is open.
 - Do not reword the skill to get a version past the check. The appeal says plainly what runs: the author's own package, pinned to the manifest version, published from this repository with npm provenance, fetched only after the user agrees.
 - Shipping the builder inside the plugin is not an option: `elkjs` alone is 1.6 MB minified, and the directory holds any non-image file over 256 KiB and any code it cannot read.
 - The directory stops validating a repository whose `.gitattributes` rewrites file contents, so this repository has none (see Gotchas, line endings).
@@ -29,6 +29,8 @@ The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the 
 - Spec text is data: anything from a spec that reaches the page goes through `textContent`, `setAttribute` or the escaped `DATA` block, and anything that reaches the stylesheet is validated as `#rrggbb`.
 - A new validator rule fails with `Invalid spec at <path>: <problem>. Fix: <fix>`; a raw `TypeError` on a malformed spec is a bug.
 - A new spec field goes into `assets/spec.schema.json` too: `validate` warns about any field the schema does not name.
+- What a folded or closed boundary hides, and where its wires and labels go, lives in `scripts/closed.mjs` only: the page, the step SVGs, the animated SVG and `scripts/timing.mjs` all read it.
+- A step can start while the story is paused (reduced motion always does). Anything a step opens with must then show at once: `go()` drops the opening fades (`openers`) and puts the camera at its target. An explicit `t` in the URL still shows the exact frame, which `gif.py` and `verify.py` rely on.
 
 ## Running everything
 
@@ -57,6 +59,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 ## Gotchas
 
 - `bakedData(html)` takes the HTML string, not a path.
+- The build inlines `shapes.mjs`, `markers.mjs`, `closed.mjs` and `runtime.js` without their full-line `//` comments: do not start a line inside a string or template literal of those files with `//`.
 - `window.__storyboard.setPaused` is the legacy alias of `setPlaying`: `setPaused(false)` pauses. Call `play()` and `pause()`.
 - Playwright does not emulate reduced motion by default; on a machine with Reduce Motion on, the following tests silently do nothing.
 - In a browser test, switch an emulated media preference before starting playback: a follow tick in between starts a scroll.

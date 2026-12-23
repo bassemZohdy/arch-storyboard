@@ -18,6 +18,8 @@ const features = {
   'cloud shape': (s) => s.nodes.some((n) => n.shape === 'cloud') || Object.values(s.kinds || {}).some((k) => k.shape === 'cloud'),
   'direction DOWN': (s) => s.direction === 'DOWN',
   'groups spanning layers': (s) => (s.groups || []).some((g) => g.spanLayers),
+  'boundary drawn closed': (s) => (s.groups || []).some((g) => g.closed?.length && g.sub?.length),
+  'step zoom': (s) => s.steps.some((x) => x.zoom),
   'loop frame': (s) => (s.frames || []).some((f) => f.kind === 'loop'),
   'opt frame': (s) => (s.frames || []).some((f) => f.kind === 'opt'),
   'alt frame': (s) => (s.frames || []).some((f) => f.kind === 'alt'),

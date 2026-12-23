@@ -1,6 +1,6 @@
 ---
 name: arch-storyboard
-description: Build a self-contained animated diagram as one offline HTML file that plays a story step by step, in light or dark. Covers architecture diagrams (current to target), process and activity flows, state machines and sequence diagrams, plus project timelines, entity-relationship and class diagrams, swimlanes, deployment views and trees or mind maps, with shapes for databases, queues, devices, documents and external systems. Use when asked to animate a transition, compare current vs target, walk through an architecture, a process, a state model, a call sequence or a project timeline step by step, show request/response or agent flows, or mark CHANGED/UNCHANGED parts. Do not use for static diagrams or user stories.
+description: Build a self-contained animated diagram as one offline HTML file that plays a story step by step, in light or dark. Covers architecture diagrams (current to target, C4 levels), process and activity flows, state machines and sequence diagrams, plus project timelines, entity-relationship and class diagrams, swimlanes, deployment views and trees or mind maps, with shapes for databases, queues, devices, documents and external systems. Use when asked to animate a transition, compare current vs target, walk through an architecture, a process, a state model, a call sequence or a project timeline step by step, show request/response or agent flows, or mark CHANGED/UNCHANGED parts. Do not use for static diagrams or user stories.
 license: MIT
 compatibility: Requires Node 22 or later, with its package runner. The optional verify step also needs Python 3 with Pillow, numpy and playwright, and Chrome.
 ---
@@ -29,6 +29,7 @@ Read `references/running.md` before the first command, then follow `references/w
 - Sequence diagrams: set `"diagram": "sequence"`. Nodes are participants (left to right by `order`; no `layer` or `ports`), links are messages in top-to-bottom order with `from`/`to` as participant ids and a `label`, and journeys use `links`. Optional `frames` (`alt`/`loop`/`opt` boxes around message ids) and `links[].activate` (activation bars) reveal with the messages' `from_step`. About 12 messages fit.
 - Timeline (Gantt-style) diagrams: set `"diagram": "timeline"`. Nodes are task bars with `start`, `end` and `row`; links are dependencies that run forward in time; no `layer`, `ports` or `size`.
 - Other types, each with its own section in `references/spec-schema.md` and a template in `init`: `entity` (entities with `fields`, links with `card` such as `1:N`), `class` (`attributes`, `methods`, links with `rel`), `swimlane` (`lanes`, a `lane` per node), `deployment` (nested `groups` with `parent`, up to three levels) and `tree` (each node names its `parent`; `"side": "both"` makes a mind map).
+- C4 levels and agentic systems: draw the levels inside each other in one layered spec. A group with `"closed": [steps]` is one box with a name and `sub` lines in those steps, and a step with `"zoom": "group id"` moves the camera into it. `init c4` writes one; `references/c4.md` says what belongs on each level.
 - Steps hold captions, appearance/ghost state, badges and status chips. Journeys are ordered node `route`s; the build resolves them to baked hops. Use visible links and endpoints. Timing can be seconds or a reference to an earlier journey such as `"journeyId.start|turn|end"` with `offset`.
 
 ## Critique loop (optional, at most 3 rounds)
@@ -37,6 +38,7 @@ Run `build` with the json option and read the layout counts, screenshot every st
 ## References
 - `references/interview.md` — the questions to settle before writing a spec.
 - `references/spec-schema.md` — every field, short example, validator errors and fixes.
+- `references/c4.md` — C4 levels, and what to draw for an AI agent: its decision loop, its limits, a token passed on for a user.
 - `references/layout-hints.md` — what works in ELK, what is ignored, and the build's geometry checks.
 - `references/visual-language.md` — data-driven packets/edges/badges/chips/legend and accessibility.
 - `references/quality-gates.md` — text measurement, scale, pacing, verification commands and claim limits.

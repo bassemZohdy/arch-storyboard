@@ -2,7 +2,7 @@
 
 Open work only. Finished tasks are in [`CHANGELOG.md`](CHANGELOG.md) under the release that shipped them, with their task ids; the current state and the working rules are in [`HANDOFF.md`](HANDOFF.md).
 
-Ids continue from the changelog. The next free id is 177.
+Ids continue from the changelog. The next free id is 179.
 
 ## Open
 
@@ -14,5 +14,5 @@ Ids continue from the changelog. The next free id is 177.
 Kept here so they are not proposed again; the reasons are in `docs/plans/PROJECT.md`.
 
 - An editor UI, and video export. (GIF export was listed here until `scripts/gif.py` added it in TASK-149.)
-- Search, zoom and perspectives; Dagre and force layouts.
+- Search, free zoom and pan, and perspectives; Dagre and force layouts. (Zooming between a boundary and what is inside it came into scope with TASK-177.)
 - Static diagrams with no story in steps.
