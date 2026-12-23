@@ -1,8 +1,8 @@
 # RESULT — arch-storyboard skill
 
-This file has two parts: the source checkout, measured on 2026-12-22 after version 1.4.1, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
+This file has two parts: the source checkout, measured on 2026-12-22 for version 1.5.0, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
 
-## Current state (2026-12-22, unreleased)
+## Current state (2026-12-22, version 1.5.0)
 
 Forty examples, each rebuilt and run through `scripts/verify.py` in headless Chrome on Windows at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`).
 

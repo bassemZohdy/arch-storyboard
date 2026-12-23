@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-23
+
 ### Added
 
 - **TASK-172** — `validate` and `build` warn about a field the spec format does not know and name the closest one: `form_step` on a link says `rename it to "from_step"`. Such a typo used to do nothing, silently. It is a warning, so only `validate --strict` fails on it; a key that starts with `$`, such as `$schema` or `$comment`, is left alone. The known names come from `assets/spec.schema.json`, which now also describes the entries of `kinds`, `traffic`, `legend`, `badgeRules` and `checklist`.
@@ -32,7 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **TASK-173** — Node 22 or later is required; Node 20 has been out of support since April 2026. CI tests Node 22 and 24, and releases are built on Node 22.
+- **TASK-173** — Node 22 or later is required; Node 20 has been out of support since April 2026. CI tests Node 22 and 24, and releases are built on Node 22. The plugin says so too.
+- **TASK-176** — The skill and plugin docs name the browsers that are tested (every example in Chrome, four pages also in Firefox and WebKit; Safari itself and phones are not) and describe `verify --browser`. `quality-gates.md` no longer says that GIF export is out of scope or that `verify` does not look at exports.
 - **TASK-169** — CI also runs the tests on Node 24 and on Windows. The browser tests use an installed Chrome when `CHROME_PATH` is not set, as their README said.
 - **TASK-174** — The page tests find Chrome the way `verify` does (`scripts/browser.py`), through one launch helper. Six test files carried their own lookup without the Windows install folders: without `CHROME_PATH` one skipped on Windows and five ran on the oldest Chromium in Playwright's cache. A browser that does not start skips the test and says why.
 - **TASK-171** — The reference docs match the code again: `spec-schema.md` names all eight diagram types and describes `gapLayer`, `titleTop` and the `?step=N&cp=M` link; `quality-gates.md` lists every warning `validate` gives and no longer mentions a limit of 12 messages in a sequence, which is a height estimate now.

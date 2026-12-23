@@ -27,6 +27,7 @@ Search, zoom and perspectives; Dagre and force layouts; video export; an editor 
 
 ## Revisions
 
+- 2026-12-23 · Version 1.5.0 prepared: a warning for unknown spec fields, `verify` in Firefox and WebKit, Node 22 as the minimum and the fixes of the second audit; no scope change.
 - 2026-12-13 · Version 1.3.0 prepared: journey routing, schema and diff fixes from pull request #1, with `diff --full` and `--json`; no scope change.
 - 2026-12-14 · Version 1.3.1 prepared: a folded boundary keeps its wires to the outside; no scope change.
 - 2026-12-15 · Version 1.4.0 prepared: checkpoints, focus, nested boundaries, document export profile and wrapped captions; no scope change.

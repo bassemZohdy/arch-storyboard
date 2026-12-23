@@ -11,11 +11,11 @@ Alternatives rejected: headless-browser measurement (browser/font-version depend
 
 ## Commands
 ```bash
-arch-storyboard@1.4.1 validate spec.json
-arch-storyboard@1.4.1 build spec.json out/
-arch-storyboard@1.4.1 verify spec.json out/ --shots shots/
+arch-storyboard@1.5.0 validate spec.json
+arch-storyboard@1.5.0 build spec.json out/
+arch-storyboard@1.5.0 verify spec.json out/ --shots shots/
 ```
-`verify` needs Python Playwright, Pillow, NumPy and a browser: `CHROME_PATH` wins, then an installed Chrome or Chromium, then Playwright's own Chromium. It writes `verify.json` in the output folder (paths in it are relative to that folder) and exits 1 when a hard gate fails, listing the gates under `failed`: `offline`, `pause`, `controls`, `boundaries`, `follow`, `mode`, `themes`, `determinism`, `visible`, `exports`. The loop length and the text size at 1920 px are targets and stay report-only. `verify-all.py` (next to it) runs it over every example and exits 1 when any fails. It verifies the page that is already in the output folder — rebuild (`arch-storyboard build`) after a runtime change or it verifies stale HTML.
+`verify` needs Python Playwright, Pillow, NumPy and a browser: `CHROME_PATH` wins, then an installed Chrome or Chromium, then Playwright's own Chromium. `--browser firefox` or `--browser webkit` runs the same gates in Playwright's own build of that engine, which has to be installed first. It writes `verify.json` in the output folder (paths in it are relative to that folder) and exits 1 when a hard gate fails, listing the gates under `failed`: `offline`, `pause`, `controls`, `boundaries`, `follow`, `mode`, `themes`, `determinism`, `visible`, `exports`. The loop length and the text size at 1920 px are targets and stay report-only. `verify-all.py` (next to it) runs it over every example and exits 1 when any fails. It verifies the page that is already in the output folder — rebuild (`arch-storyboard build`) after a runtime change or it verifies stale HTML.
 
 ## Layout quality counts
 
@@ -46,7 +46,7 @@ Warnings never fail the build; `validate --strict` exits 1 on any of them, for C
 - Navigation: the step dots are a labelled group of labelled buttons with exactly one `aria-current=step`, and the arrow keys move a step (`nav_ok`, `arrow_next`).
 - Loop length: sum of step durations and an observed wrap at 8× playback; target 45–90 s at 1× for the example.
 - Determinism: two independent rebuilds must hash identically to the delivered HTML.
-- Themes: `?theme=light` and `?theme=dark` both apply, the button switches, and the light page is visibly lighter.
+- Themes: `?theme=light` and `?theme=dark` both apply, the button switches, the light page is visibly lighter, and every header control is drawn in the colours of its theme.
 - With `--shots`, one screenshot per step plus a contact sheet, in light (`DIR/`) and dark (`DIR/dark/`).
 
 ## Targets
@@ -66,4 +66,4 @@ Warnings never fail the build; `validate --strict` exits 1 on any of them, for C
 - The delivered artifact is `OUT/index.html`; copy it to the caller's requested path after verification.
 
 ## Claim limits
-One build-time ELK run per option was measured in the source report, with one run per option and a more prescriptive brief for the hybrid. The building access example demonstrates a cycle, a group and no lane hints — not arbitrary graphs. Tested browser: headless Chrome only; the gates above are measured at 1280 and 1920 px, and narrower widths have layout tests for the controls but no text-size gate. Firefox and Safari are not tested. The per-step SVG and PNG export has its own tests and is not measured by `verify`. An editor UI and video or GIF export are out of scope. ELK (EPL-2.0) is the one dependency, runs at build time and is not shipped inside the HTML; no GSAP, D3 or runtime layout library is used.
+One build-time ELK run per option was measured in the source report, with one run per option and a more prescriptive brief for the hybrid. The building access example demonstrates a cycle, a group and no lane hints — not arbitrary graphs. Every example is verified in headless Chrome, and four pages also in Firefox and WebKit (the engine of Safari); the gates above are measured at 1280 and 1920 px, and narrower widths have layout tests for the controls but no text-size gate. Safari itself and phones are not tested. The `exports` gate checks exported frames for cut text and boundaries, not for how they look in other viewers. An editor UI and video export are out of scope. ELK (EPL-2.0) is the one dependency, runs at build time and is not shipped inside the HTML; no GSAP, D3 or runtime layout library is used.
