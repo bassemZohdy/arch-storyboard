@@ -437,6 +437,7 @@ const edgeState = (ed, step) => {
   const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
   return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
 };
+let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
 let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
 const S = { playing: true, loop: true, rate: 1 };
 const resolve = (ref, off, T) => {
@@ -549,8 +550,12 @@ function buildTimeline(step) {
   drawCheckpoints();
   dur = sec(end + P.tail);
   stepDurations[step] = dur;
-  tasks.forEach((k) => anims.push(k.el.animate(k.kf, { delay: k.delay, duration: k.dur,
-    endDelay: Math.max(0, dur - k.delay - k.dur), fill: 'forwards', easing: 'linear' })));
+  openers = [];
+  tasks.forEach((k) => {
+    const a = k.el.animate(k.kf, { delay: k.delay, duration: k.dur, endDelay: Math.max(0, dur - k.delay - k.dur), fill: 'forwards', easing: 'linear' });
+    anims.push(a);
+    if (k.delay === 0 && k.kf.length === 2 && k.kf[0].opacity === 0) openers.push(a); // a fade that opens a card, wire, boundary, frame, bar or badge
+  });
   master = $('#clock').animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
   anims.push(master);
   master.onfinish = () => {
@@ -586,7 +591,7 @@ function setPlaying(p) {
   syncUI();
 }
 const ZOOM_MS = 900, ZOOM_PAD = 24, FULL = DATA.view.slice();
-let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, reopened = [];
+let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, reopened = [], camSettled = false;
 const isNatural = () => document.documentElement.classList.contains('natural');
 const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
@@ -599,7 +604,7 @@ function boxView(id) {
 }
 const viewOf = (target) => (target ? boxView(target) : FULL);
 const stepZoom = (i) => { const z = DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
-const stepCam = (t) => (reducedMotion.matches ? viewOf(camTo) : mix(camFrom, viewOf(camTo), ease(Math.min(1, Math.max(0, t) / ZOOM_MS))));
+const stepCam = (t) => (reducedMotion.matches || camSettled ? viewOf(camTo) : mix(camFrom, viewOf(camTo), ease(Math.min(1, Math.max(0, t) / ZOOM_MS))));
 function cameraNow() {
   if (isNatural()) return FULL;
   const step = stepCam((master && master.currentTime) || 0);
@@ -634,9 +639,11 @@ function go(i) {
   manualScroll = false; // a new step re-arms the animation following after a manual scroll
   anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
   syncClosed(cur);
-  camFrom = camLast.slice(); camTo = stepZoom(cur); click = null;
+  camFrom = camLast.slice(); camTo = stepZoom(cur); click = null; camSettled = false;
   buildTimeline(cur);
   anims.forEach((a) => { a.pause(); a.currentTime = 0; });
+  if (!S.playing && !exactFrame) { openers.forEach((a) => a.cancel()); anims = anims.filter((a) => !openers.includes(a)); camSettled = true; }
+  exactFrame = false;
   setPlaying(S.playing);
   drawChrome();
   reveal();
@@ -802,6 +809,7 @@ function fitCaption() {
 }
 addEventListener('resize', fitCaption);
 document.fonts?.ready.then(fitCaption);
+exactFrame = q.has('t') || q.has('cp');
 go((parseInt(q.get('step'), 10) || 1) - 1);
 fitCaption();
 if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }

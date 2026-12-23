@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **TASK-178** — A page opened with reduced motion on showed an empty picture until Play was pressed, and a paused reader who pressed Next did not see the cards that step adds. A step that starts while paused now shows them at once, and its zoom is already there.
 - **TASK-177** — The label of a link that ends on a folded boundary no longer has the line running through its text.
 - **TASK-175** — In WebKit (Safari's engine) the speed selector could not be read in the dark theme: the browser drew its own light button under the page's light text. The page draws the selector itself now, in every browser. All examples are rebuilt.
 - **TASK-163** — Boundaries that name each other as `parent` made `build` run forever, or dump the source of the layout engine, unless the diagram was a deployment view. `validate` now rejects a loop, an unknown parent and a boundary that is its own parent, for every type.

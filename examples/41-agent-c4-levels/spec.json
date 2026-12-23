@@ -114,6 +114,7 @@
       "spanLayers": true,
       "parent": "system",
       "closed": [
+        1,
         2
       ]
     }

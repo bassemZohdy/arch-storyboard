@@ -241,7 +241,7 @@ with sync_playwright() as p:
     pg.close()
 
     # a step that opens a closed box fades its cards in (an animation on the card), and the cards stay hidden where it is closed
-    pg = open_page('?step=1&paused&t=0.4&fit')
+    pg = open_page('?step=1&t=0.4&fit')  # playing: the opening fades in
     pg.keyboard.press('ArrowRight')
     pg.wait_for_timeout(120)
     assert pg.evaluate("() => document.querySelector('.node[data-id=\\"gw\\"]').getAnimations().length") > 0, 'gw fades in as the system opens'
