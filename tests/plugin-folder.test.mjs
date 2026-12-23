@@ -72,7 +72,7 @@ test('FEAT-002.2 SKILL.md frontmatter has name, description and compatibility', 
   const fm = frontmatter(skillOnly());
   assert.equal(fm.name, 'arch-storyboard');
   assert.ok(fm.description && fm.description.length > 40 && fm.description.length <= 1024, 'description length');
-  assert.match(fm.compatibility, /Node 20/); // what the pinned 1.4.1 needs; becomes 22 with the next release (TASK-173)
+  assert.match(fm.compatibility, /Node 22/); // the same minimum as `engines` in package.json
   assert.match(fm.compatibility, /package runner/);
 });
 

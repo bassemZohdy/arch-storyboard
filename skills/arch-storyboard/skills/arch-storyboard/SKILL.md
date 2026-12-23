@@ -2,7 +2,7 @@
 name: arch-storyboard
 description: Build a self-contained animated diagram as one offline HTML file that plays a story step by step, in light or dark. Covers architecture diagrams (current to target, C4 levels), process and activity flows, state machines and sequence diagrams, plus project timelines, entity-relationship and class diagrams, swimlanes, deployment views and trees or mind maps, with shapes for databases, queues, devices, documents and external systems. Use when asked to animate a transition, compare current vs target, walk through an architecture, a process, a state model, a call sequence or a project timeline step by step, show request/response or agent flows, or mark CHANGED/UNCHANGED parts. Do not use for static diagrams or user stories.
 license: MIT
-compatibility: Requires Node 20 or later, with its package runner. The optional verify step also needs Python 3 with Pillow, numpy and playwright, and Chrome.
+compatibility: Requires Node 22 or later, with its package runner. The optional verify step also needs Python 3 with Pillow, numpy and playwright, and Chrome.
 ---
 
 # arch-storyboard
@@ -49,4 +49,4 @@ Run `build` with the json option and read the layout counts, screenshot every st
 - URLs: `?step=N` starts at step N; `?step=N&paused&t=3.2` freezes a repeatable frame for screenshots/tests; `?theme=light|dark` fixes the theme (otherwise the system setting, light when there is none; the Dark/Light button switches). Keyboard: Left and Right (step), Home and End (first and last step), Space (play or pause), `l` (loop), `t` (theme). Clicking a boundary's title folds or unfolds it (its cards, chips and the wires that end inside hide; nested boundaries fold with the parent) — page-only: the export and the verifier draw the expanded picture. `prefers-reduced-motion` starts paused.
 - Picture modes at every width: a picture that fits 1280×720 at readable size opens scaled to fit; a larger one opens at natural size with two-axis scrolling and the Fit button gives the scaled overview (`?fit` forces it). While playing, the stage follows the packet unless the user scrolled manually or `prefers-reduced-motion` is set. The build fails past about two screens (scale under 0.6): split the story.
 - Dependency: `elkjs` (EPL-2.0) is a **build-time dependency only** and is not in the HTML. Document this to users; no runtime licences are shipped.
-- Claim only what the non-lane-aligned building access example and the verifier actually demonstrate. Headless Chrome is the tested browser, measured at 1280 and 1920 px; narrower widths have layout tests only, and other browsers are not tested.
+- Claim only what the non-lane-aligned building access example and the verifier actually demonstrate. Every example is verified in headless Chrome, measured at 1280 and 1920 px, and four pages also in Firefox and WebKit (the engine of Safari); narrower widths have layout tests only, and Safari itself and phones are not tested.

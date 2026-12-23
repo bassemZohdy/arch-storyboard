@@ -82,9 +82,19 @@ test('TASK-009 RESULT.md says SVG and PNG export and the provider plugins exist 
 test('the editor UI stays out of scope and GIF export is in, the same in every doc; flows, state machines and sequence diagrams are in', () => {
   assert.match(read('docs/RESULT.md'), /An editor UI[^\n]*out of scope/);
   // scripts/gif.py ships, so no doc may still list GIF export as out of scope or not planned.
-  for (const f of ['README.md', 'TODO.md', 'docs/plans/PROJECT.md', 'docs/RESULT.md']) assert.doesNotMatch(read(f), /(video or GIF export|GIF and video export|GIF export and an editor UI)/, f);
+  for (const f of ['README.md', 'TODO.md', 'docs/plans/PROJECT.md', 'docs/RESULT.md', 'references/quality-gates.md']) assert.doesNotMatch(read(f), /(video or GIF export|GIF and video export|GIF export and an editor UI)/, f);
   assert.match(read('README.md'), /animated GIF of the whole loop/);
   for (const f of ['SKILL.md', 'skills/arch-storyboard/skills/arch-storyboard/SKILL.md']) assert.match(read(f), /state machines and sequence diagrams/);
+});
+
+// TASK-176: CI runs the gates in three engines, so the skill may not say that only Chrome is tested.
+test('TASK-176 the skill docs name the tested browsers and what is still untested', () => {
+  for (const f of ['SKILL.md', 'skills/arch-storyboard/skills/arch-storyboard/SKILL.md', 'references/quality-gates.md']) {
+    const text = read(f);
+    assert.match(text, /Firefox and (?:in )?WebKit/, `${f} does not name Firefox and WebKit`);
+    assert.match(text, /Safari itself[^.]*not tested/, `${f} does not say that Safari itself is untested`);
+    assert.doesNotMatch(text, /other browsers are not tested|headless Chrome only/, f);
+  }
 });
 
 test('the skill description names every diagram family, so it triggers for them', () => {
