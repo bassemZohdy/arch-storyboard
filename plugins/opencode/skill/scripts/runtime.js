@@ -39,27 +39,34 @@ const rounded = (pts, r = 8) => {
   return d + ' L' + pts[pts.length - 1].join(' ');
 };
 const nodeById = {}, edgeById = {}, groupById = {};
-// Collapsible boundaries: a group with cards folds to its title row, hiding the cards, their badges and
-// chips, and the wires that end inside (nested groups fold with their parent). Phases have no cards and
-// never fold. The export and the verifier always draw the expanded picture.
-const collapsed = new Set(), membersOf = {}, kidsOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {};
-const hiddenNode = (id) => { for (const k of collapsed) if (membersOf[k].includes(id)) return true; return false; };
-// The outermost collapsed boundary that holds a card (null when the card is showing).
-const foldedIn = (id) => { let best = null; for (const k of collapsed) if (membersOf[k].includes(id) && (!best || DATA.groups.find((g) => g.id === k).w >= DATA.groups.find((g) => g.id === best).w)) best = k; return best; };
-// A wire is hidden only when both ends are folded into the same boundary; a wire to the outside is redrawn to the folded strip.
-const hiddenEdge = (ed) => { const a = foldedIn(ed.a); return !!a && a === foldedIn(ed.b); };
+// Boundaries fold: a folded boundary keeps its title strip, or, when the spec closes it in this step, its whole box with its
+// label (a closed box). Folding hides the cards, badges, chips and wires that end inside; a nested boundary folds with its
+// parent. The geometry is shared with the exports (scripts/closed.mjs), so the page and the exports cannot drift.
+const collapsed = new Set(), membersOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {}, labOf = {};
+let H = hiddenIds(DATA.groups, collapsed); // what the current folds hide; applyCollapse refreshes it
+const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, collapsed, ed.a, ed.b);
+const boxes = (id) => boxesOf(DATA.groups.find((g) => g.id === id));
+const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed; // only a boundary the spec closes has `closed`
 DATA.groups.forEach((g) => {
-  const e = el('g', { class: 'group', 'data-group': g.id }, layer('groups'));
-  boxOf[g.id] = el('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+  const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
+  boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+  const head = el('g', { class: 'head' }, e); // the title row: hidden while a closed box shows its label instead
   let x = g.x + 12;
-  if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, e); x += 20; }
-  el('text', { x, y: g.titleY }, e, g.title);
+  if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, head); x += 20; }
+  el('text', { x, y: g.titleY }, head, g.title);
   groupById[g.id] = e;
-  membersOf[g.id] = g.members || [], kidsOf[g.id] = g.kids || [];
+  membersOf[g.id] = g.members || [];
+  if (g.closed) { // the closed box's own text, centred: icon, title, then the sub lines
+    const L = g.label, lab = el('g', { class: 'lab' }, e);
+    if (g.icon) el('use', { href: '#i-' + g.icon, x: L.x - L.icon / 2, y: L.iconY, width: L.icon, height: L.icon }, lab);
+    el('text', { class: 'ct', x: L.x, y: L.titleY }, lab, L.title);
+    L.lines.forEach((l) => el('text', { class: 'cs', x: L.x, y: l.y }, lab, l.text));
+    labOf[g.id] = lab;
+  }
   if (membersOf[g.id].length) {
-    stripOf[g.id] = Math.max(g.y + 1, g.titleY - 17);
-    foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, e);
-    countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, e, '+' + membersOf[g.id].length);
+    stripOf[g.id] = stripY(g);
+    foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, head);
+    countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, head, '+' + membersOf[g.id].length);
     countOf[g.id].style.display = 'none';
     const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
       role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title || g.id} boundary` }, e);
@@ -79,70 +86,49 @@ function toggleGroup(id) {
   anims.forEach((a) => a.pause());
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
+  if (closedGroup(id)) zoomClick(id);
   drawOutline();
 }
-const FOLD_H = 28; // height of a folded boundary: its title strip
-// Cut a wire (visible end first) where it enters a folded boundary, then bring it to the strip: a wire into a
-// boundary stays drawn and ends on the folded box instead of vanishing with the cards inside.
-function clipToFold(pts, gid) {
-  const g = DATA.groups.find((x) => x.id === gid), y0 = stripOf[gid], y1 = y0 + FOLD_H, x0 = g.x, x1 = g.x + g.w;
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const [p, q] = [pts[i], pts[i + 1]];
-    let lo = 0, hi = 1;
-    for (const [pv, qv, a, b] of [[p[0], q[0], x0, x1], [p[1], q[1], g.y, g.y + g.h]]) {
-      const d = qv - pv;
-      if (Math.abs(d) < 1e-9) { if (pv < a || pv > b) { lo = 2; break; } continue; }
-      let t0 = (a - pv) / d, t1 = (b - pv) / d; if (t0 > t1) [t0, t1] = [t1, t0];
-      lo = Math.max(lo, t0); hi = Math.min(hi, t1);
-    }
-    if (lo > hi || lo > 1 || lo < 0) continue;
-    const P = [p[0] + (q[0] - p[0]) * lo, p[1] + (q[1] - p[1]) * lo];
-    const Q = [Math.min(x1, Math.max(x0, P[0])), Math.min(y1, Math.max(y0, P[1]))];
-    const out = pts.slice(0, i + 1).map((v) => [...v]);
-    const horiz = Math.abs(p[1] - q[1]) < 1e-9;
-    if (horiz && Q[1] !== P[1]) {
-      if (i > 0 && Math.abs(pts[i - 1][0] - p[0]) < 1e-9) { out[i] = [p[0], Q[1]]; out.push([P[0], Q[1]]); } // slide the last run onto the strip
-      else { const mx = (p[0] + P[0]) / 2; out.push([mx, p[1]], [mx, Q[1]], [P[0], Q[1]]); } // no run to slide: jog half way, then enter the strip's side
-    } else { out.push(P); if (Q[0] !== P[0] || Q[1] !== P[1]) out.push(Q); }
-    return out;
-  }
-  return null;
-}
+// A wire with a folded end is cut where it enters that boundary and its label moves to the part of the wire that is left.
 function reroute(ed) {
   const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
-  let pts = x.orig.pts.map((v) => [...v]);
-  const fa = foldedIn(ed.a), fb = foldedIn(ed.b);
-  if (fb) pts = clipToFold(pts, fb);
-  if (pts && fa) { const r = clipToFold([...pts].reverse(), fa); pts = r && r.reverse(); }
-  const moved = !!(fa || fb) && !hiddenEdge(ed);
+  const fa = foldedIn(DATA.groups, collapsed, ed.a), fb = foldedIn(DATA.groups, collapsed, ed.b);
+  const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
+  const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
   if (moved && !pts) { x.e.style.display = 'none'; return; }
-  const cur = moved ? pts : x.orig.pts;
-  x.d = moved ? [rounded(cur), rounded([...cur].reverse())] : x.orig.d;
-  x.len = moved ? cur.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - cur[i][0], p[1] - cur[i][1]), 0) : x.orig.len;
+  x.d = moved ? [rounded(pts), rounded([...pts].reverse())] : x.orig.d;
+  x.len = moved ? pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) : x.orig.len;
   x.e.querySelector('path').setAttribute('d', x.d[0]);
   const lb = ed.label;
   if (lb) {
-    let mx = lb.x + lb.w / 2, my = lb.y + lb.h / 2;
-    if (moved) { let best = -1; cur.slice(1).forEach((p, i) => { const l = Math.hypot(p[0] - cur[i][0], p[1] - cur[i][1]); if (l > best) { best = l; mx = (p[0] + cur[i][0]) / 2; my = (p[1] + cur[i][1]) / 2; } }); }
+    const [mx, my] = labelCentre(lb, moved ? pts : x.orig.pts, moved ? [fa, fb].filter(Boolean).map((id) => boxes(id).box) : []);
     const bg = x.e.querySelector('.lbg'); if (bg) { bg.setAttribute('x', mx - lb.w / 2); bg.setAttribute('y', my - lb.h / 2); }
     const tx = x.e.querySelector('.lb'); tx.setAttribute('x', mx); tx.setAttribute('y', my - lb.h / 2 + 12);
   }
 }
 function applyCollapse() {
+  H = hiddenIds(DATA.groups, collapsed);
   DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
-  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdge(ed) ? 'none' : ''; if (!hiddenEdge(ed)) reroute(ed); });
+  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdgeOf(ed) ? 'none' : ''; reroute(ed); }); // always: a hidden wire restores its own path and length
   DATA.groups.forEach((g) => {
-    const e = groupById[g.id], on = collapsed.has(g.id);
+    const e = groupById[g.id], on = collapsed.has(g.id), closed = closedGroup(g.id), shut = on && closed;
     if (stripOf[g.id]) {
-      boxOf[g.id].setAttribute('y', on ? stripOf[g.id] : g.y);
-      boxOf[g.id].setAttribute('height', on ? FOLD_H : g.h);
-      foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (on ? ' rotate(-90)' : ''));
-      countOf[g.id].style.display = on ? '' : 'none';
-      const hit = e.querySelector('.hit');
+      const { strip } = boxes(g.id), fold = on && !closed; // a boundary the spec does not close folds to its title strip
+      boxOf[g.id].setAttribute('y', fold ? strip.y0 : g.y);
+      boxOf[g.id].setAttribute('height', fold ? strip.y1 - strip.y0 : g.h);
+      foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (fold ? ' rotate(-90)' : ''));
+      countOf[g.id].style.display = fold ? '' : 'none';
+      const hit = e.querySelector('.hit'); // a closed box is a button over its whole area; an open one closes from its title row
+      hit.setAttribute('y', shut ? g.y + 2 : stripOf[g.id]);
+      hit.setAttribute('height', shut ? g.h - 4 : 22);
       hit.setAttribute('aria-expanded', String(!on));
-      hit.setAttribute('aria-label', `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
+      hit.setAttribute('aria-label', closed ? `${on ? 'Open' : 'Close'} ${g.title || g.id}` : `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
     }
-    e.style.display = [...collapsed].some((k) => kidsOf[k]?.includes(g.id)) ? 'none' : '';
+    e.dataset.closed = String(shut);
+    e.classList.toggle('closed', shut); // the closed box's solid outline (style.css)
+    e.querySelector('.head').style.display = shut ? 'none' : '';
+    if (labOf[g.id]) labOf[g.id].style.display = shut ? '' : 'none';
+    e.style.display = H.groups.has(g.id) ? 'none' : '';
   });
 }
 DATA.edges.forEach((ed) => {
@@ -197,6 +183,7 @@ const edgeState = (ed, step) => {
   const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
   return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
 };
+let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
 let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
 const S = { playing: true, loop: true, rate: 1 };
 const resolve = (ref, off, T) => {
@@ -248,9 +235,11 @@ function buildTimeline(step) {
     if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
     e.dataset.state = s;
   });
+  reopened.forEach((e) => { tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 }); fresh.push(e); }); // what a step opens fades in as new
+  reopened = [];
   shown = now;
   const h0 = (st.journeys || [])[0]?.hops[0];
-  revealEls = fresh.length ? fresh : h0 ? [edgeById[h0[0]].e] : [];
+  revealEls = st.zoom && groupById[st.zoom] ? [groupById[st.zoom]] : fresh.length ? fresh : h0 ? [edgeById[h0[0]].e] : []; // a zoomed step reveals its boundary
   let end = 0;
   playedHops = [];
   const hop = (h, kind, fizzle, t, optional) => {
@@ -260,13 +249,13 @@ function buildTimeline(step) {
     const pk = el('g', { class: 'pk' + (optional ? ' opt' : '') }, layer('packets'));
     pk.style.offsetPath = `path("${d}")`;
     shape(pk, kind);
-    if (hiddenEdge(ed)) pk.style.display = 'none'; // the packet travels a wire folded into a collapsed boundary
+    if (hiddenEdgeOf(ed)) pk.style.display = 'none'; // the packet travels a wire folded into a collapsed boundary
     const top = optional ? .6 : 1; // an optional branch is drawn lighter: it happens only sometimes
     tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: top, offset: 0 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: top, offset: .93 },
       { offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
     const tr = el('path', { class: 'trail' + (optional ? ' opt' : ''), d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
-    if (hiddenEdge(ed)) tr.style.display = 'none';
+    if (hiddenEdgeOf(ed)) tr.style.display = 'none';
     tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
     const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
     if (dest && !fizzle) tasks.push({ el: dest.glow, kf: [{ opacity: 0, stroke: color(kind) }, { opacity: .9, stroke: color(kind) }, { opacity: 0, stroke: color(kind) }], delay: Math.max(0, sec(t + hd) - 100), dur: 700 });
@@ -311,8 +300,12 @@ function buildTimeline(step) {
   drawCheckpoints();
   dur = sec(end + P.tail);
   stepDurations[step] = dur;
-  tasks.forEach((k) => anims.push(k.el.animate(k.kf, { delay: k.delay, duration: k.dur,
-    endDelay: Math.max(0, dur - k.delay - k.dur), fill: 'forwards', easing: 'linear' })));
+  openers = [];
+  tasks.forEach((k) => {
+    const a = k.el.animate(k.kf, { delay: k.delay, duration: k.dur, endDelay: Math.max(0, dur - k.delay - k.dur), fill: 'forwards', easing: 'linear' });
+    anims.push(a);
+    if (k.delay === 0 && k.kf.length === 2 && k.kf[0].opacity === 0) openers.push(a); // a fade that opens a card, wire, boundary, frame, bar or badge
+  });
   master = $('#clock').animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
   anims.push(master);
   master.onfinish = () => {
@@ -349,12 +342,73 @@ function setPlaying(p) {
   else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
   syncUI();
 }
+// The camera is the picture's viewBox. A step zooms to its boundary over ZOOM_MS from its start, from wherever the camera was;
+// it is worked out from the step's own clock, so pause, seek and speed hold it. A click on a closed box runs on its own clock.
+// Natural size keeps the whole picture (reveal() scrolls to the boundary instead); reduced motion jumps.
+const ZOOM_MS = 900, ZOOM_PAD = 24, FULL = DATA.view.slice();
+let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, reopened = [], camSettled = false;
+const isNatural = () => document.documentElement.classList.contains('natural');
+const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+// A target is a boundary id, or null / '' for the whole picture. Its viewBox is worked out against the stage as it is now,
+// so a resize leaves no stale camera: the boundary keeps its room, and the on-screen scale stays between the whole picture's
+// and twice it (grown around the boundary's centre). The picture fits the stage with preserveAspectRatio, so a viewBox w wide
+// shows at the stage width over w.
+function boxView(id) {
+  const g = DATA.groups.find((x) => x.id === id), r = $('#svg').getBoundingClientRect();
+  if (!r.width || !r.height) return FULL;
+  const s0 = Math.min(r.width / FULL[2], r.height / FULL[3]), ar = r.width / r.height;
+  const want = Math.max(g.w + 2 * ZOOM_PAD, (g.h + 2 * ZOOM_PAD) * ar), w = Math.min(r.width / s0, Math.max(r.width / (2 * s0), want)), h = w / ar;
+  return [g.x + g.w / 2 - w / 2, g.y + g.h / 2 - h / 2, w, h];
+}
+const viewOf = (target) => (target ? boxView(target) : FULL);
+const stepZoom = (i) => { const z = DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
+const stepCam = (t) => (reducedMotion.matches || camSettled ? viewOf(camTo) : mix(camFrom, viewOf(camTo), ease(Math.min(1, Math.max(0, t) / ZOOM_MS))));
+// The camera now: the step's own camera, or a click's zoom over it while that runs (and held after it, when it opened a box).
+function cameraNow() {
+  if (isNatural()) return FULL;
+  const step = stepCam((master && master.currentTime) || 0);
+  if (!click) return step;
+  const p = Math.min(1, (performance.now() - click.t0) / ZOOM_MS);
+  if (p < 1) return mix(click.from, click.to === null ? step : viewOf(click.to), ease(p));
+  if (click.hold) return viewOf(click.to);
+  click = null;
+  return step;
+}
+// A click on a closed box zooms to it, or back out, on the click's own clock, so it runs while the story is paused.
+function zoomClick(id) {
+  if (isNatural()) return;
+  const g = DATA.groups.find((x) => x.id === id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
+  if (!collapsed.has(id)) { click = { from, to: id, hold: true, t0 }; return; }
+  const c = stepCam((master && master.currentTime) || 0), cx = c[0] + c[2] / 2, cy = c[1] + c[3] / 2;
+  // The step's view pointing inside the box that just closed shows the whole picture; otherwise the step's own camera.
+  const inside = cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h;
+  click = inside ? { from, to: '', hold: true, t0 } : { from, to: null, hold: false, t0 };
+}
+function showView(v) { camLast = v; const s = v.map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
+// A step sets its closed boxes: one it closes here is closed, one it opens is open. The reader's toggles of those boxes last
+// until the next step; the folds of other boundaries persist. What a step opens fades in and counts as new.
+function syncClosed(step) {
+  const wasN = H.nodes, wasG = H.groups, wasE = new Set(DATA.edges.filter(hiddenEdgeOf).map((e) => e.id));
+  DATA.groups.forEach((g) => { if (g.closed) (g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
+  applyCollapse();
+  reopened = [
+    ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
+    ...DATA.edges.filter((ed) => wasE.has(ed.id) && !hiddenEdgeOf(ed) && edgeState(ed, step + 1) !== 'off').map((ed) => edgeById[ed.id].e),
+    ...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && step + 1 >= (g.from || 1)).map((g) => groupById[g.id]),
+  ];
+}
 function go(i) {
   cur = Math.max(0, Math.min(N - 1, i));
   manualScroll = false; // a new step re-arms the animation following after a manual scroll
   anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
+  syncClosed(cur);
+  camFrom = camLast.slice(); camTo = stepZoom(cur); click = null; camSettled = false;
   buildTimeline(cur);
   anims.forEach((a) => { a.pause(); a.currentTime = 0; });
+  // Paused, a step shows its opening finished at its camera's target: the clock stays at 0, and Play does not replay the opening.
+  if (!S.playing && !exactFrame) { openers.forEach((a) => a.cancel()); anims = anims.filter((a) => !openers.includes(a)); camSettled = true; }
+  exactFrame = false;
   setPlaying(S.playing);
   drawChrome();
   reveal();
@@ -375,12 +429,12 @@ DATA.checklist.forEach((a) => {
 function drawOutline() {
   const name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
   const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
-  const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdge(e));
+  const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
   const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
   const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]));
   for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
     parts.push((g.title || g.id) + ' (collapsed)');
-  const who = (id) => { const f = foldedIn(id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : name[id]; }; // a folded card is named by its boundary
+  const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : name[id]; }; // a folded card is named by its boundary
   const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
   $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
 }
@@ -501,13 +555,14 @@ function follow(now) {
   $('#seek').value = Math.round(t / Math.max(1, dur - 1) * 1000);
   $('#clk').textContent = (t / 1000).toFixed(1) + ' s';
   if (cps.length) markCheckpoint(t);
+  showView(cameraNow());
   requestAnimationFrame(tick);
 })();
 // Printing shows the finished step: stop and jump to the end of this step's animation.
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
-  go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view,
+  go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view, camera: () => camLast.slice(),
   mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
   toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
@@ -542,6 +597,7 @@ function fitCaption() {
 }
 addEventListener('resize', fitCaption);
 document.fonts?.ready.then(fitCaption);
+exactFrame = q.has('t') || q.has('cp');
 go((parseInt(q.get('step'), 10) || 1) - 1);
 fitCaption();
 if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }

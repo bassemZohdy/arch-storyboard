@@ -16,7 +16,7 @@ No colour or shape lives in the runtime source. `style.css` is structural; every
 - `trail` is the stroke width of the fading path behind the packet.
 - A packet kind is attached to a journey by `kind`, `reply`, `via` and `replyVia`. Adding a new kind needs only spec entries — no runtime or CSS edit.
 
-Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `check`, `bolt`, `shield`, `clock`, `key`, `lock`, `eye`. Use them for node `icon`, kind `icon` or packet `icon`; add an icon to the asset file if none fits.
+Icon names available in `assets/icons.txt`: `robot`, `model` (language model), `tool`, `user`, `phone`, `globe`, `chat`, `check`, `bolt`, `shield`, `clock`, `key`, `lock`, `eye`, `database`, `cloud`, `gear`, `server`, `building`. Use them for node `icon`, kind `icon` or packet `icon`; add an icon to the asset file if none fits.
 
 ## Edges, nodes, badges, chips
 - `edgeKinds`: `{color, dash, width, start, end}`; markers are generated per kind from the same colour. `end` defaults to an arrow and `start` to none; the other markers (open arrow, triangle, diamonds, crow's foot) are listed in `references/spec-schema.md`.
@@ -27,6 +27,7 @@ Icon names available in `assets/icons.txt`: `robot`, `phone`, `globe`, `chat`, `
 - Badges: `new` (orange), `changed` (yellow outline + yellow badge), `unchanged` (muted), `ghost` (NOT YET, dashed). They sit above the right edge of a card and never cover its title.
 - Chips: short status pills below a card; overlapping times stack in 21 px slots. `tone: def|ok|warn|idle`.
 - Boundaries fold: a group with cards shows a fold control on its title row; clicking it (or focusing it and pressing Enter/Space) hides the member cards, their badges and chips and the wires that run between them, and shrinks the box to a title pill with the hidden-card count. Nested groups fold with their parent. A wire to a card outside stays drawn and ends on the title pill. The fold is page-only state: the SVG/PNG export and the verifier always draw the expanded picture.
+- Closed boundaries: in the steps a group lists in `closed` it is a solid box with its icon, title and `sub` lines, and nothing inside it shows. This is part of the story, so the exports draw it. `steps[].zoom` moves the camera to a boundary. Together they tell C4 levels in one picture: see `references/c4.md`.
 - Groups: dashed rounded boxes; `spanLayers` groups keep their title at the top, ELK compounds put it at the bottom. With tight `padBottom`, the build moves the title just below the last card and grows the group box to keep it visible.
 - Legend: `legend` lists traffic or edge kind keys; `{kind, label}` overrides the generated label. The footer keeps an 88 px minimum and fits **at most 6 legend entries (3 rows × 2)**; the build fails if there are more. Prefer traffic kinds, then at most two edge kinds. The checklist grows with the footer; its compact rows keep 4–5 entries visible without scaling text down.
 

@@ -1,0 +1,642 @@
+{
+  "version": 1,
+  "title": "An agent's decision loop, as a flow and as states",
+  "pacing": {
+    "speed": 155,
+    "minHop": 0.95,
+    "dwell": 0.5,
+    "tail": 2.8
+  },
+  "kinds": {
+    "edge": {
+      "color": "#38bdf8",
+      "shape": "terminal"
+    },
+    "agent": {
+      "color": "#fb923c",
+      "icon": "robot"
+    },
+    "choice": {
+      "color": "#facc15",
+      "shape": "decision"
+    },
+    "tool": {
+      "color": "#f87171",
+      "icon": "tool"
+    },
+    "state": {
+      "color": "#a5b4fc",
+      "shape": "terminal"
+    },
+    "final": {
+      "color": "#4ade80",
+      "shape": "terminal"
+    }
+  },
+  "edgeKinds": {
+    "flow": {
+      "color": "#64748b",
+      "width": 2
+    },
+    "event": {
+      "color": "#a5b4fc",
+      "width": 2
+    }
+  },
+  "traffic": {
+    "work": {
+      "color": "#fb923c",
+      "shape": "square",
+      "filled": true,
+      "icon": "robot"
+    },
+    "now": {
+      "color": "#a5b4fc",
+      "shape": "circle",
+      "filled": false
+    }
+  },
+  "legend": [
+    {
+      "kind": "work",
+      "label": "What the agent does"
+    },
+    {
+      "kind": "now",
+      "label": "The state it is in"
+    }
+  ],
+  "groups": [
+    {
+      "id": "loop",
+      "title": "The loop",
+      "spanLayers": true
+    },
+    {
+      "id": "states",
+      "title": "Its states",
+      "spanLayers": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "goal",
+      "kind": "edge",
+      "title": "Goal",
+      "size": [
+        100,
+        44
+      ],
+      "layer": 0,
+      "order": 1,
+      "group": "loop",
+      "sub": [],
+      "ports": [
+        "E:out"
+      ]
+    },
+    {
+      "id": "plan",
+      "kind": "agent",
+      "title": "Plan",
+      "sub": [
+        "ask the model"
+      ],
+      "size": [
+        130,
+        48
+      ],
+      "layer": 1,
+      "order": 1,
+      "group": "loop",
+      "ports": [
+        "W:in",
+        "E:out",
+        "N:back"
+      ]
+    },
+    {
+      "id": "need",
+      "kind": "choice",
+      "title": "Tool?",
+      "size": [
+        112,
+        68
+      ],
+      "layer": 2,
+      "order": 1,
+      "group": "loop",
+      "sub": [],
+      "ports": [
+        "W:in",
+        "E:yes",
+        "S:no"
+      ]
+    },
+    {
+      "id": "call",
+      "kind": "tool",
+      "title": "Call the tool",
+      "sub": [
+        "one call"
+      ],
+      "size": [
+        128,
+        48
+      ],
+      "layer": 3,
+      "order": 1,
+      "group": "loop",
+      "ports": [
+        "W:in",
+        "E:out",
+        "S:limit"
+      ]
+    },
+    {
+      "id": "answer",
+      "kind": "final",
+      "title": "Answer",
+      "size": [
+        116,
+        44
+      ],
+      "layer": 3,
+      "order": 2,
+      "group": "loop",
+      "sub": [],
+      "ports": [
+        "W:in"
+      ],
+      "gap": 84
+    },
+    {
+      "id": "read",
+      "kind": "agent",
+      "title": "Read result",
+      "sub": [
+        "add to the plan"
+      ],
+      "size": [
+        146,
+        48
+      ],
+      "layer": 4,
+      "order": 1,
+      "group": "loop",
+      "ports": [
+        "W:in",
+        "N:again"
+      ]
+    },
+    {
+      "id": "ask",
+      "kind": "edge",
+      "title": "Ask a person",
+      "size": [
+        130,
+        44
+      ],
+      "layer": 4,
+      "order": 2,
+      "group": "loop",
+      "from": 3,
+      "newAt": 3,
+      "sub": [],
+      "ports": [
+        "W:in"
+      ],
+      "gap": 50
+    },
+    {
+      "id": "s_idle",
+      "kind": "state",
+      "title": "Idle",
+      "size": [
+        100,
+        44
+      ],
+      "layer": 0,
+      "order": 5,
+      "group": "states",
+      "sub": [],
+      "ports": [
+        "E:out"
+      ]
+    },
+    {
+      "id": "s_plan",
+      "kind": "state",
+      "title": "Planning",
+      "size": [
+        130,
+        52
+      ],
+      "layer": 1,
+      "order": 5,
+      "group": "states",
+      "sub": [],
+      "ports": [
+        "W:in",
+        "E:go",
+        "E:back",
+        "S:ans"
+      ],
+      "gap": 84
+    },
+    {
+      "id": "s_wait",
+      "kind": "state",
+      "title": "Waiting",
+      "size": [
+        124,
+        52
+      ],
+      "layer": 3,
+      "order": 5,
+      "group": "states",
+      "sub": [],
+      "ports": [
+        "W:in",
+        "W:back",
+        "E:out"
+      ],
+      "gap": 50
+    },
+    {
+      "id": "s_done",
+      "kind": "final",
+      "title": "Done",
+      "size": [
+        116,
+        44
+      ],
+      "layer": 3,
+      "order": 6,
+      "group": "states",
+      "sub": [],
+      "ports": [
+        "W:in"
+      ],
+      "gap": 40
+    },
+    {
+      "id": "s_hold",
+      "kind": "state",
+      "title": "Needs a person",
+      "size": [
+        146,
+        44
+      ],
+      "layer": 4,
+      "order": 5,
+      "group": "states",
+      "from": 3,
+      "newAt": 3,
+      "sub": [],
+      "ports": [
+        "W:in"
+      ],
+      "gap": 50
+    }
+  ],
+  "links": [
+    {
+      "id": "f1",
+      "from": "goal.out",
+      "to": "plan.in",
+      "kind": "flow"
+    },
+    {
+      "id": "f2",
+      "from": "plan.out",
+      "to": "need.in",
+      "kind": "flow"
+    },
+    {
+      "id": "f3",
+      "from": "need.yes",
+      "to": "call.in",
+      "kind": "flow",
+      "label": "yes"
+    },
+    {
+      "id": "f4",
+      "from": "need.no",
+      "to": "answer.in",
+      "kind": "flow",
+      "label": "no"
+    },
+    {
+      "id": "f5",
+      "from": "call.out",
+      "to": "read.in",
+      "kind": "flow"
+    },
+    {
+      "id": "f6",
+      "from": "read.again",
+      "to": "plan.back",
+      "kind": "flow",
+      "label": "again"
+    },
+    {
+      "id": "f7",
+      "from": "call.limit",
+      "to": "ask.in",
+      "kind": "flow",
+      "label": "limit",
+      "from_step": 3
+    },
+    {
+      "id": "e1",
+      "from": "s_idle.out",
+      "to": "s_plan.in",
+      "kind": "event",
+      "label": "goal"
+    },
+    {
+      "id": "e2",
+      "from": "s_plan.go",
+      "to": "s_wait.in",
+      "kind": "event",
+      "label": "tool call"
+    },
+    {
+      "id": "e3",
+      "from": "s_wait.back",
+      "to": "s_plan.back",
+      "kind": "event",
+      "label": "result"
+    },
+    {
+      "id": "e4",
+      "from": "s_plan.ans",
+      "to": "s_done.in",
+      "kind": "event",
+      "label": "answer"
+    },
+    {
+      "id": "e5",
+      "from": "s_wait.out",
+      "to": "s_hold.in",
+      "kind": "event",
+      "label": "limit",
+      "from_step": 3
+    }
+  ],
+  "steps": [
+    {
+      "title": "No tool: straight to the answer",
+      "caption": "The planner asks the model what to do. When the model can answer from what it has, the loop never starts: planning, then done.",
+      "focus": true,
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.5,
+          "links": [
+            "f1"
+          ]
+        },
+        {
+          "id": "sa",
+          "kind": "now",
+          "at": "a.start",
+          "links": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "work",
+          "at": "a.end",
+          "offset": 1.2,
+          "links": [
+            "f2",
+            "f4"
+          ]
+        },
+        {
+          "id": "sb",
+          "kind": "now",
+          "at": "b.end",
+          "offset": -0.9,
+          "links": [
+            "e4"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "plan",
+          "text": "model: I can answer",
+          "at": "a.end",
+          "dur": 1.8
+        },
+        {
+          "node": "s_done",
+          "text": "0 tool calls",
+          "at": "sb.end",
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "title": "One tool: call, read, plan again",
+      "caption": "The model picks a tool. The agent calls it and waits, reads the result and goes back to the plan with what it learned. Only then does it answer.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.5,
+          "links": [
+            "f1"
+          ]
+        },
+        {
+          "id": "sa",
+          "kind": "now",
+          "at": "a.start",
+          "links": [
+            "e1"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "work",
+          "at": "a.end",
+          "offset": 0.9,
+          "links": [
+            "f2",
+            "f3"
+          ]
+        },
+        {
+          "id": "sb",
+          "kind": "now",
+          "at": "b.end",
+          "offset": -1.2,
+          "links": [
+            "e2"
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "work",
+          "at": "b.end",
+          "offset": 1.4,
+          "links": [
+            "f5",
+            "f6"
+          ]
+        },
+        {
+          "id": "sc",
+          "kind": "now",
+          "at": "c.end",
+          "offset": -1.6,
+          "links": [
+            "e3"
+          ]
+        },
+        {
+          "id": "d",
+          "kind": "work",
+          "at": "c.end",
+          "offset": 1,
+          "links": [
+            "f2",
+            "f4"
+          ]
+        },
+        {
+          "id": "sd",
+          "kind": "now",
+          "at": "d.end",
+          "offset": -0.9,
+          "links": [
+            "e4"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "plan",
+          "text": "pick a tool",
+          "at": "a.end",
+          "dur": 1.4
+        },
+        {
+          "node": "call",
+          "text": "running",
+          "at": "b.end",
+          "dur": 1.5,
+          "tone": "idle"
+        },
+        {
+          "node": "plan",
+          "text": "result is enough",
+          "at": "c.end",
+          "dur": 1.6
+        },
+        {
+          "node": "s_done",
+          "text": "1 tool call",
+          "at": "sd.end",
+          "dur": 1.8,
+          "tone": "ok"
+        }
+      ],
+      "checkpoints": [
+        {
+          "label": "Plan",
+          "at": "a.end"
+        },
+        {
+          "label": "Call the tool",
+          "at": "b.start"
+        },
+        {
+          "label": "Result",
+          "at": "c.start"
+        },
+        {
+          "label": "Answer",
+          "at": "d.start"
+        }
+      ]
+    },
+    {
+      "title": "The limit: stop and ask",
+      "caption": "A loop needs a way out. When the tool keeps failing or the call budget is spent, the agent stops, keeps its place and asks a person.",
+      "journeys": [
+        {
+          "id": "a",
+          "kind": "work",
+          "at": 0.8,
+          "links": [
+            "f2",
+            "f3"
+          ]
+        },
+        {
+          "id": "sa",
+          "kind": "now",
+          "at": "a.end",
+          "offset": -1.2,
+          "links": [
+            "e2"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "work",
+          "at": "a.end",
+          "offset": 1.8,
+          "links": [
+            "f7"
+          ]
+        },
+        {
+          "id": "sb",
+          "kind": "now",
+          "at": "b.start",
+          "links": [
+            "e5"
+          ]
+        }
+      ],
+      "chips": [
+        {
+          "node": "call",
+          "text": "3 of 3 calls used",
+          "at": "a.end",
+          "dur": 1.9,
+          "tone": "warn"
+        },
+        {
+          "node": "ask",
+          "text": "refund over limit?",
+          "at": "b.end",
+          "dur": 2.2
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "label": "Answer at once",
+      "step": 1
+    },
+    {
+      "label": "The tool loop",
+      "step": 2
+    },
+    {
+      "label": "A way out",
+      "step": 3
+    }
+  ]
+}

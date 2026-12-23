@@ -28,6 +28,8 @@ The open tasks are in [`TODO.md`](TODO.md). TASK-162 (the directory appeal) hold
 - Spec text is data: anything from a spec that reaches the page goes through `textContent`, `setAttribute` or the escaped `DATA` block, and anything that reaches the stylesheet is validated as `#rrggbb`.
 - A new validator rule fails with `Invalid spec at <path>: <problem>. Fix: <fix>`; a raw `TypeError` on a malformed spec is a bug.
 - A new spec field goes into `assets/spec.schema.json` too: `validate` warns about any field the schema does not name.
+- What a folded or closed boundary hides, and where its wires and labels go, lives in `scripts/closed.mjs` only: the page, the step SVGs, the animated SVG and `scripts/timing.mjs` all read it.
+- A step can start while the story is paused (reduced motion always does). Anything a step opens with must then show at once: `go()` drops the opening fades (`openers`) and puts the camera at its target. An explicit `t` in the URL still shows the exact frame, which `gif.py` and `verify.py` rely on.
 
 ## Running everything
 
@@ -56,6 +58,7 @@ PATH="$PWD/.venv/bin:$PATH" CHROME_PATH=/path/to/chrome python3 scripts/verify-a
 ## Gotchas
 
 - `bakedData(html)` takes the HTML string, not a path.
+- The build inlines `shapes.mjs`, `markers.mjs`, `closed.mjs` and `runtime.js` without their full-line `//` comments: do not start a line inside a string or template literal of those files with `//`.
 - `window.__storyboard.setPaused` is the legacy alias of `setPlaying`: `setPaused(false)` pauses. Call `play()` and `pause()`.
 - Playwright does not emulate reduced motion by default; on a machine with Reduce Motion on, the following tests silently do nothing.
 - In a browser test, switch an emulated media preference before starting playback: a follow tick in between starts a scroll.

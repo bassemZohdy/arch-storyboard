@@ -62,6 +62,10 @@ text{font-family:inherit;fill:var(--ink)}
 .group .fold{fill:var(--mute);transition:transform .15s}
 .group .gcount{font-size:11px;fill:var(--mute);letter-spacing:0;text-transform:none}
 .group[data-state=off] .hit{pointer-events:none}
+.group.closed .box{fill:var(--card);stroke:var(--mute);stroke-width:1.6;stroke-dasharray:none}
+.group .lab .ct{font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;fill:var(--ink);text-anchor:middle}
+.group .lab .cs{font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;fill:var(--mute);text-anchor:middle}
+.group .lab use{color:var(--mute)}
 .node .card{fill:var(--card);stroke:var(--c);stroke-width:1.5}
 .node .bar{fill:var(--c)}
 .node .glow{fill:none;stroke-width:3;opacity:0}
