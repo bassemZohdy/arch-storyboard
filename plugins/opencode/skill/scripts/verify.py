@@ -5,6 +5,11 @@ both modes, boundary folding, two-axis animation following (and manual-scroll re
 loop length, themes and determinism; optional per-step screenshots.
 Usage: python3 scripts/verify.py SPEC OUT [--shots DIR] [--label NAME] [--no-determinism] [--browser chrome|firefox|webkit]
 Exit code 1 when a hard gate fails or the browser cannot start; verify.json then lists the gates under "failed".
+A page with stories (TASK-182.4) is judged story by story: every step of every story. verify.json then has "steps" (all steps)
+and "stories": one entry per story, in spec order: {id, title, first (1-based global step), steps, durations (seconds per step),
+controls_playing, pause, visible (each as on a page with steps), loop (report only, per story), links: {ok, problems}}. The links
+gate (failed as "stories") holds when each step draws exactly the links the story uses, dims the cards it does not use, and the
+menu, the step buttons and the list agree with DATA.stories. Pages with steps keep their fields as they were.
 """
 import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -51,28 +56,31 @@ def playing(pg, yes):
     pg.wait_for_timeout(120)
 
 
-def controls(pg, N):
+def controls(pg, N, first=0):
+    """Moves through the N steps from global step `first` (0-based) and reports the controls, the step buttons and the list."""
     out = {}
+    local = lambda: pg.evaluate('__storyboard.step()') - first  # the step within this story, from 1
+    wait = lambda pred: await_step(pg, pred, first=first)
     if N == 1:
         out['movement'] = 'n/a (single step)'  # next/back/arrows cannot move; the jump loop below handles N == 1 too
     else:
         playing(pg, True)
-        s0 = pg.evaluate('__storyboard.step()')
+        s0 = local()
         pg.locator('#next').click()
-        s1 = await_step(pg, lambda s: s != s0)
+        s1 = wait(lambda s: s != s0)
         out['next'] = s1 == (s0 % N) + 1
         pg.locator('#back').click()
-        s2 = await_step(pg, lambda s: s != s1)
+        s2 = wait(lambda s: s != s1)
         out['back'] = s2 == ((s1 - 2) % N) + 1
-        s0 = pg.evaluate('__storyboard.step()')
+        s0 = local()
         pg.keyboard.press('ArrowRight')
-        s3 = await_step(pg, lambda s: s != s0)
+        s3 = wait(lambda s: s != s0)
         out['arrow_next'] = s3 == (s0 % N) + 1
         for target in sorted({t for t in (2, N) if 1 < t <= N}):
             # The step buttons show the chosen story only (TASK-182.2): a step outside it is reached with go().
             if pg.locator('#dots button').count() == N: pg.locator('#dots button').nth(target - 1).click()
-            else: pg.evaluate('(t) => __storyboard.go(t - 1)', target)
-            out[f'jump{target}'] = await_step(pg, lambda s: s == target) == target
+            else: pg.evaluate('(i) => __storyboard.go(i)', first + target - 1)
+            out[f'jump{target}'] = wait(lambda s: s == target) == target
         out['while_playing'] = pg.evaluate('__storyboard.playing()')
     # Accessible navigation: a labelled step group of labelled buttons, exactly one marked current.
     out['nav'] = pg.evaluate("""() => { const n = document.getElementById('dots'), bs = [...n.children];
@@ -195,14 +203,14 @@ def mode_check(pg, initial):
     return out
 
 
-def await_step(pg, pred, timeout=3500):
+def await_step(pg, pred, timeout=3500, first=0):
     t = 0
     while t < timeout:
         pg.wait_for_timeout(120); t += 120
-        s = pg.evaluate('__storyboard.step()')
+        s = pg.evaluate('__storyboard.step()') - first
         if pred(s):
             return s
-    return pg.evaluate('__storyboard.step()')
+    return pg.evaluate('__storyboard.step()') - first
 
 
 def pause_check(pg):
@@ -219,21 +227,21 @@ def pause_check(pg):
             'running_while_paused': running, 'resume_diff': diff(b, c)}
 
 
-def durations(pg, N):
+def durations(pg, N, first=0):
     playing(pg, False)
-    d = pg.evaluate("""(N)=>{const s=window.__storyboard,out=[];
-      for(let i=0;i<N;i++){s.go(i);out.push(s.duration())} s.go(0); return out}""", N)
+    d = pg.evaluate("""([first, N])=>{const s=window.__storyboard,out=[];
+      for(let i=0;i<N;i++){s.go(first+i);out.push(s.duration())} s.go(first); return out}""", [first, N])
     return [v / 1000 for v in d]
 
 
-def loop_check(pg, N, durs):
+def loop_check(pg, N, durs, first=0):
     total = sum(durs)
     # Actual wrap observation at 8x, reported back as equivalent 1x seconds.
-    pg.evaluate("""()=>{const s=window.__storyboard; s.play(); s.go(0); s.setRate(8);}""")
+    pg.evaluate("""(first)=>{const s=window.__storyboard; s.play(); s.go(first); s.setRate(8);}""", first)
     t0 = time.time(); seen_n = False; obs = None
     while time.time() - t0 < min(40, total / 8 + 12):
         pg.wait_for_timeout(200)
-        s = pg.evaluate('__storyboard.step()')
+        s = pg.evaluate('__storyboard.step()') - first
         if s == N:
             seen_n = True
         elif seen_n and s == 1:
@@ -244,8 +252,8 @@ def loop_check(pg, N, durs):
             'in_45_90': 45 <= total <= 90, 'per_step_s': [round(x, 1) for x in durs]}
 
 
-def text_check(pg, N):
-    pg.goto(f'{URL}?step={N}', wait_until='load')
+def text_check(pg, N, first=0):
+    pg.goto(f'{URL}?step={first + N}', wait_until='load')
     if pg.locator('#loop').get_attribute('aria-pressed') == 'true':
         pg.locator('#loop').click()
     pg.wait_for_timeout(11000)
@@ -272,14 +280,14 @@ JS_VISIBLE = """() => {
 }"""
 
 
-def visible_check(pg, N):
+def visible_check(pg, N, first=0):
     """Critical text stays visible at the supported widths: a caption (or any footer block) that needs more room than
     it has is clipped, and a long caption must not squeeze the picture to nothing. Every step, four viewports."""
     out = {'ok': True, 'problems': []}
     for w, h in ((1280, 720), (1400, 800), (1920, 1080), (390, 844)):
         pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(250)
         for i in range(N):
-            pg.evaluate(f'window.__storyboard.go({i})'); pg.wait_for_timeout(60)
+            pg.evaluate(f'window.__storyboard.go({first + i})'); pg.wait_for_timeout(60)
             r = pg.evaluate(JS_VISIBLE)
             if r['clipped']:
                 out['problems'].append(f'{w}x{h} step {i + 1}: clipped {", ".join(r["clipped"])}')
@@ -357,6 +365,62 @@ def start(pw, name):
         sys.exit(1)
 
 
+JS_STORY_STEP = """(k) => {
+  // The page draws each wire as a .edge in DATA.edges order (it keeps no id on the element), so the index names the wire.
+  const els = [...document.querySelectorAll('.edge')];
+  const drawn = els.length === DATA.edges.length ? DATA.edges.filter((ed, i) => els[i].dataset.state !== 'off').map((ed) => ed.id).sort() : ['wires do not match DATA.edges'];
+  const want = DATA.edges.filter((e) => (e.in || []).includes(k)).map((e) => e.id).sort();
+  const dimmed = new Set([...document.querySelectorAll('.node.dim')].map((e) => e.dataset.id));
+  const away = DATA.nodes.filter((n) => !(n.in || []).includes(k)).map((n) => n.id);
+  return { drawn, want, away_lit: away.filter((id) => !dimmed.has(id)) };
+}"""
+JS_STORY_MENU = """(st) => {
+  const opts = [...document.querySelectorAll('#story option')], s = DATA.stories.find((x) => x.id === st.id);
+  return { menu: JSON.stringify(opts.map((o) => o.value)) === JSON.stringify(DATA.stories.map((x) => x.id))
+      && JSON.stringify(opts.map((o) => o.textContent)) === JSON.stringify(DATA.stories.map((x) => x.title)),
+    selected: document.getElementById('story').value === st.id,
+    steps: document.querySelectorAll('#dots button').length === s.count,
+    list: document.querySelectorAll('#addlist li').length === s.count };
+}"""
+
+
+def stories_of(pg):
+    """The stories of a page with stories (id, title, start, count), or None for a page with steps."""
+    return pg.evaluate("() => window.__storyboard.stories ? window.__storyboard.stories() : null")
+
+
+def links_check(pg, k, st):
+    """In each step of story k, exactly the links of that story are drawn and every card it does not use is dimmed; the menu,
+    the step buttons and the list agree with DATA.stories. Returns {ok, problems} (the first five problems)."""
+    problems = []
+    for i in range(st['start'], st['start'] + st['count']):
+        pg.evaluate('(i) => window.__storyboard.go(i)', i)
+        r = pg.evaluate(JS_STORY_STEP, k)
+        at = f"step {i - st['start'] + 1}"
+        if r['drawn'] != r['want']:
+            problems.append(f"{at}: drawn links {r['drawn']}, the story uses {r['want']}")
+        if r['away_lit']:
+            problems.append(f"{at}: cards the story does not use are not dimmed: {r['away_lit']}")
+    pg.evaluate('(i) => window.__storyboard.go(i)', st['start'])
+    m = pg.evaluate(JS_STORY_MENU, st)
+    problems += [f'{name} does not agree with DATA.stories' for name, ok in m.items() if not ok]
+    return {'ok': not problems, 'problems': problems[:5]}
+
+
+def story_run(pg, k, st):
+    """One story: its steps are moved to, judged on the controls, the pause freeze, the loop, the visible text and the links."""
+    first, count = st['start'], st['count']
+    pg.evaluate('(i) => window.__storyboard.go(i)', first)
+    d = durations(pg, count, first)
+    entry = {'id': st['id'], 'title': st['title'], 'first': first + 1, 'steps': count, 'durations': d}
+    entry['controls_playing'] = controls(pg, count, first)
+    entry['pause'] = pause_check(pg)
+    entry['loop'] = loop_check(pg, count, d, first)
+    entry['visible'] = visible_check(pg, count, first)
+    entry['links'] = links_check(pg, k, st)
+    return entry
+
+
 def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chrome'):
     global URL
     spec, outdir = Path(spec).resolve(), Path(outdir).resolve()
@@ -376,17 +440,25 @@ def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chro
         r['steps'] = N
         initial_mode = pg.evaluate('window.__storyboard.mode()')
         r['console_errors'] = errs[:3]; r['external_requests'] = ext[:3]
-        r['controls_playing'] = controls(pg, N)
-        r['pause'] = pause_check(pg)
-        r['durations'] = durations(pg, N)
-        r['loop'] = loop_check(pg, N, r['durations'])
+        stories = stories_of(pg)
+        if stories is None:
+            r['controls_playing'] = controls(pg, N)
+            r['pause'] = pause_check(pg)
+            r['durations'] = durations(pg, N)
+            r['loop'] = loop_check(pg, N, r['durations'])
+            flat = r['durations']
+        else:
+            r['stories'] = [story_run(pg, k, st) for k, st in enumerate(stories)]
+            flat = [x for entry in r['stories'] for x in entry['durations']]
         r['boundaries'] = boundaries_check(pg)
-        r['follow'] = follow_check(pg, r['durations'])
-        r['text'] = text_check(pg, N)
-        r['visible'] = visible_check(pg, N)
-        r['exports'] = exports_check(b, spec, html_path)
+        r['follow'] = follow_check(pg, flat)
+        first = stories[0] if stories else None
+        r['text'] = text_check(pg, first['count'], first['start']) if stories else text_check(pg, N)
+        if stories is None:
+            r['visible'] = visible_check(pg, N)
+        r['exports'] = exports_check(b, spec, html_path, [st['id'] for st in stories or []])
         gif = b.new_page(viewport={'width': 1280, 'height': 720})
-        r['exports']['gif_frames'] = fit_frames(gif, URL, N); gif.close()
+        r['exports']['gif_frames'] = fit_frames(gif, URL, list(range(N))); gif.close()
         r['exports']['ok'] = r['exports']['ok'] and not r['exports']['gif_frames']
         r['mode'] = mode_check(pg, initial_mode)
         r['themes'] = theme_check(pg)
@@ -399,14 +471,18 @@ def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chro
         with sync_playwright() as pw:
             b = start(pw, browser)
             pg = b.new_page(viewport={'width': 1280, 'height': 720})
+            # The steps of the page, or each story's steps named with the story's id (step-N.png becomes <id>-step-N.png).
+            groups = [('', 0, r['durations'])] if stories is None else [(st['id'] + '-', st['start'], e['durations']) for st, e in zip(stories, r['stories'])]
             for theme, folder in (('light', shots), ('dark', shots / 'dark')):
-                folder.mkdir(exist_ok=True); files = []
-                for i, d in enumerate(r['durations']):
-                    t = min(4.0, max(0.8, d * .45))
-                    pg.goto(f'{URL}?step={i+1}&paused&t={t:.2f}&theme={theme}&fit', wait_until='load'); pg.wait_for_timeout(350)
-                    f = folder / f'step-{i+1}.png'; pg.screenshot(path=str(f)); files.append(f)
-                    Image.open(f).quantize(128).save(f, optimize=True)  # flat colours: about a third of the size
-                contact_sheet(files, folder / 'contact.png')
+                folder.mkdir(exist_ok=True)
+                for tag, first, durs in groups:
+                    files = []
+                    for i, d in enumerate(durs):
+                        t = min(4.0, max(0.8, d * .45))
+                        pg.goto(f'{URL}?step={first + i + 1}&paused&t={t:.2f}&theme={theme}&fit', wait_until='load'); pg.wait_for_timeout(350)
+                        f = folder / f'{tag}step-{i+1}.png'; pg.screenshot(path=str(f)); files.append(f)
+                        Image.open(f).quantize(128).save(f, optimize=True)  # flat colours: about a third of the size
+                    contact_sheet(files, folder / f'{tag}contact.png')
             b.close()
         r['shots'] = os.path.relpath(shots, outdir).replace(os.sep, '/')
     if do_det:
@@ -423,20 +499,23 @@ def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chro
 
 def failed_checks(r):
     """Names of the hard gates this run failed. The loop length and the text size at 1920 are targets for the
-    worked examples and stay report-only: a short story or a deliberately large picture is not a broken page."""
-    c = r['controls_playing']
+    worked examples and stay report-only: a short story or a deliberately large picture is not a broken page.
+    With stories the story gates (pause, controls, visible, and links as "stories") hold for every story."""
+    parts = r['stories'] if 'stories' in r else [r]
     gates = {
         'offline': r['offline_ok'],
-        'pause': r['pause']['frozen'],
-        'controls': all(v for k, v in c.items() if isinstance(v, bool)),
+        'pause': all(p['pause']['frozen'] for p in parts),
+        'controls': all(all(v for k, v in p['controls_playing'].items() if isinstance(v, bool)) for p in parts),
         'boundaries': r['boundaries'].get('ok', True) if r['boundaries'].get('foldable') else True,
         'follow': (r['follow'].get('follows', False) and r['follow'].get('manual_respected', False)) if r['follow']['applies'] else True,
         'mode': r['mode']['ok'],
         'themes': r['themes']['ok'],
-        'visible': r['visible']['ok'],
+        'visible': all(p['visible']['ok'] for p in parts),
         'exports': r['exports']['ok'],
         'determinism': r['determinism']['identical'] if 'determinism' in r else True,
     }
+    if 'stories' in r:
+        gates['stories'] = all(p['links']['ok'] for p in parts)
     return [name for name, passed in gates.items() if not passed]
 
 

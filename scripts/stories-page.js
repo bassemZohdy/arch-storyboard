@@ -13,7 +13,9 @@ html('style', {}, document.head, '@media(min-width:1181px){h1{min-width:0;flex:0
   + '#adds p.about{margin:1px 0 3px;color:var(--sub);font-size:12px;line-height:14px;overflow-wrap:anywhere}'
   + '#addlist.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column}#addlist li{min-width:0}'
   + '#addlist button span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-  + '#cps[data-keep]{min-height:22px}#cps[hidden][data-keep]{display:flex;visibility:hidden}');
+  + '#cps[data-keep]{min-height:22px}#cps[hidden][data-keep]{display:flex;visibility:hidden}'
+  // A story of more than 8 steps (TASK-182.4): smaller step buttons above 1181 px, so the title keeps about 150 px.
+  + '@media(min-width:1181px) and (pointer:fine){#dots[data-dense]{gap:3px}#dots[data-dense] button{width:24px;height:24px}}');
 $('#title').title = DATA.title;
 
 // The menu: stories in spec order, under an optgroup per group (the spec keeps the groups together).
@@ -51,6 +53,7 @@ HOOK.chrome = (i) => {
   const k = storyAt(i), st = ST[k], n = i - st.start + 1;
   if (k !== shownStory) { shownStory = k; buildList(st); }
   sel.value = st.id;
+  dots.toggleAttribute('data-dense', st.count > 8);
   $('#cps').toggleAttribute('data-keep', DATA.steps.slice(st.start, st.start + st.count).some((x) => x.checkpoints?.length));
   $('#capmeta').textContent = `${st.title} \u00b7 step ${n} of ${st.count}`;
   $('#svg').setAttribute('aria-label', `${DATA.title}. ${st.title}, step ${n} of ${st.count}.`);

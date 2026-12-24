@@ -1,7 +1,7 @@
 // Static export: one standalone SVG per step, drawn from the geometry the build baked into the page.
 // Usage: node scripts/export.mjs spec.json out-dir   -> out-dir/step-1.svg ... step-N.svg
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -92,7 +92,10 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   const stp = data.steps[step - 1] || {}, usedE = new Set(), usedN = new Set();
   for (const j of stp.journeys || []) for (const [id] of j.hops) { const e = data.edges.find((x) => x.id === id); usedE.add(id); usedN.add(e.a); usedN.add(e.b); }
   for (const c of stp.chips || []) usedN.add(c.node);
-  const dimE = (id) => stp.focus && !usedE.has(id) ? ' opacity="0.38"' : '', dimN = (id, b) => stp.focus && !usedN.has(id) && b !== 'failed' ? ' opacity="0.38"' : '';
+  // With stories (TASK-182.4) the page's rule for the story of this step: a wire the story does not use is not drawn, and a card
+  // it does not use is dimmed. stories-page.js (HOOK.away) and tests/stories-export.test.mjs hold the same rule.
+  const sty = storyOf(data, step - 1), storyIdx = sty ? data.stories.indexOf(sty) : null, away = (item) => storyIdx !== null && !(item.in || []).includes(storyIdx);
+  const dimE = (id) => stp.focus && !usedE.has(id) ? ' opacity="0.38"' : '', dimN = (n, b) => (stp.focus && !usedN.has(n.id) && b !== 'failed') || away(n) ? ' opacity="0.38"' : '';
   // Boundaries the step closes are drawn as one box, and their members and wires into them are left out (TASK-177).
   const closedNow = new Set(data.groups.filter((g) => (g.closed || []).includes(step)).map((g) => g.id));
   const hid = hiddenIds(data.groups, closedNow), folded = (id) => foldedIn(data.groups, closedNow, id);
@@ -120,7 +123,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     return `<g class="abar" data-bar="${esc(b.id)}" data-state="on"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"${asAttrs(cssAttrs(['.abar rect'], vars))}/></g>`;
   }).join('');
   // A wire into a closed box is cut where it enters the box; the label moves to the part of the wire that is left.
-  const edges = data.edges.filter((ed) => !hiddenEdge(data.groups, closedNow, ed.a, ed.b)).map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
+  const edges = data.edges.filter((ed) => !hiddenEdge(data.groups, closedNow, ed.a, ed.b) && !away(ed)).map((ed) => [ed, edgeState(ed)]).filter(([, s]) => s !== 'off').map(([ed, s]) => {
     const pts = foldWire(ed.pts, folded(ed.a), folded(ed.b), boxes);
     if (!pts) return '';
     const k = data.edgeKinds[ed.kind], dash = k.dash ? ` stroke-dasharray="${esc(k.dash)}"` : '';
@@ -143,7 +146,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     const body = d ? `<path class="card" d="${d}"${asAttrs(card)}/>` : `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>`;
     const rules = (n.rules || []).map((y) => `<path class="rule" d="M0 ${y}H${n.w}"${asAttrs(cssAttrs(['.node .rule'], vars))}/>`).join('');
     const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}), ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : l.cls === 'sh' ? { 'font-size': 11, 'font-weight': 700, fill: t.muted } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
-    return `<g class="node${mark ? ` ${mark}` : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${dimN(n.id, badge)}${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
+    return `<g class="node${mark ? ` ${mark}` : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${dimN(n, badge)}${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
       + `${life}${body}${rules}${icon}${lines}</g>`;
   });
   const badges = shown.map((n) => [n, badgeOf(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {
@@ -153,7 +156,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   const markers = Object.entries(data.edgeKinds).flatMap(([k, v]) => { const e = endsOf(v);
     return ['end', 'start'].filter((w) => e[w] !== 'none').map((w) => markerMarkup(`m-${esc(k)}-${w}`, e[w], col(v.color), themeVars['--bg'], w)); }).join('');
   const st = data.steps[step - 1] || {};
-  const title = [data.title, st.title].filter(Boolean).join(' - ');
+  const title = [data.title, sty?.title, st.title].filter(Boolean).join(' - ');
   const css = `:root{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss()}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img">`
@@ -175,21 +178,59 @@ export function pruneStale(outDir, count) {
   return removed;
 }
 
-export function exportSteps(specPath, outDir, theme = 'dark') {
+// The baked data of a spec: the build runs into a temporary folder, which is removed again.
+export function bakeSpec(specPath) {
   const tmp = mkdtempSync(join(tmpdir(), 'arch-storyboard-export-'));
   try {
     const built = spawnSync(process.execPath, [join(dir, 'build.mjs'), specPath, tmp], { encoding: 'utf8' });
     if (built.status !== 0) { process.stderr.write(built.stderr); process.exit(built.status || 1); }
-    const data = bakedData(readFileSync(join(tmp, 'index.html'), 'utf8'));
-    const icons = symbols();
-    mkdirSync(outDir, { recursive: true });
-    const files = data.steps.map((_, i) => {
-      const file = join(outDir, `step-${i + 1}.svg`);
-      writeFileSync(file, renderStep(data, i + 1, icons, theme));
-      return file;
-    });
-    return { files, removed: pruneStale(outDir, data.steps.length) };
+    return bakedData(readFileSync(join(tmp, 'index.html'), 'utf8'));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+
+// The story a step (0-based) belongs to in a diagram with stories (TASK-182.4), or null for a diagram with steps.
+export const storyOf = (data, i) => (Array.isArray(data.stories) ? data.stories.find((st) => i >= st.start && i < st.start + st.count) || null : null);
+// The index of a story by id. An unknown id is refused with the known ids, before anything is written.
+export function storyIndex(data, id) {
+  const ids = data.stories.map((st) => st.id), at = ids.indexOf(id);
+  if (at < 0) throw new Error(`export: unknown story "${id}". Known stories: ${ids.join(', ')}. Fix: give --story one of these ids`);
+  return at;
+}
+// The parts an export writes: one folder per story (named by its id) with --story naming one of them, or the steps of a
+// diagram with steps in the folder itself. --story on a diagram with steps is refused.
+export function stepGroups(data, story) {
+  if (!Array.isArray(data.stories)) {
+    if (story !== null) throw new Error('export: --story needs a diagram with stories; this one has steps. Fix: drop --story');
+    return [{ dir: '', start: 0, count: data.steps.length }];
+  }
+  const picks = story === null ? data.stories : [data.stories[storyIndex(data, story)]];
+  return picks.map((st) => ({ dir: st.id, start: st.start, count: st.count }));
+}
+// Step folders of stories that no longer exist: a folder with step files whose name is no story id. Never deleted.
+export function orphanFolders(outDir, data) {
+  if (!Array.isArray(data.stories) || !existsSync(outDir)) return [];
+  const ids = new Set(data.stories.map((st) => st.id));
+  return readdirSync(outDir).filter((f) => !ids.has(f) && statSync(join(outDir, f)).isDirectory()
+    && readdirSync(join(outDir, f)).some((x) => /^step-\d+\.svg$/.test(x))).sort();
+}
+
+// One SVG per step: out-dir/step-N.svg for a diagram with steps, out-dir/<story-id>/step-N.svg for each story (or only the
+// one `story` names). Returns the files written, the stale files removed and the folders of stories that no longer exist.
+export function exportSteps(specPath, outDir, theme = 'dark', story = null) {
+  const data = bakeSpec(specPath), icons = symbols();
+  const groups = stepGroups(data, story);
+  const files = [], removed = [];
+  for (const g of groups) {
+    const dest = join(outDir, g.dir);
+    mkdirSync(dest, { recursive: true });
+    for (let j = 0; j < g.count; j++) {
+      const file = join(dest, `step-${j + 1}.svg`);
+      writeFileSync(file, renderStep(data, g.start + j + 1, icons, theme));
+      files.push(file);
+    }
+    removed.push(...pruneStale(dest, g.count).map((name) => (g.dir ? `${g.dir}/${name}` : name)));
+  }
+  return { files, removed, orphans: story === null ? orphanFolders(outDir, data) : [] };
 }
 
 import { isMain } from './main.mjs';
@@ -197,18 +238,20 @@ import { isMain } from './main.mjs';
 // a typo must not quietly change the output (--theme purple used to give the light theme).
 export const THEMES = ['light', 'dark'];
 export function parseOptions(rest) {
-  const o = { theme: null, profile: null, animated: false };
+  const o = { theme: null, profile: null, animated: false, story: null };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === '--animated') o.animated = true;
-    else if (a === '--theme' || a === '--profile') {
+    else if (a === '--theme' || a === '--profile' || a === '--story') {
       const v = rest[i + 1];
-      if (v === undefined || v.startsWith('--')) throw new Error(`export: ${a} needs a value. Fix: give ${a === '--theme' ? 'light or dark' : 'document'} after ${a}`);
+      const want = { '--theme': 'light or dark', '--profile': 'document', '--story': 'a story id' }[a];
+      if (v === undefined || v.startsWith('--')) throw new Error(`export: ${a} needs a value. Fix: give ${want} after ${a}`);
       if (a === '--profile') o.profile = v;
+      else if (a === '--story') o.story = v;
       else if (THEMES.includes(v)) o.theme = v;
       else throw new Error(`export: unknown theme "${v}". Fix: use --theme light or --theme dark`);
       i++;
-    } else throw new Error(`export: unknown option "${a}". Fix: use --theme, --profile or --animated`);
+    } else throw new Error(`export: unknown option "${a}". Fix: use --theme, --profile, --animated or --story`);
   }
   if (o.profile !== null && o.profile !== 'document') throw new Error(`export: unknown profile "${o.profile}". Fix: use --profile document`);
   if (o.animated && o.profile !== 'document') throw new Error('export: --animated needs --profile document. Fix: add --profile document, or drop --animated');
@@ -217,17 +260,21 @@ export function parseOptions(rest) {
 
 if (isMain(import.meta.url)) {
   const [spec, out, ...rest] = process.argv.slice(2);
-  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) { process.stderr.write('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark] [--profile document [--animated]]\n'); process.exit(2); }
+  const usage = (e) => { process.stderr.write(`${e.message}\n`); process.exit(2); };
+  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) usage(new Error('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>]'));
   let o;
-  try { o = parseOptions(rest); } catch (e) { process.stderr.write(`${e.message}\n`); process.exit(2); }
+  try { o = parseOptions(rest); } catch (e) { usage(e); }
   if (o.profile) {
     import('./export-doc.mjs').then(({ exportDocument }) => { // after this module has finished loading: export-doc imports from here
-      const files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated });
+      let files;
+      try { files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated, story: o.story }); } catch (e) { usage(e); }
       console.log(`${spec} -> ${files.map((f) => basename(f)).join(', ')} in ${out}`);
     });
   } else {
-    const { files, removed } = exportSteps(spec, out, o.theme || 'dark');
-    console.log(`${spec} -> ${files.length} SVGs in ${out}`);
-    if (removed.length) console.log(`removed ${removed.join(', ')}`);
+    let r;
+    try { r = exportSteps(spec, out, o.theme || 'dark', o.story); } catch (e) { usage(e); }
+    console.log(`${spec} -> ${r.files.length} SVGs in ${out}`);
+    if (r.removed.length) console.log(`removed ${r.removed.join(', ')}`);
+    if (r.orphans.length) console.log(`kept ${r.orphans.join(', ')}: step folders of stories that no longer exist (not deleted)`);
   }
 }

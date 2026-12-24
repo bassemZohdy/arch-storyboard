@@ -71,34 +71,38 @@ def svg_frame(browser, svg, groups):
     return r
 
 
-def exports_check(browser, spec, html_path):
-    """Run the real exports of this spec and check every frame they write: the per-step SVGs (what --png draws) and the
-    document profile's still and animated SVG."""
+def exports_check(browser, spec, html_path, stories=()):
+    """Run the real exports of this spec and check every frame they write: the per-step SVGs (what --png draws, one folder per
+    story when the spec has stories) and the document profile's still and animated SVG, once for each story (TASK-182.4).
+    A problem names its frame by the export run and folder, e.g. `steps/hard/step-1.svg: text outside the frame: ...`."""
     out = {'ok': True, 'frames': 0, 'problems': []}
     groups = groups_of(html_path)
     tmp = Path(tempfile.mkdtemp())
+    runs = [([], 'steps')] + ([(['--profile', 'document', '--animated', '--story', sid], f'doc-{sid}') for sid in stories]
+                              if stories else [(['--profile', 'document', '--animated'], 'doc')])
     try:
-        for args, sub in (([], 'steps'), (['--profile', 'document', '--animated'], 'doc')):
+        for args, sub in runs:
             r = subprocess.run(['node', str(HERE / 'export.mjs'), str(spec), str(tmp / sub), *args], capture_output=True, text=True, encoding='utf8')
             if r.returncode != 0:
                 out['problems'].append(f'export {" ".join(args) or "(steps)"} failed: {(r.stderr or r.stdout).strip()[:160]}')
                 continue
-            for svg in sorted((tmp / sub).glob('*.svg')):
+            for svg in sorted((tmp / sub).rglob('*.svg')):
                 f = svg_frame(browser, svg, groups)
                 out['frames'] += 1
+                name = svg.relative_to(tmp).as_posix()
                 if not f['texts']:
-                    out['problems'].append(f'{svg.name}: no text drawn')
-                out['problems'] += [f'{svg.name}: {p}' for p in f['problems'][:5]]
+                    out['problems'].append(f'{name}: no text drawn')
+                out['problems'] += [f'{name}: {p}' for p in f['problems'][:5]]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     out['ok'] = not out['problems']
     return out
 
 
-def fit_frames(pg, url, n, theme='light'):
-    """Problems in the frames a GIF is cut from: every step of the page in fit mode at the current viewport."""
+def fit_frames(pg, url, steps, theme='light'):
+    """Problems in the frames a GIF is cut from: the given steps (0-based indexes) of the page in fit mode at the current viewport."""
     bad = []
-    for i in range(n):
+    for i in steps:
         pg.goto(f'{url}?step={i + 1}&paused&t=1&theme={theme}&fit'); pg.wait_for_timeout(120)  # t=1 s: a zoom (0.9 s) has finished
         bad += [f'step {i + 1}: {p}' for p in pg.evaluate(JS_FIT_FRAME)]
     return bad

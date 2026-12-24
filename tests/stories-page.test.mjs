@@ -382,6 +382,12 @@ with sync_playwright() as p:
     pg.set_viewport_size({'width': 1280, 'height': 720}); wait(pg, 'window.innerWidth === 1280')
     check(ev(pg, "(() => { const h = document.querySelector('header'); return h.scrollWidth <= h.clientWidth + 1 && h.scrollHeight <= h.clientHeight + 1 && h.offsetHeight === 36 && document.documentElement.scrollWidth <= innerWidth; })()"), ('the header is one 36 px row at 1280 px', ev(pg, "document.querySelector('header').offsetHeight")))
     check(ev(pg, "document.getElementById('voice').hidden === false && document.getElementById('view3d').hidden === false"), 'voice and 3D are shown')
+    # TASK-182.4: a story of more than 8 steps gets 24 px step buttons with a 3 px gap above 1181 px, so the title keeps room;
+    # a shorter story keeps its 28 px buttons.
+    check(ev(pg, "[...document.querySelectorAll('#dots button')].every((x) => x.getBoundingClientRect().width === 24) && getComputedStyle(document.getElementById('dots')).columnGap === '3px'"), ('12 steps: 24 px buttons, 3 px apart at 1280 px', ev(pg, "document.querySelectorAll('#dots button')[0].getBoundingClientRect().width")))
+    check(ev(pg, "document.querySelector('h1').getBoundingClientRect().width >= 140"), ('the title keeps about 150 px at 1280 px (140 at least)', ev(pg, "document.querySelector('h1').getBoundingClientRect().width")))
+    pg.select_option('#story', 'hard'); wait(pg, "window.__storyboard.step() === 13")  # the 12-step story comes first
+    check(ev(pg, "[...document.querySelectorAll('#dots button')].every((x) => x.getBoundingClientRect().width === 28)"), 'a 4-step story keeps 28 px buttons at 1280 px')
     pg.close()
 
     # Markup in the story title, group and about stays text.

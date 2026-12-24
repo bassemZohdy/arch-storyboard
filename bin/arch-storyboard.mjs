@@ -24,7 +24,7 @@ const commands = {
   types: { script: 'scripts/types-cli.mjs', min: 0, args: '', interpreters: node },
   build: { script: 'scripts/build.mjs', min: 2, args: "<spec.json> <out-dir> [--json] [--features 3d,voice]", interpreters: node },
   export: {
-    script: 'scripts/export.mjs', min: 2, args: '<spec.json> <out-dir> [--png] [--theme light|dark] [--profile document [--animated]]', interpreters: node,
+    script: 'scripts/export.mjs', min: 2, args: '<spec.json> <out-dir> [--png] [--theme light|dark] [--profile document [--animated]] [--story <id>]', interpreters: node,
     // --png renders the SVGs the export just wrote; the SVGs are kept when that step fails.
     flag: '--png',
     then: { script: 'scripts/export_png.py', interpreters: python, pass: (a) => [a[1]], missing: `arch-storyboard export --png needs ${pythonNeeds}` },

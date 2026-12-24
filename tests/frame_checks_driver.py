@@ -18,5 +18,5 @@ with sync_playwright() as pw:
         pg = b.new_page(viewport={'width': 1280, 'height': 720})
         if rest: pg.add_init_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=%s;document.head.append(s)})" % json.dumps(rest[0]))
         n = 2
-        print(json.dumps(fit_frames(pg, Path(page).resolve().as_uri(), n)))
+        print(json.dumps(fit_frames(pg, Path(page).resolve().as_uri(), range(n))))
     b.close()
