@@ -35,7 +35,10 @@ test('TASK-185 the feature is inlined only for "3d", and the page grows by at mo
   for (const word of ['view3d', 'L-3d', '3D view', 'speechSynthesis']) assert.ok(!plain.includes(word), `plain page has ${word}`);
   assert.ok(featured.includes('L-3d') && featured.includes('3D view'), 'the 3D page carries its wrapper and button');
   assert.ok(!featured.includes('speechSynthesis'), '3d alone adds no voice code');
-  const growth = Buffer.byteLength(featured) - Buffer.byteLength(plain);
+  // A Windows checkout with core.autocrlf=true has CRLF sources, so each inlined line is one byte longer there.
+  // Normalise to LF first, so the measure is the same as the published (LF) package on every platform.
+  const lf = (html) => html.replace(/\r\n/g, '\n');
+  const growth = Buffer.byteLength(lf(featured)) - Buffer.byteLength(lf(plain));
   assert.ok(growth > 0 && growth <= 5 * 1024, `page grew by ${growth} bytes`);
 });
 
