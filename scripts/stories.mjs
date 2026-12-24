@@ -7,7 +7,7 @@ import { carryFailed } from './badges.mjs';
 const LAYERED = ['layered', 'deployment'];
 const ID = /^[A-Za-z0-9-]+$/;
 // Names Windows will not create as files, so a story id can name its export folder on every system.
-const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+export const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const nonEmpty = (v) => typeof v === 'string' && v.trim().length > 0;
 // Fields that count the steps of the whole diagram: with stories each story starts at step 1, so they have no meaning.

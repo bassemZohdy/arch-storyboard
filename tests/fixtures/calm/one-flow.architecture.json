@@ -1,0 +1,14 @@
+{
+  "name": "Parcel desk",
+  "nodes": [
+    { "unique-id": "desk", "node-type": "actor", "name": "Desk clerk", "description": "" },
+    { "unique-id": "tracker", "node-type": "service", "name": "Tracker", "description": "Follows each parcel." }
+  ],
+  "relationships": [
+    { "unique-id": "r-scan", "relationship-type": { "connects": { "source": { "node": "desk" }, "destination": { "node": "tracker" } } } }
+  ],
+  "flows": [
+    { "unique-id": "scan", "name": "Scan a parcel", "description": "",
+      "transitions": [ { "relationship-unique-id": "r-scan", "sequence-number": 1, "description": "The clerk scans the label" } ] }
+  ]
+}

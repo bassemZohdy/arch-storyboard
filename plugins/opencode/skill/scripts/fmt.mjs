@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { isMain } from './main.mjs';
 import { readSpecText, stripBom } from './read-spec.mjs';
+import { isCalmText } from './calm.mjs';
 
 const ORDER = ['version', 'diagram', 'title', 'lang', 'features', 'direction', 'side', 'gap', 'unit', 'pacing', 'theme', 'lightTheme', 'kinds', 'edgeKinds', 'traffic', 'legend',
   'lanes', 'groups', 'nodes', 'links', 'frames', 'phases', 'stories', 'steps', 'checklist', 'badgeRules'];
@@ -26,6 +27,8 @@ if (isMain(import.meta.url)) {
   // --check compares the raw text, so a byte-order mark counts as unformatted; CRLF and LF count as the same (a Windows checkout).
   let raw, out;
   try { raw = readSpecText(file); } catch (e) { console.error(e.message); process.exit(1); }
+  // A CALM file (TASK-186.2) is someone else's document: fmt would rewrite it, so it is refused before it is read as a spec.
+  if (isCalmText(raw)) { console.error(`${file} is a CALM file, and fmt would rewrite someone else's document. Fix: keep the CALM file as its author wrote it; fmt formats arch-storyboard specs only`); process.exit(1); }
   try { out = format(stripBom(raw)); } catch (e) { console.error(`${file}: ${e.message}. Fix: make the file valid JSON`); process.exit(1); }
   if (flag === '--check') { if (raw.replace(/\r\n/g, '\n') !== out) { console.error(`${file} is not formatted. Fix: run arch-storyboard fmt ${file}`); process.exit(1); } console.log(`${file} is formatted`); }
   else { writeFileSync(file, out); console.log(`Formatted ${file}`); }

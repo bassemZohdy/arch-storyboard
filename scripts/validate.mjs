@@ -13,6 +13,8 @@ import { parseSpec } from './read-spec.mjs';
 import { unknownFields } from './unknown-fields.mjs';
 import { checkClosed } from './closed-check.mjs';
 import { checkStories, expandStories, storyWarnings, stepTotal, locate } from './stories.mjs';
+import { CALM, namedPath, calmWarnings } from './calm.mjs';
+import { textRoom } from './sections.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
@@ -64,7 +66,7 @@ const checkGroupParents = (s, ok) => {
 // With stories the checks run on one flat list of steps (expandStories); a message names the story and step the author wrote.
 export function validate(authored, opts = {}) {
   let expanded = null;
-  const place = (p, m) => (expanded ? locate(p, m, expanded.stories) : [p, m]);
+  const place = (p, m) => { const [q, n] = expanded ? locate(p, m, expanded.stories) : [p, m]; return [authored?.[CALM] ? namedPath(authored, q) : q, n]; };
   const fail = (p, m, f) => { const [q, n] = place(p, m); throw new Error(`Invalid spec at ${q}: ${n}. Fix: ${f}`); };
   const ok = (c, p, m, f) => { if (!c) fail(p, m, f); };
   ok(authored !== null && typeof authored === 'object' && !Array.isArray(authored), '$', 'expected a JSON object', 'write a JSON object with version, title, nodes, links and steps');
@@ -184,14 +186,13 @@ export function validate(authored, opts = {}) {
     n.ports ??= []; // ports are optional: a layered spec that names none gets bundled wires at build time
     ok(n.ports.every((v) => typeof v === 'string' && /^[EWNS]:[\w-]+$/.test(v)), `${p}.ports`, 'ports must be "SIDE:name"', 'list ports like ["W:in", "E:out"]');
     ok(new Set(n.ports.map((v) => v.slice(2))).size === n.ports.length, `${p}.ports`, 'duplicate port', 'give each port a unique name');
-    const sx = NODE_SHAPES[n.shape || kinds[n.kind]?.shape] || {}, icon = !sx.mid && (n.icon || kinds[n.kind]?.icon);
-    const avail = Math.floor((n.size[0] - 20 - (icon ? 20 : 0) - (sx.pad || 0)) * (sx.fit || 1));
+    const avail = textRoom(n.size[0], n.shape || kinds[n.kind]?.shape, !!(n.icon || kinds[n.kind]?.icon));
     fit(textWidth(n.title, 13) <= avail, `${p}.title`, `needs ${textWidth(n.title, 13)} px but ${avail} px fit`, 'shorten the title or widen the node');
     n.sub.forEach((t, j) => fit(textWidth(t, 12) <= avail, `${p}.sub[${j}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node'));
     (n.sections || []).forEach((sec, k) => sectionLines({ sections: [sec] })[0].forEach((t, j) => fit(textWidth(t, 12) <= avail, `${p}.sections[${k}].lines[${j - (sec.title ? 1 : 0)}]`, `needs ${textWidth(t, 12)} px but ${avail} px fit`, 'shorten the line or widen the node')));
     fit(contentHeight(n) <= n.size[1] - 8, `${p}.size`, 'text is taller than the card', 'increase height or remove a sub-line');
   });
-  if (fits.length) { const [fp, fm, ff] = fits[0], more = fits.slice(1).map(([q, m]) => `${q}: ${m}`);
+  if (fits.length) { const [fp, fm, ff] = fits[0], more = fits.slice(1).map(([q, m]) => `${authored?.[CALM] ? namedPath(authored, q) : q}: ${m}`);
     fail(fp, fm, ff + (more.length ? `. ${more.length} more to fix in the same run: ${more.join('; ')}` : '')); }
   T.nodes?.(s, ok);
   const portOf = (ref) => {
@@ -401,7 +402,7 @@ export function validate(authored, opts = {}) {
     s.nodes.forEach((n, i) => check(`$.nodes[${i}].source`, n, `node "${n.id}"`, (n.from || 1) > 1));
     s.links.forEach((l, i) => check(`$.links[${i}].source`, l, `link "${l.id}"`, (l.from_step || 1) > 1));
   }
-  return warnings;
+  return calmWarnings(warnings, authored);
 }
 
 if (isMain(import.meta.url)) {
