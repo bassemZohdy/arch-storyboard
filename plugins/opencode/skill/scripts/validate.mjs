@@ -152,6 +152,8 @@ export function validate(authored, opts = {}) {
     const p = `$.nodes[${i}]`;
     ok(n.group === undefined || groupIds.has(n.group), `${p}.group`, `unknown group "${n.group}"`, 'declare it in groups or remove group from the node');
     ok(typeof n.id === 'string' && n.id.length && !ids.has(n.id), `${p}.id`, 'missing or duplicate node id', 'use a unique string id');
+    // The page writes the cards as an object literal, where __proto__ would set the prototype instead of a card.
+    ok(n.id !== '__proto__', `${p}.id`, 'the id __proto__ cannot name a card', 'rename the card, for example to proto-card');
     if (!flat || T.wired) ok(!n.id.includes('.'), `${p}.id`, 'a dot separates the node id from its port', 'use a dash or underscore in the node id');
     ids.add(n.id);
     for (const bad of ['x', 'y', 'cx', 'cy', 'pos', 'position']) ok(!(bad in n), `${p}.${bad}`, 'specs contain no coordinates', 'delete it; ELK decides geometry from layer/order/ports');
@@ -238,6 +240,7 @@ export function validate(authored, opts = {}) {
   (s.groups || []).forEach((g, i) => {
     const p = `$.groups[${i}]`;
     ok(typeof g.id === 'string', `${p}.id`, 'must be a string', 'add a unique group id');
+    ok(g.id !== '__proto__', `${p}.id`, 'the id __proto__ cannot name a boundary', 'rename the boundary, for example to proto-group');
     checkIcon(`${p}.icon`, g.icon);
     ok(g.title === undefined || typeof g.title === 'string', `${p}.title`, 'must be a string', 'use a short title or omit it');
     stepNo(g.from, `${p}.from`);

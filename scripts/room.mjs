@@ -89,15 +89,88 @@ function unrelatedOverlap(geo, ctx) {
   return null;
 }
 
-// Inserts the room the boxes need, pass by pass: the boxes are computed again after each move.
+// Inserts the room the boxes need along the flow, pass by pass: the boxes are computed again after each move.
 // ctx: { flow: 'x' | 'y', boxes(): recomputes the boxes that span layers into geo.groups, members(id): the cards inside a box,
-// related(a, b): one box holds the other }. Returns { overlap: [a, b] | null, exhausted: boolean }.
+// related(a, b): one box holds the other }. Returns the first pair of unrelated boxes that still overlap, [a, b], or null.
+// Running out of passes is not an error: the pair that is left is reported like any other.
 export function makeRoom(geo, ctx) {
   for (let pass = 0; pass < PASSES; pass++) {
     ctx.boxes();
     const fix = findFix(geo, ctx);
-    if (!fix) return { overlap: unrelatedOverlap(geo, ctx), exhausted: false };
+    if (!fix) break;
     shiftBeyond(geo, ctx, fix.line, fix.amount);
   }
-  return { overlap: null, exhausted: true };
+  ctx.boxes();
+  return unrelatedOverlap(geo, ctx);
+}
+
+// Room across the flow (TASK-182 review). Two unrelated boxes side by side that overlap across the flow, with cards in the
+// layers both use, need the space between those cards. Where the first box's cards come first in each shared layer, the second
+// box's cards in those layers get a larger gap by the missing space, and the layout runs again. A try that brings no pair closer
+// is undone, with the geometry and every change layout() made to the spec: its card order, and each card's gap and ports.
+const TRIES = 5, GAP = 26;
+const total = (need) => [...need.values()].reduce((a, b) => a + b, 0);
+// The spacing a card asks for: its written gap, or GAP px without one (layout.mjs writes a card's gap as ELK's individual spacing,
+// and a card without one is spaced by the default). Between two cards the layout takes the larger of the two.
+const gapOf = (n) => n.gap || GAP;
+
+// The space each card lacks: card id -> the gap its box pair needs, for the cards of the second box in the layers both use.
+// A card without a layer shares none.
+function lacking(geo, ctx) {
+  const c = across(ctx.flow), ids = Object.keys(geo.groups), need = new Map();
+  const at = (g, l) => ctx.members(g).filter((id) => ctx.layer(id) === l).map((id) => span(geo.nodes[id], c));
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    if (ctx.related(ids[i], ids[j]) || !hitBy(geo.groups[ids[i]], geo.groups[ids[j]], 1)) continue;
+    const layers = [...new Set(ctx.members(ids[i]).map(ctx.layer))].filter((l) => l !== undefined);
+    const shared = layers.filter((l) => at(ids[j], l).length);
+    const before = (a, b) => shared.length && shared.every((l) => Math.max(...at(a, l).map((s) => s.hi)) <= Math.min(...at(b, l).map((s) => s.lo)));
+    const [a, b] = before(ids[i], ids[j]) ? [ids[i], ids[j]] : before(ids[j], ids[i]) ? [ids[j], ids[i]] : [];
+    if (!a) continue;
+    const missing = span(geo.groups[a], c).hi - span(geo.groups[b], c).lo + ROOM;
+    for (const id of ctx.members(b)) if (shared.includes(ctx.layer(id))) need.set(id, Math.max(missing, need.get(id) ?? 0));
+  }
+  return need;
+}
+
+// The spacing the layout gives a card before its neighbour in the layer, found from the geometry: the larger of the two gaps.
+function spacingBefore(geo, ctx, byId, id) {
+  const c = across(ctx.flow), layer = ctx.layer(id);
+  const peers = Object.keys(geo.nodes).filter((x) => ctx.layer(x) === layer).sort((p, q) => geo.nodes[p][c] - geo.nodes[q][c]);
+  const prev = peers[peers.indexOf(id) - 1];
+  return Math.max(gapOf(byId.get(id)), prev === undefined ? 0 : gapOf(byId.get(prev)));
+}
+
+// What a try may change: the geometry, and in the spec the card order and each card's gap and ports (layout() reorders and
+// swaps them in place, so the order is kept as a list and the ports as copies).
+function snapshot(geo, nodes) {
+  return { geo: { ...geo }, order: [...nodes], cards: nodes.map((n) => ({ n, hasGap: Object.hasOwn(n, 'gap'), gap: n.gap, ports: [...n.ports] })) };
+}
+function restore(geo, nodes, was) {
+  replaceGeo(geo, was.geo);
+  nodes.splice(0, nodes.length, ...was.order);
+  for (const { n, hasGap, gap, ports } of was.cards) {
+    if (hasGap) n.gap = gap; else delete n.gap;
+    n.ports = [...ports];
+  }
+}
+// The geometry of a layout replaces the old one key by key, so no key of the old layout stays behind.
+function replaceGeo(geo, next) {
+  for (const key of Object.keys(geo)) delete geo[key];
+  Object.assign(geo, next);
+}
+
+// relayout(): lays the spec out again with the gaps set on its cards and returns the geometry.
+export async function makeRoomAcross(geo, ctx, nodes, relayout) {
+  let need = lacking(geo, ctx);
+  for (let tries = 0; need.size && tries < TRIES; tries++) {
+    const was = snapshot(geo, nodes), byId = new Map(nodes.map((n) => [n.id, n]));
+    // All gaps are worked out before any is set, so each one starts from the spacing the layout really gives.
+    const gaps = [...need].map(([id, missing]) => [id, spacingBefore(geo, ctx, byId, id) + missing]);
+    for (const [id, gap] of gaps) byId.get(id).gap = gap;
+    replaceGeo(geo, await relayout());
+    ctx.boxes();
+    const left = lacking(geo, ctx);
+    if (total(left) >= total(need)) { restore(geo, nodes, was); return; }
+    need = left;
+  }
 }

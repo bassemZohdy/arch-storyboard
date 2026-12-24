@@ -192,8 +192,7 @@ const S = { playing: true, loop: true, rate: 1 };
 // sets these optional functions: step(i) after step i is shown; play(on) after play (true) or pause (false); stop() when the reader
 // scrubs or opens a card; hold() returns true to keep a step's end waiting, and release() then lets it go on; view(v) maps the
 // camera before it is written to the viewBox. Without a feature none is set, so each call is a no-op.
-// route.js (TASK-187, TASK-188) adds card(id) when a card panel opens, refresh() after a step is drawn and after a fold, and ready() once
-// the first step is drawn.
+// route.js (TASK-187, TASK-188) adds card(id) when a card opens, refresh() after a step or a fold, and ready() after the first step.
 const HOOK = {};
 // Stories (TASK-182.2, stories-page.js): span(i) is the first and last step of the story step i is in; away(item, i) is true when
 // a card or link is not in that story; start() is the step to show first (undefined: ?step); chrome(i) runs after the controls

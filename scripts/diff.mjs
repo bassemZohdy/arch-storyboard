@@ -38,6 +38,20 @@ function compareStories(a, b, full) {
   return out;
 }
 
+// The flat step count and, with full, each flat step's changed fields: the steps of a spec without stories, or of the one side that has them.
+function compareSteps(a, b, full) {
+  const out = [], before = flatSteps(a), after = flatSteps(b);
+  if (before.length !== after.length) out.push({ op: 'count', type: 'steps', before: before.length, after: after.length });
+  if (full) {
+    for (let i = 0; i < Math.min(before.length, after.length); i++) {
+      if (!object(before[i]) || !object(after[i])) throw new Error(`$.steps[${i}] must be an object`);
+      const changed = fields(before[i], after[i]);
+      if (changed.length) out.push({ op: 'change', type: 'step', step: i + 1, fields: changed });
+    }
+  }
+  return out;
+}
+
 export function compareSpecs(a, b, { full = false } = {}) {
   for (const spec of [a, b]) {
     if (!object(spec)) throw new Error('Expected a spec object');
@@ -58,15 +72,11 @@ export function compareSpecs(a, b, { full = false } = {}) {
     if (full && !same([...from.keys()].filter((id) => to.has(id)), [...to.keys()].filter((id) => from.has(id))))
       changes.push({ op: 'reorder', type });
   }
-  if (Array.isArray(a.stories) && Array.isArray(b.stories)) changes.push(...compareStories(a.stories, b.stories, full));
-  const before = flatSteps(a), after = flatSteps(b);
-  if (before.length !== after.length) changes.push({ op: 'count', type: 'steps', before: before.length, after: after.length });
+  const bothStories = Array.isArray(a.stories) && Array.isArray(b.stories);
+  // With stories in both files, compareStories has counted and compared each step in its own story; the flat list would say it again.
+  if (bothStories) changes.push(...compareStories(a.stories, b.stories, full));
+  else changes.push(...compareSteps(a, b, full));
   if (full) {
-    for (let i = 0; i < Math.min(before.length, after.length); i++) {
-      if (!object(before[i]) || !object(after[i])) throw new Error(`$.steps[${i}] must be an object`);
-      const changed = fields(before[i], after[i]);
-      if (changed.length) changes.push({ op: 'change', type: 'step', step: i + 1, fields: changed });
-    }
     const changed = fields(a, b).filter((k) => !['nodes', 'links', 'steps', 'stories'].includes(k) || Object.hasOwn(a, k) !== Object.hasOwn(b, k));
     if (changed.length) changes.push({ op: 'change', type: 'spec', fields: changed });
   }

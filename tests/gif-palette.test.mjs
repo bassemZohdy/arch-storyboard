@@ -126,7 +126,7 @@ test('TASK-182.5 gif.py: two runs on the same page give the same bytes', (t) => 
   assert.equal(hash('two.gif'), first);
 });
 
-test('TASK-182.5 palette: more accents than entries keep the vivid colours and drop the greys first, the same on every run', (t) => {
+test('TASK-182.5 palette: more accents than three quarters of the entries keep the vivid colours and drop the greys first, the same on every run', (t) => {
   const out = runPython(t, { modules: ['PIL'], args: [PALETTE_DIR], source: `
 import sys, json
 sys.path.insert(0, sys.argv[1])
@@ -143,7 +143,7 @@ print(json.dumps({'entries': len(entries), 'vivid_kept': kept}))
   if (!out) return;
   const { entries, vivid_kept } = JSON.parse(out);
   assert.ok(entries <= 16, `at most the size: ${entries}`);
-  assert.equal(vivid_kept, 16, 'all 16 entries go to vivid colours before any grey');
+  assert.equal(vivid_kept, 12, 'three quarters of the 16 entries go to vivid colours before any grey; the rest stay for the frames');
 });
 
 test('TASK-182.5 gif.py: the size budget holds with the palette', (t) => {
@@ -156,4 +156,22 @@ test('TASK-182.5 gif.py: the size budget holds with the palette', (t) => {
   assert.equal(r.status, 0, r.stderr);
   assert.doesNotMatch(r.stdout, /OVER BUDGET/, r.stdout);
   assert.ok(statSync(g).size <= 30 * 1024, `${statSync(g).size} bytes`);
+});
+
+// TASK-182 review: accents take at most three quarters of the entries, so the frames' own colours always have room.
+test('TASK-182 review: 64 accents fill 48 entries of a 64-entry palette and the frames keep the other 16', (t) => {
+  const out = runPython(t, { modules: ['PIL'], args: [PALETTE_DIR], source: `
+import sys, json
+sys.path.insert(0, sys.argv[1])
+from PIL import Image
+from gif_palette import build_palette
+frames = [Image.linear_gradient('L').resize((120, 80)).convert('RGB') for k in range(12)]  # 256 greys, so 16 entries can be filled
+accents = [(200, i, 0) for i in range(64)]
+flat = build_palette(frames, accents).getpalette()[:3 * 64]
+entries = [tuple(flat[i:i + 3]) for i in range(0, len(flat), 3)]
+accent_set = set(accents)
+print(json.dumps([sum(e in accent_set for e in entries), sum(e not in accent_set for e in entries)]))
+` });
+  if (!out) return;
+  assert.deepEqual(JSON.parse(out), [48, 16], out);
 });

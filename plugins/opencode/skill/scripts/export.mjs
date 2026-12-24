@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { outline } from './shapes.mjs';
 import { markerMarkup, endsOf } from './markers.mjs';
 import { boxesOf, foldedIn, foldWire, hiddenEdge, hiddenIds, labelCentre } from './closed.mjs';
+import { badgeAt } from './badges.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 export const read = (f) => readFileSync(join(dir, f), 'utf8');
@@ -33,10 +34,6 @@ export const bakedData = (html) => {
 const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
 const nodeState = (data, n, step) => { const st = data.steps[step - 1];
   return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
-const badgeOf = (data, n, step) => { const st = data.steps[step - 1], s = nodeState(data, n, step);
-  return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
-  : st?.badges?.[n.id] || n.badges[step]
-  || data.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
 export const rounded = (pts, r = 8) => {
   let d = 'M' + pts[0].join(' ');
   for (let i = 1; i < pts.length - 1; i++) {
@@ -137,7 +134,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   }).filter(Boolean);
   const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off' && !hid.nodes.has(n.id));
   const nodeSvg = shown.map((n) => {
-    const badge = badgeOf(data, n, step), state = nodeState(data, n, step), vars = { ...themeVars, '--c': col(n.color) };
+    const badge = badgeAt(data, n, step), state = nodeState(data, n, step), vars = { ...themeVars, '--c': col(n.color) };
     const ghost = state === 'ghost', mark = badge === 'changed' || badge === 'failed' ? badge : '';
     const card = cssAttrs(['.node .card', ...(mark ? [`.node.${mark} .card`] : []), ...(ghost ? ['.node[data-state=ghost] .card'] : [])], vars);
     const bar = cssAttrs(['.node .bar', ...(mark ? [`.node.${mark} .bar`] : [])], vars);
@@ -149,7 +146,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     return `<g class="node${mark ? ` ${mark}` : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${dimN(n, badge)}${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
       + `${life}${body}${rules}${icon}${lines}</g>`;
   });
-  const badges = shown.map((n) => [n, badgeOf(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {
+  const badges = shown.map((n) => [n, badgeAt(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {
     const bw = data.badgeW[b];
     return `<g class="bdg ${b}" data-node="${esc(n.id)}" transform="translate(${rnd(n.x + n.w - bw - 6)} ${n.y})"><rect width="${bw}" height="16" rx="8" y="-12"${asAttrs(cssAttrs(['.bdg rect', `.bdg.${b} rect`], themeVars))}/>${text({ x: rnd(bw / 2), y: 0, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: badgeFill(b, t.ink, themeVars) }, data.badgeLabels[b])}</g>`;
   });

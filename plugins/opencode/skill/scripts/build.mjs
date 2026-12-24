@@ -5,12 +5,12 @@ import { dirname, join } from 'node:path';
 import { validate, BADGES } from './validate.mjs';
 import { textWidth } from './metrics.mjs';
 import { layout, groupTitleW, ownGeometry } from './layout.mjs';
-import { flowAxis, makeRoom } from './room.mjs';
+import { flowAxis, makeRoom, makeRoomAcross } from './room.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { typeOf } from './types.mjs';
 import { layoutNode } from './sections.mjs';
-import { badgesOf } from './badges.mjs';
+import { badgesOf, badgeAt } from './badges.mjs';
 import { layoutQuality } from './quality.mjs';
 import { chainOf } from './deployment.mjs';
 import { verdict, failure, expected } from './verdict.mjs';
@@ -88,11 +88,13 @@ const boxSpanning = () => { for (const g of (spec.groups || []).filter((x) => x.
     w: have + widen, h: Math.max(...m.map((r) => r.y + r.h)) + 12 - Math.min(...m.map((r) => r.y)) + top };
 } };
 boxSpanning();
-// Room (TASK-182): a box that comes too near a card or box outside it along the flow gets room (room.mjs).
-const room = ownGeometry(spec) ? { overlap: null, exhausted: false } : makeRoom(geo, { flow: flowAxis(spec.direction || 'RIGHT'), boxes: boxSpanning, members: (g) => members[g],
-  related: (a, b) => chainOf(spec.groups, a).includes(b) || chainOf(spec.groups, b).includes(a) });
-if (room.exhausted) die('the boundaries need more room than the layout gives them', 'split the picture, or put fewer boundaries in the same rows');
-if (room.overlap) die(`boundaries ${room.overlap[0]} and ${room.overlap[1]} overlap`, 'put one of them in another layer, or nest one inside the other');
+// Room for the boxes (TASK-182, room.mjs): first across the flow, then along it. A pair that still overlaps is a warning, not an error.
+const layerOf = new Map(spec.nodes.map((n) => [n.id, n.layer]));
+const roomCtx = { flow: flowAxis(spec.direction || 'RIGHT'), boxes: boxSpanning, members: (g) => members[g], layer: (id) => layerOf.get(id),
+  related: (a, b) => chainOf(spec.groups, a).includes(b) || chainOf(spec.groups, b).includes(a) };
+if (!ownGeometry(spec)) await makeRoomAcross(geo, roomCtx, spec.nodes, () => layout(spec));
+const overlap = ownGeometry(spec) ? null : makeRoom(geo, roomCtx);
+if (overlap) warnings.push({ path: '$.groups', problem: `boundaries ${overlap[0]} and ${overlap[1]} overlap`, fix: 'put one of them in another layer, or nest one inside the other' });
 const nodeOf = (ref) => type.flat && !type.wired ? ref : ref.split('.')[0];
 for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link ${e.id}`, 'check the port sides and indexes');
 // With stories, each link and card carries the stories that use it (`in`, TASK-182.2): the page draws only those links.
@@ -130,16 +132,17 @@ for (const e of edges) if (e.label) for (const f of edges) {
 }
 const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
 const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));
-// Chips stack only when their time windows overlap; group by timing reference and count concurrent windows.
-const chipSlots = (id) => Math.max(0, ...spec.steps.map((st) => {
+// Chips stack only when their time windows overlap: the slots one card's chips in one step need, counting concurrent windows
+// per timing reference. The stack is drawn n * 21 - 2 px high below the card (runtime.js buildTimeline).
+const chipSlots = (chips) => {
   const groups = {};
-  (st.chips || []).filter((c) => c.node === id).forEach((c) => {
+  chips.forEach((c) => {
     const key = typeof c.at === 'string' ? c.at : 'num';
     const start = (typeof c.at === 'number' ? c.at : 0) + (c.offset || 0);
     (groups[key] ||= []).push([start, start + c.dur]);
   });
   return Math.max(0, ...Object.values(groups).map((ws) => ws.sort((a, b) => a[0] - b[0]).reduce((n, w, i) => Math.max(n, 1 + ws.slice(0, i).filter((p) => p[1] > w[0]).length), 0)));
-}));
+};
 for (const n of spec.nodes) {
   const r = geo.nodes[n.id], w = r.w;
   for (const b of badgesFor(n)) {
@@ -147,17 +150,19 @@ for (const n of spec.nodes) {
     const box = { x: r.x + w - bw - 6, y: r.y - 12, w: bw, h: 16 };
     for (const id of ids) if (id !== n.id && hit(box, geo.nodes[id], 1)) die(`badge ${b} on ${n.id} touches ${id}`, 'increase the row gap or shorten the badge text');
   }
-  const count = chipSlots(n.id);
-  const ownChips = new Set(spec.steps.flatMap((st) => (st.chips || []).filter((c) => c.node === n.id).map((c) => c.text)));
-  if (count) for (const t of ownChips) { const cw = chipW[t];
-    const box = { x: r.x + w / 2 - cw / 2, y: r.y + r.h + 2, w: cw, h: count * 21 + 2 };
-    for (const id of ids) if (id !== n.id && hit(box, geo.nodes[id], 1)) die(`chip "${t}" on ${n.id} touches ${id}`, 'increase the row gap or shorten chip text');
-    for (const other of spec.nodes.filter((x) => x.id !== n.id)) { const q = geo.nodes[other.id];
-      for (const b of badgesFor(other)) { const bw = badgeW[b], bb = { x: q.x + q.w - bw - 6, y: q.y - 12, w: bw, h: 16 };
-        if (hit(box, bb, 1)) die(`chip "${t}" on ${n.id} touches badge ${b} on ${other.id}`, 'increase the row gap or shorten the chip text');
+  // A chip is checked within its own step: against the cards, and against the badge each other card shows in that step.
+  spec.steps.forEach((st, k) => {
+    const mine = (st.chips || []).filter((c) => c.node === n.id), h = chipSlots(mine) * 21 - 2;
+    for (const t of new Set(mine.map((c) => c.text))) {
+      const cw = chipW[t], box = { x: r.x + w / 2 - cw / 2, y: r.y + r.h + 2, w: cw, h };
+      for (const id of ids) if (id !== n.id && hit(box, geo.nodes[id], 1)) die(`chip "${t}" on ${n.id} touches ${id}`, 'increase the row gap or shorten chip text');
+      for (const other of spec.nodes) {
+        if (other.id === n.id) continue;
+        const b = badgeAt(spec, other, k + 1), q = geo.nodes[other.id];
+        if (b && hit(box, { x: q.x + q.w - badgeW[b] - 6, y: q.y - 12, w: badgeW[b], h: 16 }, 1)) die(`chip "${t}" on ${n.id} touches badge ${b} on ${other.id}`, 'increase the row gap or shorten the chip text');
       }
     }
-  }
+  });
 }
 const boxes = [...Object.values(geo.nodes), ...Object.values(geo.groups), ...Object.values(geo.labels),
   // A route that loops round the outside of every card (a return link) must stay inside the view: 3 px for half its stroke.
@@ -232,7 +237,6 @@ const data = {
 };
 if (spec.stories) data.stories = spec.stories; // the story menu: id, title, group, about, and where the story's steps start and how many there are
 const read = (f) => readFileSync(join(dir, f), 'utf8');
-// The page carries the project's JavaScript, not its comments: full-line // comments are dropped here (never inside spec text).
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
 const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 // The page is LF whatever the checkout's line endings: a Windows checkout with autocrlf has CRLF sources (TASK-190).

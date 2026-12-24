@@ -411,6 +411,21 @@ def camera(pg):
 def shown_card(pg):
     return js(pg, "document.querySelector('g.node[data-state=on]').dataset.id")
 
+def zoomed_card(pg):
+    # The first shown card of the boundary the step zooms to: it stays in view before, during and after the zoom.
+    return js(pg, "(() => { const z = DATA.steps[2].zoom, g = DATA.groups.find((x) => x.id === z); return g.members.find((id) => [...document.querySelectorAll('g.node[data-state=on]')].some((e) => e.dataset.id === id)) || null; })()")
+
+def early(b, target):
+    # A slow machine can pass the opening before the first check: the page is loaded again, at most 5 times.
+    for _ in range(5):
+        pg = b.new_page(viewport={'width': 1280, 'height': 720})
+        pg.goto(target, wait_until='load')
+        t = clock(pg)
+        if t < 900:
+            return pg, t
+        pg.close()
+    raise AssertionError(('the page passed the opening before the check 5 times in a row', t))
+
 def open_card(pg, cid):
     pg.locator('g.node[data-id="' + cid + '"]').click(force=True); pg.wait_for_timeout(60) # force: no wait for the animating card, so the click lands early in the step
 
@@ -418,11 +433,8 @@ with sync_playwright() as p:
     b = launch(p)
 
     # Early in step 4 of a playing story: the clock is brought to the end of the opening and every shown card is fully drawn.
-    pg = b.new_page(viewport={'width': 1280, 'height': 720})
-    pg.goto(url + '?step=4&fit', wait_until='load')
+    pg, t0 = early(b, url + '?step=4&fit')
     cid = shown_card(pg)
-    t0 = clock(pg)
-    assert t0 < 900, ('the card opened after the opening ended, so the check proves nothing', t0)
     open_card(pg, cid)
     assert js(pg, "window.__storyboard.playing()") is False
     assert js(pg, "window.__storyboard.card()") == cid
@@ -441,10 +453,9 @@ with sync_playwright() as p:
     pg.close()
 
     # A zoomed step: opened early, the camera is already at its target; 1.2 s later it has not moved.
-    pg = b.new_page(viewport={'width': 1280, 'height': 720})
-    pg.goto(zoom_url + '?step=3&fit', wait_until='load')
-    cid = shown_card(pg)
-    assert clock(pg) < 900, clock(pg)
+    pg, t0 = early(b, zoom_url + '?step=3&fit')
+    cid = zoomed_card(pg)
+    assert cid is not None, 'the zoomed boundary has no shown card'
     open_card(pg, cid)
     now = camera(pg)
     full = [round(v, 2) for v in js(pg, 'window.__storyboard.view()')]

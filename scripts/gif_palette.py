@@ -7,11 +7,12 @@ SAMPLE = 12  # frames the median cut reads, spread evenly over the loop
 
 
 def build_palette(frames, accents, size=SIZE):
-    """A palette image of at most `size` entries that holds every accent colour (rgb tuples; duplicates dropped, the order
-    of the list does not matter), and fills the rest with median-cut colours of up to SAMPLE frames spread over the loop.
+    """A palette image of at most `size` entries that holds the accent colours (rgb tuples; duplicates dropped, the order
+    of the list does not matter) in up to three quarters of them, and fills the rest with median-cut colours of up to SAMPLE frames spread over the loop.
     The same frames and accents always give the same palette. Each frame must have the same width."""
-    # When there are more accents than entries, the most saturated (largest max-min) are kept and the greys go first.
-    accent = sorted(set(tuple(c) for c in accents), key=lambda c: (-(max(c) - min(c)), c))[:size]
+    # Accents take at most three quarters of the entries: the frames' own colours (text edges, shades) need the rest. When
+    # there are more accents than that, the most saturated (largest max-min) are kept.
+    accent = sorted(set(tuple(c) for c in accents), key=lambda c: (-(max(c) - min(c)), c))[:size - size // 4]
     fill = size - len(accent)
     picks = frames if len(frames) <= SAMPLE else [frames[round(k * (len(frames) - 1) / (SAMPLE - 1))] for k in range(SAMPLE)]
     colours = []

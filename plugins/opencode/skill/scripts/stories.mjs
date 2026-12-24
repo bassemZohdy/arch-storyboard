@@ -31,6 +31,7 @@ export function checkStories(s, ok) {
   ok(s.steps === undefined, '$.stories', 'a diagram has steps or stories, not both', 'move the steps into a story, or delete stories');
   ok(LAYERED.includes(s.diagram ?? 'layered'), '$.stories', `stories work in layered and deployment diagrams, not ${s.diagram}`, 'use steps for this diagram type, or set diagram to "layered"');
   ok(Array.isArray(s.stories) && s.stories.length >= 2, '$.stories', 'needs at least 2 stories (a list of {id, title, steps})', 'add a second story, or use steps for one story');
+  for (const key of ['nodes', 'links', 'groups']) ok(s[key] === undefined || Array.isArray(s[key]), `$.${key}`, 'must be a list', 'write it as a JSON array of objects');
   const seen = new Set(); let prev, closed = new Set();
   s.stories.forEach((st, i) => {
     const p = `$.stories[${i}]`;
@@ -182,7 +183,8 @@ export function expandStories(s) {
 // journey, chip, appear, ghost or step badge names. Returns { links, cards }: id -> the indexes of those stories, in spec order.
 // The page reads them as `in` on its links and cards; a link no story uses is never drawn. Needs the expanded spec.
 export function usedBy(s) {
-  const links = {}, cards = {}, linkOf = new Map((s.links || []).map((l) => [l.id, l]));
+  // Null-prototype maps: a card named constructor is an id like any other, not an inherited member.
+  const links = Object.create(null), cards = Object.create(null), linkOf = new Map((s.links || []).map((l) => [l.id, l]));
   const mark = (map, id, i) => { const list = (map[id] ??= []); if (!list.includes(i)) list.push(i); };
   s.stories.forEach((st, i) => {
     for (const x of s.steps.slice(st.start, st.start + st.count)) {
