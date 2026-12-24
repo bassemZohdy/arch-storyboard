@@ -9,7 +9,13 @@ Evaluation, 2026-12-24. Starting point: a hand-made 3D page of an AI agent archi
 | 3D with a WebGL library | Drop | The library alone is larger than a 250 KB page, and every shape and position is written by hand. |
 | A 3D view of the diagram we already have | Build, as a button | Same layout, plain SVG, about 4 KB. The flat picture stays the default because the text gets smaller. |
 | Spoken captions | Build, off by default | About 1 KB by estimate, works offline, and 119 of 136 example steps already last longer than their caption takes to say. |
-| Page limit of 250 KB | 150 KB is enough | The heaviest page we can foresee is about 125 KB. |
+| Page limit of 250 KB | Only for pages with the 3D view | The heaviest flat page we can foresee is about 120 KB, and only with several stories on it. |
+
+## Decisions (2026-12-24)
+
+- **Voice and the 3D view are options, chosen when a diagram is generated.** The spec lists them, `"features": ["3d", "voice"]`, and `build --features 3d,voice` adds them for one build without touching the spec. A page carries the code and the button of a feature only when it asked for it, so every other page stays as it is, byte for byte.
+- **Two size limits.** 100 KB for a page, as today, and 250 KB for a page with `3d`. The build warns when a page is over its limit. The view designed below needs about 4 KB, so the higher limit is room to grow, not a need; it does not make room for Three.js.
+- The limit of 100 KB for flat pages is looked at again with TASK-182, the feature that would need more.
 
 ## 3D
 
@@ -96,7 +102,7 @@ Design:
 | Voice (estimate) | 1 |
 | Total, everything at once | 123 |
 
-The 100 KB in `references/quality-gates.md` is a target for the examples, not something the build enforces. 150 KB covers this with room to spare and keeps a page small enough to send by email or chat.
+The 100 KB in `references/quality-gates.md` is a target for the examples, not something the build enforces. 150 KB would cover everything at once with room to spare.
 
 ## Proposed tasks, in this order
 
