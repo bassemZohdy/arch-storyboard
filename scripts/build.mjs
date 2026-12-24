@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { validate, BADGES } from './validate.mjs';
 import { textWidth } from './metrics.mjs';
 import { layout, groupTitleW, ownGeometry } from './layout.mjs';
-import { flowAxis, makeRoom, makeRoomAcross } from './room.mjs';
+import { flowAxis, makeRoom, makeRoomAcross, movedTitle } from './room.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { typeOf } from './types.mjs';
@@ -207,7 +207,7 @@ const data = {
     const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };
     // A boundary the spec closes carries its steps and its box text (label); the page reads nothing else of it.
     const closed = g.closed || [];
-    return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY), members, kids,
+    return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY), ...movedTitle(g, titleY, r, geo.edges), members, kids,
       ...(closed.length ? { closed, label: closedLabel(g, box) } : {}), ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
   }),
   nodes: spec.nodes.map((n) => {
@@ -262,7 +262,7 @@ const kb = +(Buffer.byteLength(html) / 1024).toFixed(1), limit = limitOf(feature
 if (kb > limit) warnings.push({ path: '$', problem: `the page is ${kb} KB, over its ${limit} KB limit`, fix: 'shorten the long texts (captions, card details) or split the story into two diagrams' });
 mkdirSync(outDir, { recursive: true });
 const page = join(outDir, 'index.html');
-const changed = !existsSync(page) || readFileSync(page, 'utf8') !== html;
+const changed = !existsSync(page) || readFileSync(page, 'utf8').replace(/\r\n/g, '\n') !== html; // a CRLF checkout holds the same page
 writeFileSync(page, html);
 const quality = layoutQuality({ edges, direction: spec.direction, flow: typeOf(spec).flow && spec.side !== 'both', groups: typeOf(spec).bands ? [] : geo.groups,
   nodeGroup: Object.fromEntries(spec.nodes.map((n) => [n.id, n.group])) });

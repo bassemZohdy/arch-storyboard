@@ -140,10 +140,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "5fd5d9cad094",
+    "original": "69de99231b36",
     "rebuilds": [
-      "5fd5d9cad094",
-      "5fd5d9cad094"
+      "69de99231b36",
+      "69de99231b36"
     ],
     "identical": true
   },

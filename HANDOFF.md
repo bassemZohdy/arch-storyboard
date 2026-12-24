@@ -2,7 +2,7 @@
 
 Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md`, by release and task id; open tasks are in `TODO.md`; this file holds the current state and the working rules.
 
-## State (2026-12-24)
+## State (2026-12-25)
 
 - 1.5.0 is released: tag `v1.5.0` (commit `53e8522`), `arch-storyboard@1.5.0` and `opencode-arch-storyboard@1.5.0` on npm, GitHub release with notes from the changelog.
 - Not released yet, under `[Unreleased]` in `CHANGELOG.md`: card details (TASK-181), several stories (TASK-182), voice and the 3D view as optional features (TASK-184, TASK-185), the route of a step in words (TASK-187), links to a card (TASK-188) and lighter pages (TASK-190). The docs on `main` describe them, and 1.5.0 on npm does not have them, so a release is due.
@@ -20,12 +20,12 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal.
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open on 2026-12-25). TASK-186 waits for the two decisions at the end of `docs/plans/TASK-186-calm.md`.
 
 ## Working rules
 
 - Fix shared code (`scripts/`, `references/`, `assets/`, `SKILL.md`), never generated HTML. After any such edit run `node scripts/package-plugins.mjs` and commit the regenerated `plugins/opencode/skill/` and `skills/arch-storyboard/` copies; CI and `tests/plugin-folder.test.mjs` fail on drift.
-- After a runtime, style or template change, rebuild every example (`node scripts/rebuild-examples.mjs`, which exits 1 if any build fails) and re-verify (`python3 scripts/verify-all.py`). `verify.py` checks the page already in the output folder, so an un-rebuilt page is verified stale. Then run `node scripts/gallery.mjs`: it reads the loop times from the `verify.json` files, which a rebuild empties.
+- After a runtime, style or template change, rebuild every example (`node scripts/rebuild-examples.mjs`, which exits 1 if any build fails) and re-verify (`python3 scripts/verify-all.py`, half an hour one by one; its arguments are folders to skip, so four runs that each skip three quarters of the examples take a quarter of the time). `verify.py` checks the page already in the output folder, so an un-rebuilt page is verified stale. Then run `node scripts/gallery.mjs`: it reads the loop times from the `verify.json` files, which a rebuild empties.
 - Spec text is data: anything from a spec that reaches the page goes through `textContent`, `setAttribute` or the escaped `DATA` block, and anything that reaches the stylesheet is validated as `#rrggbb`.
 - A new validator rule fails with `Invalid spec at <path>: <problem>. Fix: <fix>`; a raw `TypeError` on a malformed spec is a bug.
 - A new spec field goes into `assets/spec.schema.json` too: `validate` warns about any field the schema does not name.
@@ -33,7 +33,7 @@ The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the 
 - Code that not every page needs has its own file (`scripts/voice.js`, `view3d.js`, `stories-page.js`), and so has `route.js`, which every page gets. The build inlines them into the closure of `runtime.js` at its `/*FEATURES*/` marker; they attach through the `HOOK` object, documented there. The 2000-line limit counts the ten engine files (`docs/RESULT.md`), not these. They stand at 1999: move something out before you add to them; the layout checks in `build.mjs` are the next candidate.
 - A spec with `stories` becomes one flat list of steps before anything reads it (`scripts/stories.mjs`), and `DATA.stories` holds the range of each story. Code that reads `steps` needs to know about stories only when it counts for a reader.
 - A step can start while the story is paused (reduced motion always does). Anything a step opens with must then show at once: `go()` drops the opening fades (`openers`) and puts the camera at its target. An explicit `t` in the URL still shows the exact frame, which `gif.py` and `verify.py` rely on.
-- `scripts/room.mjs` gives the boxes of boundaries their space. Along the flow it moves cards in the finished picture; across the flow it raises the `gap` of the cards and lays out again, only where two boxes really overlap, so a picture that was right stays the same to the byte.
+- `scripts/room.mjs` gives the boxes of boundaries their space. Along the flow it moves cards in the finished picture; across the flow it raises the `gap` of the cards and lays out again, only where two boxes really overlap, so a picture that was right stays the same to the byte. It also slides the title of a box past a wire that would run through it (`titleX` in the page data); where the box has no free spot, the title stays.
 - After a change of the layout or of a build check, build many random specs with the last release and with the new code: what built before must still build. In TASK-182 this found what 760 tests had not.
 - Stop only processes you started, by the id you got when you started them, never by name or pattern. On 2026-12-24 a test clean-up stopped a program of the maintainer that way.
 

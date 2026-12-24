@@ -5,6 +5,7 @@
 // the first card of the next row and cuts no card, so each orthogonal link keeps its ends on its cards. The functions work on
 // the geometry in place; build.mjs computes the boxes through the `ctx` it passes in and checks what is left.
 import { centredLabel } from './layout.mjs';
+import { textWidth } from './metrics.mjs';
 
 const ROOM = 8, EPS = 0.01, PASSES = 60;
 // The flow axis: y for a picture that flows down or up, x for one that flows right or left.
@@ -157,6 +158,29 @@ function restore(geo, nodes, was) {
 function replaceGeo(geo, next) {
   for (const key of Object.keys(geo)) delete geo[key];
   Object.assign(geo, next);
+}
+
+// Where a boundary's title stands (TASK-191). A wire that enters the box from above can run through the title at the left of
+// its title row. row: { x, hi, top, bottom }: x is today's left edge, hi the limit the title ends before (the fold caret), and
+// top and bottom the band of the title row. need: the width of the icon and the title. wires: the pts of each edge. Returns the
+// leftmost x from today's place where neither the icon nor the title comes within AIR px of a wire, or today's x when no wire
+// runs through today's title or no such place exists before hi.
+const AIR = 5;
+export function freeTitleX(row, need, wires) {
+  const segs = wires.flatMap((pts) => pts.slice(1).map((q, i) => [pts[i], q]));
+  const inRow = segs.filter(([p, q]) => Math.min(p[1], q[1]) < row.bottom && Math.max(p[1], q[1]) > row.top)
+    .map(([p, q]) => [Math.min(p[0], q[0]), Math.max(p[0], q[0])]);
+  if (!inRow.some(([a, b]) => a < row.x + need && b > row.x)) return row.x;
+  let x = row.x;
+  for (const [a, b] of inRow.map(([a, b]) => [a - AIR, b + AIR]).sort((p, q) => p[0] - q[0])) if (x + need > a && b > x) x = b;
+  return x + need <= row.hi ? x : row.x;
+}
+// The title of a boundary g in its box r, with its title row at titleY and the wires of the geometry (edges: id -> pts): the
+// baked titleX, or {} when the title stays where it is today (x + 12). An icon adds 20 px; the capitals are reckoned as layout.mjs does.
+export function movedTitle(g, titleY, r, edges) {
+  const t = String(g.title ?? '').toUpperCase(), need = (g.icon ? 20 : 0) + textWidth(t, 12) + t.length * 1.5;
+  const x = freeTitleX({ x: r.x + 12, hi: r.x + r.w - 30, top: titleY - 13, bottom: titleY + 4 }, need, Object.values(edges));
+  return x === r.x + 12 ? {} : { titleX: Math.round(x * 100) / 100 };
 }
 
 // relayout(): lays the spec out again with the gaps set on its cards and returns the geometry.

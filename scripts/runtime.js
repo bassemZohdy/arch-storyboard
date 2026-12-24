@@ -52,7 +52,7 @@ DATA.groups.forEach((g) => {
   const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
   boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
   const head = el('g', { class: 'head' }, e); // the title row: hidden while a closed box shows its label instead
-  let x = g.x + 12;
+  let x = g.titleX ?? g.x + 12;
   if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, head); x += 20; }
   el('text', { x, y: g.titleY }, head, g.title);
   groupById[g.id] = e;

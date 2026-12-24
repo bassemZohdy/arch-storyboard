@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00605
+    "resume_diff": 0.00607
   },
   "durations": [
     13.239,
@@ -138,10 +138,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "f303375ef3d7",
+    "original": "b9ddc428abad",
     "rebuilds": [
-      "f303375ef3d7",
-      "f303375ef3d7"
+      "b9ddc428abad",
+      "b9ddc428abad"
     ],
     "identical": true
   },

@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.00516
+    "resume_diff": 0.00517
   },
   "durations": [
     15.257,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 84.0,
-    "measured_8x_to_1x_s": 85.7,
+    "measured_8x_to_1x_s": 84.5,
     "in_45_90": true,
     "per_step_s": [
       15.3,
@@ -168,10 +168,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "c791d4e15565",
+    "original": "52c1f1239c15",
     "rebuilds": [
-      "c791d4e15565",
-      "c791d4e15565"
+      "52c1f1239c15",
+      "52c1f1239c15"
     ],
     "identical": true
   },

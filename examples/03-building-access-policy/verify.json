@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.012
+    "resume_diff": 0.01189
   },
   "durations": [
     10.786,
@@ -89,18 +89,18 @@
     "initial": "fit",
     "baked_scale": 1.16,
     "readable_natural": {
-      "chars": 1551,
-      "small": 0,
-      "min_px": 12,
-      "pct_under_12": 0,
-      "elements": 47
-    },
-    "readable_fit": {
-      "chars": 1541,
+      "chars": 1532,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
       "elements": 46
+    },
+    "readable_fit": {
+      "chars": 1523,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 45
     },
     "ok": true
   },
@@ -140,10 +140,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "6487097f8900",
+    "original": "adb3c31ccf17",
     "rebuilds": [
-      "6487097f8900",
-      "6487097f8900"
+      "adb3c31ccf17",
+      "adb3c31ccf17"
     ],
     "identical": true
   },

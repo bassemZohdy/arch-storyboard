@@ -106,7 +106,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
       return `<g class="group closed" data-group="${esc(g.id)}" data-state="on"><rect class="box" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(rect)}/>${iconUse}<g class="lab">`
         + text({ class: 'ct', x: L.x, y: L.titleY, 'text-anchor': 'middle', ...cssAttrs(['.group .lab .ct'], themeVars) }, L.title) + sub + '</g></g>';
     }
-    let tx = g.x + 12, icon = '';
+    let tx = g.titleX ?? g.x + 12, icon = '';
     if (g.icon) { icon = useIcon(g.icon, `x="${tx}" y="${rnd(g.y + 5)}" width="15" height="15"${asAttrs(cssAttrs(['.group use'], themeVars))}`); tx += 20; }
     const ty = rnd(g.titleY ?? (g.spanLayers ? g.y + 18 : g.y + g.h - 6));
     return `<g class="group" data-group="${esc(g.id)}" data-state="on"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="13"${asAttrs(cssAttrs(['.group rect'], themeVars))}/>${icon}${text({ x: tx, y: ty, 'font-size': 12, 'font-weight': 700, 'letter-spacing': 0.72, fill: t.muted }, (g.title || '').toUpperCase())}</g>`;

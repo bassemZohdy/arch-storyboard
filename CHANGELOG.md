@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **TASK-182** — A boundary's box that came too close to the row above or below it, or to another box, stopped the build with an overlap error. The build now makes room for it. A box is also made as wide as its title instead of failing.
 - **TASK-182** — Boundaries next to each other across the flow, such as two regions one above the other in a left-to-right diagram, were refused ("group a overlaps card b") or drawn over each other by 12 px and more. The build now gives their cards the space the boxes need. Where space cannot help it says so in a warning.
+- **TASK-191** — The title of a boundary moves out of the way of a wire that would run through it, along the top edge to the first free spot. With cards placed by the build this happened to one box in four. A box hardly wider than its title has no free spot and stays as it was.
 - **TASK-189** — A chip no longer stops the build because of a badge that another card shows in a different step. Chips are compared with the badges of their own step, at the height they are drawn.
 - **TASK-189** — An id such as `constructor` or `toString` crashed the build of a deployment, tree, class or swimlane diagram, and broke the badges of the page in the others. Such ids work now; `__proto__`, which cannot work, is refused with a clear message.
 - **TASK-182** — GIFs keep the accent colours of the page. The palette was taken from the first frame only, so orange turned grey and red brown.
