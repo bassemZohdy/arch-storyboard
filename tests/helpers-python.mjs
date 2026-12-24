@@ -19,6 +19,8 @@ export const findPython = (modules) => [process.env.ARCH_STORYBOARD_PYTHON, 'pyt
 // the modules or the source exits 3 (no browser); the caller must `return` on null. Any other non-zero exit fails the test.
 export const runPython = (t, { modules, source, args = [] }) => {
   const py = findPython(modules);
+  // ARCH_STORYBOARD_REQUIRE_BROWSER (set by CI's browsers job) turns a missing interpreter into a failure, not a skip (TASK-185).
+  if (!py && process.env.ARCH_STORYBOARD_REQUIRE_BROWSER) assert.fail(`python with ${modules.join(', ')} is required here`);
   if (!py) { t.skip('python deps missing'); return null; }
   const file = join(mkdtempSync(join(tmpdir(), 'asb-py-')), 'check.py');
   writeFileSync(file, source);

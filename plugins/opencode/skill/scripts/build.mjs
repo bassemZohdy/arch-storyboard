@@ -214,8 +214,8 @@ const data = {
 const read = (f) => readFileSync(join(dir, f), 'utf8');
 // The page carries the project's JavaScript, not its comments: full-line // comments are dropped here (never inside spec text).
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
-const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' }; // a feature with no file yet adds no code
-const featureCode = features.map((f) => FEATURE_FILES[f]).filter((f) => f && existsSync(join(dir, f))).map((f) => read(f)).join('');
+const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
+const featureCode = features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => read(f)).join('');
 const inlined = (f, extra = '') => read(f).replace('/*FEATURES*/', () => extra).replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/^export /gm, '');
 // Page size limits in KB: a feature that needs more room raises the limit of its page (TASK-184). A warning, not a failure.
 const SIZE_LIMIT_KB = { page: 100, '3d': 250 };

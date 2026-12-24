@@ -6,6 +6,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
 from browser import launch as launch_browser
 
 
+ENGINE_API = {'chrome': 'chromium', 'firefox': 'firefox', 'webkit': 'webkit'}
+
+
+def launch_engine(pw, name):
+    """Starts the engine a check asks for (TASK-185): the scripts' own launch, unless VIEW3D_BROWSER_PATH names an executable.
+
+    Args:
+        pw: the object yielded by sync_playwright().
+        name: 'chrome', 'firefox' or 'webkit'.
+
+    Returns:
+        the Playwright browser. An engine that cannot start raises, so the check fails rather than skips.
+    """
+    import os
+    path = os.environ.get('VIEW3D_BROWSER_PATH')
+    if not path:
+        return launch_browser(pw, name)
+    return getattr(pw, ENGINE_API[name]).launch(executable_path=path, args=['--no-sandbox'] if name == 'chrome' else [])
+
+
 def launch(pw):
     """Starts Chromium for a Playwright session; with no Chrome found, Playwright starts its own.
 

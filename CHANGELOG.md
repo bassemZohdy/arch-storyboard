@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **TASK-181** — Click a card to learn about it. A panel shows what the part does (`about`), what to watch for (`watch`), the cards it connects to, the steps that use it and its `source`; the names and steps in it are buttons. The connections and steps come from the diagram, so every diagram gets the panel, and the two new fields are optional. Opening it pauses the story and closing it goes on. It works by mouse, touch and keyboard (Enter or Space opens, Escape closes), opens on the side that leaves its card visible, and is a sheet at the bottom of a phone screen. The exports do not change. A page grows by about 7 KB.
+- **TASK-184** — Optional page features, chosen when a diagram is generated: `"features": ["voice", "3d"]` in the spec, or `build --features voice,3d` for one build. A page carries the code and the button of a feature only when it asked for it. A page has a size limit of 100 KB, or 250 KB with `3d`; the build warns above it.
+- **TASK-184** — Spoken captions (`voice`). A Voice button, key `v`, reads the title and caption of each step with the browser's own speech, and a step waits for its voice. Off on every load. Only voices on the reader's device are used, so it works offline and no text leaves the page; the button hides when none fits the language. New field `lang` for the language of the page.
+- **TASK-185** — A 3D view (`3d`) for layered and deployment diagrams. A button, key `3` or `?view=3d` turns and tilts the same picture and raises its cards. No library: it is still SVG, about 5 KB. The flat view stays the default, and the step, its time, zoom, folding and the card panel carry over. At natural size the picture is enlarged so the text stays as tall as in the flat view.
 
 ### Fixed
 

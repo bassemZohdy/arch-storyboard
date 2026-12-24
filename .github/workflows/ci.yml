@@ -95,3 +95,9 @@ jobs:
             node scripts/build.mjs "$spec" "$out"
             .venv/bin/python scripts/verify.py "$spec" "$out" --browser ${{ matrix.browser }} --no-determinism
           done
+      - name: 3D view checks in this engine (TASK-185; a missing browser or Python fails)
+        env:
+          ARCH_STORYBOARD_PYTHON: .venv/bin/python
+          ARCH_STORYBOARD_REQUIRE_BROWSER: "1"
+          VIEW3D_BROWSER: ${{ matrix.browser }}
+        run: node --test tests/view3d.test.mjs

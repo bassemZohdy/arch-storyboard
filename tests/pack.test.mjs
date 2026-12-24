@@ -29,7 +29,7 @@ test('package.json is 1.5.0 with a bin entry', () => {
 test('FEAT-001.3 npm pack lists the bin file and the scripts it runs', () => {
   const { version, files } = packedPaths(root);
   assert.equal(version, '1.5.0');
-  for (const want of ['bin/arch-storyboard.mjs', 'scripts/build.mjs', 'scripts/validate.mjs', 'scripts/verify.py', 'scripts/voice.js']) {
+  for (const want of ['bin/arch-storyboard.mjs', 'scripts/build.mjs', 'scripts/validate.mjs', 'scripts/verify.py', 'scripts/voice.js', 'scripts/view3d.js']) {
     assert.ok(files.includes(want), `${want} missing from the pack`);
   }
 });

@@ -2,7 +2,7 @@
   "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 93.8,
+  "html_kb": 98.8,
   "steps": 6,
   "console_errors": [],
   "external_requests": [],
@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.02678
+    "resume_diff": 0.02703
   },
   "durations": [
     12.565,
@@ -83,19 +83,19 @@
     "after_11s_step": 6,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 2253,
+      "chars": 2260,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 88
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 2250,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
       "elements": 87
-    },
-    "scroll_px_at_1280x720": 0,
-    "at_1920": {
-      "chars": 2243,
-      "small": 0,
-      "min_px": 12,
-      "pct_under_12": 0,
-      "elements": 86
     }
   },
   "visible": {
@@ -112,32 +112,33 @@
     "initial": "natural",
     "baked_scale": 0.98,
     "readable_natural": {
-      "chars": 2242,
+      "chars": 2249,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 86
+      "elements": 87
     },
     "readable_fit": {
-      "chars": 2251,
+      "chars": 2258,
       "small": 505,
       "min_px": 11.8,
       "pct_under_12": 22.4,
-      "elements": 86
+      "elements": 87
     },
     "ok": true
   },
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 240.7,
+      "mean_grey": 240.6,
       "controls": {
-        "back": 219.1,
-        "pp": 219.5,
-        "next": 218.5,
-        "loop": 220.4,
-        "voice": 209.9,
-        "fit": 225.3,
+        "back": 218.4,
+        "pp": 220.3,
+        "next": 217.9,
+        "loop": 220.9,
+        "voice": 209.3,
+        "fit": 224.8,
+        "view3d": 219.1,
         "theme": 219.0,
         "rate": 226.3
       },
@@ -147,12 +148,13 @@
       "applied": true,
       "mean_grey": 27.5,
       "controls": {
-        "back": 61.7,
-        "pp": 58.9,
-        "next": 61.9,
-        "loop": 59.2,
-        "voice": 71.4,
+        "back": 61.5,
+        "pp": 59.5,
+        "next": 61.4,
+        "loop": 59.9,
+        "voice": 70.5,
         "fit": 55.0,
+        "view3d": 61.1,
         "theme": 61.1,
         "rate": 52.3
       },
@@ -165,10 +167,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "ba094f66d564",
+    "original": "a0dfed5a56df",
     "rebuilds": [
-      "ba094f66d564",
-      "ba094f66d564"
+      "a0dfed5a56df",
+      "a0dfed5a56df"
     ],
     "identical": true
   },

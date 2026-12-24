@@ -138,7 +138,7 @@ Two links running the same direction between one pair of nodes warn as **overwir
 `"features"` adds a feature to the page only when the spec lists it, so every other page is unchanged.
 
 - `"voice"`: a Voice button that speaks each step's title and caption with a local voice of the page's `lang`. Off on every load. The button is hidden when the browser has no local voice in that language. See `references/visual-language.md`.
-- `"3d"`: adds a 3D view button (layered and deployment diagrams). Only those two diagram types accept it; another type is a validation error.
+- `"3d"`: adds a 3D view button (layered and deployment diagrams). The picture turns about 28 degrees (a left-to-right diagram rises to the right) and tilts about 42, its cards stand up as slabs and the boundary titles stay clear of them. Off on load; `?view=3d` opens it on; key `3` switches. Only those two diagram types accept it; another type is a validation error.
 
 `build <spec.json> <out-dir> --features 3d,voice` adds the names for one build without changing the spec file. The page size limit is 100 KB, or 250 KB with `"3d"`; a larger page builds with a warning.
 

@@ -93,11 +93,6 @@ test('TASK-184 a page without features carries no feature code and no extra butt
   assert.match(html, /<html lang="en">/);
 });
 
-test('TASK-184 a feature with no file yet ("3d") adds no code: the page still builds', () => {
-  const html = pageOf(base(), ['--features', '3d']);
-  assert.ok(!html.includes('speechSynthesis'));
-});
-
 test('TASK-184 a page with voice carries the voice code and button', () => {
   const html = pageOf(base(), ['--features', 'voice']);
   assert.match(html, /speechSynthesis/);
