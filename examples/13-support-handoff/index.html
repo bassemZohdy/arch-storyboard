@@ -105,6 +105,19 @@ text{font-family:inherit;fill:var(--ink)}
 .bdg.changed rect{fill:var(--chg)}.bdg.changed text{fill:var(--chgi)}
 .bdg.unchanged rect{fill:var(--bg);stroke:var(--unc)}.bdg.unchanged text{fill:var(--sub)}
 .bdg.ghost rect{fill:var(--bg);stroke:var(--new);stroke-dasharray:3 2}.bdg.ghost text{fill:var(--ghi)}
+.node[tabindex]{cursor:pointer}.node:focus{outline:none}
+.node:focus-visible .card,.node.sel .card{stroke:var(--acc);stroke-width:3}
+.node.sel.dim{filter:none}
+#view{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+#panel{position:absolute;top:0;right:0;bottom:0;width:300px;max-width:calc(100% - 24px);overflow:auto;z-index:2;padding:10px 14px;background:var(--panel);border-left:1px solid var(--line)}
+#panel[hidden],#panel section[hidden]{display:none}
+#phead{display:flex;justify-content:space-between;gap:8px}
+#ph{display:block;font-size:15px;line-height:20px;overflow-wrap:anywhere}#ph:focus{outline:none}
+#panel section{margin-top:9px}#panel p{margin:2px 0 0;color:var(--sub)}#panel a{color:var(--acc);overflow-wrap:anywhere}
+.pbtn{display:block;width:100%;margin-top:3px;padding:4px 8px;text-align:left;white-space:normal;font-size:12px;line-height:16px}
+.pbtn[aria-current=step]{border-color:var(--acc);background:var(--li)}
+@media(min-width:901px){#panel.left{left:0;right:auto;border-left:0;border-right:1px solid var(--line)}}
+@media(max-width:900px){#panel{position:fixed;top:auto;left:0;right:0;width:auto;max-width:none;max-height:50vh;z-index:5;border-left:0;border-top:1px solid var(--line)}body.sheet{padding-bottom:50vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Responsive: the diagram itself scales with its box (SVG viewBox); the page chrome adapts around it. */
@@ -123,8 +136,8 @@ button,select{white-space:nowrap}
 @media(pointer:coarse){button,select{min-height:40px;padding:6px 12px}select{padding-right:22px}#dots button{width:40px;height:40px}#seek{height:32px}}
 @media(min-width:1800px) and (min-height:900px){header,footer{zoom:1.2}}
 @media(min-width:2400px) and (min-height:1200px){header,footer{zoom:1.6}}
-@media print{header,#scrub,#adds{display:none!important}html,body{height:auto;background:#fff;color:#000}main#stage{flex:none;height:60vh;min-height:360px}}
-@media(forced-colors:active){.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}
+@media print{header,#scrub,#adds,#panel{display:none!important}html,body{height:auto;background:#fff;color:#000}main#stage{flex:none;height:60vh;min-height:360px}}
+@media(forced-colors:active){.node.sel .card{stroke:Highlight}.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}
 </style></head>
 <body>
 <header>
@@ -140,6 +153,7 @@ button,select{white-space:nowrap}
     <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
 </header>
+<div id="view">
 <main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Animated architecture diagram">
   <defs id="defs"><symbol id="i-robot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M2.5 12.5v3M21.5 12.5v3M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1.2"/></g><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></g></symbol>
@@ -164,6 +178,12 @@ button,select{white-space:nowrap}
   <g id="L-groups"></g><g id="L-frames"></g><g id="L-bars"></g><g id="L-edges"></g><g id="L-nodes"></g><g id="L-trail"></g><g id="L-packets"></g><g id="L-chips"></g><g id="L-badges"></g>
   <rect id="clock" width="1" height="1" opacity="0"/>
 </svg></main>
+<aside id="panel" aria-labelledby="ph" hidden>
+<div id="phead"><h2 id="ph" tabindex="-1"></h2><button id="pclose" type="button">Close</button></div>
+<section id="pbox" hidden><p></p></section><section id="pabout" hidden><p></p></section><section id="pwatch" hidden><h3>Watch for</h3><p></p></section>
+<section id="plinks" hidden><h3>Connects to</h3><div id="plinklist"></div></section><section id="psteps" hidden><h3>Used in</h3><div id="pstepslist"></div></section><section id="psrc" hidden><h3>Source</h3><p></p></section>
+</aside>
+</div>
 <footer>
   <section id="cap" aria-live="polite"><p id="outline" class="sr"></p><div id="capmeta"></div><h2 id="captitle"></h2><p id="captext"></p>
     <div id="scrub" aria-live="off"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub within the step"><span id="clk">0.0 s</span></div>
@@ -345,6 +365,7 @@ function toggleGroup(id) {
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
   if (closedGroup(id)) zoomClick(id);
+  refresh();
   drawOutline();
 }
 function reroute(ed) {
@@ -440,6 +461,7 @@ const edgeState = (ed, step) => {
 let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
 let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
 const S = { playing: true, loop: true, rate: 1 };
+let openId = null, panelPaused = false; // the card whose panel is open; whether that panel paused a playing story
 const resolve = (ref, off, T) => {
   let t = 0;
   if (typeof ref === 'number') t = ref;
@@ -580,6 +602,7 @@ function markCheckpoint(t) {
   [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
 function setPlaying(p) {
+  panelPaused = false; // any play or pause is the reader's own choice: closing the card panel does not resume
   if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
     S.playing = true;
     go(0);
@@ -591,6 +614,7 @@ function setPlaying(p) {
   syncUI();
 }
 const ZOOM_MS = 900, ZOOM_PAD = 24, FULL = DATA.view.slice();
+const OPEN_MS = Math.max(ZOOM_MS, 700); // a step's opening is done by then: its fades (700 ms) and its zoom
 let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, reopened = [], camSettled = false;
 const isNatural = () => document.documentElement.classList.contains('natural');
 const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
@@ -645,6 +669,7 @@ function go(i) {
   if (!S.playing && !exactFrame) { openers.forEach((a) => a.cancel()); anims = anims.filter((a) => !openers.includes(a)); camSettled = true; }
   exactFrame = false;
   setPlaying(S.playing);
+  refresh();
   drawChrome();
   reveal();
 }
@@ -733,7 +758,7 @@ let lastFollow = 0, manualScroll = false, chased = null;
 const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
-stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit')) manualScroll = true; }); // a fold click is not a scroll intent
+stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit,.node')) manualScroll = true; }); // a fold or card click is not a scroll intent
 function reveal() {
   if (reducedMotion.matches || manualScroll || !revealEls.length || !document.documentElement.classList.contains('natural')) return;
   if (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2) return;
@@ -777,12 +802,81 @@ function follow(now) {
   showView(cameraNow());
   requestAnimationFrame(tick);
 })();
+const panel = $('#panel'), ph = $('#ph'), live = (id) => !hiddenNode(id) && nodeById[id].e.dataset.state !== 'off';
+const usedIn = DATA.steps.map((st) => new Set([...(st.journeys || []).flatMap((j) => (j.hops || []).flatMap(([h]) => [edgeById[h].a, edgeById[h].b])), ...(st.chips || []).map((c) => c.node)]));
+const part = (id, text) => { const s = $('#' + id); s.hidden = !text; s.querySelector('p').textContent = text || ''; };
+function linksOf(id) {
+  const by = new Map();
+  for (const ed of DATA.edges) {
+    if (ed.a === ed.b || (ed.a !== id && ed.b !== id) || hiddenEdgeOf(ed) || shown.edges[ed.id] === 'off') continue;
+    const o = ed.a === id ? ed.b : ed.a, c = by.get(o) || { to: 0, from: 0, labels: [] };
+    c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); by.set(o, c);
+  }
+  return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
+}
+function renderPanel() {
+  const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
+  ph.textContent = n.title;
+  part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
+  const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist'); // rebuilt only on change, so focus survives a step
+  $('#plinks').hidden = !items.length;
+  if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
+  const steps = usedIn.flatMap((set, i) => (set.has(openId) ? [i] : [])), sl = $('#pstepslist');
+  $('#psteps').hidden = !steps.length;
+  if (sl.dataset.card !== openId) { sl.dataset.card = openId; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i + 1}. ${DATA.steps[i].title}`)); }
+  for (const bt of sl.children) { if (+bt.dataset.step === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); }
+  const sp = $('#psrc'), p = sp.querySelector('p'), src = n.source || '';
+  sp.hidden = !src; p.replaceChildren();
+  if (/^https?:\/\//.test(src)) html('a', { href: src, target: '_blank', rel: 'noopener noreferrer' }, p, src); else p.textContent = src; // any other scheme is text
+}
+function settleOpening() {
+  seek(Math.min(Math.max(master.currentTime, OPEN_MS), dur - 1));
+  showView(cameraNow()); // the view is current before dock measures the card
+}
+function showCard(id) {
+  if (!nodeById[id] || !live(id)) return;
+  if (openId !== null) nodeById[openId].e.classList.remove('sel');
+  if (S.playing) { setPlaying(false); panelPaused = true; settleOpening(); } // setPlaying clears the flag, so it is set after
+  openId = id; nodeById[id].e.classList.add('sel'); panel.hidden = false;
+  dock(id); renderPanel(); syncAccess(); ph.focus({ preventScroll: true }); lift(id);
+}
+function dock(id) {
+  const s = $('#stage').getBoundingClientRect(), r = nodeById[id].e.querySelector('.card').getBoundingClientRect(), w = panel.offsetWidth || 300;
+  const right = r.right > s.right - w, left = r.left < s.left + w;
+  panel.classList.toggle('left', right && !left);
+}
+function lift(id) {
+  if (!matchMedia('(max-width:900px)').matches) return;
+  document.body.classList.add('sheet');
+  const over = nodeById[id].e.querySelector('.card').getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 8;
+  if (over > 0) scrollBy({ top: over, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}
+function closeCard(back = true) {
+  if (openId === null) return;
+  const id = openId, resume = panelPaused;
+  nodeById[id].e.classList.remove('sel'); openId = null; panel.hidden = true; document.body.classList.remove('sheet');
+  if (resume) setPlaying(true); // setPlaying clears the flag
+  syncAccess();
+  if (back && live(id)) nodeById[id].e.focus({ preventScroll: true });
+}
+function syncAccess() {
+  for (const { id } of DATA.nodes) { const e = nodeById[id].e; if (live(id)) e.setAttribute('tabindex', '0'); else e.removeAttribute('tabindex'); e.setAttribute('aria-expanded', String(openId === id)); }
+}
+function refresh() { syncAccess(); if (openId !== null) { if (live(openId)) renderPanel(); else closeCard(false); } }
+DATA.nodes.forEach(({ id, title }) => {
+  const e = nodeById[id].e, toggle = () => (openId === id ? closeCard() : showCard(id));
+  e.setAttribute('role', 'button'); e.setAttribute('aria-label', `About ${title}`);
+  e.addEventListener('click', toggle);
+  e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(); } }); // Space here does not play
+});
+$('#pclose').onclick = () => closeCard();
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
   go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view, camera: () => camLast.slice(),
   mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
-  toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
+  showCard, hideCard: () => closeCard(), card: () => openId, toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
 const q = new URLSearchParams(location.search);
 applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry

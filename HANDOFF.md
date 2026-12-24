@@ -6,7 +6,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 - 1.5.0 is released: tag `v1.5.0` (commit `53e8522`), `arch-storyboard@1.5.0` and `opencode-arch-storyboard@1.5.0` on npm, GitHub release with notes from the changelog. Work since then is under `[Unreleased]` in `CHANGELOG.md`.
 - 1.5.0 changed the text of `directory/claude/arch-storyboard` as well as its version (TASK-171, TASK-173, TASK-176, TASK-177).
-- Local skill install is a symlink to this workspace (`~/.agents/skills/arch-storyboard`), so it serves the working tree.
+- There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
 ## Claude plugin directory
 

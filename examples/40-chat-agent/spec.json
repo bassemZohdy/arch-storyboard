@@ -107,7 +107,9 @@
       ],
       "layer": 1,
       "order": 2,
-      "group": "chat"
+      "group": "chat",
+      "about": "Checks auth and routes each request to the chat service.",
+      "watch": "Every chat request passes here; the voice path does not use it."
     },
     {
       "id": "chat",
@@ -137,7 +139,9 @@
       ],
       "layer": 3,
       "order": 2,
-      "group": "agents"
+      "group": "agents",
+      "about": "Plans each turn: asks the model, calls tools only when the model asks, saves the turn and replies.",
+      "watch": "Traces leave in parallel and never block the reply."
     },
     {
       "id": "tools",
@@ -167,7 +171,8 @@
       ],
       "layer": 4,
       "order": 3,
-      "group": "agents"
+      "group": "agents",
+      "about": "Keeps the history of each session."
     },
     {
       "id": "model",
@@ -181,7 +186,9 @@
         50
       ],
       "layer": 5,
-      "order": 2
+      "order": 2,
+      "about": "The language model API the agent asks on each step of a turn.",
+      "watch": "The model call is the same for voice; only the reply path changes."
     },
     {
       "id": "trace",
@@ -211,7 +218,8 @@
       "layer": 5,
       "order": 4,
       "from": 2,
-      "newAt": 2
+      "newAt": 2,
+      "about": "Voice rooms. In a voice session the agent joins a LiveKit room instead of replying over the gateway."
     }
   ],
   "groups": [

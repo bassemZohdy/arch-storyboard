@@ -16,11 +16,18 @@
     <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
 </header>
+<div id="view">
 <main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Animated architecture diagram">
   <defs id="defs"><!--ICONS--></defs>
   <g id="L-groups"></g><g id="L-frames"></g><g id="L-bars"></g><g id="L-edges"></g><g id="L-nodes"></g><g id="L-trail"></g><g id="L-packets"></g><g id="L-chips"></g><g id="L-badges"></g>
   <rect id="clock" width="1" height="1" opacity="0"/>
 </svg></main>
+<aside id="panel" aria-labelledby="ph" hidden>
+<div id="phead"><h2 id="ph" tabindex="-1"></h2><button id="pclose" type="button">Close</button></div>
+<section id="pbox" hidden><p></p></section><section id="pabout" hidden><p></p></section><section id="pwatch" hidden><h3>Watch for</h3><p></p></section>
+<section id="plinks" hidden><h3>Connects to</h3><div id="plinklist"></div></section><section id="psteps" hidden><h3>Used in</h3><div id="pstepslist"></div></section><section id="psrc" hidden><h3>Source</h3><p></p></section>
+</aside>
+</div>
 <footer>
   <section id="cap" aria-live="polite"><p id="outline" class="sr"></p><div id="capmeta"></div><h2 id="captitle"></h2><p id="captext"></p>
     <div id="scrub" aria-live="off"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub within the step"><span id="clk">0.0 s</span></div>

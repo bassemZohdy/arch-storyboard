@@ -184,7 +184,9 @@ const data = {
     const icon = sx.mid ? undefined : n.icon || kinds[n.kind]?.icon, left = sx.mid ? n.size[0] / 2 : 14 + (icon ? 20 : 0);
     const { lines: raw, rules } = layoutNode(n, n.size[1], left, sx.dy || 0);
     const lines = raw.map((l) => ({ ...l, y: rnd(l.y) }));
-    return { id: n.id, kind: n.kind, icon, ...(NODE_SHAPES[shape] ? { shape, mid: sx.mid } : {}), ...(geo.life ? { life: rnd(geo.life) } : {}), title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0,
+    // The card panel's text (about, watch, source): baked only when the spec sets it, so other pages do not grow.
+    const panel = Object.fromEntries(['about', 'watch', 'source'].filter((k) => n[k] !== undefined).map((k) => [k, n[k]]));
+    return { id: n.id, kind: n.kind, icon, ...(NODE_SHAPES[shape] ? { shape, mid: sx.mid } : {}), ...(geo.life ? { life: rnd(geo.life) } : {}), title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0, ...panel,
       badges: n.badges || {}, lines, ...(rules.length ? { rules: rules.map(rnd) } : {}), color: kinds[n.kind]?.color || 'var(--k0)',
       cx: rnd(geo.nodes[n.id].x + geo.nodes[n.id].w / 2), ...Object.fromEntries(Object.entries(geo.nodes[n.id]).map(([k, v]) => [k, rnd(v)])) };
   }),

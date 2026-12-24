@@ -99,7 +99,9 @@
       "ports": [
         "E:out"
       ],
-      "from": 1
+      "from": 1,
+      "about": "The browser client. It sends every request to the front door, whichever service answers it.",
+      "watch": "Nothing here changes when a service is split out; the front door hides the split."
     },
     {
       "id": "door",
@@ -119,7 +121,9 @@
         "E:orders",
         "E:pay"
       ],
-      "from": 1
+      "from": 1,
+      "about": "Routes each request by its path: order paths go to the orders service, payment paths to payments, the rest to the monolith.",
+      "watch": "Every new route is a change here, so keep the routing rules in one place."
     },
     {
       "id": "mono",
@@ -139,7 +143,9 @@
         "W:in",
         "E:out"
       ],
-      "from": 1
+      "from": 1,
+      "about": "The original application, one deployable. It keeps the code that has not been extracted yet.",
+      "watch": "Any change still ships the whole application, and it still uses the shared database."
     },
     {
       "id": "orders",
@@ -160,7 +166,9 @@
         "E:out"
       ],
       "from": 2,
-      "newAt": 2
+      "newAt": 2,
+      "about": "The orders service. It owns the order paths and its own data.",
+      "watch": "Its tables move out of the shared database; check that nothing still reads them there."
     },
     {
       "id": "pay",
@@ -184,7 +192,9 @@
       "newAt": 3,
       "ghost": [
         2
-      ]
+      ],
+      "about": "The payments service. It takes the payment paths and owns its own data.",
+      "watch": "It follows the same pattern as orders; the orders service is not touched."
     },
     {
       "id": "db",
@@ -203,7 +213,9 @@
       "ports": [
         "W:in"
       ],
-      "from": 1
+      "from": 1,
+      "about": "The database the monolith uses, with one schema for every table.",
+      "watch": "Tables move to the data of each service as that service is extracted."
     },
     {
       "id": "odb",

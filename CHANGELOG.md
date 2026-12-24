@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TASK-181** — Click a card to learn about it. A panel shows what the part does (`about`), what to watch for (`watch`), the cards it connects to, the steps that use it and its `source`; the names and steps in it are buttons. The connections and steps come from the diagram, so every diagram gets the panel, and the two new fields are optional. Opening it pauses the story and closing it goes on. It works by mouse, touch and keyboard (Enter or Space opens, Escape closes), opens on the side that leaves its card visible, and is a sheet at the bottom of a phone screen. The exports do not change. A page grows by about 7 KB.
+
 ### Fixed
 
 - **TASK-179** — The npm packages no longer contain Python bytecode. Both 1.5.0 packages shipped one stray file, `scripts/__pycache__/browser.cpython-314.pyc`, which the release run had written while testing.

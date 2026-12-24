@@ -105,6 +105,19 @@ text{font-family:inherit;fill:var(--ink)}
 .bdg.changed rect{fill:var(--chg)}.bdg.changed text{fill:var(--chgi)}
 .bdg.unchanged rect{fill:var(--bg);stroke:var(--unc)}.bdg.unchanged text{fill:var(--sub)}
 .bdg.ghost rect{fill:var(--bg);stroke:var(--new);stroke-dasharray:3 2}.bdg.ghost text{fill:var(--ghi)}
+.node[tabindex]{cursor:pointer}.node:focus{outline:none}
+.node:focus-visible .card,.node.sel .card{stroke:var(--acc);stroke-width:3}
+.node.sel.dim{filter:none}
+#view{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+#panel{position:absolute;top:0;right:0;bottom:0;width:300px;max-width:calc(100% - 24px);overflow:auto;z-index:2;padding:10px 14px;background:var(--panel);border-left:1px solid var(--line)}
+#panel[hidden],#panel section[hidden]{display:none}
+#phead{display:flex;justify-content:space-between;gap:8px}
+#ph{display:block;font-size:15px;line-height:20px;overflow-wrap:anywhere}#ph:focus{outline:none}
+#panel section{margin-top:9px}#panel p{margin:2px 0 0;color:var(--sub)}#panel a{color:var(--acc);overflow-wrap:anywhere}
+.pbtn{display:block;width:100%;margin-top:3px;padding:4px 8px;text-align:left;white-space:normal;font-size:12px;line-height:16px}
+.pbtn[aria-current=step]{border-color:var(--acc);background:var(--li)}
+@media(min-width:901px){#panel.left{left:0;right:auto;border-left:0;border-right:1px solid var(--line)}}
+@media(max-width:900px){#panel{position:fixed;top:auto;left:0;right:0;width:auto;max-width:none;max-height:50vh;z-index:5;border-left:0;border-top:1px solid var(--line)}body.sheet{padding-bottom:50vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Responsive: the diagram itself scales with its box (SVG viewBox); the page chrome adapts around it. */
@@ -123,8 +136,8 @@ button,select{white-space:nowrap}
 @media(pointer:coarse){button,select{min-height:40px;padding:6px 12px}select{padding-right:22px}#dots button{width:40px;height:40px}#seek{height:32px}}
 @media(min-width:1800px) and (min-height:900px){header,footer{zoom:1.2}}
 @media(min-width:2400px) and (min-height:1200px){header,footer{zoom:1.6}}
-@media print{header,#scrub,#adds{display:none!important}html,body{height:auto;background:#fff;color:#000}main#stage{flex:none;height:60vh;min-height:360px}}
-@media(forced-colors:active){.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}
+@media print{header,#scrub,#adds,#panel{display:none!important}html,body{height:auto;background:#fff;color:#000}main#stage{flex:none;height:60vh;min-height:360px}}
+@media(forced-colors:active){.node.sel .card{stroke:Highlight}.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}
 </style></head>
 <body>
 <header>
@@ -140,6 +153,7 @@ button,select{white-space:nowrap}
     <select id="rate" title="Speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
   </div>
 </header>
+<div id="view">
 <main id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Animated architecture diagram">
   <defs id="defs"><symbol id="i-robot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M2.5 12.5v3M21.5 12.5v3M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1.2"/></g><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></g></symbol>
@@ -164,6 +178,12 @@ button,select{white-space:nowrap}
   <g id="L-groups"></g><g id="L-frames"></g><g id="L-bars"></g><g id="L-edges"></g><g id="L-nodes"></g><g id="L-trail"></g><g id="L-packets"></g><g id="L-chips"></g><g id="L-badges"></g>
   <rect id="clock" width="1" height="1" opacity="0"/>
 </svg></main>
+<aside id="panel" aria-labelledby="ph" hidden>
+<div id="phead"><h2 id="ph" tabindex="-1"></h2><button id="pclose" type="button">Close</button></div>
+<section id="pbox" hidden><p></p></section><section id="pabout" hidden><p></p></section><section id="pwatch" hidden><h3>Watch for</h3><p></p></section>
+<section id="plinks" hidden><h3>Connects to</h3><div id="plinklist"></div></section><section id="psteps" hidden><h3>Used in</h3><div id="pstepslist"></div></section><section id="psrc" hidden><h3>Source</h3><p></p></section>
+</aside>
+</div>
 <footer>
   <section id="cap" aria-live="polite"><p id="outline" class="sr"></p><div id="capmeta"></div><h2 id="captitle"></h2><p id="captext"></p>
     <div id="scrub" aria-live="off"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub within the step"><span id="clk">0.0 s</span></div>
@@ -172,7 +192,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Splitting a monolith, one service at a time","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-client":"#38bdf8","--k-door":"#a5b4fc","--k-legacy":"#94a3b8","--k-service":"#2dd4bf","--k-store":"#818cf8","--e-front":"#64748b","--e-legacy":"#94a3b8","--e-new":"#2dd4bf","--t-request":"#38bdf8","--t-response":"#4ade80","--t-legacy":"#94a3b8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-client":"#2d97c6","--k-door":"#8490ca","--k-legacy":"#8593a6","--k-service":"#229f8f","--k-store":"#7b85ec","--e-front":"#64748b","--e-legacy":"#8593a6","--e-new":"#229f8f","--t-request":"#2d97c6","--t-response":"#37a660","--t-legacy":"#8593a6"}},"kinds":{"client":{"color":"var(--k-client)","icon":"globe"},"door":{"color":"var(--k-door)","icon":"shield"},"legacy":{"color":"var(--k-legacy)"},"service":{"color":"var(--k-service)","icon":"bolt"},"store":{"color":"var(--k-store)","shape":"database"}},"edgeKinds":{"front":{"color":"var(--e-front)","width":2},"legacy":{"color":"var(--e-legacy)","dash":"5 4","width":2},"new":{"color":"var(--e-new)","width":2}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"response":{"color":"var(--t-response)","shape":"circle","filled":false},"legacy":{"color":"var(--t-legacy)","shape":"square","filled":true}},"legend":[{"kind":"request","label":"Request"},{"kind":"response","label":"Response"},{"kind":"legacy","label":"Monolith traffic"}],"badgeRules":[{"from":2,"kinds":["client"],"badge":"unchanged"}],"pacing":{"speed":128,"minHop":0.6,"dwell":0.9,"tail":1.6},"steps":[{"title":"One deployable","caption":"Every request goes through the front door to the monolith and its shared database. Any change ships the whole application.","journeys":[{"id":"a","kind":"request","at":0.4,"route":["web","door","mono","db"],"reply":"response","roundTrip":true,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]},{"id":"b","kind":"request","at":"a.turn","route":["web","door","mono","db"],"reply":"response","roundTrip":true,"offset":0.6,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]}],"chips":[{"node":"web","text":"place order","at":"a.start","dur":1.8},{"node":"mono","text":"orders + payments + catalog","at":"a.turn","dur":2.2,"tone":"warn"},{"node":"db","text":"one schema for all","at":"b.turn","dur":2}]},{"title":"Extract orders","caption":"Orders moves to its own service with its own data. The front door sends order paths there; everything else still reaches the monolith.","badges":{"door":"changed","mono":"changed"},"journeys":[{"id":"a","kind":"request","at":0.4,"route":["web","door","orders","odb"],"reply":"response","roundTrip":true,"hops":[["w_d",1],["d_o",1],["o_db",1]]},{"id":"b","kind":"request","at":"a.turn","route":["web","door","mono","db"],"reply":"response","roundTrip":true,"offset":0.5,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]}],"chips":[{"node":"door","text":"order paths: new service","at":"a.start","offset":0.4,"dur":2.2,"tone":"ok"},{"node":"odb","text":"orders tables moved","at":"a.turn","dur":2},{"node":"mono","text":"orders code removed","at":"b.turn","dur":2}]},{"title":"Extract payments","caption":"Payments follows the same pattern. The orders service is not touched, and the monolith shrinks again.","badges":{"door":"changed","mono":"changed","orders":"unchanged","odb":"unchanged"},"journeys":[{"id":"a","kind":"request","at":0.4,"route":["web","door","pay","pdb"],"reply":"response","roundTrip":true,"hops":[["w_d",1],["d_p",1],["p_db",1]]},{"id":"b","kind":"request","at":"a.turn","route":["web","door","orders","odb"],"reply":"response","roundTrip":true,"offset":0.5,"hops":[["w_d",1],["d_o",1],["o_db",1]]},{"id":"c","kind":"request","at":"b.turn","route":["web","door","mono","db"],"reply":"response","roundTrip":true,"offset":0.5,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]}],"chips":[{"node":"door","text":"payment paths: new service","at":"a.start","offset":0.4,"dur":2.2,"tone":"ok"},{"node":"pdb","text":"payments tables moved","at":"a.turn","dur":2},{"node":"mono","text":"catalog only","at":"c.turn","dur":2}]},{"title":"The result","caption":"Three parts release on their own. The front door hides the split from the web shop, and each service owns its data.","badges":{"orders":"unchanged","odb":"unchanged","pay":"unchanged","pdb":"unchanged"},"journeys":[{"id":"a","kind":"request","at":0.4,"route":["web","door","mono","db"],"reply":"response","roundTrip":true,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]},{"id":"b","kind":"request","at":"a.turn","route":["web","door","orders","odb"],"reply":"response","roundTrip":true,"offset":0.3,"hops":[["w_d",1],["d_o",1],["o_db",1]]},{"id":"c","kind":"request","at":"b.turn","route":["web","door","pay","pdb"],"reply":"response","roundTrip":true,"offset":0.3,"hops":[["w_d",1],["d_p",1],["p_db",1]]}],"chips":[{"node":"web","text":"1 browse","at":"a.start","dur":1.6},{"node":"web","text":"2 order","at":"b.start","dur":1.6},{"node":"web","text":"3 pay","at":"c.start","dur":1.6},{"node":"pdb","text":"paid","at":"c.turn","dur":1.8,"tone":"ok"}]}],"checklist":[{"label":"Orders service","step":2},{"label":"Payments service","step":3}],"view":[2,-3,734,299],"scale":1.7329700272479565,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{"place order":88,"orders + payments + catalog":196,"one schema for all":136,"order paths: new service":172,"orders tables moved":143,"orders code removed":145,"payment paths: new service":191,"payments tables moved":162,"catalog only":94,"1 browse":77,"2 order":65,"3 pay":56,"paid":45},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"web","kind":"client","icon":"globe","title":"Web shop","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Web shop","cls":"t","h":16,"y":20.5,"x":34},{"text":"any browser","cls":"s","h":15,"y":35.5,"x":34}],"color":"var(--k-client)","cx":78,"x":10,"y":117,"w":136,"h":48},{"id":"door","kind":"door","icon":"shield","title":"Front door","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Front door","cls":"t","h":16,"y":23.5,"x":34},{"text":"routes by path","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-door)","cx":255,"x":182,"y":114,"w":146,"h":54},{"id":"mono","kind":"legacy","title":"Monolith","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Monolith","cls":"t","h":16,"y":23.5,"x":14},{"text":"one deployable","cls":"s","h":15,"y":38.5,"x":14}],"color":"var(--k-legacy)","cx":444,"x":369,"y":10,"w":150,"h":54},{"id":"orders","kind":"service","icon":"bolt","title":"Orders service","from":2,"ghost":[],"newAt":2,"badges":{},"lines":[{"text":"Orders service","cls":"t","h":16,"y":23.5,"x":34},{"text":"own release cycle","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-service)","cx":444,"x":364,"y":114,"w":160,"h":54},{"id":"pay","kind":"service","icon":"bolt","title":"Payments service","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Payments service","cls":"t","h":16,"y":23.5,"x":34},{"text":"own release cycle","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-service)","cx":444,"x":364,"y":218,"w":160,"h":54},{"id":"db","kind":"store","shape":"database","title":"Shared database","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Shared database","cls":"t","h":16,"y":28.5,"x":14},{"text":"every table","cls":"s","h":15,"y":43.5,"x":14}],"color":"var(--k-store)","cx":635,"x":560,"y":10,"w":150,"h":54},{"id":"odb","kind":"store","shape":"database","title":"Orders data","from":2,"ghost":[],"newAt":2,"badges":{},"lines":[{"text":"Orders data","cls":"t","h":16,"y":28.5,"x":14},{"text":"owned by orders","cls":"s","h":15,"y":43.5,"x":14}],"color":"var(--k-store)","cx":635,"x":560,"y":114,"w":150,"h":54},{"id":"pdb","kind":"store","shape":"database","title":"Payments data","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Payments data","cls":"t","h":16,"y":28.5,"x":14},{"text":"owned by payments","cls":"s","h":15,"y":43.5,"x":14}],"color":"var(--k-store)","cx":640,"x":560,"y":218,"w":160,"h":54}],"edges":[{"id":"w_d","kind":"front","a":"web","b":"door","from":1,"ghost":[],"pts":[[147,141],[181,141]]},{"id":"d_m","kind":"legacy","a":"door","b":"mono","from":1,"ghost":[],"pts":[[329,127],[339,127],[339,37],[368,37]]},{"id":"m_db","kind":"legacy","a":"mono","b":"db","from":1,"ghost":[],"pts":[[520,37],[559,37]]},{"id":"d_o","kind":"new","a":"door","b":"orders","from":2,"ghost":[],"pts":[[329,141],[363,141]]},{"id":"o_db","kind":"new","a":"orders","b":"odb","from":2,"ghost":[],"pts":[[525,141],[559,141]]},{"id":"d_p","kind":"new","a":"door","b":"pay","from":3,"ghost":[2],"pts":[[329,155],[339,155],[339,245],[363,245]]},{"id":"p_db","kind":"new","a":"pay","b":"pdb","from":3,"ghost":[2],"pts":[[525,245],[559,245]]}],"frames":[],"bars":[]};
+const DATA={"title":"Splitting a monolith, one service at a time","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--k-client":"#38bdf8","--k-door":"#a5b4fc","--k-legacy":"#94a3b8","--k-service":"#2dd4bf","--k-store":"#818cf8","--e-front":"#64748b","--e-legacy":"#94a3b8","--e-new":"#2dd4bf","--t-request":"#38bdf8","--t-response":"#4ade80","--t-legacy":"#94a3b8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--k-client":"#2d97c6","--k-door":"#8490ca","--k-legacy":"#8593a6","--k-service":"#229f8f","--k-store":"#7b85ec","--e-front":"#64748b","--e-legacy":"#8593a6","--e-new":"#229f8f","--t-request":"#2d97c6","--t-response":"#37a660","--t-legacy":"#8593a6"}},"kinds":{"client":{"color":"var(--k-client)","icon":"globe"},"door":{"color":"var(--k-door)","icon":"shield"},"legacy":{"color":"var(--k-legacy)"},"service":{"color":"var(--k-service)","icon":"bolt"},"store":{"color":"var(--k-store)","shape":"database"}},"edgeKinds":{"front":{"color":"var(--e-front)","width":2},"legacy":{"color":"var(--e-legacy)","dash":"5 4","width":2},"new":{"color":"var(--e-new)","width":2}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"response":{"color":"var(--t-response)","shape":"circle","filled":false},"legacy":{"color":"var(--t-legacy)","shape":"square","filled":true}},"legend":[{"kind":"request","label":"Request"},{"kind":"response","label":"Response"},{"kind":"legacy","label":"Monolith traffic"}],"badgeRules":[{"from":2,"kinds":["client"],"badge":"unchanged"}],"pacing":{"speed":128,"minHop":0.6,"dwell":0.9,"tail":1.6},"steps":[{"title":"One deployable","caption":"Every request goes through the front door to the monolith and its shared database. Any change ships the whole application.","journeys":[{"id":"a","kind":"request","at":0.4,"route":["web","door","mono","db"],"reply":"response","roundTrip":true,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]},{"id":"b","kind":"request","at":"a.turn","route":["web","door","mono","db"],"reply":"response","roundTrip":true,"offset":0.6,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]}],"chips":[{"node":"web","text":"place order","at":"a.start","dur":1.8},{"node":"mono","text":"orders + payments + catalog","at":"a.turn","dur":2.2,"tone":"warn"},{"node":"db","text":"one schema for all","at":"b.turn","dur":2}]},{"title":"Extract orders","caption":"Orders moves to its own service with its own data. The front door sends order paths there; everything else still reaches the monolith.","badges":{"door":"changed","mono":"changed"},"journeys":[{"id":"a","kind":"request","at":0.4,"route":["web","door","orders","odb"],"reply":"response","roundTrip":true,"hops":[["w_d",1],["d_o",1],["o_db",1]]},{"id":"b","kind":"request","at":"a.turn","route":["web","door","mono","db"],"reply":"response","roundTrip":true,"offset":0.5,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]}],"chips":[{"node":"door","text":"order paths: new service","at":"a.start","offset":0.4,"dur":2.2,"tone":"ok"},{"node":"odb","text":"orders tables moved","at":"a.turn","dur":2},{"node":"mono","text":"orders code removed","at":"b.turn","dur":2}]},{"title":"Extract payments","caption":"Payments follows the same pattern. The orders service is not touched, and the monolith shrinks again.","badges":{"door":"changed","mono":"changed","orders":"unchanged","odb":"unchanged"},"journeys":[{"id":"a","kind":"request","at":0.4,"route":["web","door","pay","pdb"],"reply":"response","roundTrip":true,"hops":[["w_d",1],["d_p",1],["p_db",1]]},{"id":"b","kind":"request","at":"a.turn","route":["web","door","orders","odb"],"reply":"response","roundTrip":true,"offset":0.5,"hops":[["w_d",1],["d_o",1],["o_db",1]]},{"id":"c","kind":"request","at":"b.turn","route":["web","door","mono","db"],"reply":"response","roundTrip":true,"offset":0.5,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]}],"chips":[{"node":"door","text":"payment paths: new service","at":"a.start","offset":0.4,"dur":2.2,"tone":"ok"},{"node":"pdb","text":"payments tables moved","at":"a.turn","dur":2},{"node":"mono","text":"catalog only","at":"c.turn","dur":2}]},{"title":"The result","caption":"Three parts release on their own. The front door hides the split from the web shop, and each service owns its data.","badges":{"orders":"unchanged","odb":"unchanged","pay":"unchanged","pdb":"unchanged"},"journeys":[{"id":"a","kind":"request","at":0.4,"route":["web","door","mono","db"],"reply":"response","roundTrip":true,"via":{"legacy":"legacy"},"hops":[["w_d",1],["d_m",1],["m_db",1]]},{"id":"b","kind":"request","at":"a.turn","route":["web","door","orders","odb"],"reply":"response","roundTrip":true,"offset":0.3,"hops":[["w_d",1],["d_o",1],["o_db",1]]},{"id":"c","kind":"request","at":"b.turn","route":["web","door","pay","pdb"],"reply":"response","roundTrip":true,"offset":0.3,"hops":[["w_d",1],["d_p",1],["p_db",1]]}],"chips":[{"node":"web","text":"1 browse","at":"a.start","dur":1.6},{"node":"web","text":"2 order","at":"b.start","dur":1.6},{"node":"web","text":"3 pay","at":"c.start","dur":1.6},{"node":"pdb","text":"paid","at":"c.turn","dur":1.8,"tone":"ok"}]}],"checklist":[{"label":"Orders service","step":2},{"label":"Payments service","step":3}],"view":[2,-3,734,299],"scale":1.7329700272479565,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76},"chipW":{"place order":88,"orders + payments + catalog":196,"one schema for all":136,"order paths: new service":172,"orders tables moved":143,"orders code removed":145,"payment paths: new service":191,"payments tables moved":162,"catalog only":94,"1 browse":77,"2 order":65,"3 pay":56,"paid":45},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET"},"groups":[],"nodes":[{"id":"web","kind":"client","icon":"globe","title":"Web shop","from":1,"ghost":[],"newAt":0,"about":"The browser client. It sends every request to the front door, whichever service answers it.","watch":"Nothing here changes when a service is split out; the front door hides the split.","badges":{},"lines":[{"text":"Web shop","cls":"t","h":16,"y":20.5,"x":34},{"text":"any browser","cls":"s","h":15,"y":35.5,"x":34}],"color":"var(--k-client)","cx":78,"x":10,"y":117,"w":136,"h":48},{"id":"door","kind":"door","icon":"shield","title":"Front door","from":1,"ghost":[],"newAt":0,"about":"Routes each request by its path: order paths go to the orders service, payment paths to payments, the rest to the monolith.","watch":"Every new route is a change here, so keep the routing rules in one place.","badges":{},"lines":[{"text":"Front door","cls":"t","h":16,"y":23.5,"x":34},{"text":"routes by path","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-door)","cx":255,"x":182,"y":114,"w":146,"h":54},{"id":"mono","kind":"legacy","title":"Monolith","from":1,"ghost":[],"newAt":0,"about":"The original application, one deployable. It keeps the code that has not been extracted yet.","watch":"Any change still ships the whole application, and it still uses the shared database.","badges":{},"lines":[{"text":"Monolith","cls":"t","h":16,"y":23.5,"x":14},{"text":"one deployable","cls":"s","h":15,"y":38.5,"x":14}],"color":"var(--k-legacy)","cx":444,"x":369,"y":10,"w":150,"h":54},{"id":"orders","kind":"service","icon":"bolt","title":"Orders service","from":2,"ghost":[],"newAt":2,"about":"The orders service. It owns the order paths and its own data.","watch":"Its tables move out of the shared database; check that nothing still reads them there.","badges":{},"lines":[{"text":"Orders service","cls":"t","h":16,"y":23.5,"x":34},{"text":"own release cycle","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-service)","cx":444,"x":364,"y":114,"w":160,"h":54},{"id":"pay","kind":"service","icon":"bolt","title":"Payments service","from":3,"ghost":[2],"newAt":3,"about":"The payments service. It takes the payment paths and owns its own data.","watch":"It follows the same pattern as orders; the orders service is not touched.","badges":{},"lines":[{"text":"Payments service","cls":"t","h":16,"y":23.5,"x":34},{"text":"own release cycle","cls":"s","h":15,"y":38.5,"x":34}],"color":"var(--k-service)","cx":444,"x":364,"y":218,"w":160,"h":54},{"id":"db","kind":"store","shape":"database","title":"Shared database","from":1,"ghost":[],"newAt":0,"about":"The database the monolith uses, with one schema for every table.","watch":"Tables move to the data of each service as that service is extracted.","badges":{},"lines":[{"text":"Shared database","cls":"t","h":16,"y":28.5,"x":14},{"text":"every table","cls":"s","h":15,"y":43.5,"x":14}],"color":"var(--k-store)","cx":635,"x":560,"y":10,"w":150,"h":54},{"id":"odb","kind":"store","shape":"database","title":"Orders data","from":2,"ghost":[],"newAt":2,"badges":{},"lines":[{"text":"Orders data","cls":"t","h":16,"y":28.5,"x":14},{"text":"owned by orders","cls":"s","h":15,"y":43.5,"x":14}],"color":"var(--k-store)","cx":635,"x":560,"y":114,"w":150,"h":54},{"id":"pdb","kind":"store","shape":"database","title":"Payments data","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Payments data","cls":"t","h":16,"y":28.5,"x":14},{"text":"owned by payments","cls":"s","h":15,"y":43.5,"x":14}],"color":"var(--k-store)","cx":640,"x":560,"y":218,"w":160,"h":54}],"edges":[{"id":"w_d","kind":"front","a":"web","b":"door","from":1,"ghost":[],"pts":[[147,141],[181,141]]},{"id":"d_m","kind":"legacy","a":"door","b":"mono","from":1,"ghost":[],"pts":[[329,127],[339,127],[339,37],[368,37]]},{"id":"m_db","kind":"legacy","a":"mono","b":"db","from":1,"ghost":[],"pts":[[520,37],[559,37]]},{"id":"d_o","kind":"new","a":"door","b":"orders","from":2,"ghost":[],"pts":[[329,141],[363,141]]},{"id":"o_db","kind":"new","a":"orders","b":"odb","from":2,"ghost":[],"pts":[[525,141],[559,141]]},{"id":"d_p","kind":"new","a":"door","b":"pay","from":3,"ghost":[2],"pts":[[329,155],[339,155],[339,245],[363,245]]},{"id":"p_db","kind":"new","a":"pay","b":"pdb","from":3,"ghost":[2],"pts":[[525,245],[559,245]]}],"frames":[],"bars":[]};
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
   cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
@@ -345,6 +365,7 @@ function toggleGroup(id) {
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
   if (closedGroup(id)) zoomClick(id);
+  refresh();
   drawOutline();
 }
 function reroute(ed) {
@@ -440,6 +461,7 @@ const edgeState = (ed, step) => {
 let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
 let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
 const S = { playing: true, loop: true, rate: 1 };
+let openId = null, panelPaused = false; // the card whose panel is open; whether that panel paused a playing story
 const resolve = (ref, off, T) => {
   let t = 0;
   if (typeof ref === 'number') t = ref;
@@ -580,6 +602,7 @@ function markCheckpoint(t) {
   [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
 function setPlaying(p) {
+  panelPaused = false; // any play or pause is the reader's own choice: closing the card panel does not resume
   if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
     S.playing = true;
     go(0);
@@ -591,6 +614,7 @@ function setPlaying(p) {
   syncUI();
 }
 const ZOOM_MS = 900, ZOOM_PAD = 24, FULL = DATA.view.slice();
+const OPEN_MS = Math.max(ZOOM_MS, 700); // a step's opening is done by then: its fades (700 ms) and its zoom
 let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, reopened = [], camSettled = false;
 const isNatural = () => document.documentElement.classList.contains('natural');
 const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
@@ -645,6 +669,7 @@ function go(i) {
   if (!S.playing && !exactFrame) { openers.forEach((a) => a.cancel()); anims = anims.filter((a) => !openers.includes(a)); camSettled = true; }
   exactFrame = false;
   setPlaying(S.playing);
+  refresh();
   drawChrome();
   reveal();
 }
@@ -733,7 +758,7 @@ let lastFollow = 0, manualScroll = false, chased = null;
 const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
-stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit')) manualScroll = true; }); // a fold click is not a scroll intent
+stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit,.node')) manualScroll = true; }); // a fold or card click is not a scroll intent
 function reveal() {
   if (reducedMotion.matches || manualScroll || !revealEls.length || !document.documentElement.classList.contains('natural')) return;
   if (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2) return;
@@ -777,12 +802,81 @@ function follow(now) {
   showView(cameraNow());
   requestAnimationFrame(tick);
 })();
+const panel = $('#panel'), ph = $('#ph'), live = (id) => !hiddenNode(id) && nodeById[id].e.dataset.state !== 'off';
+const usedIn = DATA.steps.map((st) => new Set([...(st.journeys || []).flatMap((j) => (j.hops || []).flatMap(([h]) => [edgeById[h].a, edgeById[h].b])), ...(st.chips || []).map((c) => c.node)]));
+const part = (id, text) => { const s = $('#' + id); s.hidden = !text; s.querySelector('p').textContent = text || ''; };
+function linksOf(id) {
+  const by = new Map();
+  for (const ed of DATA.edges) {
+    if (ed.a === ed.b || (ed.a !== id && ed.b !== id) || hiddenEdgeOf(ed) || shown.edges[ed.id] === 'off') continue;
+    const o = ed.a === id ? ed.b : ed.a, c = by.get(o) || { to: 0, from: 0, labels: [] };
+    c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); by.set(o, c);
+  }
+  return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
+}
+function renderPanel() {
+  const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
+  ph.textContent = n.title;
+  part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
+  const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist'); // rebuilt only on change, so focus survives a step
+  $('#plinks').hidden = !items.length;
+  if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
+  const steps = usedIn.flatMap((set, i) => (set.has(openId) ? [i] : [])), sl = $('#pstepslist');
+  $('#psteps').hidden = !steps.length;
+  if (sl.dataset.card !== openId) { sl.dataset.card = openId; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i + 1}. ${DATA.steps[i].title}`)); }
+  for (const bt of sl.children) { if (+bt.dataset.step === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); }
+  const sp = $('#psrc'), p = sp.querySelector('p'), src = n.source || '';
+  sp.hidden = !src; p.replaceChildren();
+  if (/^https?:\/\//.test(src)) html('a', { href: src, target: '_blank', rel: 'noopener noreferrer' }, p, src); else p.textContent = src; // any other scheme is text
+}
+function settleOpening() {
+  seek(Math.min(Math.max(master.currentTime, OPEN_MS), dur - 1));
+  showView(cameraNow()); // the view is current before dock measures the card
+}
+function showCard(id) {
+  if (!nodeById[id] || !live(id)) return;
+  if (openId !== null) nodeById[openId].e.classList.remove('sel');
+  if (S.playing) { setPlaying(false); panelPaused = true; settleOpening(); } // setPlaying clears the flag, so it is set after
+  openId = id; nodeById[id].e.classList.add('sel'); panel.hidden = false;
+  dock(id); renderPanel(); syncAccess(); ph.focus({ preventScroll: true }); lift(id);
+}
+function dock(id) {
+  const s = $('#stage').getBoundingClientRect(), r = nodeById[id].e.querySelector('.card').getBoundingClientRect(), w = panel.offsetWidth || 300;
+  const right = r.right > s.right - w, left = r.left < s.left + w;
+  panel.classList.toggle('left', right && !left);
+}
+function lift(id) {
+  if (!matchMedia('(max-width:900px)').matches) return;
+  document.body.classList.add('sheet');
+  const over = nodeById[id].e.querySelector('.card').getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 8;
+  if (over > 0) scrollBy({ top: over, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}
+function closeCard(back = true) {
+  if (openId === null) return;
+  const id = openId, resume = panelPaused;
+  nodeById[id].e.classList.remove('sel'); openId = null; panel.hidden = true; document.body.classList.remove('sheet');
+  if (resume) setPlaying(true); // setPlaying clears the flag
+  syncAccess();
+  if (back && live(id)) nodeById[id].e.focus({ preventScroll: true });
+}
+function syncAccess() {
+  for (const { id } of DATA.nodes) { const e = nodeById[id].e; if (live(id)) e.setAttribute('tabindex', '0'); else e.removeAttribute('tabindex'); e.setAttribute('aria-expanded', String(openId === id)); }
+}
+function refresh() { syncAccess(); if (openId !== null) { if (live(openId)) renderPanel(); else closeCard(false); } }
+DATA.nodes.forEach(({ id, title }) => {
+  const e = nodeById[id].e, toggle = () => (openId === id ? closeCard() : showCard(id));
+  e.setAttribute('role', 'button'); e.setAttribute('aria-label', `About ${title}`);
+  e.addEventListener('click', toggle);
+  e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(); } }); // Space here does not play
+});
+$('#pclose').onclick = () => closeCard();
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
   go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view, camera: () => camLast.slice(),
   mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
-  toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
+  showCard, hideCard: () => closeCard(), card: () => openId, toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
 const q = new URLSearchParams(location.search);
 applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry

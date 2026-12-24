@@ -46,6 +46,8 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `from` | first step in which the node exists (default 1) |
 | `sections` | optional: `[{title?, lines: [...]}]`, blocks of short lines under the title with a rule above each (fields, methods). Leave `size` out and the box follows the text |
 | `source` | optional: repository path (with optional `#L<n>`) or URL that backs the node; `validate --root DIR` warns when the path is gone, and skips a node with `from` above 1 (target state) |
+| `about` | optional: one sentence on what the part does. The page shows it in the card's panel (click the card, or focus it and press Enter or Space); a non-empty string |
+| `watch` | optional: what to be careful about with the part, shown under "Watch for" in the same panel; a non-empty string |
 | `ghost` | steps where the node is shown ghosted |
 | `newAt` | step where it gets a NEW badge |
 | `badges` | `{stepNumber: "new|changed|unchanged|ghost"}` |

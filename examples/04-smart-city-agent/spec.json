@@ -233,7 +233,9 @@
         "4": "unchanged",
         "5": "changed",
         "6": "changed"
-      }
+      },
+      "about": "Serves the mobile app, the web portal and the AI assistant, and passes their calls to the gateway.",
+      "watch": "Approval prompts reach the mobile app through here."
     },
     {
       "id": "gw",
@@ -265,7 +267,9 @@
         "4": "changed",
         "5": "changed",
         "6": "changed"
-      }
+      },
+      "about": "Verifies identity, checks consent and rate limits, routes each call to its proxy and logs it.",
+      "watch": "Every call passes here, the agent’s included, so a missing check here affects all of them."
     },
     {
       "id": "p_mob",
@@ -511,7 +515,9 @@
       ],
       "from": 2,
       "newAt": 2,
-      "order": 99
+      "order": 99,
+      "about": "A trigger: a deadline event that wakes the agent when it expires within seven days.",
+      "watch": "Nothing consumes the event until the agent is added, so nothing acts on it before then."
     },
     {
       "id": "agent",
@@ -538,7 +544,9 @@
         2
       ],
       "newAt": 3,
-      "order": 99
+      "order": 99,
+      "about": "Plans and calls the existing proxies as tools. It enters through the gateway, so no call skips the checks.",
+      "watch": "It acts with a scoped, time-limited identity, and the gateway checks consent before each call."
     },
     {
       "id": "deleg",
@@ -562,7 +570,9 @@
         3
       ],
       "newAt": 4,
-      "order": 99
+      "order": 99,
+      "about": "Holds the agent’s scope, limits and approvals: what it may do, and for how long.",
+      "watch": "Approvals pause risky actions; the app backend delivers the prompt to the mobile app."
     }
   ],
   "links": [
