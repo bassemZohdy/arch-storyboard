@@ -7,18 +7,18 @@ Plan, proposed 2026-12-25. Nothing in it is decided or built; the decisions are 
 | Question | Proposed answer | Why |
 |---|---|---|
 | Does today's spec stay, or does CALM become the only input? | Today's spec stays. CALM becomes a second source, for architecture diagrams. | 24 of our 44 examples are process flows, state machines, or entity, class, tree, timeline and swimlane diagrams. CALM has no way to write those. |
-| Is a CALM file enough on its own? | Yes. | 17 of 17 architectures from the CALM project's own repository build without any added detail. |
+| Is a CALM file enough on its own? | Yes, when it holds a flow. | That is 6 of the 17 architectures tried, all from the CALM project's own repository. The layout works for all 17, but the other 11 have no flow, so they need steps in the second file. |
 | What is the second file? | Today's spec with one new field, `calm`, that names the CALM file. | One format, one validator, one set of docs. It adds what CALM has no place for. |
 | Do our extra rules go into the CALM file as metadata? | No. | CALM accepts anything in `metadata` and checks none of it. The rules it enforces live in its standards and patterns. |
 | Does one tool then validate and draw? | For everything that is drawn, yes. For the rest of CALM, no. | See "Checks". |
 
 ## What was tried
 
-A throwaway converter outside this repository turned the 17 files into specs, and today's code built them. Nothing was added by hand: no rows, no colours, no story.
+A throwaway converter outside this repository turned the 17 files into specs, and today's code built them. No rows, colours or texts were added by hand. The 11 files without a flow got one empty stand-in step, only to see whether their layout works.
 
 | | Result |
 |---|---|
-| Builds | 17 of 17, about 3 seconds for all, after the converter learned to widen cards for long type names and to draw parallel relationships once |
+| Layout and build | 17 of 17, about 3 seconds for all, after the converter learned to widen cards for long type names and to draw parallel relationships once |
 | Page size | 72 to 94 KB |
 | Size of the picture | 9 fit one screen at full text size; 8 are larger than the screen and scroll |
 | Crossing wires | none in 16 pictures, one in the other |
@@ -42,7 +42,7 @@ What the files hold decides the rest of the design:
 | `transitions` | A step each, in the order of `sequence-number`; equal numbers share a step. The description is the caption, the two names are the title ("Shop API → Orders"). An answer right after its request joins that step: 102 transitions become 89 steps. |
 | `interfaces`, `controls`, `metadata` | Not in the page, see "Safety". |
 
-The definitions we would read are the same in all five published versions, 1.0 to 1.4.
+The definitions we would read are the same in all five published versions, 1.0 to 1.4, with one slip: the 1.0 schema does not enforce the required fields of a transition. Our own check has to.
 
 A file without a flow has no story, and still pictures are out of scope. The build says so and names the two ways out: add a flow to the CALM file, or write steps in the second file.
 
@@ -64,7 +64,7 @@ A file without a flow has no story, and still pictures are out of scope. The bui
 }
 ```
 
-- An entry with an id from the CALM file is laid over what CALM gives; the field written here wins.
+- An entry with an id from the CALM file is laid over what CALM gives. The field written here wins, but only for presentation: title, texts, look, size and place. The ends of a wire, the boundary of a part and anything else that says what the architecture is are refused here, or the picture could contradict the CALM file.
 - `stories` names the flows to play, in this order; without it, all of them play. An entry with `steps` of its own is a new story. CALM cannot say that something fails or happens only sometimes, so those stories live here.
 - New parts and links go into the CALM file, never here.
 - An id the CALM file does not have is an error that names the closest one, so the two files cannot drift apart unnoticed.
@@ -98,6 +98,7 @@ The command line writes documentation, as Markdown or a website, with Mermaid pi
 
 - Step titles made from two names get long and are cut in a list of more than five steps. A story entry should be able to give a flow's steps their own titles. Not tried.
 - A file with one flow needs cards placed by the build without `stories`. Today a layered spec with `steps` must give every card its `layer`.
+- CALM allows three things that none of the 17 files does, so they are designed but not tried: transitions with equal numbers, a part in two containers (`composed-of` one and `deployed-in` another, while our boundaries form a tree), and a transition over an `interacts` with several parts.
 - Only official examples were tried, and `calm validate` was not run, because that would have meant a download.
 
 Left for later: a CALM timeline (versions of an architecture) as a diagram that shows how a system changes, a flow as a sequence diagram, and writing a CALM file from a spec.
@@ -109,11 +110,11 @@ Left for later: a CALM timeline (versions of an architecture) as a diagram that 
 3. The field `calm`, resolved in `scripts/read-spec.mjs`, the one place where `build`, `validate` and `diff` read a spec. Medium.
 4. Docs, an `init calm` template and one example with generic names. Small.
 
-After task 2 a CALM file already becomes a diagram, so that is the point to look at the result before the second file is built.
+After task 2 a CALM file with a flow already becomes a diagram, so that is the point to look at the result before the second file is built.
 
 ## Decisions needed
 
 1. **Direction:** CALM beside today's spec, as proposed, or CALM as the only input?
-2. **A CALM file without a flow:** refuse it with a clear message, as proposed, or draw a still picture?
+2. **A CALM file without a flow:** refuse it with a clear message, as proposed, or draw a still picture? Refusing turns away 11 of the 17 official files until someone writes steps for them. A still picture would add nothing to what CALM's own tools draw, and it is out of our scope today.
 
 Sources, read 2026-12-25: the [CALM reference](https://calm.finos.org/reference/), the published schemas 1.0 to 1.4, and the examples in [finos/architecture-as-code](https://github.com/finos/architecture-as-code).
