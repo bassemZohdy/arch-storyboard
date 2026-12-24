@@ -9,7 +9,7 @@ Evaluation, 2026-12-24. Starting point: a hand-made 3D page of an AI agent archi
 | 3D with a WebGL library | Drop | The library alone is larger than a 250 KB page, and every shape and position is written by hand. |
 | A 3D view of the diagram we already have | Build, as a button | Same layout, plain SVG, about 4 KB. The flat picture stays the default because the text gets smaller. |
 | Spoken captions | Build, off by default | About 1 KB by estimate, works offline, and 119 of 136 example steps already last longer than their caption takes to say. |
-| Page limit of 250 KB | 150 KB is enough | The heaviest page we can foresee is about 120 KB. |
+| Page limit of 250 KB | 150 KB is enough | The heaviest page we can foresee is about 125 KB. |
 
 ## 3D
 
@@ -73,7 +73,7 @@ Design:
 
 | Feature | Verdict | Why |
 |---|---|---|
-| Click a part to learn about it | In work (TASK-181) | The strongest use of data we already have. |
+| Click a part to learn about it | Built (TASK-181) | The strongest use of data we already have. |
 | Several requests on one diagram | Planned (TASK-182) | The sample's main strength. All ten add only 19 KB of steps; what does not fit is the layout of their 49 links. |
 | The route of a step in words: "Chat agent, MCP gateway, MCP servers" | Build, small | It comes from the journeys, helps readers who cannot follow the motion, and each name can open its card. |
 | A failed part turns red and stays red | Build with TASK-182 | Failure stories need it. Today a card can only be new, changed, unchanged or not yet there. |
@@ -89,12 +89,12 @@ Design:
 
 | Part | KB |
 |---|---|
-| Our largest example today (04, smart city) | 82 |
-| Card details: code, and texts for 31 cards | 4 + 8 |
+| Our largest example with card details in it (04, smart city; 82 before) | 91 |
+| Card texts as long as the sample's, for 31 cards | 8 |
 | Ten stories instead of one | 19 |
 | 3D view | 4 |
 | Voice (estimate) | 1 |
-| Total, everything at once | 118 |
+| Total, everything at once | 123 |
 
 The 100 KB in `references/quality-gates.md` is a target for the examples, not something the build enforces. 150 KB covers this with room to spare and keeps a page small enough to send by email or chat.
 

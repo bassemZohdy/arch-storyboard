@@ -87,6 +87,7 @@ function toggleGroup(id) {
   seek(t);
   if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
   if (closedGroup(id)) zoomClick(id);
+  refresh();
   drawOutline();
 }
 // A wire with a folded end is cut where it enters that boundary and its label moves to the part of the wire that is left.
@@ -186,6 +187,7 @@ const edgeState = (ed, step) => {
 let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
 let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
 const S = { playing: true, loop: true, rate: 1 };
+let openId = null, panelPaused = false; // the card whose panel is open; whether that panel paused a playing story
 const resolve = (ref, off, T) => {
   let t = 0;
   if (typeof ref === 'number') t = ref;
@@ -331,6 +333,7 @@ function markCheckpoint(t) {
   [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
 function setPlaying(p) {
+  panelPaused = false; // any play or pause is the reader's own choice: closing the card panel does not resume
   // With looping off the clock stops on the last frame. Play starts a fresh run.
   if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
     S.playing = true;
@@ -346,6 +349,7 @@ function setPlaying(p) {
 // it is worked out from the step's own clock, so pause, seek and speed hold it. A click on a closed box runs on its own clock.
 // Natural size keeps the whole picture (reveal() scrolls to the boundary instead); reduced motion jumps.
 const ZOOM_MS = 900, ZOOM_PAD = 24, FULL = DATA.view.slice();
+const OPEN_MS = Math.max(ZOOM_MS, 700); // a step's opening is done by then: its fades (700 ms) and its zoom
 let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, reopened = [], camSettled = false;
 const isNatural = () => document.documentElement.classList.contains('natural');
 const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
@@ -410,6 +414,7 @@ function go(i) {
   if (!S.playing && !exactFrame) { openers.forEach((a) => a.cancel()); anims = anims.filter((a) => !openers.includes(a)); camSettled = true; }
   exactFrame = false;
   setPlaying(S.playing);
+  refresh();
   drawChrome();
   reveal();
 }
@@ -507,7 +512,7 @@ let lastFollow = 0, manualScroll = false, chased = null;
 const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
-stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit')) manualScroll = true; }); // a fold click is not a scroll intent
+stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit,.node')) manualScroll = true; }); // a fold or card click is not a scroll intent
 // A step that opens in natural mode (a dot, Next, ?step=N) scrolls to what it adds: the cards and boundaries that
 // appear, or else the first wire a packet travels. Content that does not fit the stage aligns its top left corner
 // instead of centring. A manual scroll or reduced motion leaves the stage alone.
@@ -558,13 +563,93 @@ function follow(now) {
   showView(cameraNow());
   requestAnimationFrame(tick);
 })();
+// Card panel (TASK-181): a card is a button while the reader can reach it. Click, Enter or Space opens its text; opening pauses
+// a playing story, and Close resumes only what the panel paused. Text is set with textContent only.
+const panel = $('#panel'), ph = $('#ph'), live = (id) => !hiddenNode(id) && nodeById[id].e.dataset.state !== 'off';
+const usedIn = DATA.steps.map((st) => new Set([...(st.journeys || []).flatMap((j) => (j.hops || []).flatMap(([h]) => [edgeById[h].a, edgeById[h].b])), ...(st.chips || []).map((c) => c.node)]));
+const part = (id, text) => { const s = $('#' + id); s.hidden = !text; s.querySelector('p').textContent = text || ''; };
+// The reachable cards this one links to, once each: to, from or both, with the labels of its links.
+function linksOf(id) {
+  const by = new Map();
+  for (const ed of DATA.edges) {
+    if (ed.a === ed.b || (ed.a !== id && ed.b !== id) || hiddenEdgeOf(ed) || shown.edges[ed.id] === 'off') continue;
+    const o = ed.a === id ? ed.b : ed.a, c = by.get(o) || { to: 0, from: 0, labels: [] };
+    c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); by.set(o, c);
+  }
+  return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
+}
+function renderPanel() {
+  const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
+  ph.textContent = n.title;
+  part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
+  const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist'); // rebuilt only on change, so focus survives a step
+  $('#plinks').hidden = !items.length;
+  if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
+  const steps = usedIn.flatMap((set, i) => (set.has(openId) ? [i] : [])), sl = $('#pstepslist');
+  $('#psteps').hidden = !steps.length;
+  if (sl.dataset.card !== openId) { sl.dataset.card = openId; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i + 1}. ${DATA.steps[i].title}`)); }
+  for (const bt of sl.children) { if (+bt.dataset.step === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); }
+  const sp = $('#psrc'), p = sp.querySelector('p'), src = n.source || '';
+  sp.hidden = !src; p.replaceChildren();
+  if (/^https?:\/\//.test(src)) html('a', { href: src, target: '_blank', rel: 'noopener noreferrer' }, p, src); else p.textContent = src; // any other scheme is text
+}
+// A story paused early in a step runs on to the end of its opening, so no card is caught half faded or the camera mid-zoom.
+function settleOpening() {
+  seek(Math.min(Math.max(master.currentTime, OPEN_MS), dur - 1));
+  showView(cameraNow()); // the view is current before dock measures the card
+}
+function showCard(id) {
+  if (!nodeById[id] || !live(id)) return;
+  if (openId !== null) nodeById[openId].e.classList.remove('sel');
+  if (S.playing) { setPlaying(false); panelPaused = true; settleOpening(); } // setPlaying clears the flag, so it is set after
+  openId = id; nodeById[id].e.classList.add('sel'); panel.hidden = false;
+  dock(id); renderPanel(); syncAccess(); ph.focus({ preventScroll: true }); lift(id);
+}
+// Docks the panel on the right, or on the left when the right side would cover the card. Decided when a card is shown only,
+// so a step change does not move it.
+function dock(id) {
+  const s = $('#stage').getBoundingClientRect(), r = nodeById[id].e.querySelector('.card').getBoundingClientRect(), w = panel.offsetWidth || 300;
+  const right = r.right > s.right - w, left = r.left < s.left + w;
+  panel.classList.toggle('left', right && !left);
+}
+// On a phone the sheet covers the bottom half: the page moves just enough for the opened card to sit above it (a jump under
+// reduced motion), and the body gets room at the bottom while the sheet is open (style.css, body.sheet).
+function lift(id) {
+  if (!matchMedia('(max-width:900px)').matches) return;
+  document.body.classList.add('sheet');
+  const over = nodeById[id].e.querySelector('.card').getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 8;
+  if (over > 0) scrollBy({ top: over, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}
+// Closes the open card. Focus goes back to it when it can still take focus.
+function closeCard(back = true) {
+  if (openId === null) return;
+  const id = openId, resume = panelPaused;
+  nodeById[id].e.classList.remove('sel'); openId = null; panel.hidden = true; document.body.classList.remove('sheet');
+  if (resume) setPlaying(true); // setPlaying clears the flag
+  syncAccess();
+  if (back && live(id)) nodeById[id].e.focus({ preventScroll: true });
+}
+// The reachable cards take focus and a click; the open one reports aria-expanded.
+function syncAccess() {
+  for (const { id } of DATA.nodes) { const e = nodeById[id].e; if (live(id)) e.setAttribute('tabindex', '0'); else e.removeAttribute('tabindex'); e.setAttribute('aria-expanded', String(openId === id)); }
+}
+// After a step or a fold: the open panel follows its card, or closes with it.
+function refresh() { syncAccess(); if (openId !== null) { if (live(openId)) renderPanel(); else closeCard(false); } }
+DATA.nodes.forEach(({ id, title }) => {
+  const e = nodeById[id].e, toggle = () => (openId === id ? closeCard() : showCard(id));
+  e.setAttribute('role', 'button'); e.setAttribute('aria-label', `About ${title}`);
+  e.addEventListener('click', toggle);
+  e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(); } }); // Space here does not play
+});
+$('#pclose').onclick = () => closeCard();
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
 // Printing shows the finished step: stop and jump to the end of this step's animation.
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
   go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view, camera: () => camLast.slice(),
   mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
-  toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
+  showCard, hideCard: () => closeCard(), card: () => openId, toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
   animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
 const q = new URLSearchParams(location.search);
 applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry

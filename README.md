@@ -160,6 +160,9 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 | Space | play or pause |
 | `l` | loop on or off |
 | `t` | light or dark |
+| Escape | close the card panel |
+
+Click a card, or focus it and press Enter or Space, to open its panel: what the part does (`about`), what to watch for (`watch`), the cards it connects to, the steps it appears in and its `source`. Opening pauses a playing story. Close, Escape or a second press on the same card closes the panel, and the story resumes only if the panel paused it; pressing Play, Pause or a step button meanwhile keeps the story as the reader left it. Folded or hidden cards cannot be opened. The panel is page-only: the exports do not show it.
 
 A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a step in the checklist, then Space or Enter to jump to it. The screen-reader outline identifies dimmed previews and collapsed boundaries and omits their hidden contents. With looping off, Play restarts a finished story from step 1.
 

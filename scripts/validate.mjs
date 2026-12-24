@@ -140,6 +140,8 @@ export function validate(s, opts = {}) {
     ok(!Object.keys(kinds).length || hasKey(kinds, n.kind), `${p}.kind`, `unknown node kind "${n.kind}"`, `use one of ${Object.keys(kinds).join(', ')} or add it to kinds`);
     checkIcon(`${p}.icon`, n.icon); checkShape(`${p}.shape`, n.shape);
     checkSource(`${p}.source`, n.source);
+    // The card panel's text (TASK-181): what the part does and what to be careful about.
+    for (const key of ['about', 'watch']) ok(n[key] === undefined || (typeof n[key] === 'string' && n[key].trim().length > 0), `${p}.${key}`, 'must be a non-empty string', `write a short sentence for ${key}, or omit it`);
     stepNo(n.from, `${p}.from`); stepNo(n.newAt, `${p}.newAt`); stepList(n.ghost, `${p}.ghost`);
     ok(n.badges === undefined || obj(n.badges), `${p}.badges`, 'must be an object', 'map step numbers to badge names, like {"2": "changed"}, or omit it');
     for (const [k, b] of Object.entries(n.badges || {})) {
