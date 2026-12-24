@@ -1,6 +1,6 @@
 # TASK-182: several stories on one diagram
 
-Design, 2026-12-24. Status: waiting for approval; no code yet. A system is best explained by more than one request: a normal one, a hard one, one that runs on a schedule, one that fails. Today a page plays one list of steps, so such stories need several diagrams, or one long list.
+Design, approved 2026-12-24. A system is best explained by more than one request: a normal one, a hard one, one that runs on a schedule, one that fails. Today a page plays one list of steps, so such stories need several diagrams, or one long list.
 
 ## What the reader gets
 
