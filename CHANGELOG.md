@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **TASK-179** — The npm packages no longer contain Python bytecode. Both 1.5.0 packages shipped one stray file, `scripts/__pycache__/browser.cpython-314.pyc`, which the release run had written while testing.
+- **TASK-180** — `--help` and `-h` work after a command name: `arch-storyboard build --help` prints the usage of `build` and exits 0. Until now `init c4 --help` wrote a file named `--help`, and `build`, `export` and `validate` failed with a usage error. `init` also refuses any output name that starts with `-`, so a flag it does not know no longer becomes a file.
 
 ## [1.5.0] - 2026-12-23
 
