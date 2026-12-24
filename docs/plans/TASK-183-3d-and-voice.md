@@ -56,7 +56,7 @@ The browser's own speech (`speechSynthesis`) needs no library and no network.
 |---|---|
 | Offline | Works. The three voices on this machine are local, and they speak with the network off. |
 | Does the page know when a voice is done? | Yes, the end is reported; a 445-character text ran for 27.5 s without being cut. |
-| Fits the story? | 136 steps in 41 examples: the animation lasts 16.9 s on average, the title and caption take 9.8 s to say. In 17 steps the voice needs longer. |
+| Fits the story? | 136 steps in 43 examples: the animation lasts 16.9 s on average, the title and caption take 9.8 s to say. In 17 steps the voice needs longer. |
 | Very long captions | 3 steps are over 15 s. Chrome has been reported to cut some voices off at about that point; it did not happen here. |
 
 Design:
