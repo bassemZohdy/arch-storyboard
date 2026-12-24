@@ -69,7 +69,9 @@ def controls(pg, N):
         s3 = await_step(pg, lambda s: s != s0)
         out['arrow_next'] = s3 == (s0 % N) + 1
         for target in sorted({t for t in (2, N) if 1 < t <= N}):
-            pg.locator('#dots button').nth(target - 1).click()
+            # The step buttons show the chosen story only (TASK-182.2): a step outside it is reached with go().
+            if pg.locator('#dots button').count() == N: pg.locator('#dots button').nth(target - 1).click()
+            else: pg.evaluate('(t) => __storyboard.go(t - 1)', target)
             out[f'jump{target}'] = await_step(pg, lambda s: s == target) == target
         out['while_playing'] = pg.evaluate('__storyboard.playing()')
     # Accessible navigation: a labelled step group of labelled buttons, exactly one marked current.

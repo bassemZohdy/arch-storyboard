@@ -162,6 +162,26 @@ export function expandStories(s) {
   return { ...s, steps: carryFailed(steps, stories.map((m) => m.start), s.nodes), stories };
 }
 
+// The stories that use each link and each card (TASK-182.2): a link a journey travels, and the two cards it joins; a card a
+// journey, chip, appear, ghost or step badge names. Returns { links, cards }: id -> the indexes of those stories, in spec order.
+// The page reads them as `in` on its links and cards; a link no story uses is never drawn. Needs the expanded spec.
+export function usedBy(s) {
+  const links = {}, cards = {}, linkOf = new Map((s.links || []).map((l) => [l.id, l]));
+  const mark = (map, id, i) => { const list = (map[id] ??= []); if (!list.includes(i)) list.push(i); };
+  s.stories.forEach((st, i) => {
+    for (const x of s.steps.slice(st.start, st.start + st.count)) {
+      for (const j of x.journeys || []) for (const [id] of j.hops || []) {
+        mark(links, id, i);
+        const l = linkOf.get(id);
+        if (l) { mark(cards, endOf(l.from), i); mark(cards, endOf(l.to), i); }
+      }
+      for (const c of x.chips || []) mark(cards, c.node, i);
+      for (const id of [...(x.appear || []), ...(x.ghost || []), ...Object.keys(x.badges || {})]) mark(cards, id, i);
+    }
+  });
+  return { links, cards };
+}
+
 // The story that alone needs the most links, for the message when a picture is too large: { id, links } or null.
 export function storyAlone(s) {
   const stories = s.stories || [], users = new Map();

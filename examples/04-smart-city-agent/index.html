@@ -456,18 +456,20 @@ const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n,
   || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
 const edgeState = (ed, step) => {
   const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
-  return s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
+  return HOOK.away?.(ed, step - 1) || s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
 };
 let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
 let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
 const S = { playing: true, loop: true, rate: 1 };
 const HOOK = {};
+const range = (i) => HOOK.span?.(i) || [0, N - 1];
 let held = false; // a step's end waits on HOOK.hold
 function ended() {
   if (!S.playing) return;
   if (HOOK.hold?.()) { held = true; return; }
-  if (cur < N - 1) go(cur + 1);
-  else if (S.loop) go(0);
+  const [a, b] = range(cur);
+  if (cur < b) go(cur + 1);
+  else if (S.loop) go(a);
   else { S.playing = false; syncUI(); }
 }
 function release() { if (held && S.playing) { held = false; ended(); } }
@@ -576,7 +578,7 @@ function buildTimeline(step) {
   const used = { nodes: new Set(), edges: new Set() };
   (st.journeys || []).forEach((j) => j.hops.forEach(([id]) => { used.edges.add(id); used.nodes.add(edgeById[id].a); used.nodes.add(edgeById[id].b); }));
   (st.chips || []).forEach((c) => used.nodes.add(c.node));
-  DATA.nodes.forEach((n) => nodeById[n.id].e.classList.toggle('dim', !!st.focus && !used.nodes.has(n.id) && now.nodes[n.id][1] !== 'failed'));
+  DATA.nodes.forEach((n) => nodeById[n.id].e.classList.toggle('dim', (!!st.focus && !used.nodes.has(n.id) && now.nodes[n.id][1] !== 'failed') || !!HOOK.away?.(n, step)));
   DATA.edges.forEach((e) => edgeById[e.id].e.classList.toggle('dim', !!st.focus && !used.edges.has(e.id)));
   cps = (st.checkpoints || []).map((c) => ({ label: c.label, optional: !!c.optional, ms: sec(resolve(c.at, c.offset, T)) })).sort((a, b) => a.ms - b.ms);
   drawCheckpoints();
@@ -608,9 +610,9 @@ function markCheckpoint(t) {
 }
 function setPlaying(p) {
   panelPaused = false; // any play or pause is the reader's own choice: closing the card panel does not resume
-  if (p && !S.playing && cur === N - 1 && master.currentTime >= dur && !held) { // a held end (a voice still speaking) resumes, it does not restart
+  if (p && !S.playing && cur === range(cur)[1] && master.currentTime >= dur && !held) { // a held end (a voice still speaking) resumes, it does not restart
     S.playing = true;
-    go(0);
+    go(range(cur)[0]);
     return;
   }
   S.playing = p;
@@ -682,7 +684,12 @@ function go(i) {
   HOOK.step?.(cur);
 }
 const dots = $('#dots'), addlist = $('#addlist');
-DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title: `Step ${i + 1}: ${s.title}`, 'aria-label': `Go to step ${i + 1}` }, dots, i + 1); b.onclick = () => go(i); });
+let dotsFrom = -1; // the first step the buttons show: the chosen story's, rebuilt when the story changes (numbered from 1)
+function drawDots(a, b) {
+  if (dotsFrom === a) return;
+  dotsFrom = a; dots.replaceChildren();
+  for (let i = a; i <= b; i++) { const k = i - a + 1, bt = html('button', { type: 'button', title: `Step ${k}: ${DATA.steps[i].title}`, 'aria-label': `Go to step ${k}` }, dots, k); bt.onclick = () => go(i); }
+}
 if (!DATA.checklist.length) $('#adds').hidden = true; // nothing to list: no empty heading
 DATA.checklist.forEach((a) => {
   const li = html('li', {}, addlist);
@@ -706,7 +713,9 @@ function drawOutline() {
   $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
 }
 function drawChrome() {
-  [...dots.children].forEach((b, i) => { b.className = i < cur ? 'done' : ''; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  const [a, b] = range(cur);
+  drawDots(a, b);
+  [...dots.children].forEach((bt, k) => { const i = a + k; bt.className = i < cur ? 'done' : ''; if (i === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); });
   $('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
   $('#captitle').textContent = DATA.steps[cur].title;
   $('#captext').textContent = DATA.steps[cur].caption;
@@ -724,6 +733,7 @@ function syncUI() {
   $('#pp').textContent = S.playing ? 'Pause' : 'Play';
   $('#loop').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
   $('#loop').setAttribute('aria-pressed', S.loop);
+  HOOK.chrome?.(cur);
 }
 const rate = (r) => { S.rate = r; anims.forEach((a) => a.updatePlaybackRate(r)); };
 $('#back').onclick = () => go(cur - 1);
@@ -745,8 +755,8 @@ addEventListener('keydown', (e) => {
   if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'ArrowRight') go(cur + 1);
   else if (e.key === 'ArrowLeft') go(cur - 1);
-  else if (e.key === 'Home') go(0);
-  else if (e.key === 'End') go(N - 1);
+  else if (e.key === 'Home') go(range(cur)[0]);
+  else if (e.key === 'End') go(range(cur)[1]);
   else if (e.key === 'l') { S.loop = !S.loop; syncUI(); }
   else if (e.key === 't') $('#theme').click();
   else if (e.key === ' ' && !(tabbed && e.target.matches('button,[role=button]'))) { e.preventDefault(); setPlaying(!S.playing); }
@@ -829,13 +839,14 @@ function renderPanel() {
   const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist'); // rebuilt only on change, so focus survives a step
   $('#plinks').hidden = !items.length;
   if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
-  const steps = usedIn.flatMap((set, i) => (set.has(openId) ? [i] : [])), sl = $('#pstepslist');
+  const [lo, hi] = range(cur), steps = usedIn.flatMap((set, i) => (set.has(openId) && i >= lo && i <= hi ? [i] : [])), sl = $('#pstepslist');
   $('#psteps').hidden = !steps.length;
-  if (sl.dataset.card !== openId) { sl.dataset.card = openId; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i + 1}. ${DATA.steps[i].title}`)); }
+  if (sl.dataset.card !== `${openId}/${lo}`) { sl.dataset.card = `${openId}/${lo}`; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i - lo + 1}. ${DATA.steps[i].title}`)); }
   for (const bt of sl.children) { if (+bt.dataset.step === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); }
   const sp = $('#psrc'), p = sp.querySelector('p'), src = n.source || '';
   sp.hidden = !src; p.replaceChildren();
   if (/^https?:\/\//.test(src)) html('a', { href: src, target: '_blank', rel: 'noopener noreferrer' }, p, src); else p.textContent = src; // any other scheme is text
+  HOOK.panel?.(openId);
 }
 function settleOpening() {
   seek(Math.min(Math.max(master.currentTime, OPEN_MS), dur - 1));
@@ -1034,7 +1045,7 @@ if (q.get('view') === '3d') set3d(true);
 })();
 
 exactFrame = q.has('t') || q.has('cp');
-go((parseInt(q.get('step'), 10) || 1) - 1);
+go(HOOK.start?.() ?? (parseInt(q.get('step'), 10) || 1) - 1);
 fitCaption();
 if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }
 if (q.has('cp')) { const i = (parseInt(q.get('cp'), 10) || 1) - 1; if (q.has('paused')) setPlaying(false); seekCheckpoint(i); } // ?cp=N jumps to the Nth checkpoint of the step

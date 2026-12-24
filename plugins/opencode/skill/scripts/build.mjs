@@ -16,7 +16,7 @@ import { chainOf } from './deployment.mjs';
 import { verdict, failure, expected } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { esc } from './export.mjs';
-import { expandStories, tooLargeFix } from './stories.mjs';
+import { expandStories, tooLargeFix, usedBy } from './stories.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
@@ -95,7 +95,10 @@ if (room.exhausted) die('the boundaries need more room than the layout gives the
 if (room.overlap) die(`boundaries ${room.overlap[0]} and ${room.overlap[1]} overlap`, 'put one of them in another layer, or nest one inside the other');
 const nodeOf = (ref) => type.flat && !type.wired ? ref : ref.split('.')[0];
 for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link ${e.id}`, 'check the port sides and indexes');
-const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from), b: nodeOf(e.to),
+// With stories, each link and card carries the stories that use it (`in`, TASK-182.2): the page draws only those links.
+const use = spec.stories ? usedBy(spec) : null;
+const storiesOf = (map, id) => (use ? { in: map[id] || [] } : {});
+const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from), b: nodeOf(e.to), ...storiesOf(use?.links, e.id),
   from: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
   ...(e.label ? { label: { text: e.label, ...Object.fromEntries(Object.entries(geo.labels[e.id]).map(([k, v]) => [k, typeof v === 'number' ? rnd(v) : v])) } } : {}) }));
 // Layout sanity: never move things silently; throw on a bad layout.
@@ -203,7 +206,7 @@ const data = {
     const lines = raw.map((l) => ({ ...l, y: rnd(l.y) }));
     // The card panel's text (about, watch, source): baked only when the spec sets it, so other pages do not grow.
     const panel = Object.fromEntries(['about', 'watch', 'source'].filter((k) => n[k] !== undefined).map((k) => [k, n[k]]));
-    return { id: n.id, kind: n.kind, icon, ...(NODE_SHAPES[shape] ? { shape, mid: sx.mid } : {}), ...(geo.life ? { life: rnd(geo.life) } : {}), title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0, ...panel,
+    return { id: n.id, kind: n.kind, icon, ...storiesOf(use?.cards, n.id), ...(NODE_SHAPES[shape] ? { shape, mid: sx.mid } : {}), ...(geo.life ? { life: rnd(geo.life) } : {}), title: n.title, from: n.from || 1, ghost: n.ghost || [], newAt: n.newAt || 0, ...panel,
       badges: n.badges || {}, lines, ...(rules.length ? { rules: rules.map(rnd) } : {}), color: kinds[n.kind]?.color || 'var(--k0)',
       cx: rnd(geo.nodes[n.id].x + geo.nodes[n.id].w / 2), ...Object.fromEntries(Object.entries(geo.nodes[n.id]).map(([k, v]) => [k, rnd(v)])) };
   }),
@@ -226,7 +229,8 @@ const read = (f) => readFileSync(join(dir, f), 'utf8');
 // The page carries the project's JavaScript, not its comments: full-line // comments are dropped here (never inside spec text).
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
 const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
-const featureCode = features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => read(f)).join('');
+// The story code (TASK-182.2) comes only with stories: the menu, the step list, the links of the chosen story.
+const featureCode = features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => read(f)).join('') + (spec.stories ? read('stories-page.js') : '');
 const inlined = (f, extra = '') => read(f).replace('/*FEATURES*/', () => extra).replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/^export /gm, '');
 // Page size limits in KB: a feature that needs more room raises the limit of its page (TASK-184). A warning, not a failure.
 const SIZE_LIMIT_KB = { page: 100, '3d': 250, stories: 150 };
