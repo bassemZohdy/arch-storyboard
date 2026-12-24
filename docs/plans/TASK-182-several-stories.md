@@ -32,6 +32,7 @@ Design, approved 2026-12-24. A system is best explained by more than one request
 - A step is the step of today, unchanged: journeys, chips, checkpoints, focus, zoom, badges, `appear`, `ghost`.
 - `focus` is on by default in a story.
 - `layer` may be left out: the build then places the cards itself, see "Placing the cards".
+- A boundary needs only `id` and `title`; `spanLayers` is on by itself.
 - Fields that count steps for the whole diagram (`from`, `newAt`, `ghost` and `badges` on a card, `from_step` on a link, `closed` on a boundary, `badgeRules`, `checklist`) are refused with `stories`: "from step 2" has no meaning when every story starts at 1. A diagram that shows how a system changes over time stays a diagram with `steps`.
 - `failed` becomes a badge name in every diagram, also without stories.
 - Layered and deployment diagrams only. In a sequence diagram every story would be a different list of messages, so it stays one diagram per story.
@@ -53,7 +54,9 @@ So there is no fixed limit on stories. The build refuses a picture that is too l
 
 A card goes one row below the lowest card that leads to it; a link that would close a loop is left out of the count. Which links close a loop depends on the order in which they are read, and that order decides how many rows there are: the same eight stories needed 10 rows or 15. The build therefore reads the links with each pair of stories first in turn, and keeps the placement with the fewest rows, then the shortest links. That is 90 tries for ten stories and takes 8 ms, before the layout itself runs once. A `layer` written in the spec is kept.
 
-More links cross in such a compact picture (15 with eight stories), but only the links of one story are drawn at a time.
+A boundary gets rows of its own, so no outside card can end up in its box: what leads to it stands above, what it leads to stands below, and boundaries inside it are placed the same way. All ten stories still fit with one boundary around the system (109 KB). Four boundaries, two of them nested, fit with two stories of the sample and not with four: each boundary adds rows.
+
+More links cross in such a compact picture (24 with ten stories and a boundary), but only the links of one story are drawn at a time.
 
 - The other density warnings (24 cards, 40 links) become 30 and 50 with `stories`, because only one story's links are drawn at a time.
 
