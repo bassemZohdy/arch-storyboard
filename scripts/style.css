@@ -135,3 +135,5 @@ button,select{white-space:nowrap}
 @media(min-width:2400px) and (min-height:1200px){header,footer{zoom:1.6}}
 @media print{header,#scrub,#adds,#panel{display:none!important}html,body{height:auto;background:#fff;color:#000}main#stage{flex:none;height:60vh;min-height:360px}}
 @media(forced-colors:active){.node.sel .card{stroke:Highlight}.node.failed .card{stroke-width:3}.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}
+/* The route of a step (TASK-187): its button and its list. */
+#route{height:20px;padding:0 8px;line-height:16px}#prlist{margin:6px 0 0;padding-left:18px}#prlist li{margin:0 0 6px;overflow-wrap:anywhere}.rk{color:var(--mute)}#prlist .rn{font:inherit;font-size:12px;line-height:16px;min-height:0;padding:0 5px;margin:0 1px}

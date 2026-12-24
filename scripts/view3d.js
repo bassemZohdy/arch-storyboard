@@ -82,6 +82,6 @@ btn.onclick = () => set3d(!on3);
 addEventListener('keydown', (e) => { if (e.key === '3' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,select')) set3d(!on3); });
 window.__storyboard.view3d = () => on3;
 window.__storyboard.set3d = set3d;
-window.__storyboard.view3dBox = () => CB.slice(); // the projected picture, in the SVG's own units (the checks use it)
+window.__storyboard.view3dBox = () => CB.slice(); // the projected picture, in the units of the SVG (the checks use it)
 if (q.get('view') === '3d') set3d(true);
 })();

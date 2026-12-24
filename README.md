@@ -162,13 +162,16 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 | Left, Right | previous, next step |
 | Home, End | first, last step (of the chosen story) |
 | Space | play or pause |
+| `r` | the route of the step in words |
 | `l` | loop on or off |
 | `v` | voice on or off (a page with the `voice` feature) |
 | `3` | 3D view on or off (a page with the `3d` feature) |
 | `t` | light or dark |
-| Escape | close the card panel |
+| Escape | close the side panel |
 
 Click a card, or focus it and press Enter or Space, to open its panel: what the part does (`about`), what to watch for (`watch`), the cards it connects to, the steps it appears in and its `source`. Opening pauses a playing story. Close, Escape or a second press on the same card closes the panel, and the story resumes only if the panel paused it; pressing Play, Pause or a step button meanwhile keeps the story as the reader left it. Folded or hidden cards cannot be opened. The panel is page-only: the exports do not show it.
+
+The **Route** button next to the seek bar opens the same panel with every move of the step in words and in order, such as "Customer → Shop API → Orders", with the chips in between. It follows the story while it plays, and each name opens its card. Screen readers read the same text after the caption.
 
 Optional page features are listed in the spec (`"features": ["voice"]`) or added for one build with `build spec.json out/ --features voice`. Voice reads each step aloud with a local voice of the page's `lang`, and is off until switched on; a page without the feature carries none of its code. `"3d"` adds a 3D view button (layered and deployment diagrams): the same layout turned and tilted, its cards raised as slabs; off on load, key `3`.
 
@@ -178,6 +181,7 @@ A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a s
 |---|---|
 | `?step=N` | opens at step N |
 | `?story=ID&step=N` | opens a story at its step N |
+| `?card=ID` | opens a card's panel, at the first step that uses the card or at the one `step` and `story` name |
 | `?step=N&paused&t=3.2` | freezes step N at 3.2 s, for a repeatable screenshot |
 | `?theme=light`, `?theme=dark` | fixes the theme |
 | `?fit` | opens the scaled overview of a large picture |

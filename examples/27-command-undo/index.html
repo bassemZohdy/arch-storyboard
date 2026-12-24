@@ -18,16 +18,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #loop[aria-pressed=false]{color:var(--mute)}
 #stage{flex:1;min-height:0;padding:4px}
 #svg{width:100%;height:100%;display:block}
-/* Two picture modes at every width: the default scales the whole picture into the stage (the Fit overview);
-   html.natural shows it at readable size with scrolling on both axes. The page picks the start mode. */
+
 html.natural #stage{overflow:auto;-webkit-overflow-scrolling:touch}
-html.natural #svg{width:calc(var(--vw)*1px);max-width:none;height:auto;aspect-ratio:var(--vw)/var(--vh);margin-inline:auto} /* 1:1, centred when narrower than the stage: stretching it to the stage width made a tall, narrow picture scroll for nothing */
+html.natural #svg{width:calc(var(--vw)*1px);max-width:none;height:auto;aspect-ratio:var(--vw)/var(--vh);margin-inline:auto} 
 footer{height:auto;min-height:88px;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:5px 14px;border-top:1px solid var(--line);background:var(--panel)}
 footer section{min-width:0;overflow:hidden}
 h2{font-size:15px;margin:0;display:inline}
 h3{font-size:12px;line-height:12px;margin:0 0 1px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
 #capmeta{display:inline;font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
-#captext{margin:1px 0 0;color:var(--sub);font-size:12px;line-height:16px} /* wraps in full: the footer grows, and the page sets min-height to the longest caption so a step change never moves the picture */
+#captext{margin:1px 0 0;color:var(--sub);font-size:12px;line-height:16px} 
 #scrub{display:flex;gap:9px;align-items:center}
 #cps{list-style:none;margin:3px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 0;align-items:center}
 #cps[hidden]{display:none}
@@ -92,7 +91,7 @@ text{font-family:inherit;fill:var(--ink)}
 .frame text{font-size:12px;font-weight:700;fill:var(--mute)}
 .abar rect{fill:var(--c);opacity:.22;stroke:var(--c);stroke-width:1.2}
 .node path.glow{stroke-width:7}
-.trail{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}#L-edges,#L-trail,#L-packets,#L-chips{pointer-events:none} /* decoration never blocks a fold click */
+.trail{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}#L-edges,#L-trail,#L-packets,#L-chips{pointer-events:none} 
 .pk{opacity:0;offset-rotate:0deg}
 .chip rect,.bdg rect{stroke-width:1.2}
 .chip text,.bdg text{font-size:12px;font-weight:700;text-anchor:middle}
@@ -120,7 +119,7 @@ text{font-family:inherit;fill:var(--ink)}
 @media(max-width:900px){#panel{position:fixed;top:auto;left:0;right:0;width:auto;max-width:none;max-height:50vh;z-index:5;border-left:0;border-top:1px solid var(--line)}body.sheet{padding-bottom:50vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Responsive: the diagram itself scales with its box (SVG viewBox); the page chrome adapts around it. */
+
 button,select{white-space:nowrap}
 @media(max-width:1180px){header{height:auto;flex:none;flex-wrap:wrap;gap:4px 10px;padding:4px 14px}h1{white-space:normal;flex:1 1 40%}#dots{flex:0 1 auto}#legbody{grid-template-columns:1fr}#legbody div{white-space:normal}}
 @media(max-width:900px){
@@ -138,6 +137,8 @@ button,select{white-space:nowrap}
 @media(min-width:2400px) and (min-height:1200px){header,footer{zoom:1.6}}
 @media print{header,#scrub,#adds,#panel{display:none!important}html,body{height:auto;background:#fff;color:#000}main#stage{flex:none;height:60vh;min-height:360px}}
 @media(forced-colors:active){.node.sel .card{stroke:Highlight}.node.failed .card{stroke-width:3}.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}
+
+#route{height:20px;padding:0 8px;line-height:16px}#prlist{margin:6px 0 0;padding-left:18px}#prlist li{margin:0 0 6px;overflow-wrap:anywhere}.rk{color:var(--mute)}#prlist .rn{font:inherit;font-size:12px;line-height:16px;min-height:0;padding:0 5px;margin:0 1px}
 </style></head>
 <body>
 <header>
@@ -194,94 +195,94 @@ button,select{white-space:nowrap}
 <script>
 const DATA={"title":"Command pattern with undo, drawn top to bottom","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-cls":"#a5b4fc","--e-rel":"#64748b","--e-rel_implements":"#64748b","--e-rel_association":"#64748b","--e-rel_aggregation":"#64748b","--t-call":"#38bdf8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-cls":"#8490ca","--e-rel":"#64748b","--e-rel_implements":"#64748b","--e-rel_association":"#64748b","--e-rel_aggregation":"#64748b","--t-call":"#2d97c6"}},"kinds":{"cls":{"color":"var(--k-cls)"}},"edgeKinds":{"rel":{"color":"var(--e-rel)","width":2},"rel~implements":{"color":"var(--e-rel_implements)","width":2,"start":"triangle","end":"none","dash":"6 4"},"rel~association":{"color":"var(--e-rel_association)","width":2,"start":"none","end":"arrow-open"},"rel~aggregation":{"color":"var(--e-rel_aggregation)","width":2,"start":"diamond","end":"none"}},"traffic":{"call":{"color":"var(--t-call)","shape":"circle","filled":true}},"legend":[{"kind":"call","label":"Call path"}],"badgeRules":[],"pacing":{"speed":40,"minHop":1.6,"dwell":3,"tail":9},"steps":[{"title":"Editor runs commands","caption":"The editor never edits text itself: it runs a Command and keeps the ones it has run, so undo can revert the last.","journeys":[{"id":"a","kind":"call","at":0.4,"route":["editor","cmd"],"hops":[["e_c",1]]}]},{"title":"Two concrete commands","caption":"Inserting and deleting both implement Command and change the Document; each remembers what it needs to revert.","journeys":[{"id":"a","kind":"call","at":0.4,"route":["ins","cmd"],"hops":[["i_c",-1]]},{"id":"b","kind":"call","at":"a.end","offset":0.3,"links":["i_d"],"hops":[["i_d",1]]}]},{"title":"A macro is a command too","caption":"A Macro implements Command and holds a list of other commands, so one undo reverts them all.","journeys":[{"id":"a","kind":"call","at":0.4,"route":["macro","cmd"],"hops":[["m_c",-1]]}]}],"checklist":[],"view":[2,2,536,583],"scale":1.0085763293310464,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED"},"groups":[],"nodes":[{"id":"editor","kind":"cls","title":"Editor","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Editor","cls":"t","h":16,"y":20,"x":14},{"text":"- done: Command[]","cls":"s","h":15,"y":44,"x":14},{"text":"+ run(c: Command)","cls":"s","h":15,"y":68,"x":14},{"text":"+ undo()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":245.5,"x":158,"y":10,"w":175,"h":95},{"id":"cmd","kind":"cls","title":"Command","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Command","cls":"t","h":16,"y":20,"x":14},{"text":"«interface»","cls":"s","h":15,"y":35,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":59,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":74,"x":14}],"rules":[42.5],"color":"var(--k-cls)","cx":246,"x":176,"y":165,"w":140,"h":86},{"id":"ins","kind":"cls","title":"InsertText","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"InsertText","cls":"t","h":16,"y":20,"x":14},{"text":"- at: int","cls":"s","h":15,"y":44,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":68,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":80,"x":10,"y":311,"w":140,"h":95},{"id":"del","kind":"cls","title":"DeleteRange","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"DeleteRange","cls":"t","h":16,"y":20,"x":14},{"text":"- from: int","cls":"s","h":15,"y":44,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":68,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":246,"x":176,"y":311,"w":140,"h":95},{"id":"doc","kind":"cls","title":"Document","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Document","cls":"t","h":16,"y":20,"x":14},{"text":"- text: string","cls":"s","h":15,"y":44,"x":14},{"text":"+ insert(at, s)","cls":"s","h":15,"y":68,"x":14},{"text":"+ remove(a, b)","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":104.5,"x":32,"y":466,"w":145,"h":95},{"id":"macro","kind":"cls","title":"Macro","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Macro","cls":"t","h":16,"y":20,"x":14},{"text":"- steps: Command[]","cls":"s","h":15,"y":44,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":68,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":432,"x":342,"y":311,"w":180,"h":95}],"edges":[{"id":"i_c","kind":"rel~implements","a":"cmd","b":"ins","from":1,"ghost":[],"pts":[[211,252],[211,276],[80,276],[80,310]]},{"id":"d_c","kind":"rel~implements","a":"cmd","b":"del","from":1,"ghost":[],"pts":[[246,252],[246,310]]},{"id":"i_d","kind":"rel~association","a":"ins","b":"doc","from":1,"ghost":[],"pts":[[80,407],[80,465]]},{"id":"d_d","kind":"rel~association","a":"del","b":"doc","from":1,"ghost":[],"pts":[[246,407],[246,417],[129,417],[129,465]]},{"id":"m_c","kind":"rel~implements","a":"cmd","b":"macro","from":3,"ghost":[2],"pts":[[281,252],[281,276],[432,276],[432,310]]},{"id":"e_c","kind":"rel~aggregation","a":"editor","b":"cmd","from":1,"ghost":[],"pts":[[246,106],[246,164]]}],"frames":[],"bars":[]};
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
-  cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
+cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
-  database: `M0 ${r}A${w / 2} ${r} 0 0 1 ${w} ${r}V${h - r}A${w / 2} ${r} 0 0 1 0 ${h - r}ZM0 ${r}A${w / 2} ${r} 0 0 0 ${w} ${r}`,
-  queue: `M${r} 0H${w - r}A${r} ${m} 0 0 1 ${w - r} ${h}H${r}A${r} ${m} 0 0 1 ${r} 0ZM${w - r} 0A${r} ${m} 0 0 0 ${w - r} ${h}`,
-  device: `M6 0H${w - 6}Q${w} 0 ${w} 6V${h - 15}Q${w} ${h - 9} ${w - 6} ${h - 9}H6Q0 ${h - 9} 0 ${h - 15}V6Q0 0 6 0ZM${w / 2} ${h - 9}V${h - 1}M${w / 2 - 20} ${h - 1}H${w / 2 + 20}`,
-  document: `M0 0H${w}V${h - 7}Q${.75 * w} ${h - 16} ${w / 2} ${h - 7}T0 ${h - 7}Z`,
-  cloud: `M${.2 * w} ${h}C0 ${h} 0 ${.45 * h} ${.16 * w} ${.42 * h}C${.14 * w} ${.1 * h} ${.42 * w} 0 ${.52 * w} ${.2 * h}C${.66 * w} 0 ${.96 * w} ${.12 * h} ${.86 * w} ${.46 * h}C${w} ${.5 * h} ${w} ${h} ${.82 * w} ${h}Z`,
-  decision: `M${w / 2} 0L${w} ${m}L${w / 2} ${h}L0 ${m}Z`,
-  terminal: `M${m} 0H${w - m}A${m} ${m} 0 0 1 ${w - m} ${h}H${m}A${m} ${m} 0 0 1 ${m} 0Z`,
+database: `M0 ${r}A${w / 2} ${r} 0 0 1 ${w} ${r}V${h - r}A${w / 2} ${r} 0 0 1 0 ${h - r}ZM0 ${r}A${w / 2} ${r} 0 0 0 ${w} ${r}`,
+queue: `M${r} 0H${w - r}A${r} ${m} 0 0 1 ${w - r} ${h}H${r}A${r} ${m} 0 0 1 ${r} 0ZM${w - r} 0A${r} ${m} 0 0 0 ${w - r} ${h}`,
+device: `M6 0H${w - 6}Q${w} 0 ${w} 6V${h - 15}Q${w} ${h - 9} ${w - 6} ${h - 9}H6Q0 ${h - 9} 0 ${h - 15}V6Q0 0 6 0ZM${w / 2} ${h - 9}V${h - 1}M${w / 2 - 20} ${h - 1}H${w / 2 + 20}`,
+document: `M0 0H${w}V${h - 7}Q${.75 * w} ${h - 16} ${w / 2} ${h - 7}T0 ${h - 7}Z`,
+cloud: `M${.2 * w} ${h}C0 ${h} 0 ${.45 * h} ${.16 * w} ${.42 * h}C${.14 * w} ${.1 * h} ${.42 * w} 0 ${.52 * w} ${.2 * h}C${.66 * w} 0 ${.96 * w} ${.12 * h} ${.86 * w} ${.46 * h}C${w} ${.5 * h} ${w} ${h} ${.82 * w} ${h}Z`,
+decision: `M${w / 2} 0L${w} ${m}L${w / 2} ${h}L0 ${m}Z`,
+terminal: `M${m} 0H${w - m}A${m} ${m} 0 0 1 ${w - m} ${h}H${m}A${m} ${m} 0 0 1 ${m} 0Z`,
 })[s]; };
 const S = (c, extra = '') => `stroke="${c}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" ${extra}`;
 const foot = (x0, w, c) => `<path d="M${x0} 5L${w} 0.6M${x0} 5L${w} 5M${x0} 5L${w} 9.4" fill="none" ${S(c)}/>`;
 const MARKERS = {
-  arrow: { w: 10, draw: (c) => `<path d="M0 1l9 4-9 4z" fill="${c}"/>`, ref: 9 },
-  'arrow-open': { w: 10, draw: (c) => `<path d="M1 0.8L9.5 5L1 9.2" fill="none" ${S(c)}/>`, ref: 9.5 },
-  triangle: { w: 11, draw: (c, bg) => `<path d="M0.8 0.8L10.2 5L0.8 9.2z" fill="${bg}" ${S(c)}/>`, ref: 10.2 },
-  diamond: { w: 13, draw: (c, bg) => `<path d="M0.8 5L6.5 0.8L12.2 5L6.5 9.2z" fill="${bg}" ${S(c)}/>`, ref: 12.2 },
-  'diamond-filled': { w: 13, draw: (c) => `<path d="M0.8 5L6.5 0.8L12.2 5L6.5 9.2z" fill="${c}" ${S(c)}/>`, ref: 12.2 },
-  one: { w: 9, draw: (c) => `<path d="M3 0.6V9.4M6.5 0.6V9.4" fill="none" ${S(c)}/>`, ref: 8.5 },
-  many: { w: 10, draw: (c) => foot(0.6, 9.4, c), ref: 9.4 },
-  'zero-one': { w: 14, draw: (c, bg) => `<circle cx="4" cy="5" r="2.6" fill="${bg}" ${S(c)}/><path d="M10 0.6V9.4" fill="none" ${S(c)}/>`, ref: 13.5 },
-  'zero-many': { w: 16, draw: (c, bg) => `<circle cx="3.4" cy="5" r="2.6" fill="${bg}" ${S(c)}/>${foot(6.6, 15.4, c)}`, ref: 15.4 },
+arrow: { w: 10, draw: (c) => `<path d="M0 1l9 4-9 4z" fill="${c}"/>`, ref: 9 },
+'arrow-open': { w: 10, draw: (c) => `<path d="M1 0.8L9.5 5L1 9.2" fill="none" ${S(c)}/>`, ref: 9.5 },
+triangle: { w: 11, draw: (c, bg) => `<path d="M0.8 0.8L10.2 5L0.8 9.2z" fill="${bg}" ${S(c)}/>`, ref: 10.2 },
+diamond: { w: 13, draw: (c, bg) => `<path d="M0.8 5L6.5 0.8L12.2 5L6.5 9.2z" fill="${bg}" ${S(c)}/>`, ref: 12.2 },
+'diamond-filled': { w: 13, draw: (c) => `<path d="M0.8 5L6.5 0.8L12.2 5L6.5 9.2z" fill="${c}" ${S(c)}/>`, ref: 12.2 },
+one: { w: 9, draw: (c) => `<path d="M3 0.6V9.4M6.5 0.6V9.4" fill="none" ${S(c)}/>`, ref: 8.5 },
+many: { w: 10, draw: (c) => foot(0.6, 9.4, c), ref: 9.4 },
+'zero-one': { w: 14, draw: (c, bg) => `<circle cx="4" cy="5" r="2.6" fill="${bg}" ${S(c)}/><path d="M10 0.6V9.4" fill="none" ${S(c)}/>`, ref: 13.5 },
+'zero-many': { w: 16, draw: (c, bg) => `<circle cx="3.4" cy="5" r="2.6" fill="${bg}" ${S(c)}/>${foot(6.6, 15.4, c)}`, ref: 15.4 },
 };
 const MARKER_NAMES = [...Object.keys(MARKERS), 'none'];
 const markerMarkup = (id, name, color, bg, which = 'end') => {
-  const m = MARKERS[name];
-  return `<marker id="${id}" viewBox="0 0 ${m.w} 10" refX="${m.ref}" refY="5" markerWidth="${+(.7 * m.w).toFixed(2)}" markerHeight="7" orient="${which === 'start' ? 'auto-start-reverse' : 'auto'}">${m.draw(color, bg)}</marker>`;
+const m = MARKERS[name];
+return `<marker id="${id}" viewBox="0 0 ${m.w} 10" refX="${m.ref}" refY="5" markerWidth="${+(.7 * m.w).toFixed(2)}" markerHeight="7" orient="${which === 'start' ? 'auto-start-reverse' : 'auto'}">${m.draw(color, bg)}</marker>`;
 };
 const endsOf = (kind) => ({ end: kind.end ?? 'arrow', start: kind.start ?? 'none' });
 const FOLD_H = 28;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const stripY = (g) => Math.max(g.y + 1, g.titleY - 17);
 function boxesOf(g) {
-  const box = { x0: g.x, x1: g.x + g.w, y0: g.y, y1: g.y + g.h }, y0 = stripY(g);
-  return { box, strip: g.closed?.length ? box : { ...box, y0, y1: y0 + FOLD_H } };
+const box = { x0: g.x, x1: g.x + g.w, y0: g.y, y1: g.y + g.h }, y0 = stripY(g);
+return { box, strip: g.closed?.length ? box : { ...box, y0, y1: y0 + FOLD_H } };
 }
 function cutToBox(pts, box, strip = box) {
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const [p, q] = [pts[i], pts[i + 1]];
-    let lo = 0, hi = 1;
-    for (const [pv, qv, a, b] of [[p[0], q[0], box.x0, box.x1], [p[1], q[1], box.y0, box.y1]]) {
-      const d = qv - pv;
-      if (Math.abs(d) < 1e-9) { if (pv < a || pv > b) { lo = 2; break; } continue; }
-      let t0 = (a - pv) / d, t1 = (b - pv) / d; if (t0 > t1) [t0, t1] = [t1, t0];
-      lo = Math.max(lo, t0); hi = Math.min(hi, t1);
-    }
-    if (lo > hi || lo > 1 || lo < 0) continue;
-    const P = [p[0] + (q[0] - p[0]) * lo, p[1] + (q[1] - p[1]) * lo];
-    const Q = [clamp(P[0], strip.x0, strip.x1), clamp(P[1], strip.y0, strip.y1)];
-    const out = pts.slice(0, i + 1).map((v) => [...v]);
-    const moved = Math.abs(Q[0] - P[0]) > 1e-6 || Math.abs(Q[1] - P[1]) > 1e-6;
-    if (Math.abs(p[1] - q[1]) < 1e-9 && Math.abs(Q[1] - P[1]) > 1e-6) {
-      if (i > 0 && Math.abs(pts[i - 1][0] - p[0]) < 1e-9) { out[i] = [p[0], Q[1]]; out.push([P[0], Q[1]]); } // slide the last run onto the strip
-      else { const mx = (p[0] + P[0]) / 2; out.push([mx, p[1]], [mx, Q[1]], [P[0], Q[1]]); } // no run to slide: jog half way, then enter the strip's side
-    } else { out.push(P); if (moved) out.push(Q); }
-    return out;
-  }
-  return null;
+for (let i = 0; i + 1 < pts.length; i++) {
+const [p, q] = [pts[i], pts[i + 1]];
+let lo = 0, hi = 1;
+for (const [pv, qv, a, b] of [[p[0], q[0], box.x0, box.x1], [p[1], q[1], box.y0, box.y1]]) {
+const d = qv - pv;
+if (Math.abs(d) < 1e-9) { if (pv < a || pv > b) { lo = 2; break; } continue; }
+let t0 = (a - pv) / d, t1 = (b - pv) / d; if (t0 > t1) [t0, t1] = [t1, t0];
+lo = Math.max(lo, t0); hi = Math.min(hi, t1);
+}
+if (lo > hi || lo > 1 || lo < 0) continue;
+const P = [p[0] + (q[0] - p[0]) * lo, p[1] + (q[1] - p[1]) * lo];
+const Q = [clamp(P[0], strip.x0, strip.x1), clamp(P[1], strip.y0, strip.y1)];
+const out = pts.slice(0, i + 1).map((v) => [...v]);
+const moved = Math.abs(Q[0] - P[0]) > 1e-6 || Math.abs(Q[1] - P[1]) > 1e-6;
+if (Math.abs(p[1] - q[1]) < 1e-9 && Math.abs(Q[1] - P[1]) > 1e-6) {
+if (i > 0 && Math.abs(pts[i - 1][0] - p[0]) < 1e-9) { out[i] = [p[0], Q[1]]; out.push([P[0], Q[1]]); }
+else { const mx = (p[0] + P[0]) / 2; out.push([mx, p[1]], [mx, Q[1]], [P[0], Q[1]]); }
+} else { out.push(P); if (moved) out.push(Q); }
+return out;
+}
+return null;
 }
 function foldWire(pts, fa, fb, boxes) {
-  let out = pts;
-  if (fb) { const { box, strip } = boxes(fb); out = cutToBox(out, box, strip); }
-  if (out && fa) { const { box, strip } = boxes(fa); const r = cutToBox([...out].reverse(), box, strip); out = r && r.reverse(); }
-  return out;
+let out = pts;
+if (fb) { const { box, strip } = boxes(fb); out = cutToBox(out, box, strip); }
+if (out && fa) { const { box, strip } = boxes(fa); const r = cutToBox([...out].reverse(), box, strip); out = r && r.reverse(); }
+return out;
 }
 function labelCentre(lb, pts, boxes) {
-  const home = [lb.x + lb.w / 2, lb.y + lb.h / 2];
-  if (!boxes.some((b) => lb.x < b.x1 && lb.x + lb.w > b.x0 && lb.y < b.y1 && lb.y + lb.h > b.y0)) return home;
-  let best = -1, p = pts[0], q = pts[0];
-  pts.slice(1).forEach((r, i) => { const l = Math.hypot(r[0] - pts[i][0], r[1] - pts[i][1]); if (l > best) { best = l; p = pts[i]; q = r; } });
-  const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-  if (!lb.beside) return mid;
-  return Math.abs(p[1] - q[1]) < 1e-9 ? [mid[0], mid[1] - 2 - lb.h / 2] : [mid[0] + 4 + lb.w / 2, mid[1]];
+const home = [lb.x + lb.w / 2, lb.y + lb.h / 2];
+if (!boxes.some((b) => lb.x < b.x1 && lb.x + lb.w > b.x0 && lb.y < b.y1 && lb.y + lb.h > b.y0)) return home;
+let best = -1, p = pts[0], q = pts[0];
+pts.slice(1).forEach((r, i) => { const l = Math.hypot(r[0] - pts[i][0], r[1] - pts[i][1]); if (l > best) { best = l; p = pts[i]; q = r; } });
+const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+if (!lb.beside) return mid;
+return Math.abs(p[1] - q[1]) < 1e-9 ? [mid[0], mid[1] - 2 - lb.h / 2] : [mid[0] + 4 + lb.w / 2, mid[1]];
 }
 function hiddenIds(groups, collapsed) {
-  const nodes = new Set(), kids = new Set();
-  for (const g of groups) if (collapsed.has(g.id)) { g.members.forEach((m) => nodes.add(m)); g.kids.forEach((k) => kids.add(k)); }
-  return { nodes, groups: kids };
+const nodes = new Set(), kids = new Set();
+for (const g of groups) if (collapsed.has(g.id)) { g.members.forEach((m) => nodes.add(m)); g.kids.forEach((k) => kids.add(k)); }
+return { nodes, groups: kids };
 }
 function foldedIn(groups, collapsed, id) {
-  let best = null;
-  for (const g of groups) if (collapsed.has(g.id) && g.members.includes(id) && (!best || g.w >= best.w)) best = g;
-  return best ? best.id : null;
+let best = null;
+for (const g of groups) if (collapsed.has(g.id) && g.members.includes(id) && (!best || g.w >= best.w)) best = g;
+return best ? best.id : null;
 }
 function hiddenEdge(groups, collapsed, a, b) { const f = foldedIn(groups, collapsed, a); return !!f && f === foldedIn(groups, collapsed, b); }
 function drawnPaths(groups, closed, edges) {
-  const boxes = (id) => boxesOf(groups.find((g) => g.id === id));
-  return new Map(edges.map((e) => [e.id, hiddenEdge(groups, closed, e.a, e.b) ? null : foldWire(e.pts, foldedIn(groups, closed, e.a), foldedIn(groups, closed, e.b), boxes)]));
+const boxes = (id) => boxesOf(groups.find((g) => g.id === id));
+return new Map(edges.map((e) => [e.id, hiddenEdge(groups, closed, e.a, e.b) ? null : foldWire(e.pts, foldedIn(groups, closed, e.a), foldedIn(groups, closed, e.b), boxes)]));
 }
 (() => {
 const NS = 'http://www.w3.org/2000/svg', N = DATA.steps.length, V = DATA.view;
@@ -289,451 +290,452 @@ const P = { speed: 330, minHop: .34, dwell: .5, tail: 1.2, ...DATA.pacing };
 const $ = (s) => document.querySelector(s), layer = (n) => $('#L-' + n);
 const el = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const html = (tag, a, parent, text) => { const e = document.createElement(tag);
-  for (const k in a) if (k.includes('-')) e.setAttribute(k, a[k]); else e[k] = a[k]; // dashed keys are attributes, not properties
-  if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+for (const k in a) if (k.includes('-')) e.setAttribute(k, a[k]); else e[k] = a[k];
+if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const rnd = (v) => Math.round(v * 10) / 10, sec = (v) => Math.round(v * 1000);
 const cap = (s) => s.replace(/(^|-)(\w)/g, (_, a, c) => a + c.toUpperCase());
 $('#title').textContent = DATA.title;
 $('#svg').setAttribute('viewBox', V.join(' '));
 
 for (const [k, v] of Object.entries(DATA.edgeKinds)) {
-  const ends = endsOf(v);
-  for (const which of ['end', 'start']) if (ends[which] !== 'none') $('#defs').insertAdjacentHTML('beforeend', markerMarkup(`m-${k}-${which}`, ends[which], v.color, 'var(--bg)', which));
+const ends = endsOf(v);
+for (const which of ['end', 'start']) if (ends[which] !== 'none') $('#defs').insertAdjacentHTML('beforeend', markerMarkup(`m-${k}-${which}`, ends[which], v.color, 'var(--bg)', which));
 }
 const markerAttrs = (k) => { const e = endsOf(DATA.edgeKinds[k]); return { ...(e.end !== 'none' ? { 'marker-end': `url(#m-${k}-end)` } : {}), ...(e.start !== 'none' ? { 'marker-start': `url(#m-${k}-start)` } : {}) }; };
 function shape(parent, kind, scale = 1) {
-  const t = DATA.traffic[kind], r = 6.5 * scale, fill = t.filled ? t.color : 'var(--bg)', a = { fill, stroke: t.color, 'stroke-width': 2 };
-  let e;
-  if (t.shape === 'circle') e = el('circle', { ...a, r }, parent);
-  else if (t.shape === 'square') e = el('rect', { ...a, x: -1.4 * r, y: -1.4 * r, width: 2.8 * r, height: 2.8 * r, rx: 3 * scale }, parent);
-  else if (t.shape === 'diamond') e = el('path', { ...a, d: `M0 ${-1.5 * r}L${1.5 * r} 0 0 ${1.5 * r} ${-1.5 * r} 0Z` }, parent);
-  else e = el('path', { ...a, d: `M0 ${-1.5 * r}L${1.4 * r} ${1.1 * r}H${-1.4 * r}Z` }, parent);
-  if (t.icon) el('use', { href: '#i-' + t.icon, x: -r, y: -r, width: 2 * r, height: 2 * r }, parent);
-  return e;
+const t = DATA.traffic[kind], r = 6.5 * scale, fill = t.filled ? t.color : 'var(--bg)', a = { fill, stroke: t.color, 'stroke-width': 2 };
+let e;
+if (t.shape === 'circle') e = el('circle', { ...a, r }, parent);
+else if (t.shape === 'square') e = el('rect', { ...a, x: -1.4 * r, y: -1.4 * r, width: 2.8 * r, height: 2.8 * r, rx: 3 * scale }, parent);
+else if (t.shape === 'diamond') e = el('path', { ...a, d: `M0 ${-1.5 * r}L${1.5 * r} 0 0 ${1.5 * r} ${-1.5 * r} 0Z` }, parent);
+else e = el('path', { ...a, d: `M0 ${-1.5 * r}L${1.4 * r} ${1.1 * r}H${-1.4 * r}Z` }, parent);
+if (t.icon) el('use', { href: '#i-' + t.icon, x: -r, y: -r, width: 2 * r, height: 2 * r }, parent);
+return e;
 }
 const color = (kind) => DATA.traffic[kind].color;
 const rounded = (pts, r = 8) => {
-  let d = 'M' + pts[0].join(' ');
-  for (let i = 1; i < pts.length - 1; i++) {
-    const [p, q, s] = [pts[i - 1], pts[i], pts[i + 1]];
-    const l1 = Math.hypot(q[0] - p[0], q[1] - p[1]), l2 = Math.hypot(s[0] - q[0], s[1] - q[1]), k = Math.min(r, l1 / 2, l2 / 2);
-    d += ` L${q[0] - (q[0] - p[0]) / l1 * k} ${q[1] - (q[1] - p[1]) / l1 * k} Q${q[0]} ${q[1]} ${q[0] + (s[0] - q[0]) / l2 * k} ${q[1] + (s[1] - q[1]) / l2 * k}`;
-  }
-  return d + ' L' + pts[pts.length - 1].join(' ');
+let d = 'M' + pts[0].join(' ');
+for (let i = 1; i < pts.length - 1; i++) {
+const [p, q, s] = [pts[i - 1], pts[i], pts[i + 1]];
+const l1 = Math.hypot(q[0] - p[0], q[1] - p[1]), l2 = Math.hypot(s[0] - q[0], s[1] - q[1]), k = Math.min(r, l1 / 2, l2 / 2);
+d += ` L${q[0] - (q[0] - p[0]) / l1 * k} ${q[1] - (q[1] - p[1]) / l1 * k} Q${q[0]} ${q[1]} ${q[0] + (s[0] - q[0]) / l2 * k} ${q[1] + (s[1] - q[1]) / l2 * k}`;
+}
+return d + ' L' + pts[pts.length - 1].join(' ');
 };
 const nodeById = {}, edgeById = {}, groupById = {};
 const collapsed = new Set(), membersOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {}, labOf = {};
-let H = hiddenIds(DATA.groups, collapsed); // what the current folds hide; applyCollapse refreshes it
+let H = hiddenIds(DATA.groups, collapsed);
 const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, collapsed, ed.a, ed.b);
 const boxes = (id) => boxesOf(DATA.groups.find((g) => g.id === id));
-const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed; // only a boundary the spec closes has `closed`
+const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed;
+const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; };
 DATA.groups.forEach((g) => {
-  const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
-  boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
-  const head = el('g', { class: 'head' }, e); // the title row: hidden while a closed box shows its label instead
-  let x = g.x + 12;
-  if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, head); x += 20; }
-  el('text', { x, y: g.titleY }, head, g.title);
-  groupById[g.id] = e;
-  membersOf[g.id] = g.members || [];
-  if (g.closed) { // the closed box's own text, centred: icon, title, then the sub lines
-    const L = g.label, lab = el('g', { class: 'lab' }, e);
-    if (g.icon) el('use', { href: '#i-' + g.icon, x: L.x - L.icon / 2, y: L.iconY, width: L.icon, height: L.icon }, lab);
-    el('text', { class: 'ct', x: L.x, y: L.titleY }, lab, L.title);
-    L.lines.forEach((l) => el('text', { class: 'cs', x: L.x, y: l.y }, lab, l.text));
-    labOf[g.id] = lab;
-  }
-  if (membersOf[g.id].length) {
-    stripOf[g.id] = stripY(g);
-    foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, head);
-    countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, head, '+' + membersOf[g.id].length);
-    countOf[g.id].style.display = 'none';
-    const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
-      role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title || g.id} boundary` }, e);
-    hit.addEventListener('click', () => toggleGroup(g.id));
-    hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleGroup(g.id); } });
-  }
+const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
+boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
+const head = el('g', { class: 'head' }, e);
+let x = g.x + 12;
+if (g.icon) { el('use', { href: '#i-' + g.icon, x, y: g.y + 5, width: 15, height: 15 }, head); x += 20; }
+el('text', { x, y: g.titleY }, head, g.title);
+groupById[g.id] = e;
+membersOf[g.id] = g.members || [];
+if (g.closed) {
+const L = g.label, lab = el('g', { class: 'lab' }, e);
+if (g.icon) el('use', { href: '#i-' + g.icon, x: L.x - L.icon / 2, y: L.iconY, width: L.icon, height: L.icon }, lab);
+el('text', { class: 'ct', x: L.x, y: L.titleY }, lab, L.title);
+L.lines.forEach((l) => el('text', { class: 'cs', x: L.x, y: l.y }, lab, l.text));
+labOf[g.id] = lab;
+}
+if (membersOf[g.id].length) {
+stripOf[g.id] = stripY(g);
+foldOf[g.id] = el('path', { class: 'fold', d: 'M-4.5 -3L0 2.5L4.5 -3', transform: `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` }, head);
+countOf[g.id] = el('text', { class: 'gcount', x: g.x + g.w - 26, y: g.titleY, 'text-anchor': 'end' }, head, '+' + membersOf[g.id].length);
+countOf[g.id].style.display = 'none';
+const hit = el('rect', { class: 'hit', x: g.x + 2, y: stripOf[g.id], width: g.w - 4, height: 22, rx: 6,
+role: 'button', tabindex: 0, 'aria-expanded': 'true', 'aria-label': `Collapse ${g.title || g.id} boundary` }, e);
+hit.addEventListener('click', () => toggleGroup(g.id));
+hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleGroup(g.id); } });
+}
 });
 function toggleGroup(id) {
-  collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
-  applyCollapse();
-  const t = Math.min(master?.currentTime || 0, Math.max(0, dur - 1));
-  document.getAnimations().forEach((a) => a.pause()); // hold the frame while the pieces change
-  anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
-  buildTimeline(cur);
-  anims.forEach((a) => a.pause());
-  seek(t);
-  if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
-  if (closedGroup(id)) zoomClick(id);
-  refresh();
-  drawOutline();
+collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
+applyCollapse();
+const t = Math.min(master?.currentTime || 0, Math.max(0, dur - 1));
+document.getAnimations().forEach((a) => a.pause());
+anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
+buildTimeline(cur);
+anims.forEach((a) => a.pause());
+seek(t);
+if (S.playing) anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); });
+if (closedGroup(id)) zoomClick(id);
+refresh();
+drawOutline();
 }
 function reroute(ed) {
-  const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
-  const fa = foldedIn(DATA.groups, collapsed, ed.a), fb = foldedIn(DATA.groups, collapsed, ed.b);
-  const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
-  const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
-  if (moved && !pts) { x.e.style.display = 'none'; return; }
-  x.d = moved ? [rounded(pts), rounded([...pts].reverse())] : x.orig.d;
-  x.len = moved ? pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) : x.orig.len;
-  x.e.querySelector('path').setAttribute('d', x.d[0]);
-  const lb = ed.label;
-  if (lb) {
-    const [mx, my] = labelCentre(lb, moved ? pts : x.orig.pts, moved ? [fa, fb].filter(Boolean).map((id) => boxes(id).box) : []);
-    const bg = x.e.querySelector('.lbg'); if (bg) { bg.setAttribute('x', mx - lb.w / 2); bg.setAttribute('y', my - lb.h / 2); }
-    const tx = x.e.querySelector('.lb'); tx.setAttribute('x', mx); tx.setAttribute('y', my - lb.h / 2 + 12);
-  }
+const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
+const fa = foldedIn(DATA.groups, collapsed, ed.a), fb = foldedIn(DATA.groups, collapsed, ed.b);
+const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
+const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
+if (moved && !pts) { x.e.style.display = 'none'; return; }
+x.d = moved ? [rounded(pts), rounded([...pts].reverse())] : x.orig.d;
+x.len = moved ? pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) : x.orig.len;
+x.e.querySelector('path').setAttribute('d', x.d[0]);
+const lb = ed.label;
+if (lb) {
+const [mx, my] = labelCentre(lb, moved ? pts : x.orig.pts, moved ? [fa, fb].filter(Boolean).map((id) => boxes(id).box) : []);
+const bg = x.e.querySelector('.lbg'); if (bg) { bg.setAttribute('x', mx - lb.w / 2); bg.setAttribute('y', my - lb.h / 2); }
+const tx = x.e.querySelector('.lb'); tx.setAttribute('x', mx); tx.setAttribute('y', my - lb.h / 2 + 12);
+}
 }
 function applyCollapse() {
-  H = hiddenIds(DATA.groups, collapsed);
-  DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
-  DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdgeOf(ed) ? 'none' : ''; reroute(ed); }); // always: a hidden wire restores its own path and length
-  DATA.groups.forEach((g) => {
-    const e = groupById[g.id], on = collapsed.has(g.id), closed = closedGroup(g.id), shut = on && closed;
-    if (stripOf[g.id]) {
-      const { strip } = boxes(g.id), fold = on && !closed; // a boundary the spec does not close folds to its title strip
-      boxOf[g.id].setAttribute('y', fold ? strip.y0 : g.y);
-      boxOf[g.id].setAttribute('height', fold ? strip.y1 - strip.y0 : g.h);
-      foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (fold ? ' rotate(-90)' : ''));
-      countOf[g.id].style.display = fold ? '' : 'none';
-      const hit = e.querySelector('.hit'); // a closed box is a button over its whole area; an open one closes from its title row
-      hit.setAttribute('y', shut ? g.y + 2 : stripOf[g.id]);
-      hit.setAttribute('height', shut ? g.h - 4 : 22);
-      hit.setAttribute('aria-expanded', String(!on));
-      hit.setAttribute('aria-label', closed ? `${on ? 'Open' : 'Close'} ${g.title || g.id}` : `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
-    }
-    e.dataset.closed = String(shut);
-    e.classList.toggle('closed', shut); // the closed box's solid outline (style.css)
-    e.querySelector('.head').style.display = shut ? 'none' : '';
-    if (labOf[g.id]) labOf[g.id].style.display = shut ? '' : 'none';
-    e.style.display = H.groups.has(g.id) ? 'none' : '';
-  });
+H = hiddenIds(DATA.groups, collapsed);
+DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
+DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdgeOf(ed) ? 'none' : ''; reroute(ed); });
+DATA.groups.forEach((g) => {
+const e = groupById[g.id], on = collapsed.has(g.id), closed = closedGroup(g.id), shut = on && closed;
+if (stripOf[g.id]) {
+const { strip } = boxes(g.id), fold = on && !closed;
+boxOf[g.id].setAttribute('y', fold ? strip.y0 : g.y);
+boxOf[g.id].setAttribute('height', fold ? strip.y1 - strip.y0 : g.h);
+foldOf[g.id].setAttribute('transform', `translate(${g.x + g.w - 20} ${stripOf[g.id] + 12})` + (fold ? ' rotate(-90)' : ''));
+countOf[g.id].style.display = fold ? '' : 'none';
+const hit = e.querySelector('.hit');
+hit.setAttribute('y', shut ? g.y + 2 : stripOf[g.id]);
+hit.setAttribute('height', shut ? g.h - 4 : 22);
+hit.setAttribute('aria-expanded', String(!on));
+hit.setAttribute('aria-label', closed ? `${on ? 'Open' : 'Close'} ${g.title || g.id}` : `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
+}
+e.dataset.closed = String(shut);
+e.classList.toggle('closed', shut);
+e.querySelector('.head').style.display = shut ? 'none' : '';
+if (labOf[g.id]) labOf[g.id].style.display = shut ? '' : 'none';
+e.style.display = H.groups.has(g.id) ? 'none' : '';
+});
 }
 DATA.edges.forEach((ed) => {
-  const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
-  const d = rounded(ed.pts);
-  el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...markerAttrs(ed.kind) }, e);
-  const lb = ed.label;
-  if (lb) { if (!lb.beside) el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
-  edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
+const v = DATA.edgeKinds[ed.kind], e = el('g', { class: 'edge', 'data-kind': ed.kind }, layer('edges'));
+const d = rounded(ed.pts);
+el('path', { d, stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...markerAttrs(ed.kind) }, e);
+const lb = ed.label;
+if (lb) { if (!lb.beside) el('rect', { class: 'lbg', x: lb.x, y: lb.y, width: lb.w, height: lb.h, rx: 4 }, e); el('text', { class: 'lb', x: lb.x + lb.w / 2, y: lb.y + 12 }, e, lb.text); }
+edgeById[ed.id] = { ...ed, e, d: [d, rounded([...ed.pts].reverse())], len: ed.pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ed.pts[i][0], p[1] - ed.pts[i][1]), 0) };
 });
 DATA.nodes.forEach((n) => {
-  const g = el('g', { class: 'node', 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, layer('nodes'));
-  g.style.setProperty('--c', n.color);
-  const d = n.shape && outline(n.shape, n.w, n.h);
-  if (n.life) el('path', { class: 'life', d: `M${n.w / 2} ${n.h}v${n.life}` }, g);
-  const glow = d ? el('path', { class: 'glow', d }, g) : el('rect', { class: 'glow', x: -3, y: -3, width: n.w + 6, height: n.h + 6, rx: 11 }, g);
-  if (d) el('path', { class: 'card', d }, g);
-  else { el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g); el('rect', { class: 'bar', x: 0, y: 8, width: 4, height: n.h - 16, rx: 2 }, g); }
-  if (n.icon) el('use', { href: '#i-' + n.icon, x: 11, y: n.h / 2 - 9, width: 18, height: 18 }, g);
-  (n.rules || []).forEach((y) => el('path', { class: 'rule', d: `M0 ${y}H${n.w}` }, g));
-  n.lines.forEach((l) => el('text', { class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}) }, g, l.text));
-  const b = el('g', { class: 'bdg', opacity: 0 }, layer('badges'));
-  el('rect', { height: 16, rx: 8, y: -12 }, b); el('text', { y: 0 }, b);
-  nodeById[n.id] = { ...n, e: g, glow, b, cx: n.cx };
+const g = el('g', { class: 'node', 'data-id': n.id, transform: `translate(${n.x} ${n.y})` }, layer('nodes'));
+g.style.setProperty('--c', n.color);
+const d = n.shape && outline(n.shape, n.w, n.h);
+if (n.life) el('path', { class: 'life', d: `M${n.w / 2} ${n.h}v${n.life}` }, g);
+const glow = d ? el('path', { class: 'glow', d }, g) : el('rect', { class: 'glow', x: -3, y: -3, width: n.w + 6, height: n.h + 6, rx: 11 }, g);
+if (d) el('path', { class: 'card', d }, g);
+else { el('rect', { class: 'card', width: n.w, height: n.h, rx: 8 }, g); el('rect', { class: 'bar', x: 0, y: 8, width: 4, height: n.h - 16, rx: 2 }, g); }
+if (n.icon) el('use', { href: '#i-' + n.icon, x: 11, y: n.h / 2 - 9, width: 18, height: 18 }, g);
+(n.rules || []).forEach((y) => el('path', { class: 'rule', d: `M0 ${y}H${n.w}` }, g));
+n.lines.forEach((l) => el('text', { class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}) }, g, l.text));
+const b = el('g', { class: 'bdg', opacity: 0 }, layer('badges'));
+el('rect', { height: 16, rx: 8, y: -12 }, b); el('text', { y: 0 }, b);
+nodeById[n.id] = { ...n, e: g, glow, b, cx: n.cx };
 });
 const frameById = {}, barById = {};
 DATA.frames.forEach((f) => {
-  const g = el('g', { class: 'frame', 'data-frame': f.id }, layer('frames'));
-  el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, rx: 8 }, g);
-  el('rect', { class: 'ftab', x: f.x + 8, y: f.y - 1, width: f.tabW, height: 16, rx: 3 }, g);
-  el('text', { class: 'ftx', x: f.x + 8 + f.tabW / 2, y: f.y + 11, 'text-anchor': 'middle' }, g, f.kind + (f.label ? ' ' + f.label : ''));
-  frameById[f.id] = g;
+const g = el('g', { class: 'frame', 'data-frame': f.id }, layer('frames'));
+el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, rx: 8 }, g);
+el('rect', { class: 'ftab', x: f.x + 8, y: f.y - 1, width: f.tabW, height: 16, rx: 3 }, g);
+el('text', { class: 'ftx', x: f.x + 8 + f.tabW / 2, y: f.y + 11, 'text-anchor': 'middle' }, g, f.kind + (f.label ? ' ' + f.label : ''));
+frameById[f.id] = g;
 });
 DATA.bars.forEach((b) => {
-  const g = el('g', { class: 'abar', 'data-bar': b.id }, layer('bars'));
-  g.style.setProperty('--c', nodeById[b.node]?.color || 'var(--k0)');
-  el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }, g);
-  barById[b.id] = g;
+const g = el('g', { class: 'abar', 'data-bar': b.id }, layer('bars'));
+g.style.setProperty('--c', nodeById[b.node]?.color || 'var(--k0)');
+el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }, g);
+barById[b.id] = g;
 });
 
 const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
 const nodeState = (n, step) => { const st = DATA.steps[step - 1];
-  return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
+return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
 const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
-  return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
-  : st?.badges?.[n.id] || n.badges[step]
-  || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
+return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
+: (Object.hasOwn(st?.badges || {}, n.id) && st.badges[n.id]) || n.badges[step]
+|| DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
 const edgeState = (ed, step) => {
-  const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
-  return HOOK.away?.(ed, step - 1) || s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
+const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
+return HOOK.away?.(ed, step - 1) || s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
 };
-let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
-let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
+let openers = [], exactFrame = false;
+let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [], stepStarts = [];
 const S = { playing: true, loop: true, rate: 1 };
 const HOOK = {};
 const range = (i) => HOOK.span?.(i) || [0, N - 1];
-let held = false; // a step's end waits on HOOK.hold
+let held = false;
 function ended() {
-  if (!S.playing) return;
-  if (HOOK.hold?.()) { held = true; return; }
-  const [a, b] = range(cur);
-  if (cur < b) go(cur + 1);
-  else if (S.loop) go(a);
-  else { S.playing = false; syncUI(); }
+if (!S.playing) return;
+if (HOOK.hold?.()) { held = true; return; }
+const [a, b] = range(cur);
+if (cur < b) go(cur + 1);
+else if (S.loop) go(a);
+else { S.playing = false; syncUI(); }
 }
 function release() { if (held && S.playing) { held = false; ended(); } }
-let openId = null, panelPaused = false; // the card whose panel is open; whether that panel paused a playing story
+let openId = null, panelPaused = false;
 const resolve = (ref, off, T) => {
-  let t = 0;
-  if (typeof ref === 'number') t = ref;
-  else if (typeof ref === 'string') { const [id, k] = ref.split('.'); t = (T[id] || {})[k] || 0; }
-  return t + (off || 0);
+let t = 0;
+if (typeof ref === 'number') t = ref;
+else if (typeof ref === 'string') { const [id, k] = ref.split('.'); t = (T[id] || {})[k] || 0; }
+return t + (off || 0);
 };
 function buildTimeline(step) {
-  const st = DATA.steps[step], tasks = [], T = Object.create(null);
-  ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
-  const now = { nodes: {}, edges: {} }, fresh = []; // fresh: what this step shows that the last one did not, for revealing it
-  DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
-  DATA.edges.forEach((e) => { now.edges[e.id] = edgeState(e, step + 1); });
-  DATA.nodes.forEach((n) => {
-    const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
-    o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed'); o.e.classList.toggle('failed', b === 'failed');
-    if (s !== 'off' && (!p || p[0] === 'off')) { tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 }); if (s === 'on' && step > 0 && nodeState(n, step) === 'off') fresh.push(o.e); }
-    if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
-    o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
-    if (b) {
-      const w = DATA.badgeW[b], tx = o.b.lastChild;
-      tx.textContent = DATA.badgeLabels[b]; tx.setAttribute('x', w / 2);
-      o.b.firstChild.setAttribute('width', w);
-      o.b.setAttribute('transform', `translate(${rnd(o.x + o.w - w - 6)} ${o.y})`);
-      if (!p || p[1] !== b) tasks.push({ el: o.b, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 600 });
-    }
-  });
-  DATA.edges.forEach((e) => {
-    const o = edgeById[e.id], s = now.edges[e.id], p = shown?.edges[e.id];
-    o.e.dataset.state = s;
-    if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
-  });
-  DATA.groups.forEach((g) => {
-    const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
-    if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
-    e.dataset.state = s;
-    const hit = e.querySelector('.hit');
-    if (hit) hit.setAttribute('tabindex', s === 'on' ? '0' : '-1'); // a boundary that has not appeared is not foldable yet
-  });
-  DATA.frames.forEach((f) => {
-    const e = frameById[f.id], s = step + 1 >= (f.from || 1) ? 'on' : 'off';
-    if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
-    e.dataset.state = s;
-  });
-  DATA.bars.forEach((b) => {
-    const e = barById[b.id], s = step + 1 >= (b.from || 1) ? 'on' : 'off';
-    if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
-    e.dataset.state = s;
-  });
-  reopened.forEach((e) => { tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 }); fresh.push(e); }); // what a step opens fades in as new
-  reopened = [];
-  shown = now;
-  const h0 = (st.journeys || [])[0]?.hops[0];
-  revealEls = st.zoom && groupById[st.zoom] ? [groupById[st.zoom]] : fresh.length ? fresh : h0 ? [edgeById[h0[0]].e] : []; // a zoomed step reveals its boundary
-  let end = 0;
-  playedHops = [];
-  const hop = (h, kind, fizzle, t, optional) => {
-    const ed = edgeById[h[0]], d = ed.d[h[1] === 1 ? 0 : 1];
-    const hd = Math.max(P.minHop, (fizzle ? ed.len * .72 : ed.len) / P.speed);
-    playedHops.push({ edge: h[0], dir: h[1], kind, start: t, dur: hd, fizzle: !!fizzle, optional: !!optional });
-    const pk = el('g', { class: 'pk' + (optional ? ' opt' : '') }, layer('packets'));
-    pk.style.offsetPath = `path("${d}")`;
-    shape(pk, kind);
-    if (hiddenEdgeOf(ed)) pk.style.display = 'none'; // the packet travels a wire folded into a collapsed boundary
-    const top = optional ? .6 : 1; // an optional branch is drawn lighter: it happens only sometimes
-    tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: top, offset: 0 },
-      { offsetDistance: fizzle ? '72%' : '100%', opacity: top, offset: .93 },
-      { offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
-    const tr = el('path', { class: 'trail' + (optional ? ' opt' : ''), d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
-    if (hiddenEdgeOf(ed)) tr.style.display = 'none';
-    tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
-    const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
-    if (dest && !fizzle) tasks.push({ el: dest.glow, kf: [{ opacity: 0, stroke: color(kind) }, { opacity: .9, stroke: color(kind) }, { opacity: 0, stroke: color(kind) }], delay: Math.max(0, sec(t + hd) - 100), dur: 700 });
-    return t + hd + .03;
-  };
-  (st.journeys || []).forEach((j) => {
-    const t0 = resolve(j.at, j.offset, T);
-    let t = t0;
-    j.hops.forEach((h) => { t = hop(h, j.via?.[edgeById[h[0]].kind] || j.kind, j.fizzle, t, j.optional); });
-    T[j.id] = { start: t0, turn: t, end: t };
-    if (j.roundTrip) {
-      t += P.dwell;
-      [...j.hops].reverse().forEach((h) => { t = hop([h[0], -h[1]], j.replyVia?.[edgeById[h[0]].kind] || j.reply || j.kind, false, t, j.optional); });
-      T[j.id].end = t;
-    }
-    end = Math.max(end, t);
-  });
-  const rows = new Map();
-  (st.chips || []).map((c) => ({ c, at: resolve(c.at, c.offset, T) })).sort((a, b) => a.at - b.at).forEach(({ c, at }) => {
-    const n = nodeById[c.node], w = DATA.chipW[c.text];
-    if (!rows.has(c.node)) rows.set(c.node, []);
-    const ends = rows.get(c.node);
-    let slot = ends.findIndex((end) => end <= at);
-    if (slot < 0) slot = ends.length;
-    ends[slot] = at + c.dur;
-    const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
-    const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
-    if (hiddenNode(c.node)) g.style.display = 'none'; // a chip on a card folded into a collapsed boundary
-    el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
-    tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
-    end = Math.max(end, at + c.dur);
-  });
-  const used = { nodes: new Set(), edges: new Set() };
-  (st.journeys || []).forEach((j) => j.hops.forEach(([id]) => { used.edges.add(id); used.nodes.add(edgeById[id].a); used.nodes.add(edgeById[id].b); }));
-  (st.chips || []).forEach((c) => used.nodes.add(c.node));
-  DATA.nodes.forEach((n) => nodeById[n.id].e.classList.toggle('dim', (!!st.focus && !used.nodes.has(n.id) && now.nodes[n.id][1] !== 'failed') || !!HOOK.away?.(n, step)));
-  DATA.edges.forEach((e) => edgeById[e.id].e.classList.toggle('dim', !!st.focus && !used.edges.has(e.id)));
-  cps = (st.checkpoints || []).map((c) => ({ label: c.label, optional: !!c.optional, ms: sec(resolve(c.at, c.offset, T)) })).sort((a, b) => a.ms - b.ms);
-  drawCheckpoints();
-  dur = sec(end + P.tail);
-  stepDurations[step] = dur;
-  openers = [];
-  tasks.forEach((k) => {
-    const a = k.el.animate(k.kf, { delay: k.delay, duration: k.dur, endDelay: Math.max(0, dur - k.delay - k.dur), fill: 'forwards', easing: 'linear' });
-    anims.push(a);
-    if (k.delay === 0 && k.kf.length === 2 && k.kf[0].opacity === 0) openers.push(a); // a fade that opens a card, wire, boundary, frame, bar or badge
-  });
-  master = $('#clock').animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
-  anims.push(master);
-  master.onfinish = ended;
+const st = DATA.steps[step], tasks = [], T = Object.create(null), starts = [];
+['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
+const now = { nodes: {}, edges: {} }, fresh = [];
+DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
+DATA.edges.forEach((e) => { now.edges[e.id] = edgeState(e, step + 1); });
+DATA.nodes.forEach((n) => {
+const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
+o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed'); o.e.classList.toggle('failed', b === 'failed');
+if (s !== 'off' && (!p || p[0] === 'off')) { tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 }); if (s === 'on' && step > 0 && nodeState(n, step) === 'off') fresh.push(o.e); }
+if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
+o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
+if (b) {
+const w = DATA.badgeW[b], tx = o.b.lastChild;
+tx.textContent = DATA.badgeLabels[b]; tx.setAttribute('x', w / 2);
+o.b.firstChild.setAttribute('width', w);
+o.b.setAttribute('transform', `translate(${rnd(o.x + o.w - w - 6)} ${o.y})`);
+if (!p || p[1] !== b) tasks.push({ el: o.b, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 600 });
+}
+});
+DATA.edges.forEach((e) => {
+const o = edgeById[e.id], s = now.edges[e.id], p = shown?.edges[e.id];
+o.e.dataset.state = s;
+if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
+});
+DATA.groups.forEach((g) => {
+const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
+if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
+e.dataset.state = s;
+const hit = e.querySelector('.hit');
+if (hit) hit.setAttribute('tabindex', s === 'on' ? '0' : '-1');
+});
+DATA.frames.forEach((f) => {
+const e = frameById[f.id], s = step + 1 >= (f.from || 1) ? 'on' : 'off';
+if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
+e.dataset.state = s;
+});
+DATA.bars.forEach((b) => {
+const e = barById[b.id], s = step + 1 >= (b.from || 1) ? 'on' : 'off';
+if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
+e.dataset.state = s;
+});
+reopened.forEach((e) => { tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 }); fresh.push(e); });
+reopened = [];
+shown = now;
+const h0 = (st.journeys || [])[0]?.hops[0];
+revealEls = st.zoom && groupById[st.zoom] ? [groupById[st.zoom]] : fresh.length ? fresh : h0 ? [edgeById[h0[0]].e] : [];
+let end = 0;
+playedHops = [];
+const hop = (h, kind, fizzle, t, optional) => {
+const ed = edgeById[h[0]], d = ed.d[h[1] === 1 ? 0 : 1];
+const hd = Math.max(P.minHop, (fizzle ? ed.len * .72 : ed.len) / P.speed);
+playedHops.push({ edge: h[0], dir: h[1], kind, start: t, dur: hd, fizzle: !!fizzle, optional: !!optional });
+const pk = el('g', { class: 'pk' + (optional ? ' opt' : '') }, layer('packets'));
+pk.style.offsetPath = `path("${d}")`;
+shape(pk, kind);
+if (hiddenEdgeOf(ed)) pk.style.display = 'none';
+const top = optional ? .6 : 1;
+tasks.push({ el: pk, kf: [{ offsetDistance: '0%', opacity: top, offset: 0 },
+{ offsetDistance: fizzle ? '72%' : '100%', opacity: top, offset: .93 },
+{ offsetDistance: fizzle ? '72%' : '100%', opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + (fizzle ? 450 : 60) });
+const tr = el('path', { class: 'trail' + (optional ? ' opt' : ''), d, stroke: color(kind), 'stroke-width': DATA.traffic[kind].trail || 4.5 }, layer('trail'));
+if (hiddenEdgeOf(ed)) tr.style.display = 'none';
+tasks.push({ el: tr, kf: [{ opacity: 0, offset: 0 }, { opacity: .5, offset: .12 }, { opacity: .5, offset: .55 }, { opacity: 0, offset: 1 }], delay: sec(t), dur: sec(hd) + 650 });
+const dest = nodeById[h[1] === 1 ? ed.b : ed.a];
+if (dest && !fizzle) tasks.push({ el: dest.glow, kf: [{ opacity: 0, stroke: color(kind) }, { opacity: .9, stroke: color(kind) }, { opacity: 0, stroke: color(kind) }], delay: Math.max(0, sec(t + hd) - 100), dur: 700 });
+return t + hd + .03;
+};
+(st.journeys || []).forEach((j) => {
+const t0 = resolve(j.at, j.offset, T); starts.push({ t: t0, item: j });
+let t = t0;
+j.hops.forEach((h) => { t = hop(h, j.via?.[edgeById[h[0]].kind] || j.kind, j.fizzle, t, j.optional); });
+T[j.id] = { start: t0, turn: t, end: t };
+if (j.roundTrip) {
+t += P.dwell;
+[...j.hops].reverse().forEach((h) => { t = hop([h[0], -h[1]], j.replyVia?.[edgeById[h[0]].kind] || j.reply || j.kind, false, t, j.optional); });
+T[j.id].end = t;
+}
+end = Math.max(end, t);
+});
+const rows = new Map();
+(st.chips || []).map((c) => ({ c, at: resolve(c.at, c.offset, T) })).sort((a, b) => a.at - b.at).forEach(({ c, at }) => {
+starts.push({ t: at, item: c });
+const n = nodeById[c.node], w = DATA.chipW[c.text];
+if (!rows.has(c.node)) rows.set(c.node, []);
+const ends = rows.get(c.node);
+let slot = ends.findIndex((end) => end <= at);
+if (slot < 0) slot = ends.length;
+ends[slot] = at + c.dur;
+const x = Math.max(V[0] + 4, Math.min(V[0] + V[2] - w - 4, n.cx - w / 2));
+const g = el('g', { class: 'chip t-' + (c.tone || 'def'), transform: `translate(${rnd(x)} ${n.y + n.h + 2 + slot * 21})` }, layer('chips'));
+if (hiddenNode(c.node)) g.style.display = 'none';
+el('rect', { width: w, height: 19, rx: 9 }, g); el('text', { x: w / 2, y: 13.5 }, g, c.text);
+tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
+end = Math.max(end, at + c.dur);
+});
+stepStarts = starts.sort((a, b) => a.t - b.t);
+const used = { nodes: new Set(), edges: new Set() };
+(st.journeys || []).forEach((j) => j.hops.forEach(([id]) => { used.edges.add(id); used.nodes.add(edgeById[id].a); used.nodes.add(edgeById[id].b); }));
+(st.chips || []).forEach((c) => used.nodes.add(c.node));
+DATA.nodes.forEach((n) => nodeById[n.id].e.classList.toggle('dim', (!!st.focus && !used.nodes.has(n.id) && now.nodes[n.id][1] !== 'failed') || !!HOOK.away?.(n, step)));
+DATA.edges.forEach((e) => edgeById[e.id].e.classList.toggle('dim', !!st.focus && !used.edges.has(e.id)));
+cps = (st.checkpoints || []).map((c) => ({ label: c.label, optional: !!c.optional, ms: sec(resolve(c.at, c.offset, T)) })).sort((a, b) => a.ms - b.ms);
+drawCheckpoints();
+dur = sec(end + P.tail);
+stepDurations[step] = dur;
+openers = [];
+tasks.forEach((k) => {
+const a = k.el.animate(k.kf, { delay: k.delay, duration: k.dur, endDelay: Math.max(0, dur - k.delay - k.dur), fill: 'forwards', easing: 'linear' });
+anims.push(a);
+if (k.delay === 0 && k.kf.length === 2 && k.kf[0].opacity === 0) openers.push(a);
+});
+master = $('#clock').animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
+anims.push(master);
+master.onfinish = ended;
 }
 const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
 function drawCheckpoints() {
-  const ol = $('#cps'); ol.replaceChildren(); ol.hidden = !cps.length;
-  cps.forEach((c, i) => {
-    const b = html('button', { type: 'button', className: c.optional ? 'opt' : '', title: `Jump to ${c.label} (${(c.ms / 1000).toFixed(1)} s)${c.optional ? ', only sometimes' : ''}`,
-      'aria-label': `Jump to ${c.label}${c.optional ? ' (optional)' : ''}` }, html('li', {}, ol), c.label);
-    b.onclick = () => seekCheckpoint(i);
-  });
+const ol = $('#cps'); ol.replaceChildren(); ol.hidden = !cps.length;
+cps.forEach((c, i) => {
+const b = html('button', { type: 'button', className: c.optional ? 'opt' : '', title: `Jump to ${c.label} (${(c.ms / 1000).toFixed(1)} s)${c.optional ? ', only sometimes' : ''}`,
+'aria-label': `Jump to ${c.label}${c.optional ? ' (optional)' : ''}` }, html('li', {}, ol), c.label);
+b.onclick = () => seekCheckpoint(i);
+});
 }
 function seekCheckpoint(i) { if (cps[i]) seek(Math.min(cps[i].ms, dur - 1)); }
 function markCheckpoint(t) {
-  let on = -1; cps.forEach((c, i) => { if (c.ms <= t + 1) on = i; });
-  [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+let on = -1; cps.forEach((c, i) => { if (c.ms <= t + 1) on = i; });
+[...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
 function setPlaying(p) {
-  panelPaused = false; // any play or pause is the reader's own choice: closing the card panel does not resume
-  if (p && !S.playing && cur === range(cur)[1] && master.currentTime >= dur && !held) { // a held end (a voice still speaking) resumes, it does not restart
-    S.playing = true;
-    go(range(cur)[0]);
-    return;
-  }
-  S.playing = p;
-  if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
-  else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
-  syncUI();
-  HOOK.play?.(p);
+panelPaused = false;
+if (p && !S.playing && cur === range(cur)[1] && master.currentTime >= dur && !held) {
+S.playing = true;
+go(range(cur)[0]);
+return;
+}
+S.playing = p;
+if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
+else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
+syncUI();
+HOOK.play?.(p);
 }
 const ZOOM_MS = 900, ZOOM_PAD = 24, FULL = DATA.view.slice();
-const OPEN_MS = Math.max(ZOOM_MS, 700); // a step's opening is done by then: its fades (700 ms) and its zoom
+const OPEN_MS = Math.max(ZOOM_MS, 700);
 let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, reopened = [], camSettled = false;
 const isNatural = () => document.documentElement.classList.contains('natural');
 const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 function boxView(id) {
-  const g = DATA.groups.find((x) => x.id === id), r = $('#svg').getBoundingClientRect();
-  if (!r.width || !r.height) return FULL;
-  const s0 = Math.min(r.width / FULL[2], r.height / FULL[3]), ar = r.width / r.height;
-  const want = Math.max(g.w + 2 * ZOOM_PAD, (g.h + 2 * ZOOM_PAD) * ar), w = Math.min(r.width / s0, Math.max(r.width / (2 * s0), want)), h = w / ar;
-  return [g.x + g.w / 2 - w / 2, g.y + g.h / 2 - h / 2, w, h];
+const g = DATA.groups.find((x) => x.id === id), r = $('#svg').getBoundingClientRect();
+if (!r.width || !r.height) return FULL;
+const s0 = Math.min(r.width / FULL[2], r.height / FULL[3]), ar = r.width / r.height;
+const want = Math.max(g.w + 2 * ZOOM_PAD, (g.h + 2 * ZOOM_PAD) * ar), w = Math.min(r.width / s0, Math.max(r.width / (2 * s0), want)), h = w / ar;
+return [g.x + g.w / 2 - w / 2, g.y + g.h / 2 - h / 2, w, h];
 }
 const viewOf = (target) => (target ? boxView(target) : FULL);
 const stepZoom = (i) => { const z = DATA.steps[i].zoom; return z && groupById[z] ? z : null; };
 const stepCam = (t) => (reducedMotion.matches || camSettled ? viewOf(camTo) : mix(camFrom, viewOf(camTo), ease(Math.min(1, Math.max(0, t) / ZOOM_MS))));
 function cameraNow() {
-  if (isNatural()) return FULL;
-  const step = stepCam((master && master.currentTime) || 0);
-  if (!click) return step;
-  const p = Math.min(1, (performance.now() - click.t0) / ZOOM_MS);
-  if (p < 1) return mix(click.from, click.to === null ? step : viewOf(click.to), ease(p));
-  if (click.hold) return viewOf(click.to);
-  click = null;
-  return step;
+if (isNatural()) return FULL;
+const step = stepCam((master && master.currentTime) || 0);
+if (!click) return step;
+const p = Math.min(1, (performance.now() - click.t0) / ZOOM_MS);
+if (p < 1) return mix(click.from, click.to === null ? step : viewOf(click.to), ease(p));
+if (click.hold) return viewOf(click.to);
+click = null;
+return step;
 }
 function zoomClick(id) {
-  if (isNatural()) return;
-  const g = DATA.groups.find((x) => x.id === id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
-  if (!collapsed.has(id)) { click = { from, to: id, hold: true, t0 }; return; }
-  const c = stepCam((master && master.currentTime) || 0), cx = c[0] + c[2] / 2, cy = c[1] + c[3] / 2;
-  const inside = cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h;
-  click = inside ? { from, to: '', hold: true, t0 } : { from, to: null, hold: false, t0 };
+if (isNatural()) return;
+const g = DATA.groups.find((x) => x.id === id), t0 = reducedMotion.matches ? -Infinity : performance.now(), from = camLast.slice();
+if (!collapsed.has(id)) { click = { from, to: id, hold: true, t0 }; return; }
+const c = stepCam((master && master.currentTime) || 0), cx = c[0] + c[2] / 2, cy = c[1] + c[3] / 2;
+const inside = cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h;
+click = inside ? { from, to: '', hold: true, t0 } : { from, to: null, hold: false, t0 };
 }
 function showView(v) { camLast = v; const s = (HOOK.view ? HOOK.view(v) : v).map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
 function syncClosed(step) {
-  const wasN = H.nodes, wasG = H.groups, wasE = new Set(DATA.edges.filter(hiddenEdgeOf).map((e) => e.id));
-  DATA.groups.forEach((g) => { if (g.closed) (g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
-  applyCollapse();
-  reopened = [
-    ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
-    ...DATA.edges.filter((ed) => wasE.has(ed.id) && !hiddenEdgeOf(ed) && edgeState(ed, step + 1) !== 'off').map((ed) => edgeById[ed.id].e),
-    ...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && step + 1 >= (g.from || 1)).map((g) => groupById[g.id]),
-  ];
+const wasN = H.nodes, wasG = H.groups, wasE = new Set(DATA.edges.filter(hiddenEdgeOf).map((e) => e.id));
+DATA.groups.forEach((g) => { if (g.closed) (g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
+applyCollapse();
+reopened = [
+...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
+...DATA.edges.filter((ed) => wasE.has(ed.id) && !hiddenEdgeOf(ed) && edgeState(ed, step + 1) !== 'off').map((ed) => edgeById[ed.id].e),
+...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && step + 1 >= (g.from || 1)).map((g) => groupById[g.id]),
+];
 }
 function go(i) {
-  cur = Math.max(0, Math.min(N - 1, i));
-  held = false;
-  manualScroll = false; // a new step re-arms the animation following after a manual scroll
-  anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
-  syncClosed(cur);
-  camFrom = camLast.slice(); camTo = stepZoom(cur); click = null; camSettled = false;
-  buildTimeline(cur);
-  anims.forEach((a) => { a.pause(); a.currentTime = 0; });
-  if (!S.playing && !exactFrame) { openers.forEach((a) => a.cancel()); anims = anims.filter((a) => !openers.includes(a)); camSettled = true; }
-  exactFrame = false;
-  setPlaying(S.playing);
-  refresh();
-  drawChrome();
-  reveal();
-  HOOK.step?.(cur);
+cur = Math.max(0, Math.min(N - 1, i));
+held = false;
+manualScroll = false;
+anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
+syncClosed(cur);
+camFrom = camLast.slice(); camTo = stepZoom(cur); click = null; camSettled = false;
+buildTimeline(cur);
+anims.forEach((a) => { a.pause(); a.currentTime = 0; });
+if (!S.playing && !exactFrame) { openers.forEach((a) => a.cancel()); anims = anims.filter((a) => !openers.includes(a)); camSettled = true; }
+exactFrame = false;
+setPlaying(S.playing);
+drawChrome();
+refresh();
+reveal();
+HOOK.step?.(cur);
 }
 const dots = $('#dots'), addlist = $('#addlist');
-let dotsFrom = -1; // the first step the buttons show: the chosen story's, rebuilt when the story changes (numbered from 1)
+let dotsFrom = -1;
 function drawDots(a, b) {
-  if (dotsFrom === a) return;
-  dotsFrom = a; dots.replaceChildren();
-  for (let i = a; i <= b; i++) { const k = i - a + 1, bt = html('button', { type: 'button', title: `Step ${k}: ${DATA.steps[i].title}`, 'aria-label': `Go to step ${k}` }, dots, k); bt.onclick = () => go(i); }
+if (dotsFrom === a) return;
+dotsFrom = a; dots.replaceChildren();
+for (let i = a; i <= b; i++) { const k = i - a + 1, bt = html('button', { type: 'button', title: `Step ${k}: ${DATA.steps[i].title}`, 'aria-label': `Go to step ${k}` }, dots, k); bt.onclick = () => go(i); }
 }
-if (!DATA.checklist.length) $('#adds').hidden = true; // nothing to list: no empty heading
+if (!DATA.checklist.length) $('#adds').hidden = true;
 DATA.checklist.forEach((a) => {
-  const li = html('li', {}, addlist);
-  const button = html('button', { type: 'button', 'aria-label': `Go to step ${a.step}: ${a.label}` }, li);
-  button.onclick = () => go(a.step - 1);
-  const bx = html('span', { className: 'box', 'aria-hidden': 'true' }, button);
-  bx.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-check"/></svg>';
-  html('span', {}, button, a.label);
-  a.li = li;
+const li = html('li', {}, addlist);
+const button = html('button', { type: 'button', 'aria-label': `Go to step ${a.step}: ${a.label}` }, li);
+button.onclick = () => go(a.step - 1);
+const bx = html('span', { className: 'box', 'aria-hidden': 'true' }, button);
+bx.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-check"/></svg>';
+html('span', {}, button, a.label);
+a.li = li;
 });
 function drawOutline() {
-  const name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
-  const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
-  const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
-  const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
-  const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : ''));
-  for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
-    parts.push((g.title || g.id) + ' (collapsed)');
-  const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : name[id]; }; // a folded card is named by its boundary
-  const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
-  $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
+const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
+const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
+const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
+const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : ''));
+for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
+parts.push((g.title || g.id) + ' (collapsed)');
+const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
+$('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
 }
 function drawChrome() {
-  const [a, b] = range(cur);
-  drawDots(a, b);
-  [...dots.children].forEach((bt, k) => { const i = a + k; bt.className = i < cur ? 'done' : ''; if (i === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); });
-  $('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
-  $('#captitle').textContent = DATA.steps[cur].title;
-  $('#captext').textContent = DATA.steps[cur].caption;
-  drawOutline();
-  $('#svg').setAttribute('aria-label', `${DATA.title}. Step ${cur + 1} of ${N}.`);
-  DATA.checklist.forEach(({ li, step }) => {
-    li.classList.toggle('on', cur + 1 >= step);
-    li.classList.toggle('cur', cur + 1 === step);
-    if (cur + 1 === step) li.firstChild.setAttribute('aria-current', 'step');
-    else li.firstChild.removeAttribute('aria-current');
-  });
-  syncUI();
+const [a, b] = range(cur);
+drawDots(a, b);
+[...dots.children].forEach((bt, k) => { const i = a + k; bt.className = i < cur ? 'done' : ''; if (i === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); });
+$('#capmeta').textContent = `Step ${cur + 1} of ${N}`;
+$('#captitle').textContent = DATA.steps[cur].title;
+$('#captext').textContent = DATA.steps[cur].caption;
+drawOutline();
+$('#svg').setAttribute('aria-label', `${DATA.title}. Step ${cur + 1} of ${N}.`);
+DATA.checklist.forEach(({ li, step }) => {
+li.classList.toggle('on', cur + 1 >= step);
+li.classList.toggle('cur', cur + 1 === step);
+if (cur + 1 === step) li.firstChild.setAttribute('aria-current', 'step');
+else li.firstChild.removeAttribute('aria-current');
+});
+syncUI();
 }
 function syncUI() {
-  $('#pp').textContent = S.playing ? 'Pause' : 'Play';
-  $('#loop').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
-  $('#loop').setAttribute('aria-pressed', S.loop);
-  HOOK.chrome?.(cur);
+$('#pp').textContent = S.playing ? 'Pause' : 'Play';
+$('#loop').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
+$('#loop').setAttribute('aria-pressed', S.loop);
+HOOK.chrome?.(cur);
 }
 const rate = (r) => { S.rate = r; anims.forEach((a) => a.updatePlaybackRate(r)); };
 $('#back').onclick = () => go(cur - 1);
@@ -744,170 +746,170 @@ $('#rate').onchange = (e) => rate(+e.target.value);
 $('#seek').oninput = (e) => { HOOK.stop?.(); if (S.playing) setPlaying(false); seek(e.target.value / 1000 * (dur - 1)); };
 let swipe = null;
 for (const area of [$('#cap'), document.querySelector('header')]) {
-  area.addEventListener('touchstart', (e) => { swipe = e.touches.length === 1 && !e.target.closest('button,select,input') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
-  area.addEventListener('touchend', (e) => {
-    if (!swipe) return;
-    const dx = e.changedTouches[0].clientX - swipe[0], dy = e.changedTouches[0].clientY - swipe[1]; swipe = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
-  }, { passive: true });
+area.addEventListener('touchstart', (e) => { swipe = e.touches.length === 1 && !e.target.closest('button,select,input') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+area.addEventListener('touchend', (e) => {
+if (!swipe) return;
+const dx = e.changedTouches[0].clientX - swipe[0], dy = e.changedTouches[0].clientY - swipe[1]; swipe = null;
+if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
 }
 addEventListener('keydown', (e) => {
-  if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'ArrowRight') go(cur + 1);
-  else if (e.key === 'ArrowLeft') go(cur - 1);
-  else if (e.key === 'Home') go(range(cur)[0]);
-  else if (e.key === 'End') go(range(cur)[1]);
-  else if (e.key === 'l') { S.loop = !S.loop; syncUI(); }
-  else if (e.key === 't') $('#theme').click();
-  else if (e.key === ' ' && !(tabbed && e.target.matches('button,[role=button]'))) { e.preventDefault(); setPlaying(!S.playing); }
+if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+if (e.key === 'ArrowRight') go(cur + 1);
+else if (e.key === 'ArrowLeft') go(cur - 1);
+else if (e.key === 'Home') go(range(cur)[0]);
+else if (e.key === 'End') go(range(cur)[1]);
+else if (e.key === 'l') { S.loop = !S.loop; syncUI(); }
+else if (e.key === 't') $('#theme').click();
+else if (e.key === ' ' && !(tabbed && e.target.matches('button,[role=button]'))) { e.preventDefault(); setPlaying(!S.playing); }
 });
 let tabbed = false;
 addEventListener('keydown', (e) => { if (e.key === 'Tab') tabbed = true; }, true);
 addEventListener('pointerdown', () => { tabbed = false; }, true);
 DATA.legend.forEach((item) => {
-  const k = typeof item === 'string' ? item : item.kind, label = typeof item === 'string' ? cap(k) : item.label;
-  const d = html('div', {}, $('#legbody'));
-  html('span', {}, d, label);
-  const g = el('svg', { viewBox: '0 0 26 16' }, d, null);
-  if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
-  else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
+const k = typeof item === 'string' ? item : item.kind, label = typeof item === 'string' ? cap(k) : item.label;
+const d = html('div', {}, $('#legbody'));
+html('span', {}, d, label);
+const g = el('svg', { viewBox: '0 0 26 16' }, d, null);
+if (DATA.traffic[k]) { const inner = el('g', { transform: 'translate(13 8)' }, g); shape(inner, k, .8); }
+else { const v = DATA.edgeKinds[k]; el('path', { d: 'M1 8H25', stroke: v.color, 'stroke-width': v.width || 2, 'stroke-dasharray': v.dash || '', ...(v.end || v.start ? markerAttrs(k) : {}) }, g); }
 });
 let lastFollow = 0, manualScroll = false, chased = null;
 const stage = $('#stage'), reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 stage.addEventListener('wheel', () => { manualScroll = true; }, { passive: true });
 stage.addEventListener('touchmove', () => { manualScroll = true; }, { passive: true });
-stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit,.node')) manualScroll = true; }); // a fold or card click is not a scroll intent
+stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hit,.node')) manualScroll = true; });
 function reveal() {
-  if (reducedMotion.matches || manualScroll || !revealEls.length || !document.documentElement.classList.contains('natural')) return;
-  if (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2) return;
-  const s = stage.getBoundingClientRect(), pad = 24;
-  const rs = revealEls.map((e) => e.getBoundingClientRect()).filter((r) => r.width || r.height);
-  if (!rs.length) return;
-  const r = { left: Math.min(...rs.map((b) => b.left)), right: Math.max(...rs.map((b) => b.right)), top: Math.min(...rs.map((b) => b.top)), bottom: Math.max(...rs.map((b) => b.bottom)) };
-  const axis = (lo, hi, slo, shi) => {
-    if (lo >= slo + pad && hi <= shi - pad) return 0; // already in view
-    return hi - lo <= shi - slo - 2 * pad ? (lo + hi) / 2 - (slo + shi) / 2 : lo - slo - pad;
-  };
-  const dx = axis(r.left, r.right, s.left, s.right), dy = axis(r.top, r.bottom, s.top, s.bottom);
-  if (dx || dy) stage.scrollBy({ left: dx, top: dy, behavior: 'instant' });
+if (reducedMotion.matches || manualScroll || !revealEls.length || !document.documentElement.classList.contains('natural')) return;
+if (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2) return;
+const s = stage.getBoundingClientRect(), pad = 24;
+const rs = revealEls.map((e) => e.getBoundingClientRect()).filter((r) => r.width || r.height);
+if (!rs.length) return;
+const r = { left: Math.min(...rs.map((b) => b.left)), right: Math.max(...rs.map((b) => b.right)), top: Math.min(...rs.map((b) => b.top)), bottom: Math.max(...rs.map((b) => b.bottom)) };
+const axis = (lo, hi, slo, shi) => {
+if (lo >= slo + pad && hi <= shi - pad) return 0;
+return hi - lo <= shi - slo - 2 * pad ? (lo + hi) / 2 - (slo + shi) / 2 : lo - slo - pad;
+};
+const dx = axis(r.left, r.right, s.left, s.right), dy = axis(r.top, r.bottom, s.top, s.bottom);
+if (dx || dy) stage.scrollBy({ left: dx, top: dy, behavior: 'instant' });
 }
 function follow(now) {
-  if (reducedMotion.matches || manualScroll || !document.documentElement.classList.contains('natural')) return;
-  if (now - lastFollow < 250 || (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2)) return;
-  lastFollow = now;
-  const s = stage.getBoundingClientRect(), pw = s.width * 0.2, ph = s.height * 0.2;
-  const flying = (c) => { if (c.style.display === 'none' || +getComputedStyle(c).opacity <= 0.5) return null; // folded into a collapsed boundary, or faded
-    const b = c.getBoundingClientRect(); return b.width || b.height ? b : null; };
-  let pk = chased && chased.isConnected && flying(chased) ? chased : null, worst = 0;
-  if (!pk) for (const c of document.querySelectorAll('#L-packets .pk')) {
-    const b = flying(c); if (!b) continue;
-    const out = Math.max(s.top - b.top, b.bottom - s.bottom, s.left - b.left, b.right - s.right);
-    if (out > worst) { worst = out; pk = c; }
-  }
-  chased = pk;
-  if (!pk) return;
-  const r = pk.getBoundingClientRect();
-  const dx = r.left < s.left + pw ? r.left - s.left - s.width * 0.4 : r.right > s.right - pw ? r.right - s.right + s.width * 0.4 : 0;
-  const dy = r.top < s.top + ph ? r.top - s.top - s.height * 0.4 : r.bottom > s.bottom - ph ? r.bottom - s.bottom + s.height * 0.4 : 0;
-  if (dx || dy) stage.scrollBy({ left: dx, top: dy, behavior: 'smooth' });
+if (reducedMotion.matches || manualScroll || !document.documentElement.classList.contains('natural')) return;
+if (now - lastFollow < 250 || (stage.scrollWidth <= stage.clientWidth + 2 && stage.scrollHeight <= stage.clientHeight + 2)) return;
+lastFollow = now;
+const s = stage.getBoundingClientRect(), pw = s.width * 0.2, ph = s.height * 0.2;
+const flying = (c) => { if (c.style.display === 'none' || +getComputedStyle(c).opacity <= 0.5) return null;
+const b = c.getBoundingClientRect(); return b.width || b.height ? b : null; };
+let pk = chased && chased.isConnected && flying(chased) ? chased : null, worst = 0;
+if (!pk) for (const c of document.querySelectorAll('#L-packets .pk')) {
+const b = flying(c); if (!b) continue;
+const out = Math.max(s.top - b.top, b.bottom - s.bottom, s.left - b.left, b.right - s.right);
+if (out > worst) { worst = out; pk = c; }
+}
+chased = pk;
+if (!pk) return;
+const r = pk.getBoundingClientRect();
+const dx = r.left < s.left + pw ? r.left - s.left - s.width * 0.4 : r.right > s.right - pw ? r.right - s.right + s.width * 0.4 : 0;
+const dy = r.top < s.top + ph ? r.top - s.top - s.height * 0.4 : r.bottom > s.bottom - ph ? r.bottom - s.bottom + s.height * 0.4 : 0;
+if (dx || dy) stage.scrollBy({ left: dx, top: dy, behavior: 'smooth' });
 }
 (function tick() {
-  if (S.playing) follow(performance.now());
-  const t = (master && master.currentTime) || 0;
-  $('#seek').value = Math.round(t / Math.max(1, dur - 1) * 1000);
-  $('#clk').textContent = (t / 1000).toFixed(1) + ' s';
-  if (cps.length) markCheckpoint(t);
-  showView(cameraNow());
-  requestAnimationFrame(tick);
+if (S.playing) follow(performance.now());
+const t = (master && master.currentTime) || 0;
+$('#seek').value = Math.round(t / Math.max(1, dur - 1) * 1000);
+$('#clk').textContent = (t / 1000).toFixed(1) + ' s';
+if (cps.length) markCheckpoint(t);
+showView(cameraNow());
+requestAnimationFrame(tick);
 })();
 const panel = $('#panel'), ph = $('#ph'), live = (id) => !hiddenNode(id) && nodeById[id].e.dataset.state !== 'off';
 const usedIn = DATA.steps.map((st) => new Set([...(st.journeys || []).flatMap((j) => (j.hops || []).flatMap(([h]) => [edgeById[h].a, edgeById[h].b])), ...(st.chips || []).map((c) => c.node)]));
 const part = (id, text) => { const s = $('#' + id); s.hidden = !text; s.querySelector('p').textContent = text || ''; };
 function linksOf(id) {
-  const by = new Map();
-  for (const ed of DATA.edges) {
-    if (ed.a === ed.b || (ed.a !== id && ed.b !== id) || hiddenEdgeOf(ed) || shown.edges[ed.id] === 'off') continue;
-    const o = ed.a === id ? ed.b : ed.a, c = by.get(o) || { to: 0, from: 0, labels: [] };
-    c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); by.set(o, c);
-  }
-  return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
+const by = new Map();
+for (const ed of DATA.edges) {
+if (ed.a === ed.b || (ed.a !== id && ed.b !== id) || hiddenEdgeOf(ed) || shown.edges[ed.id] === 'off') continue;
+const o = ed.a === id ? ed.b : ed.a, c = by.get(o) || { to: 0, from: 0, labels: [] };
+c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); by.set(o, c);
+}
+return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
 }
 function renderPanel() {
-  const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
-  ph.textContent = n.title;
-  part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
-  const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist'); // rebuilt only on change, so focus survives a step
-  $('#plinks').hidden = !items.length;
-  if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
-  const [lo, hi] = range(cur), steps = usedIn.flatMap((set, i) => (set.has(openId) && i >= lo && i <= hi ? [i] : [])), sl = $('#pstepslist');
-  $('#psteps').hidden = !steps.length;
-  if (sl.dataset.card !== `${openId}/${lo}`) { sl.dataset.card = `${openId}/${lo}`; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i - lo + 1}. ${DATA.steps[i].title}`)); }
-  for (const bt of sl.children) { if (+bt.dataset.step === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); }
-  const sp = $('#psrc'), p = sp.querySelector('p'), src = n.source || '';
-  sp.hidden = !src; p.replaceChildren();
-  if (/^https?:\/\//.test(src)) html('a', { href: src, target: '_blank', rel: 'noopener noreferrer' }, p, src); else p.textContent = src; // any other scheme is text
-  HOOK.panel?.(openId);
+const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
+ph.textContent = n.title;
+part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
+const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist');
+$('#plinks').hidden = !items.length;
+if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(); items.forEach(({ id, text }) => html('button', { type: 'button', className: 'pbtn', onclick: () => showCard(id) }, list, text)); }
+const [lo, hi] = range(cur), steps = usedIn.flatMap((set, i) => (set.has(openId) && i >= lo && i <= hi ? [i] : [])), sl = $('#pstepslist');
+$('#psteps').hidden = !steps.length;
+if (sl.dataset.card !== `${openId}/${lo}`) { sl.dataset.card = `${openId}/${lo}`; sl.replaceChildren(); steps.forEach((i) => html('button', { type: 'button', className: 'pbtn', onclick: () => go(i), 'data-step': i }, sl, `${i - lo + 1}. ${DATA.steps[i].title}`)); }
+for (const bt of sl.children) { if (+bt.dataset.step === cur) bt.setAttribute('aria-current', 'step'); else bt.removeAttribute('aria-current'); }
+const sp = $('#psrc'), p = sp.querySelector('p'), src = n.source || '';
+sp.hidden = !src; p.replaceChildren();
+if (/^https?:\/\//.test(src)) html('a', { href: src, target: '_blank', rel: 'noopener noreferrer' }, p, src); else p.textContent = src;
+HOOK.panel?.(openId);
 }
 function settleOpening() {
-  seek(Math.min(Math.max(master.currentTime, OPEN_MS), dur - 1));
-  showView(cameraNow()); // the view is current before dock measures the card
+seek(Math.min(Math.max(master.currentTime, OPEN_MS), dur - 1));
+showView(cameraNow());
 }
 function showCard(id) {
-  if (!nodeById[id] || !live(id)) return;
-  HOOK.stop?.();
-  if (openId !== null) nodeById[openId].e.classList.remove('sel');
-  if (S.playing) { setPlaying(false); panelPaused = true; settleOpening(); } // setPlaying clears the flag, so it is set after
-  openId = id; nodeById[id].e.classList.add('sel'); panel.hidden = false;
-  dock(id); renderPanel(); syncAccess(); ph.focus({ preventScroll: true }); lift(id);
+if (!nodeById[id] || !live(id)) return;
+HOOK.stop?.();
+if (openId !== null) nodeById[openId].e.classList.remove('sel');
+if (S.playing) { setPlaying(false); panelPaused = true; settleOpening(); }
+openId = id; HOOK.card?.(id); nodeById[id].e.classList.add('sel'); panel.hidden = false;
+dock(id); renderPanel(); syncAccess(); ph.focus({ preventScroll: true }); lift(id);
 }
 function dock(id) {
-  const s = $('#stage').getBoundingClientRect(), r = nodeById[id].e.querySelector('.card').getBoundingClientRect(), w = panel.offsetWidth || 300;
-  const right = r.right > s.right - w, left = r.left < s.left + w;
-  panel.classList.toggle('left', right && !left);
+const s = $('#stage').getBoundingClientRect(), r = nodeById[id].e.querySelector('.card').getBoundingClientRect(), w = panel.offsetWidth || 300;
+const right = r.right > s.right - w, left = r.left < s.left + w;
+panel.classList.toggle('left', right && !left);
 }
 function lift(id) {
-  if (!matchMedia('(max-width:900px)').matches) return;
-  document.body.classList.add('sheet');
-  const over = nodeById[id].e.querySelector('.card').getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 8;
-  if (over > 0) scrollBy({ top: over, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+if (!matchMedia('(max-width:900px)').matches) return;
+document.body.classList.add('sheet');
+const over = nodeById[id].e.querySelector('.card').getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 8;
+if (over > 0) scrollBy({ top: over, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 }
 function closeCard(back = true) {
-  if (openId === null) return;
-  const id = openId, resume = panelPaused;
-  nodeById[id].e.classList.remove('sel'); openId = null; panel.hidden = true; document.body.classList.remove('sheet');
-  if (resume) setPlaying(true); // setPlaying clears the flag
-  syncAccess();
-  if (back && live(id)) nodeById[id].e.focus({ preventScroll: true });
+if (openId === null) return;
+const id = openId, resume = panelPaused;
+nodeById[id].e.classList.remove('sel'); openId = null; panel.hidden = true; document.body.classList.remove('sheet');
+if (resume) setPlaying(true);
+syncAccess();
+if (back && live(id)) nodeById[id].e.focus({ preventScroll: true });
 }
 function syncAccess() {
-  for (const { id } of DATA.nodes) { const e = nodeById[id].e; if (live(id)) e.setAttribute('tabindex', '0'); else e.removeAttribute('tabindex'); e.setAttribute('aria-expanded', String(openId === id)); }
+for (const { id } of DATA.nodes) { const e = nodeById[id].e; if (live(id)) e.setAttribute('tabindex', '0'); else e.removeAttribute('tabindex'); e.setAttribute('aria-expanded', String(openId === id)); }
 }
-function refresh() { syncAccess(); if (openId !== null) { if (live(openId)) renderPanel(); else closeCard(false); } }
+function refresh() { syncAccess(); if (openId !== null) { if (live(openId)) renderPanel(); else closeCard(false); } HOOK.refresh?.(); }
 DATA.nodes.forEach(({ id, title }) => {
-  const e = nodeById[id].e, toggle = () => (openId === id ? closeCard() : showCard(id));
-  e.setAttribute('role', 'button'); e.setAttribute('aria-label', `About ${title}`);
-  e.addEventListener('click', toggle);
-  e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(); } }); // Space here does not play
+const e = nodeById[id].e, toggle = () => (openId === id ? closeCard() : showCard(id));
+e.setAttribute('role', 'button'); e.setAttribute('aria-label', `About ${title}`);
+e.addEventListener('click', toggle);
+e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(); } });
 });
 $('#pclose').onclick = () => closeCard();
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
 addEventListener('beforeprint', () => { setPlaying(false); seek(dur - 1); });
 document.documentElement.style.setProperty('--vw', DATA.view[2]); document.documentElement.style.setProperty('--vh', DATA.view[3]);
 window.__storyboard = { total: () => N, step: () => cur + 1, duration: () => dur, durations: () => stepDurations.slice(),
-  go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view, camera: () => camLast.slice(),
-  mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
-  showCard, hideCard: () => closeCard(), card: () => openId, toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
-  animations: () => document.getAnimations().filter((a) => a.playState === 'running').length }; // setPaused is the legacy alias of setPlaying: setPaused(false) pauses
+go, play: () => setPlaying(true), pause: () => setPlaying(false), setPaused: setPlaying, setRate: rate, playing: () => S.playing, view: () => DATA.view, camera: () => camLast.slice(),
+mode: () => document.documentElement.classList.contains('natural') ? 'natural' : 'fit',
+showCard, hideCard: () => closeCard(), card: () => openId, toggleGroup, collapsed: () => [...collapsed], checkpoints: () => cps.map((c) => ({ ...c })), seekCheckpoint, hops: () => playedHops.map((h) => ({ ...h })),
+animations: () => document.getAnimations().filter((a) => a.playState === 'running').length };
 const q = new URLSearchParams(location.search);
-applyCollapse(); // idempotent with no collapsed ids: it also fixes every box to its baked geometry
+applyCollapse();
 const root = document.documentElement, tb = $('#theme');
 const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); };
 setTheme(['dark', 'light'].includes(q.get('theme')) ? q.get('theme') : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 const fitBtn = $('#fit'), setMode = (natural) => {
-  document.documentElement.classList.toggle('natural', natural);
-  fitBtn.setAttribute('aria-pressed', String(!natural));
-  fitBtn.textContent = natural ? 'Fit' : 'Natural size';
-  manualScroll = false;
+document.documentElement.classList.toggle('natural', natural);
+fitBtn.setAttribute('aria-pressed', String(!natural));
+fitBtn.textContent = natural ? 'Fit' : 'Natural size';
+manualScroll = false;
 };
 fitBtn.onclick = () => setMode(!document.documentElement.classList.contains('natural'));
 setMode(!q.has('fit') && ((DATA.scale ?? 1) < 1 || matchMedia('(max-width:900px)').matches));
@@ -915,20 +917,116 @@ tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 S.loop = q.get('loop') !== '0';
 S.playing = !q.has('paused') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fitCaption() {
-  const p = $('#captext'), keep = p.textContent;
-  p.style.minHeight = '0';
-  let tall = 0;
-  for (const s of DATA.steps) { p.textContent = s.caption; tall = Math.max(tall, p.offsetHeight); }
-  p.textContent = keep; p.style.minHeight = tall + 'px';
+const p = $('#captext'), keep = p.textContent;
+p.style.minHeight = '0';
+let tall = 0;
+for (const s of DATA.steps) { p.textContent = s.caption; tall = Math.max(tall, p.offsetHeight); }
+p.textContent = keep; p.style.minHeight = tall + 'px';
 }
 addEventListener('resize', fitCaption);
 document.fonts?.ready.then(fitCaption);
+(() => {
+let on = false, shownAt = -1;
+const btn = html('button', { id: 'route', type: 'button', title: 'The route of this step in words (R)', 'aria-expanded': 'false', 'aria-controls': 'panel' }, null, 'Route');
+$('#clk').after(btn);
+const rtext = html('p', { id: 'rtext', className: 'sr' }, null);
+$('#captext').after(rtext);
+const sec = html('section', { id: 'proute', hidden: true }, panel), meta = html('p', { id: 'prmeta' }, sec), ol = html('ol', { id: 'prlist' }, sec);
+const none = html('p', { id: 'prnone', hidden: true }, sec, 'Nothing moves in this step.');
+const words = (ts) => ts.map((x) => x.t).join('');
+const stop = (id) => ({ t: who(id), id: live(id) ? id : null });
+const fold = (id) => foldedIn(DATA.groups, collapsed, id);
+const same = (a, b) => a === b || (!!fold(a) && fold(a) === fold(b));
+function journeyTokens(j) {
+const hops = j.hops.filter(([id]) => !hiddenEdgeOf(edgeById[id]));
+if (!hops.length) return null;
+const out = [];
+let last = null;
+for (const [id, dir] of hops) {
+const ed = edgeById[id], from = dir === 1 ? ed.a : ed.b, to = dir === 1 ? ed.b : ed.a;
+if (last === null) out.push(stop(from));
+else if (!same(last, from)) out.push({ t: '; then ' }, stop(from));
+last = to;
+out.push({ t: ' → ' }, ed.a === ed.b ? { t: 'itself' } : stop(to));
+if (ed.label) out.push({ t: hops.length === 1 ? `: ${ed.label.text}` : ` (${ed.label.text})` });
+}
+if (j.roundTrip) out.push({ t: ', and back' });
+if (j.optional) out.push({ t: ', only sometimes' });
+if (j.fizzle) out.push({ t: ', but it does not arrive' });
+const it = DATA.legend.find((x) => (x.kind || x) === j.kind), k = it && (it.label || cap(it));
+return k ? [{ t: k, m: 1 }, { t: ': ' }, ...out] : out;
+}
+const chipTokens = (c) => (hiddenNode(c.node) ? null : [stop(c.node), { t: ': ' + c.text }]);
+const entries = () => stepStarts.map(({ item }) => (item.hops ? journeyTokens(item) : chipTokens(item))).filter(Boolean);
+function render() {
+const list = entries(), ws = list.map(words);
+rtext.textContent = ws.length ? `Route: ${ws.map((w) => w.replace(/ → /g, ' to ')).join('. ')}.` : '';
+if (!on) return;
+ph.textContent = DATA.steps[cur].title;
+meta.textContent = $('#capmeta').textContent;
+ol.hidden = !ws.length;
+none.hidden = ws.length > 0;
+ol.replaceChildren();
+for (const tokens of list) {
+const li = html('li', {}, ol);
+for (const x of tokens) {
+if (x.m) html('span', { className: 'rk' }, li, x.t);
+else if (x.id) html('button', { type: 'button', className: 'rn', onclick: () => showCard(x.id) }, li, x.t);
+else li.append(x.t);
+}
+}
+if (shownAt !== cur) { shownAt = cur; panel.scrollTop = 0; }
+}
+function open() {
+if (on) return;
+if (openId !== null) { nodeById[openId].e.classList.remove('sel'); openId = null; syncAccess(); }
+on = true; shownAt = -1;
+for (const s of panel.children) if (s.tagName === 'SECTION') s.hidden = s !== sec;
+panel.hidden = false; document.body.classList.add('sheet'); btn.setAttribute('aria-expanded', 'true');
+const s = $('#stage').getBoundingClientRect(), w = panel.offsetWidth || 300, cards = [...usedIn[cur]].filter(live).map((id) => nodeById[id].e.querySelector('.card').getBoundingClientRect());
+panel.classList.toggle('left', cards.filter((r) => r.left < s.left + w).length < cards.filter((r) => r.right > s.right - w).length);
+render();
+ph.focus({ preventScroll: true });
+}
+const hide = () => { on = false; sec.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+function close() {
+if (!on) return;
+const resume = panelPaused;
+hide(); panel.hidden = true; document.body.classList.remove('sheet');
+if (resume) setPlaying(true);
+btn.focus({ preventScroll: true });
+}
+const drawn = (i, id) => nodeState(DATA.nodes.find((n) => n.id === id), i + 1) !== 'off'
+&& !hiddenIds(DATA.groups, new Set(DATA.groups.filter((g) => g.closed?.includes(i + 1)).map((g) => g.id))).nodes.has(id);
+function cardStep(id) {
+const [a, b] = q.has('story') ? range(cur) : [0, N - 1];
+let first = -1;
+for (let i = a; i <= b; i++) if (drawn(i, id)) { if (usedIn[i].has(id)) return i; if (first < 0) first = i; }
+return first;
+}
+HOOK.card = () => { if (on) hide(); };
+HOOK.refresh = render;
+HOOK.ready = () => {
+const id = q.get('card');
+if (!Object.hasOwn(nodeById, id)) return;
+if (!q.has('step')) { const at = cardStep(id); if (at >= 0 && at !== cur) go(at); }
+showCard(id);
+};
+btn.onclick = () => (on ? close() : open());
+$('#pclose').onclick = () => (on ? close() : closeCard());
+addEventListener('keydown', (e) => {
+if (e.key === 'Escape' && on) close();
+else if (e.key === 'r' && !e.target.matches('input,select') && !e.ctrlKey && !e.metaKey && !e.altKey) (on ? close : open)();
+});
+Object.assign(window.__storyboard, { route: () => entries().map(words), showRoute: open });
+})();
 
 exactFrame = q.has('t') || q.has('cp');
 go(HOOK.start?.() ?? (parseInt(q.get('step'), 10) || 1) - 1);
+HOOK.ready?.();
 fitCaption();
 if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }
-if (q.has('cp')) { const i = (parseInt(q.get('cp'), 10) || 1) - 1; if (q.has('paused')) setPlaying(false); seekCheckpoint(i); } // ?cp=N jumps to the Nth checkpoint of the step
+if (q.has('cp')) { const i = (parseInt(q.get('cp'), 10) || 1) - 1; if (q.has('paused')) setPlaying(false); seekCheckpoint(i); }
 })();
 
 </script>

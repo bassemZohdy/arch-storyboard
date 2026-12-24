@@ -46,7 +46,8 @@ const collapsed = new Set(), membersOf = {}, boxOf = {}, stripOf = {}, foldOf = 
 let H = hiddenIds(DATA.groups, collapsed); // what the current folds hide; applyCollapse refreshes it
 const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, collapsed, ed.a, ed.b);
 const boxes = (id) => boxesOf(DATA.groups.find((g) => g.id === id));
-const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed; // only a boundary the spec closes has `closed`
+const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed; // only a boundary the spec closes carries a closed list
+const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; }; // a folded card is named by its boundary
 DATA.groups.forEach((g) => {
   const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
   boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
@@ -56,7 +57,7 @@ DATA.groups.forEach((g) => {
   el('text', { x, y: g.titleY }, head, g.title);
   groupById[g.id] = e;
   membersOf[g.id] = g.members || [];
-  if (g.closed) { // the closed box's own text, centred: icon, title, then the sub lines
+  if (g.closed) { // the text of a closed box, centred: icon, title, then the sub lines
     const L = g.label, lab = el('g', { class: 'lab' }, e);
     if (g.icon) el('use', { href: '#i-' + g.icon, x: L.x - L.icon / 2, y: L.iconY, width: L.icon, height: L.icon }, lab);
     el('text', { class: 'ct', x: L.x, y: L.titleY }, lab, L.title);
@@ -126,7 +127,7 @@ function applyCollapse() {
       hit.setAttribute('aria-label', closed ? `${on ? 'Open' : 'Close'} ${g.title || g.id}` : `${on ? 'Expand' : 'Collapse'} ${g.title || g.id} boundary`);
     }
     e.dataset.closed = String(shut);
-    e.classList.toggle('closed', shut); // the closed box's solid outline (style.css)
+    e.classList.toggle('closed', shut); // the solid outline of a closed box (style.css)
     e.querySelector('.head').style.display = shut ? 'none' : '';
     if (labOf[g.id]) labOf[g.id].style.display = shut ? '' : 'none';
     e.style.display = H.groups.has(g.id) ? 'none' : '';
@@ -178,25 +179,27 @@ const nodeState = (n, step) => { const st = DATA.steps[step - 1];
 const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
   // A ghost badge only for a node-level ghost: a step-level ghost is dimmed without NOT YET.
   return n.newAt === step ? 'new' : s === 'ghost' && !(st?.ghost || []).includes(n.id) ? 'ghost'
-  : st?.badges?.[n.id] || n.badges[step]
+  : (Object.hasOwn(st?.badges || {}, n.id) && st.badges[n.id]) || n.badges[step]
   || DATA.badgeRules.find((r) => step >= r.from && r.kinds.includes(n.kind))?.badge || ''; };
 const edgeState = (ed, step) => {
   const s = [stateOf(ed, step), nodeState(nodeById[ed.a], step), nodeState(nodeById[ed.b], step)];
   return HOOK.away?.(ed, step - 1) || s.includes('off') ? 'off' : s.includes('ghost') ? 'ghost' : 'on';
 };
 let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
-let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
+let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [], stepStarts = [];
 const S = { playing: true, loop: true, rate: 1 };
 // Feature hooks (TASK-184). A feature file is inlined at the marker near the end of this file, only when the spec lists it, and
 // sets these optional functions: step(i) after step i is shown; play(on) after play (true) or pause (false); stop() when the reader
 // scrubs or opens a card; hold() returns true to keep a step's end waiting, and release() then lets it go on; view(v) maps the
 // camera before it is written to the viewBox. Without a feature none is set, so each call is a no-op.
+// route.js (TASK-187, TASK-188) adds card(id) when a card panel opens, refresh() after a step is drawn and after a fold, and ready() once
+// the first step is drawn.
 const HOOK = {};
 // Stories (TASK-182.2, stories-page.js): span(i) is the first and last step of the story step i is in; away(item, i) is true when
 // a card or link is not in that story; start() is the step to show first (undefined: ?step); chrome(i) runs after the controls
 // show step i; panel(id) after the card panel is drawn. Without a story page none of them is set.
 const range = (i) => HOOK.span?.(i) || [0, N - 1];
-let held = false; // a step's end waits on HOOK.hold
+let held = false; // the end of a step waits on HOOK.hold
 // The clock of a step has ended: the next step, the loop of its story, or the stop on its last step. A held end waits for release().
 function ended() {
   if (!S.playing) return;
@@ -216,7 +219,7 @@ const resolve = (ref, off, T) => {
   return t + (off || 0);
 };
 function buildTimeline(step) {
-  const st = DATA.steps[step], tasks = [], T = Object.create(null);
+  const st = DATA.steps[step], tasks = [], T = Object.create(null), starts = []; // starts: each journey and chip with its start time (route.js)
   ['trail', 'packets', 'chips'].forEach((k) => layer(k).replaceChildren());
   const now = { nodes: {}, edges: {} }, fresh = []; // fresh: what this step shows that the last one did not, for revealing it
   DATA.nodes.forEach((n) => { now.nodes[n.id] = [nodeState(n, step + 1), badgeOf(n, step + 1)]; });
@@ -285,7 +288,7 @@ function buildTimeline(step) {
     return t + hd + .03;
   };
   (st.journeys || []).forEach((j) => {
-    const t0 = resolve(j.at, j.offset, T);
+    const t0 = resolve(j.at, j.offset, T); starts.push({ t: t0, item: j });
     let t = t0;
     j.hops.forEach((h) => { t = hop(h, j.via?.[edgeById[h[0]].kind] || j.kind, j.fizzle, t, j.optional); });
     T[j.id] = { start: t0, turn: t, end: t };
@@ -299,6 +302,7 @@ function buildTimeline(step) {
   // Reuse the first free row, even when an earlier chip ended before a longer neighbour.
   const rows = new Map();
   (st.chips || []).map((c) => ({ c, at: resolve(c.at, c.offset, T) })).sort((a, b) => a.at - b.at).forEach(({ c, at }) => {
+    starts.push({ t: at, item: c });
     const n = nodeById[c.node], w = DATA.chipW[c.text];
     if (!rows.has(c.node)) rows.set(c.node, []);
     const ends = rows.get(c.node);
@@ -312,6 +316,7 @@ function buildTimeline(step) {
     tasks.push({ el: g, kf: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { opacity: 0, offset: 1 }], delay: sec(at), dur: sec(c.dur) });
     end = Math.max(end, at + c.dur);
   });
+  stepStarts = starts.sort((a, b) => a.t - b.t); // the route lists the moves in this order
   // Focus: dim the cards and wires no journey of this step touches. They stay drawn, so the topology is still there.
   const used = { nodes: new Set(), edges: new Set() };
   (st.journeys || []).forEach((j) => j.hops.forEach(([id]) => { used.edges.add(id); used.nodes.add(edgeById[id].a); used.nodes.add(edgeById[id].b); }));
@@ -349,7 +354,7 @@ function markCheckpoint(t) {
   [...$('#cps').children].forEach((li, i) => { const b = li.firstChild; if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
 function setPlaying(p) {
-  panelPaused = false; // any play or pause is the reader's own choice: closing the card panel does not resume
+  panelPaused = false; // a play or pause by the reader is their own choice: closing the card panel does not resume
   // With looping off the clock stops on the last frame. Play starts a fresh run.
   if (p && !S.playing && cur === range(cur)[1] && master.currentTime >= dur && !held) { // a held end (a voice still speaking) resumes, it does not restart
     S.playing = true;
@@ -366,7 +371,7 @@ function setPlaying(p) {
 // it is worked out from the step's own clock, so pause, seek and speed hold it. A click on a closed box runs on its own clock.
 // Natural size keeps the whole picture (reveal() scrolls to the boundary instead); reduced motion jumps.
 const ZOOM_MS = 900, ZOOM_PAD = 24, FULL = DATA.view.slice();
-const OPEN_MS = Math.max(ZOOM_MS, 700); // a step's opening is done by then: its fades (700 ms) and its zoom
+const OPEN_MS = Math.max(ZOOM_MS, 700); // the opening of a step is done by then: its fades (700 ms) and its zoom
 let camFrom = FULL, camTo = null, camLast = FULL, shownView = '', click = null, reopened = [], camSettled = false;
 const isNatural = () => document.documentElement.classList.contains('natural');
 const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
@@ -432,13 +437,13 @@ function go(i) {
   if (!S.playing && !exactFrame) { openers.forEach((a) => a.cancel()); anims = anims.filter((a) => !openers.includes(a)); camSettled = true; }
   exactFrame = false;
   setPlaying(S.playing);
-  refresh();
   drawChrome();
+  refresh();
   reveal();
   HOOK.step?.(cur);
 }
 const dots = $('#dots'), addlist = $('#addlist');
-let dotsFrom = -1; // the first step the buttons show: the chosen story's, rebuilt when the story changes (numbered from 1)
+let dotsFrom = -1; // the first step the buttons show, in the chosen story; rebuilt when the story changes (numbered from 1)
 function drawDots(a, b) {
   if (dotsFrom === a) return;
   dotsFrom = a; dots.replaceChildren();
@@ -456,14 +461,12 @@ DATA.checklist.forEach((a) => {
 });
 // Use the same step states and folded boundaries as the picture.
 function drawOutline() {
-  const name = Object.fromEntries(DATA.nodes.map((n) => [n.id, n.title]));
   const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
   const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
   const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
   const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : ''));
   for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
     parts.push((g.title || g.id) + ' (collapsed)');
-  const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : name[id]; }; // a folded card is named by its boundary
   const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
   $('#outline').textContent = `Shows ${parts.join(', ')}.` + (wires.length ? ` Links: ${wires.join('; ')}.` : '');
 }
@@ -631,7 +634,7 @@ function showCard(id) {
   HOOK.stop?.();
   if (openId !== null) nodeById[openId].e.classList.remove('sel');
   if (S.playing) { setPlaying(false); panelPaused = true; settleOpening(); } // setPlaying clears the flag, so it is set after
-  openId = id; nodeById[id].e.classList.add('sel'); panel.hidden = false;
+  openId = id; HOOK.card?.(id); nodeById[id].e.classList.add('sel'); panel.hidden = false;
   dock(id); renderPanel(); syncAccess(); ph.focus({ preventScroll: true }); lift(id);
 }
 // Docks the panel on the right, or on the left when the right side would cover the card. Decided when a card is shown only,
@@ -663,7 +666,7 @@ function syncAccess() {
   for (const { id } of DATA.nodes) { const e = nodeById[id].e; if (live(id)) e.setAttribute('tabindex', '0'); else e.removeAttribute('tabindex'); e.setAttribute('aria-expanded', String(openId === id)); }
 }
 // After a step or a fold: the open panel follows its card, or closes with it.
-function refresh() { syncAccess(); if (openId !== null) { if (live(openId)) renderPanel(); else closeCard(false); } }
+function refresh() { syncAccess(); if (openId !== null) { if (live(openId)) renderPanel(); else closeCard(false); } HOOK.refresh?.(); }
 DATA.nodes.forEach(({ id, title }) => {
   const e = nodeById[id].e, toggle = () => (openId === id ? closeCard() : showCard(id));
   e.setAttribute('role', 'button'); e.setAttribute('aria-label', `About ${title}`);
@@ -714,6 +717,7 @@ document.fonts?.ready.then(fitCaption);
 /*FEATURES*/
 exactFrame = q.has('t') || q.has('cp');
 go(HOOK.start?.() ?? (parseInt(q.get('step'), 10) || 1) - 1);
+HOOK.ready?.(); // TASK-188: ?card=ID (route.js), after the first step is drawn
 fitCaption();
 if (q.has('paused')) { setPlaying(false); seek(Math.max(0, Math.min(dur - 1, (parseFloat(q.get('t')) || 0) * 1000))); }
 if (q.has('cp')) { const i = (parseInt(q.get('cp'), 10) || 1) - 1; if (q.has('paused')) setPlaying(false); seekCheckpoint(i); } // ?cp=N jumps to the Nth checkpoint of the step
