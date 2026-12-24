@@ -60,15 +60,26 @@ export function checkStories(s, ok) {
 
 // The ends of a link or a journey step as card ids (a port is written "card.port").
 const endOf = (ref) => (typeof ref === 'string' ? ref.split('.')[0] : undefined);
-// The card pairs each story's journeys travel, in the order they travel them.
-const pairsOf = (st, linkOf) => st.steps.flatMap((x) => (Array.isArray(x?.journeys) ? x.journeys : []).flatMap((j) => {
-  if (Array.isArray(j?.links)) return j.links.map((id) => linkOf.get(id)).filter(Boolean).map((l) => [endOf(l.from), endOf(l.to)]);
-  return Array.isArray(j?.route) ? j.route.slice(1).map((b, h) => [j.route[h], b]) : [];
-}));
+// The card pair of one hop of a route, in the direction the link is written: a hop the journey travels against a link
+// is that link, and a pair with links both ways takes the one the journey travels. A hop no link names keeps its direction.
+const hopOf = (a, b, links) => {
+  const l = links.find((x) => endOf(x.from) === a && endOf(x.to) === b) || links.find((x) => endOf(x.from) === b && endOf(x.to) === a);
+  return l ? [endOf(l.from), endOf(l.to)] : [a, b];
+};
+// The card pairs a story's journeys join, in the order they travel them. A link is always [from, to] as written.
+const pairsOf = (st, linkOf) => {
+  const links = [...linkOf.values()];
+  return st.steps.flatMap((x) => (Array.isArray(x?.journeys) ? x.journeys : []).flatMap((j) => {
+    if (Array.isArray(j?.links)) return j.links.map((id) => linkOf.get(id)).filter(Boolean).map((l) => [endOf(l.from), endOf(l.to)]);
+    return Array.isArray(j?.route) ? j.route.slice(1).map((b, h) => hopOf(j.route[h], b, links)) : [];
+  }));
+};
 
-// Places the cards that have no layer (layer undefined). The links are read with each ordered pair of stories first, in turn,
-// and the placement with the fewest rows wins, then the shortest links; a link no story uses is read last, and a link that
-// would close a loop is left out of the count. A boundary is placed as a block of its own rows, below every row used so far,
+// Places the cards that have no layer (layer undefined). The links are read with each ordered pair of stories first, in turn
+// (stories in id order, so the order in the spec does not matter), and the placement with the fewest rows wins, then the
+// fewest links that point up or sideways (row of from >= row of to), then the shortest links; a link no story uses is read
+// last, and a link that would close a loop is left out of the count. A boundary is placed as a block of its own rows,
+// below every row used so far,
 // and the boundaries inside it the same way, so no card outside a boundary is drawn in its box; a card whose row falls in a
 // block moves below it. A written layer is a row that does not move; a boundary that holds one starts no lower than it.
 // Writes into the author's cards: a second run gives the same numbers, so validate and build can both call it.
@@ -90,6 +101,7 @@ export function placeCards(s) {
   for (const [id, row] of fixed) for (const g of chains.get(id)) pinned.set(g, Math.min(pinned.get(g) ?? row, row));
   const linkOf = new Map((Array.isArray(s.links) ? s.links : []).filter(obj).map((l) => [l.id, l]));
   const perStory = s.stories.map((st) => pairsOf(st, linkOf)), n = perStory.length;
+  const storyOrder = Array.from({ length: n }, (_, i) => i).sort((x, y) => (s.stories[x].id < s.stories[y].id ? -1 : s.stories[x].id > s.stories[y].id ? 1 : 0));
   const read = (order) => {
     const seen = new Set(), list = [];
     const add = ([a, b]) => { const key = [a, b].sort().join('\n'); if (a !== undefined && b !== undefined && !seen.has(key)) { seen.add(key); list.push([a, b]); } };
@@ -130,15 +142,19 @@ export function placeCards(s) {
     }
     return { L, end: used };
   };
-  const rest = (q, r) => Array.from({ length: n }, (_, i) => i).filter((i) => i !== q && i !== r);
   const orders = [];
-  for (let q = 0; q < n; q++) for (let r = 0; r < n; r++) if (q !== r) orders.push([q, r, ...rest(q, r)]);
+  for (const q of storyOrder) for (const r of storyOrder) if (q !== r) orders.push([q, r, ...storyOrder.filter((i) => i !== q && i !== r)]);
+  // Compared in order, the first difference decides: true when a comes before b. Ties in the three costs are broken by the
+  // rows of the cards in spec order, so the result does not depend on the order in which candidates were tried.
+  const before = (a, b) => { const k = a.findIndex((v, i) => v !== b[i]); return k >= 0 && a[k] < b[k]; };
   let best = null;
-  for (const order of orders.length ? orders : [[]]) {
+  for (const order of orders.length ? orders : [storyOrder]) {
     const edges = read(order), { L } = place(null, 0, edges);
     const rows = Math.max(...L.values()) + 1;
+    const up = edges.filter(([a, b]) => L.has(a) && L.has(b) && L.get(a) >= L.get(b)).length;
     const span = edges.reduce((sum, [a, b]) => (L.has(a) && L.has(b) ? sum + Math.abs(L.get(a) - L.get(b)) : sum), 0);
-    if (!best || rows < best.rows || (rows === best.rows && span < best.span)) best = { L, rows, span };
+    const score = [rows, up, span, ...nodes.map((card) => L.get(card.id) ?? -1)];
+    if (!best || before(score, best.score)) best = { L, score };
   }
   for (const card of nodes) if (card.layer === undefined) card.layer = best.L.get(card.id);
 }
@@ -212,6 +228,55 @@ export function storyWarnings(s, warn) {
   for (const l of s.links) if (used.has(l.id)) { cards.add(endOf(l.from)); cards.add(endOf(l.to)); }
   s.links.forEach((l, i) => { if (!used.has(l.id)) warn(`$.links[${i}]`, `link "${l.id}" is in no story`, 'add it to a journey of a story, or delete it'); });
   s.nodes.forEach((n, i) => { if (!cards.has(n.id)) warn(`$.nodes[${i}]`, `node "${n.id}" is in no story`, 'show it in a story with a journey, a chip or appear, or delete it'); });
+}
+
+// The footer of a page with stories at 1280x720, estimated (TASK-182.6). The build sizes the stage to it: the stage is 720 less
+// the header (36 px) and its own padding (8 px), less the footer; a page without stories keeps its 88 px footer (588 px stage).
+// The estimate may be a few px high, never low: a footer taller than estimated shrinks the picture below its fit scale.
+// CSS facts it relies on (scripts/style.css, scripts/stories-page.js, scripts/template.html):
+// - footer: 5 px padding top and bottom and a 1 px top border (11 px), min-height 88; three columns of 1.6 : 1 : 1.15 fr with
+//   14 px gaps in the 1252 px left inside its padding: 522, 326 and 374 px wide.
+// - caption column: a head line of 22 px (the capmeta and the 15 px title, wrapping); the caption text, 1 px above, 16 px lines,
+//   reserved at the longest caption of the whole page; the scrub row, 20 px; in a story with checkpoints, the checkpoint row,
+//   3 px above and at least 22 px (buttons of 18 px with 2 px gaps).
+// - adds column: a 12 px heading with 1 px below (it collapses into the about's 1 px top margin); the about in 14 px lines with
+//   3 px below; the step list in 12 px rows with 1 px gaps, one column up to five steps and two columns above.
+// - legend column: a 13 px heading, rows of 17 px (the text rows are 16.8 px) with 3 px gaps, two columns.
+// Advances: 0.54 em a character and 0.28 em a space (6.5 and 3.4 px at 12 px), a little wider than Arial for most text.
+const FOOTER_EDGE = 13, FOOTER_MIN = 88, COL = { cap: 522, adds: 326, legend: 374 }; // 11 px of padding and border, and 2 px of margin for font rounding
+const CHAR = 6.5, SPACE = 3.4, HEAD_CHAR = 9.6;
+// Lines a text takes in a column `width` px wide: greedy word wrap; a word wider than the column breaks onto more lines.
+function wrapLines(text, width, ch = CHAR, sp = SPACE) {
+  let n = 0, cur = 0;
+  for (const w of String(text ?? '').split(/\s+/).filter(Boolean)) {
+    const wl = w.length * ch;
+    if (n === 0 || cur + sp + wl > width) { n++; cur = wl; } else cur += sp + wl;
+    n += Math.max(0, Math.ceil(wl / width) - 1);
+  }
+  return n;
+}
+// Checkpoint buttons take rows in the caption column: a label at 12 px, 16 px of padding and border, and an arrow before it (30 px).
+function checkRows(cps) {
+  let rows = 0, cur = 0;
+  for (const c of cps) { const w = String(c.label ?? '').length * CHAR + 30; if (rows === 0 || cur + w > COL.cap) { rows++; cur = w; } else cur += w; }
+  return rows;
+}
+// s is the expanded spec the build reads (flat steps, and each story with its start and count). Returns the footer in px.
+export function storyFooterHeight(s) {
+  const all = s.steps || [];
+  const captext = 1 + 16 * Math.max(0, ...all.map((x) => wrapLines(x.caption, COL.cap))); // every caption: the page reserves the longest
+  const legendRows = Math.ceil((s.legend || []).length / 2);
+  let tallest = 13 + (legendRows ? 17 * legendRows + 3 * (legendRows - 1) : 0);
+  for (const st of s.stories || []) {
+    const list = all.slice(st.start, st.start + st.count);
+    const head = 22 * Math.max(1, ...list.map((x) => wrapLines(`${st.title ?? ''} \u00b7 step ${st.count} of ${st.count} ${x.title ?? ''}`, COL.cap - 8, HEAD_CHAR, HEAD_CHAR)));
+    const cpRows = Math.max(0, ...list.map((x) => checkRows(x.checkpoints || [])));
+    const checks = cpRows ? 3 + Math.max(22, 18 * cpRows + 2 * (cpRows - 1)) : 0;
+    const rows = list.length > 5 ? Math.ceil(list.length / 2) : list.length;
+    const about = st.about ? 14 * wrapLines(st.about, COL.adds) + 3 : 0;
+    tallest = Math.max(tallest, head + captext + 20 + checks, 13 + about + 12 * rows + (rows - 1));
+  }
+  return Math.max(FOOTER_MIN, tallest + FOOTER_EDGE);
 }
 
 // The steps of a spec as the author wrote it, stories included (diagnostics and the CLI summary use it).

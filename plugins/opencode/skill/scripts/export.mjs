@@ -268,12 +268,14 @@ if (isMain(import.meta.url)) {
     import('./export-doc.mjs').then(({ exportDocument }) => { // after this module has finished loading: export-doc imports from here
       let files;
       try { files = exportDocument(spec, out, { theme: o.theme || 'light', animated: o.animated, story: o.story }); } catch (e) { usage(e); }
-      console.log(`${spec} -> ${files.map((f) => basename(f)).join(', ')} in ${out}`);
+      // The folder the files went to: out, or out/<story id> with --story (TASK-182.5).
+      console.log(`${spec} -> ${files.map((f) => basename(f)).join(', ')} in ${dirname(files[0])}`);
     });
   } else {
     let r;
     try { r = exportSteps(spec, out, o.theme || 'dark', o.story); } catch (e) { usage(e); }
-    console.log(`${spec} -> ${r.files.length} SVGs in ${out}`);
+    const folders = [...new Set(r.files.map((f) => dirname(f)))]; // out, or one folder per story written (TASK-182.5)
+    console.log(`${spec} -> ${r.files.length} SVGs in ${folders.join(', ')}`);
     if (r.removed.length) console.log(`removed ${r.removed.join(', ')}`);
     if (r.orphans.length) console.log(`kept ${r.orphans.join(', ')}: step folders of stories that no longer exist (not deleted)`);
   }

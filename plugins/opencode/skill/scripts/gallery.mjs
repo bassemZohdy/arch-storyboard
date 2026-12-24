@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stepTotal } from './stories.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = process.argv[2] || join(root, 'examples'), outFile = process.argv[3] || join(root, 'docs', 'gallery.html');
@@ -11,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const cards = readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(dir, d.name, 'spec.json'))).map((d) => {
   const spec = JSON.parse(readFileSync(join(dir, d.name, 'spec.json'), 'utf8'));
   const vf = join(dir, d.name, 'verify.json'), loop = existsSync(vf) ? JSON.parse(readFileSync(vf, 'utf8')).loop?.sum_1x_s : undefined;
-  return { type: spec.diagram ?? 'layered', html: `<a class="c" href="${rel}${esc(d.name)}/index.html"><b>${esc(spec.title)}</b><span>${esc(spec.diagram ?? 'layered')} · ${spec.nodes.length} nodes · ${spec.steps.length} steps${loop ? ` · ${Math.round(loop)} s loop` : ''}</span><small>${esc(d.name)}</small></a>` };
+  return { type: spec.diagram ?? 'layered', html: `<a class="c" href="${rel}${esc(d.name)}/index.html"><b>${esc(spec.title)}</b><span>${esc(spec.diagram ?? 'layered')} · ${spec.nodes.length} nodes · ${stepTotal(spec)} steps${loop ? ` · ${Math.round(loop)} s loop` : ''}</span><small>${esc(d.name)}</small></a>` };
 });
 const order = ['layered', 'sequence', 'timeline', 'entity', 'class', 'swimlane', 'deployment', 'tree'];
 const sections = [...new Set([...order, ...cards.map((c) => c.type)])].filter((t) => cards.some((c) => c.type === t))

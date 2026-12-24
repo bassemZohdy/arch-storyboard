@@ -188,8 +188,9 @@ def mode_check(pg, initial):
     """Natural-size mode stays readable at 1280. The fit overview must too when the picture fits (scale >= 1);
     for a large picture the overview is a scaled map, so its smaller text is reported, not failed."""
     out = {'initial': initial}
-    view = pg.evaluate('window.__storyboard.view()')
-    out['baked_scale'] = round(min(1272 / view[2], 588 / view[3]), 2)
+    # The scale the build baked: a page with stories sizes its stage to the footer its stories can reach (TASK-182.6).
+    baked = pg.evaluate('DATA.scale')
+    out['baked_scale'] = round(baked, 2)
     for target in ('natural', 'fit'):
         if pg.evaluate('window.__storyboard.mode()') != target:
             pg.click('#fit')
@@ -199,7 +200,7 @@ def mode_check(pg, initial):
         pg.click('#fit')
         pg.wait_for_timeout(400)
     out['ok'] = out['readable_natural']['pct_under_12'] == 0 and \
-        (out['baked_scale'] >= 1 and out['readable_fit']['pct_under_12'] == 0 or out['baked_scale'] < 1)
+        (baked >= 1 and out['readable_fit']['pct_under_12'] == 0 or baked < 1)
     return out
 
 

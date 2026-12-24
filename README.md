@@ -16,6 +16,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 |---|---|---|
 | Architecture | A system moving from its current to its target state, with NEW, CHANGED and UNCHANGED parts | [`01`](examples/01-monolith-to-services) to [`04`](examples/04-smart-city-agent), [`08`](examples/08-release-pipeline) |
 | C4 levels | One system as context, containers and components in one picture: a step opens a box and zooms into it | [`41`](examples/41-agent-c4-levels) |
+| Several stories | One system and a menu of requests: a normal one, one that runs at night, one that fails | [`44`](examples/44-shop-stories) |
 | Process or activity flow | Steps, decisions and labelled branches, and how the flow changes | [`05`](examples/05-refund-process-flow) |
 | State machine | States and labelled transitions, left to right or top to bottom | [`06`](examples/06-order-state-machine) |
 | Entity-relationship | Entities with typed fields and crow's-foot relationships, added step by step | [`11`](examples/11-shop-data-model) |
@@ -27,7 +28,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence) |
 | Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
 
-Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree` and `mindmap`.
+Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree`, `mindmap` and `stories`.
 
 Every page has step dots, Back/Play/Next, a speed control, a loop switch, a caption per step, a checklist of what each step adds and a legend.
 
@@ -67,6 +68,7 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/41-agent-c4-levels`](examples/41-agent-c4-levels) | A support agent on three C4 levels: a closed system box opens into containers, then a zoom into the orchestrator shows its loop | 12 nodes, 4 steps |
 | [`examples/42-agent-decision-loop`](examples/42-agent-decision-loop) | An agent's decision loop drawn twice, as a flow and as a state machine that moves with it, with a limit that hands over to a person | 12 nodes, 3 steps |
 | [`examples/43-agent-token-hops`](examples/43-agent-token-hops) | A token passed on for a user: the agent swaps the user's token for its own, every hop checks it, and the shortcut is refused | 7 nodes, 4 steps |
+| [`examples/44-shop-stories`](examples/44-shop-stories) | An online shop in four stories: an order, a refused card, the nightly check, and a card provider that is down. The build places the cards by itself | 12 nodes, 14 links, 18 steps |
 
 ### Sequence
 
@@ -151,12 +153,14 @@ Boundaries (group boxes) collapse: click a boundary's title row to fold it to a 
 
 A story can also draw a boundary closed: in the steps a group lists in `closed` it is one solid box with a name and a type, and `"zoom": "group id"` on a step moves the camera into it. Click a closed box to open it and zoom in; click its title row to close it. The exports draw closed boxes too, and always show the whole picture. [`references/c4.md`](references/c4.md) uses this to tell the C4 levels of a system, AI agents included.
 
+A page with several stories has a menu next to the title. The step buttons, the step list in the footer, Home, End and Loop follow the chosen story, and only its links are drawn; the parts it does not use stay in place, dimmed. Next on its last step opens the next story, Back on its first step the one before. A part that breaks shows a red FAILED badge until the end of its story.
+
 Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, voice (on pages that have it), speed and the seek slider in the footer; the caption and the checklist are announced to screen readers. On a touch screen, swipe the caption or the header left or right to change step.
 
 | Key | Does |
 |---|---|
 | Left, Right | previous, next step |
-| Home, End | first, last step |
+| Home, End | first, last step (of the chosen story) |
 | Space | play or pause |
 | `l` | loop on or off |
 | `v` | voice on or off (a page with the `voice` feature) |
@@ -173,6 +177,7 @@ A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a s
 | URL | Does |
 |---|---|
 | `?step=N` | opens at step N |
+| `?story=ID&step=N` | opens a story at its step N |
 | `?step=N&paused&t=3.2` | freezes step N at 3.2 s, for a repeatable screenshot |
 | `?theme=light`, `?theme=dark` | fixes the theme |
 | `?fit` | opens the scaled overview of a large picture |
@@ -192,7 +197,7 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 
 `python3 scripts/gif.py examples/05-refund-process-flow/index.html out.gif` writes an animated GIF of the whole loop in fit mode (the full diagram, `--fps 3`, `--width 800` by default, about 0.4 MB for a 60 s loop); every example folder carries one as `animation.gif`, made by `sh scripts/gifs-all.sh`. A GIF shows inline on GitHub and in chat; a per-step SVG is better for slides and documents. Screenshots in `screenshots/` are taken in fit mode too, so a wide diagram is whole.
 
-`export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise). Exporting a shorter story into the same folder removes the `step-N` files left from the longer one.
+`export` writes one standalone SVG per step for documents and slides, and PNG with `--png`. `--theme light|dark` picks the palette (dark unless told otherwise). Exporting a shorter story into the same folder removes the `step-N` files left from the longer one. A diagram with several stories gets one folder per story, named by its id; `--story ID` exports one of them, also with `--profile document`, and `gif.py --story ID` records one.
 
 `export --profile document` is for READMEs and docs: `diagram.svg` is the last step cropped to the picture with its title, caption and flow underneath, and `summary.md` lists every step's flow. Add `--animated` for `diagram-animated.svg`, one self-contained looping SVG (no script, so it plays as `![](diagram-animated.svg)` on GitHub; with reduced motion on it shows the final frame). `scripts/gif.py --max-kb N` keeps a GIF inside a size budget by lowering the frame rate, then the width.
 
@@ -272,6 +277,7 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and
 ## Scope and limits
 
 - Supported: architecture diagrams, process and activity flows, state machines, sequence, timeline, entity-relationship, class, swimlane, deployment and tree (mind map) diagrams, each as a stepped story; per-step SVG and PNG export, a document profile (still, flow summary, animated SVG) and an animated GIF of the whole loop (`scripts/gif.py`).
+- Several stories on one diagram work for layered and deployment diagrams.
 - Out of scope: static diagrams, user stories, editor UIs, and video export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.

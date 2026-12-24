@@ -18,7 +18,7 @@ const pythonNeeds = 'python3 with playwright and a Chrome install (pip install p
 
 const commands = {
   validate: { script: 'scripts/validate.mjs', min: 1, args: "<spec.json> [--json] [--root DIR] [--strict]", interpreters: node },
-  init: { script: 'scripts/init.mjs', min: 2, args: '<architecture|streaming|c4|flow|state|sequence|timeline|entity|class|swimlane|deployment|tree|mindmap> <spec.json>', interpreters: node },
+  init: { script: 'scripts/init.mjs', min: 2, args: '<architecture|streaming|c4|flow|state|sequence|timeline|entity|class|swimlane|deployment|tree|mindmap|stories> <spec.json>', interpreters: node },
   diff: { script: 'scripts/diff.mjs', min: 2, args: '<old.json> <new.json> [--full] [--json]', interpreters: node },
   fmt: { script: 'scripts/fmt.mjs', min: 1, args: '<spec.json> [--check]', interpreters: node },
   types: { script: 'scripts/types-cli.mjs', min: 0, args: '', interpreters: node },

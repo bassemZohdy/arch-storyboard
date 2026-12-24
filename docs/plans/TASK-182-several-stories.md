@@ -1,6 +1,6 @@
 # TASK-182: several stories on one diagram
 
-Design, approved 2026-12-24. A system is best explained by more than one request: a normal one, a hard one, one that runs on a schedule, one that fails. Today a page plays one list of steps, so such stories need several diagrams, or one long list.
+Design, approved 2026-12-24; built the same day. A system is best explained by more than one request: a normal one, a hard one, one that runs on a schedule, one that fails. Today a page plays one list of steps, so such stories need several diagrams, or one long list.
 
 ## What the reader gets
 
@@ -52,7 +52,7 @@ So there is no fixed limit on stories. The build refuses a picture that is too l
 
 ### Placing the cards
 
-A card goes one row below the lowest card that leads to it; a link that would close a loop is left out of the count. Which links close a loop depends on the order in which they are read, and that order decides how many rows there are: the same eight stories needed 10 rows or 15. The build therefore reads the links with each pair of stories first in turn, and keeps the placement with the fewest rows, then the shortest links. That is 90 tries for ten stories and takes 8 ms, before the layout itself runs once. A `layer` written in the spec is kept.
+A card goes one row below the lowest card that leads to it, in the direction in which the link is written (an answer that travels back does not count); a link that would close a loop is left out. Which links close a loop depends on the order in which they are read, and that order decides how many rows there are: the same eight stories needed 10 rows or 15. The build therefore reads the links with each pair of stories first in turn, and keeps the placement with the fewest rows, then the fewest links that point up, then the shortest links. That is 90 tries for ten stories and takes 8 ms, before the layout itself runs once. A `layer` written in the spec is kept.
 
 A boundary gets rows of its own, so no outside card can end up in its box: what leads to it stands above, what it leads to stands below, and boundaries inside it are placed the same way. All ten stories still fit with one boundary around the system (109 KB). Four boundaries, two of them nested, fit with two stories of the sample and not with four: each boundary adds rows.
 
@@ -68,8 +68,8 @@ The page limit is 150 KB with `stories`, next to 100 KB without and 250 KB with 
 
 | Part | With stories |
 |---|---|
-| Step SVG and PNG | one folder per story: `out/a-task-fails/step-03.svg` |
-| Document profile (one still or animated SVG) and GIF | one story: `--story <id>`, the first one when left out |
+| Step SVG and PNG | one folder per story: `out/a-task-fails/step-3.svg` |
+| Document profile (one still or animated SVG) and GIF | one story: `--story <id>`, in a folder of its name; the first one when left out |
 | `verify.py` | every step of every story; the loop time is judged per story |
 | `diff` | compares stories by `id` |
 | Voice, 3D view, card panel, zoom, folding | work as they are; they act on the shown step |

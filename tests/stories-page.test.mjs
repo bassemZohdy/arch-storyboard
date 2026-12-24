@@ -10,6 +10,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from '../scripts/validate.mjs';
 import { bakedData } from '../scripts/export.mjs';
+import { expandStories, storyFooterHeight } from '../scripts/stories.mjs';
+import { parseSpec } from '../scripts/read-spec.mjs';
 import { runPython, findPython } from './helpers-python.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -409,3 +411,111 @@ with sync_playwright() as p:
 check(not errors, ('console errors', errors))
 print('ok')
 `;
+
+// TASK-182.6: the stage of a page with stories is sized to the footer the page can reach at 1280x720 (storyFooterHeight).
+// Each spec is a column of K cards, so its picture is about K x (card height + 34) tall, near the stage's height. The page is
+// measured at every step, forced to fit mode, and the estimate must not be lower than any measured footer. A picture the build
+// opens in fit mode (scale 1 or more) keeps every text at 12 px or more.
+const column = (K, cardH, stories) => ({ version: 1, direction: 'DOWN', title: 'Near the limit', kinds: { svc: { color: '#38bdf8' } },
+  edgeKinds: { wire: { color: '#64748b' } }, traffic: { req: { color: '#38bdf8', shape: 'circle', filled: true } },
+  nodes: Array.from({ length: K }, (_, k) => node(`n${k}`, { size: [120, cardH], sub: ['detail line'] })), // a 12 px line: the text the stage must keep at 12 px
+  links: Array.from({ length: K - 1 }, (_, k) => link(`n${k}`, `n${k + 1}`)), stories });
+const route = (j, K) => [`n${j % (K - 1)}`, `n${(j % (K - 1)) + 1}`];
+const plainSteps = (K, n, { first = {}, caption = 'One line.' } = {}) =>
+  Array.from({ length: n }, (_, j) => step(`Step ${j + 1}`, caption, route(j, K), j === 0 ? first : {}));
+const CHECK = { checkpoints: [{ label: 'Answer sent', at: 'j.start' }] };
+const WRAPS = 'A caption that is long enough to wrap onto a second line of the caption column, because the column is narrow.';
+const FOUR_LINES = Array.from({ length: 40 }, () => 'lorem').join(' ');
+const LIMIT = [ // picture heights, in order: 572, 572, 586, 502, 502 px, around the 558-588 px stage of a footer of 88-118 px
+  { name: 'twelve steps with about and a checkpoint row', est: 120, spec: column(7, 48, [
+    { id: 'long', title: 'Twelve steps', about: 'Six rows in two columns', steps: plainSteps(7, 12, { first: CHECK }) },
+    { id: 'short', title: 'Short', steps: plainSteps(7, 1, { caption: WRAPS }) }]) },
+  { name: 'four steps, one-line captions: the minimum footer', est: 88, spec: column(7, 48, [
+    { id: 'four', title: 'Four', steps: plainSteps(7, 4) }, { id: 'one', title: 'One', steps: plainSteps(7, 1) }]) },
+  { name: 'ten steps with about, a checkpoint row', est: 107, spec: column(7, 50, [
+    { id: 'ten', title: 'Ten', about: 'Five rows', steps: plainSteps(7, 10, { first: CHECK }) }, { id: 'one', title: 'One', steps: plainSteps(7, 1) }]) },
+  { name: 'five steps with about and checkpoints, a two-line caption elsewhere', est: 113, spec: column(6, 50, [
+    { id: 'five', title: 'Five', about: 'Five steps', steps: plainSteps(6, 5, { first: CHECK }) },
+    { id: 'wrap', title: 'Wrap', steps: plainSteps(6, 1, { caption: WRAPS }) }]) },
+  { name: 'a caption that wraps onto three lines', est: 104, spec: column(6, 50, [
+    { id: 'three', title: 'Three', steps: plainSteps(6, 4, { first: { caption: FOUR_LINES } }) }, { id: 'one', title: 'One', steps: plainSteps(6, 1) }]) },
+];
+
+// Opens each page at 1280x720 in fit mode for every step; prints the build's scale and each step's footer and smallest text (px).
+const PY_FOOTER = String.raw`
+import sys, json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from page_browser import launch
+
+MEASURE = """() => {
+  const f = document.querySelector('footer'); const svg = document.getElementById('svg'); const ctm = svg.getScreenCTM();
+  let minText = 1e9;
+  for (const t of svg.querySelectorAll('text')) {
+    if (!t.getClientRects().length || !t.textContent.trim()) continue;
+    minText = Math.min(minText, parseFloat(getComputedStyle(t).fontSize) * ctm.a);
+  }
+  return { footer: f.offsetHeight, minText, mode: document.documentElement.classList.contains('natural') ? 'natural' : 'fit' };
+}"""
+WAIT = "() => window.__storyboard && document.getElementById('capmeta').textContent !== ''"
+out = []
+with sync_playwright() as pw:
+    br = launch(pw)
+    ctx = br.new_context(viewport={'width': 1280, 'height': 720})
+    for path in sys.argv[1:]:
+        url = Path(path).resolve().as_uri()
+        pg = ctx.new_page()
+        pg.goto(url + '?fit&step=1', wait_until='load')
+        pg.wait_for_function(WAIT, timeout=15000)
+        total = pg.evaluate('() => window.__storyboard.total()')
+        data = pg.evaluate('() => ({ scale: DATA.scale, view: DATA.view })')
+        steps = [pg.evaluate(MEASURE)]
+        for k in range(2, total + 1):
+            pg.goto(url + '?fit&step=' + str(k), wait_until='load')
+            pg.wait_for_function(WAIT, timeout=15000)
+            steps.append(pg.evaluate(MEASURE))
+        out.append({'scale': data['scale'], 'view': data['view'], 'steps': steps})
+        pg.close()
+    br.close()
+print(json.dumps(out))
+`;
+
+test('TASK-182.6 the stage: the estimate is never below a measured footer, the build scale follows it, and a fit page keeps 12 px text', (t) => {
+  const pages = LIMIT.map((c) => buildPage(c.spec));
+  const out = runPython(t, { modules: ['playwright'], source: PY_FOOTER, args: pages.map((p) => join(p.out, 'index.html')) });
+  if (out === null) return;
+  const measured = JSON.parse(out);
+  LIMIT.forEach((c, i) => {
+    const m = measured[i], est = storyFooterHeight(expandStories(parseSpec(pages[i].file)));
+    assert.equal(est, c.est, `${c.name}: estimated footer`);
+    const worst = Math.max(...m.steps.map((s) => s.footer));
+    assert.ok(est >= worst, `${c.name}: estimate ${est} is below a measured footer ${worst}`);
+    const [w, h] = m.view.slice(2);
+    assert.ok(Math.abs(m.scale - Math.min(1272 / w, (676 - est) / h)) < 1e-9, `${c.name}: scale ${m.scale} is not the estimate's`);
+    if (m.scale >= 1) {
+      for (const s of m.steps) assert.ok(s.minText >= 11.99, `${c.name}: fit mode, text ${s.minText.toFixed(2)} px at a step`);
+    }
+  });
+});
+
+test('TASK-182.6 a page with steps keeps its scale at the 588 px stage', () => {
+  const { html } = buildPage(example01());
+  const { view, scale } = bakedData(html);
+  assert.equal(scale, Math.min(1272 / view[2], 588 / view[3]));
+});
+
+// TASK-182.6: the refusal asks how many screens the picture takes, so it keeps the 588 px stage. A picture between the two
+// (0.6 or more by 588 px, under 0.6 by the story stage) builds and opens at natural size.
+test('TASK-182.6 a picture the 588 px measure allows but the story stage does not builds and opens at natural size', () => {
+  const spec = column(11, 52, [
+    { id: 'long', title: 'Twelve steps', about: 'Six rows in two columns', steps: plainSteps(11, 12, { first: CHECK }) },
+    { id: 'short', title: 'Short', steps: plainSteps(11, 1) }]);
+  const { file, html } = buildPage(spec);
+  const { view, scale } = bakedData(html);
+  const [w, h] = view.slice(2);
+  const est = storyFooterHeight(expandStories(parseSpec(file)));
+  assert.ok(Math.min(1272 / w, 588 / h) >= 0.6, 'the 588 px measure allows the picture');
+  assert.ok(Math.min(1272 / w, (676 - est) / h) < 0.6, 'the story stage does not');
+  assert.equal(scale, Math.min(1272 / w, (676 - est) / h), 'the start mode uses the story stage');
+  assert.ok(scale < 1, 'it opens at natural size');
+});

@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import { validate } from '../scripts/validate.mjs';
-import { expandStories } from '../scripts/stories.mjs';
+import { expandStories, placeCards, storyFooterHeight } from '../scripts/stories.mjs';
 import { format } from '../scripts/fmt.mjs';
 import { compareSpecs } from '../scripts/diff.mjs';
 import { bakedData } from '../scripts/export.mjs';
@@ -364,4 +364,135 @@ test('TASK-182.1 build: a picture too large names the story that alone needs the
   const { r } = build(s);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /Build check failed: the picture draws .*\. Fix: drop or split the story "voice-call" \(it alone needs 28 links\), or remove a nested boundary/);
+});
+
+// TASK-182.5 placement: a link is read in the direction it is written, whichever way a journey travels it; the stories
+// only decide the order in which the links are read.
+const example44 = () => JSON.parse(readFileSync(join(root, 'examples/44-shop-stories/spec.json'), 'utf8'));
+const rowOf = (s) => Object.fromEntries(s.nodes.map((n) => [n.id, n.layer]));
+const againstFlow = (s) => { const row = rowOf(s); return s.links.filter((l) => row[l.from.split('.')[0]] >= row[l.to.split('.')[0]]).length; };
+
+test('TASK-182.5 placement: a story whose only journey goes back keeps the written link: the customer is above the shop', () => {
+  // The link is written customer -> shop. The reply story is read first, and its hop travels shop -> customer.
+  const s = withStories([story('answer', [step('Reply', ['shop', 'customer'])]), story('ask', [step('Ask', ['customer', 'shop'])])],
+    { nodes: ['customer', 'shop'], links: [['customer', 'shop']] });
+  validate(s);
+  assert.equal(rowOf(s).customer, 0);
+  assert.equal(rowOf(s).shop, 1);
+});
+
+test('TASK-182.5 placement: links given by id (links) and journeys given by route place the cards the same', () => {
+  const byRoute = withStories([story('ask', [step('Ask', ['customer', 'shop'])]), story('reply', [step('Reply', ['shop', 'customer'])])],
+    { nodes: ['customer', 'shop', 'pay'], links: [['customer', 'shop'], ['shop', 'pay']] });
+  const byId = withStories([story('ask', [step('Ask', ['customer', 'shop'])]), story('reply', [{ title: 'Reply', caption: 'Reply runs.', journeys: [{ id: 'j', kind: 'req', at: 0.2, links: ['customer_shop'] }] }])],
+    { nodes: ['customer', 'shop', 'pay'], links: [['customer', 'shop'], ['shop', 'pay']] });
+  validate(byRoute); validate(byId);
+  assert.deepEqual(rowOf(byId), rowOf(byRoute));
+});
+
+test('TASK-182.5 placement: the first card of a plain chain is in row 0', () => {
+  const s = withStories([story('one', [step('1', ['a', 'b']), step('2', ['b', 'c'])]), story('two', [step('3', ['b', 'c'])])]);
+  validate(s);
+  assert.equal(rowOf(s).a, 0);
+  assert.equal(rowOf(s).c, 2);
+});
+
+test('TASK-182.5 placement: example 44 has the customer in row 0 and at most one link against the flow', () => {
+  const s = example44();
+  s.nodes.forEach((n) => { delete n.layer; }); // the example fixes two rows by hand; this is what the build finds alone
+  validate(s);
+  assert.equal(rowOf(s).customer, 0);
+  assert.ok(againstFlow(s) <= 1, `links against the flow: ${againstFlow(s)}`);
+});
+
+test('TASK-182.5 placement: the same picture whatever the order of the stories, for all 24 orders of example 44', () => {
+  const base = example44();
+  const perms = (xs) => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])));
+  // Placement alone: the group rule of validate would refuse some orders, and the placement does not depend on it.
+  const layers = (order) => { const s = JSON.parse(JSON.stringify({ ...base, stories: order })); placeCards(s); return JSON.stringify(rowOf(s)); };
+  const first = layers(base.stories);
+  for (const order of perms(base.stories)) assert.equal(layers(order), first, order.map((st) => st.id).join(','));
+});
+
+test('TASK-182.5 placement: a pair with links both ways takes the one its journey travels', () => {
+  // Links customer -> shop and shop -> customer; both stories travel shop -> customer, so that second link is the one used.
+  const s = withStories([story('reply', [step('Reply', ['shop', 'customer'])]), story('again', [step('Again', ['shop', 'customer'])])],
+    { nodes: ['customer', 'shop'], links: [['customer', 'shop'], ['shop', 'customer']] });
+  validate(s);
+  assert.equal(rowOf(s).shop, 0, 'the reply travels shop -> customer, so shop is the row above');
+  assert.equal(rowOf(s).customer, 1);
+});
+
+// TASK-182.6: the footer of a page with stories at 1280x720, estimated by storyFooterHeight (the build sizes the stage to it).
+// The expected values follow the CSS facts named in scripts/stories.mjs; 92, 105 and 110 px are measured in Chrome.
+// The input is the expanded spec the build reads: flat steps, and each story with its start and count.
+const expandedSpec = ({ stories, legend = [] }) => {
+  const steps = [], out = [];
+  for (const st of stories) {
+    out.push({ id: st.id ?? 'story', title: st.title ?? 'Story', group: null, about: st.about ?? null, start: steps.length, count: st.steps.length });
+    steps.push(...st.steps);
+  }
+  return { legend, stories: out, steps };
+};
+const steps = (n, first = {}) => Array.from({ length: n }, (_, k) => ({ title: `Step ${k + 1}`, caption: 'One line.', ...(k === 0 ? first : {}) }));
+const footerOf = (n, { about = false, first = {}, legend = [] } = {}) =>
+  storyFooterHeight(expandedSpec({ stories: [{ steps: steps(n, first), about: about ? 'About this story' : null }], legend }));
+const twoLines = 'A caption that is long enough to wrap onto a second line of the caption column, because the column is narrow.';
+
+test('TASK-182.6 footer: four steps with no about keep the 88 px minimum of the footer', () => {
+  assert.equal(footerOf(4), 88);
+});
+
+test('TASK-182.6 footer: four steps with about, one-line captions: 94 px (measured 92 + 2 px of margin)', () => {
+  assert.equal(footerOf(4, { about: true }), 94);
+});
+
+test('TASK-182.6 footer: five steps with about, one list column: 107 px (measured 105 + 2 px of margin)', () => {
+  assert.equal(footerOf(5, { about: true }), 107);
+});
+
+test('TASK-182.6 footer: six steps are two list columns of three rows, so the list is shorter than five in one column', () => {
+  assert.equal(footerOf(6, { about: true }), 88);
+});
+
+test('TASK-182.6 footer: ten steps with about, five rows in two columns: 107 px', () => {
+  assert.equal(footerOf(10, { about: true }), 107);
+});
+
+test('TASK-182.6 footer: twelve steps with about, six rows in two columns: 120 px', () => {
+  assert.equal(footerOf(12, { about: true }), 120);
+});
+
+test('TASK-182.6 footer: a checkpoint row takes 25 px of the caption column; the caption column can be the tallest', () => {
+  const cp = [{ label: 'Answer sent', at: 'j.start' }];
+  assert.equal(footerOf(5, { about: true, first: { checkpoints: cp } }), 107, 'the list (94 px) is still taller: 94 + 13');
+  const withTwoLines = expandedSpec({ stories: [
+    { about: 'About this story', steps: steps(5, { checkpoints: cp }) },
+    { steps: [{ title: 'Long', caption: twoLines }] },
+  ] });
+  assert.equal(storyFooterHeight(withTwoLines), 113, 'a two-line caption reserved for the page, 22 + 1 + 32 + 20 + 25 + 13: measured 110');
+});
+
+test('TASK-182.6 footer: each line of the longest caption on the page adds 16 px; 40 short words wrap onto three lines', () => {
+  const forty = Array.from({ length: 40 }, () => 'lorem').join(' ');
+  assert.equal(footerOf(4, { first: { caption: forty } }), 104, 'three lines: 22 + 1 + 48 + 20 = 91, plus 13 (measured 101)');
+  assert.equal(footerOf(4, { first: { caption: twoLines } }), 88, 'two lines: 22 + 1 + 32 + 20 = 75, under the 88 minimum');
+});
+
+test('TASK-182.6 footer: the tallest story sets the page footer', () => {
+  const spec = expandedSpec({ stories: [
+    { steps: steps(4) }, { about: 'Long list', steps: steps(12) }, { steps: steps(4) },
+  ] });
+  assert.equal(storyFooterHeight(spec), 107 + 13, 'the 12-step story: 12 + 1 + 14 + 3 + 77 = 107 in the list column, plus 13');
+});
+
+test('TASK-182.6 footer: the legend can be the tallest column: 13 px heading, 17 px rows in two columns, 3 px gaps', () => {
+  const legend = Array.from({ length: 12 }, (_, k) => ({ kind: `k${k}` }));
+  assert.equal(footerOf(4, { legend }), 143, '13 + 6 x 17 + 5 x 3 = 130, plus 13');
+});
+
+test('TASK-182.6 footer: the estimate is a whole number and never below the 88 px minimum', () => {
+  const n = storyFooterHeight(expandedSpec({ stories: [{ steps: steps(1) }] }));
+  assert.equal(n, 88);
+  assert.equal(Number.isInteger(n), true);
 });

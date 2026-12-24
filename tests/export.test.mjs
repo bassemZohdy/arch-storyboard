@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakedData } from '../scripts/export.mjs';
+import { stepTotal } from '../scripts/stories.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const exporter = join(root, 'scripts/export.mjs');
@@ -30,13 +31,16 @@ export const wellFormed = (xml) => {
   return true;
 };
 
+const svgsUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? svgsUnder(join(dir, d.name)).map((f) => join(d.name, f))
+  : d.name.endsWith('.svg') ? [d.name] : []));
 const exportExample = (name, ...extra) => {
   const spec = join(root, `examples/${name}/spec.json`);
   const out = join(mkdtempSync(join(tmpdir(), 'as-export-')), 'svg');
   const r = spawnSync(process.execPath, [exporter, spec, out, ...extra], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  const steps = JSON.parse(readFileSync(spec, 'utf8')).steps.length;
-  const files = readdirSync(out).filter((f) => f.endsWith('.svg')).sort();
+  // A diagram with stories writes one folder per story (TASK-182.4): the files are listed with their folder.
+  const steps = stepTotal(JSON.parse(readFileSync(spec, 'utf8')));
+  const files = svgsUnder(out).sort();
   return { out, steps, files, read: (f) => readFileSync(join(out, f), 'utf8') };
 };
 const nodeCount = (svg) => (svg.match(/<g class="node[ "]/g) || []).length;

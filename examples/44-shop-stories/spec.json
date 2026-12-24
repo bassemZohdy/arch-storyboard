@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "title": "An online shop in four stories",
+  "direction": "DOWN",
+  "kinds": {
+    "outside": { "color": "#94a3b8", "icon": "globe" },
+    "service": { "color": "#2dd4bf" },
+    "work": { "color": "#c084fc", "icon": "gear" },
+    "data": { "color": "#60a5fa", "icon": "database" },
+    "people": { "color": "#fbbf24", "icon": "user" }
+  },
+  "edgeKinds": { "call": { "color": "#64748b", "width": 1.8 } },
+  "traffic": {
+    "request": { "color": "#38bdf8", "shape": "circle", "filled": true },
+    "reply": { "color": "#4ade80", "shape": "circle", "filled": false },
+    "job": { "color": "#c084fc", "shape": "square", "filled": true },
+    "error": { "color": "#f87171", "shape": "triangle", "filled": true }
+  },
+  "legend": [
+    { "kind": "request", "label": "Request" },
+    { "kind": "reply", "label": "Answer" },
+    { "kind": "job", "label": "Background job" },
+    { "kind": "error", "label": "Fails" }
+  ],
+  "groups": [{ "id": "shop", "title": "The shop" }],
+  "nodes": [
+    { "id": "customer", "kind": "outside", "icon": "phone", "title": "Customer", "sub": ["web or phone"], "size": [150, 44],
+      "about": "Orders in the shop and gets the mails.", "watch": "May press Pay twice, so an order needs a number that makes it safe to repeat." },
+    { "id": "api", "kind": "service", "icon": "shield", "title": "Shop API", "sub": ["checks and routes"], "size": [170, 44], "group": "shop",
+      "about": "The one door into the shop. It checks each request and passes it on.", "watch": "It never waits for slow work; that goes to the queue." },
+    { "id": "orders", "kind": "service", "title": "Orders", "sub": ["owns the order"], "size": [150, 44], "group": "shop",
+      "about": "Creates an order, keeps its state and decides what comes next.", "watch": "An order is paid only when the payment service says so." },
+    { "id": "payments", "kind": "service", "title": "Payments", "sub": ["talks to the provider"], "size": [180, 44], "group": "shop",
+      "about": "Takes the money through the card provider and remembers each try.", "watch": "It sends the same key with every try, so a card is charged once." },
+    { "id": "stock", "kind": "service", "title": "Stock", "sub": ["counts and reserves"], "size": [170, 44], "group": "shop", "layer": 3,
+      "about": "Knows what is on the shelf and reserves it for an order.", "watch": "A reservation ends by itself when the order is not paid." },
+    { "id": "store", "kind": "data", "title": "Database", "sub": ["orders, stock"], "size": [150, 44], "group": "shop", "layer": 4,
+      "about": "Keeps orders, payments and stock." },
+    { "id": "queue", "kind": "work", "shape": "queue", "title": "Queue", "sub": ["work for later"], "size": [150, 44], "group": "shop",
+      "about": "Holds work that may wait: mails, retries, reports.", "watch": "A job can arrive twice, so doing it twice must be harmless." },
+    { "id": "worker", "kind": "work", "title": "Worker", "sub": ["does the jobs"], "size": [150, 44], "group": "shop",
+      "about": "Takes jobs from the queue, one after another, and starts the nightly check." },
+    { "id": "support", "kind": "people", "title": "Support desk", "sub": ["sees stuck orders"], "size": [180, 44],
+      "about": "People who look at orders the shop could not finish by itself." },
+    { "id": "provider", "kind": "outside", "title": "Card provider", "sub": ["another company"], "size": [170, 44],
+      "about": "Charges the card. The shop never sees the card number.", "watch": "It can be slow or down, and the shop must cope." },
+    { "id": "mail", "kind": "outside", "icon": "chat", "title": "Mail service", "sub": ["another company"], "size": [170, 44],
+      "about": "Delivers the mails to the customer." },
+    { "id": "supplier", "kind": "outside", "icon": "cloud", "title": "Supplier", "sub": ["another company"], "size": [170, 44],
+      "about": "Sends new goods when the shop orders them." }
+  ],
+  "links": [
+    { "id": "c_api", "from": "customer", "to": "api", "kind": "call" },
+    { "id": "api_orders", "from": "api", "to": "orders", "kind": "call" },
+    { "id": "orders_stock", "from": "orders", "to": "stock", "kind": "call" },
+    { "id": "orders_pay", "from": "orders", "to": "payments", "kind": "call" },
+    { "id": "stock_store", "from": "stock", "to": "store", "kind": "call" },
+    { "id": "pay_provider", "from": "payments", "to": "provider", "kind": "call" },
+    { "id": "pay_queue", "from": "payments", "to": "queue", "kind": "call" },
+    { "id": "orders_queue", "from": "orders", "to": "queue", "kind": "call" },
+    { "id": "queue_worker", "from": "queue", "to": "worker", "kind": "call" },
+    { "id": "worker_mail", "from": "worker", "to": "mail", "kind": "call" },
+    { "id": "worker_stock", "from": "worker", "to": "stock", "kind": "call" },
+    { "id": "worker_supplier", "from": "worker", "to": "supplier", "kind": "call" },
+    { "id": "worker_pay", "from": "worker", "to": "payments", "kind": "call" },
+    { "id": "worker_support", "from": "worker", "to": "support", "kind": "call" }
+  ],
+  "stories": [
+    {
+      "id": "an-order", "title": "An order", "group": "A customer buys", "about": "The normal way, from the cart to the mail",
+      "steps": [
+        { "title": "The order comes in", "caption": "The customer presses Pay. The shop API checks the request and hands it to Orders.",
+          "journeys": [{ "id": "a", "kind": "request", "at": 0.4, "route": ["customer", "api", "orders"] }],
+          "chips": [{ "node": "orders", "text": "order created", "at": "a.end", "dur": 2 }] },
+        { "title": "The goods are reserved", "caption": "Orders asks Stock to keep the goods. Stock writes the reservation down, so nobody else can buy the last one.",
+          "journeys": [{ "id": "a", "kind": "request", "reply": "reply", "roundTrip": true, "at": 0.4, "route": ["orders", "stock", "store"] }],
+          "chips": [{ "node": "stock", "text": "reserved for 15 min", "at": "a.turn", "dur": 2.2, "tone": "ok" }] },
+        { "title": "The card is charged", "caption": "Payments sends the amount to the card provider and waits for the answer.",
+          "journeys": [{ "id": "a", "kind": "request", "reply": "reply", "roundTrip": true, "at": 0.4, "route": ["orders", "payments", "provider"] }],
+          "chips": [{ "node": "payments", "text": "paid", "at": "a.end", "offset": -0.6, "dur": 2, "tone": "ok" }] },
+        { "title": "The customer gets the answer", "caption": "The order is paid, and the page says so at once. Nothing slow has happened so far.",
+          "journeys": [{ "id": "a", "kind": "reply", "at": 0.4, "route": ["orders", "api", "customer"] }] },
+        { "title": "The mail goes out later", "caption": "The confirmation is a job in the queue. If the mail service is slow, no customer has to wait for it.",
+          "journeys": [{ "id": "a", "kind": "job", "at": 0.4, "route": ["orders", "queue", "worker", "mail"] }],
+          "checkpoints": [{ "label": "Queued", "at": "a.start", "offset": 0.6 }, { "label": "Sent", "at": "a.end", "offset": -0.2 }] }
+      ]
+    },
+    {
+      "id": "card-refused", "title": "The card is refused", "group": "A customer buys", "about": "The bank says no, and nothing is lost",
+      "steps": [
+        { "title": "The same start", "caption": "The order comes in as always: created, checked and with the goods reserved.",
+          "journeys": [{ "id": "a", "kind": "request", "at": 0.4, "route": ["customer", "api", "orders", "stock"] }] },
+        { "title": "The provider says no", "caption": "The bank refuses the card. This is an answer, not an error, so nobody tries again.",
+          "journeys": [{ "id": "a", "kind": "request", "reply": "reply", "roundTrip": true, "at": 0.4, "route": ["orders", "payments", "provider"] }],
+          "chips": [{ "node": "payments", "text": "refused", "at": "a.end", "offset": -0.6, "dur": 2.2, "tone": "warn" }] },
+        { "title": "The goods are free again", "caption": "Orders gives the reservation back, so the next customer can buy them.",
+          "journeys": [{ "id": "a", "kind": "request", "at": 0.4, "route": ["orders", "stock", "store"] }],
+          "chips": [{ "node": "stock", "text": "released", "at": "a.end", "offset": -0.8, "dur": 2 }] },
+        { "title": "The customer can pay another way", "caption": "The page keeps the cart and asks for another card.",
+          "journeys": [{ "id": "a", "kind": "reply", "at": 0.4, "route": ["orders", "api", "customer"] }] }
+      ]
+    },
+    {
+      "id": "every-night", "title": "Every night", "group": "It runs by itself", "about": "The shop orders new goods while everybody sleeps",
+      "steps": [
+        { "title": "The check starts", "caption": "At two in the morning a job wakes the worker. No customer is involved.",
+          "journeys": [{ "id": "a", "kind": "job", "at": 0.4, "route": ["queue", "worker"] }],
+          "chips": [{ "node": "queue", "text": "02:00", "at": 0.2, "dur": 2 }] },
+        { "title": "What is running low?", "caption": "The worker asks Stock for everything that will not last until the next delivery.",
+          "journeys": [{ "id": "a", "kind": "job", "reply": "reply", "roundTrip": true, "at": 0.4, "route": ["worker", "stock", "store"] }],
+          "chips": [{ "node": "stock", "text": "12 items low", "at": "a.turn", "dur": 2.2 }] },
+        { "title": "New goods are ordered", "caption": "The worker sends one order to the supplier. The number of the night goes with it, so a second run orders nothing twice.",
+          "journeys": [{ "id": "a", "kind": "job", "at": 0.4, "route": ["worker", "supplier"] }] },
+        { "title": "The report goes out", "caption": "A short mail tells the shop what was ordered.",
+          "journeys": [{ "id": "a", "kind": "job", "at": 0.4, "route": ["worker", "mail"] }] }
+      ]
+    },
+    {
+      "id": "provider-down", "title": "The provider is down", "group": "Something goes wrong", "about": "Safe tries first, then a person",
+      "steps": [
+        { "title": "No answer", "caption": "Payments waits ten seconds and gives up. Nobody knows yet whether the card was charged.",
+          "badges": { "provider": "failed" },
+          "journeys": [{ "id": "a", "kind": "error", "fizzle": true, "at": 0.4, "route": ["orders", "payments", "provider"] }],
+          "chips": [{ "node": "payments", "text": "no answer", "at": "a.end", "dur": 2.2, "tone": "warn" }] },
+        { "title": "The try is saved", "caption": "Payments puts a retry into the queue, and the customer reads that the payment is being checked.",
+          "journeys": [
+            { "id": "a", "kind": "job", "at": 0.4, "route": ["payments", "queue"] },
+            { "id": "b", "kind": "reply", "at": 0.8, "route": ["orders", "api", "customer"] }],
+          "chips": [{ "node": "queue", "text": "try again in 5 min", "at": "a.end", "dur": 2.2 }] },
+        { "title": "A safe second try", "caption": "The worker tries again with the same key. If the first try went through after all, the card is not charged twice.",
+          "journeys": [{ "id": "a", "kind": "error", "fizzle": true, "at": 0.4, "route": ["queue", "worker", "payments", "provider"] }],
+          "chips": [{ "node": "worker", "text": "same key", "at": 1.2, "dur": 2.2 }] },
+        { "title": "A person takes over", "caption": "After five tries the worker stops and gives the order to the support desk.",
+          "journeys": [{ "id": "a", "kind": "job", "at": 0.4, "route": ["worker", "support"] }] },
+        { "title": "The customer is told", "caption": "One honest mail: the order is kept, and the support desk will be in touch.",
+          "journeys": [{ "id": "a", "kind": "job", "at": 0.4, "route": ["worker", "mail"] }] }
+      ]
+    }
+  ]
+}

@@ -46,6 +46,7 @@ Warnings never fail the build; `validate --strict` exits 1 on any of them, for C
 - Following: in natural mode the stage follows the packet on both axes while playing (`followed_to`), and a manual wheel scroll wins for the rest of the step (`manual_respected`). Reported as `applies: false` when the picture fits with no scrolling, or when no wire reaches 20 px past the first screen (`wire_overflow_px`): a packet only travels to a card edge, so a card body that spills over needs no follow.
 - Navigation: the step dots are a labelled group of labelled buttons with exactly one `aria-current=step`, and the arrow keys move a step (`nav_ok`, `arrow_next`).
 - Loop length: sum of step durations and an observed wrap at 8× playback; target 45–90 s at 1× for the example.
+- Stories: on a page with `stories` every step of every story runs through these gates, the loop length is reported per story, and in each story exactly its own links are drawn, the cards it does not use are dimmed, and the menu, the step buttons and the step list agree with the spec.
 - Determinism: two independent rebuilds must hash identically to the delivered HTML.
 - Themes: `?theme=light` and `?theme=dark` both apply, the button switches, the light page is visibly lighter, and every header control is drawn in the colours of its theme.
 - With `--shots`, one screenshot per step plus a contact sheet, in light (`DIR/`) and dark (`DIR/dark/`).
@@ -55,7 +56,7 @@ Warnings never fail the build; `validate --strict` exits 1 on any of them, for C
 |---|---|
 | `SKILL.md` | ≤ 150 lines |
 | Build + layout + runtime + CSS + template + theme (+ icons/metrics/validator) | ≤ 2000 lines (700 at first; raised on 2026-11-30 to 1000 for themes, then to 2000 for shapes, flows and sequence diagrams; raise it only with a reason recorded in the CHANGELOG) |
-| Example HTML | ≤ 100 KB, or ≤ 250 KB when the spec lists the `3d` feature (60 KB until the page gained folding, following and the picture modes). `build` warns over the limit and does not fail (TASK-184) |
+| Example HTML | ≤ 100 KB, ≤ 150 KB with `stories`, ≤ 250 KB when the spec lists the `3d` feature (60 KB until the page gained folding, following and the picture modes). `build` warns over the limit and does not fail (TASK-184) |
 | `arch-storyboard build` | < 3 s |
 | Smallest text at 1280 / 1920 | ≥ 12 px |
 | Loop at 1× | 45–90 s |

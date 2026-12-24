@@ -302,3 +302,23 @@ test('TASK-182.4 verify.py judges each story: per-story numbers, screenshots nam
   assert.ok(existsSync(join(shots, 'dark', 'fails-step-2.png')));
   assert.ok(existsSync(join(shots, 'normal-contact.png')));
 });
+
+// TASK-182.5: the export message names the folder the files went to, which with --story is the story's folder.
+test('TASK-182.5 export --profile document --story names the story folder it wrote into', () => {
+  const { out, r } = exportTo(fourStories(), ['--profile', 'document', '--story', 'hard']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes(`in ${join(out, 'hard')}\n`), r.stdout);
+  assert.ok(existsSync(join(out, 'hard', 'diagram.svg')) && existsSync(join(out, 'hard', 'summary.md')));
+});
+
+test('TASK-182.5 export --story names the story folder of the step SVGs it wrote', () => {
+  const { out, r } = exportTo(fourStories(), ['--story', 'hard']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes(`in ${join(out, 'hard')}\n`), r.stdout);
+});
+
+test('TASK-182.5 export of all stories names every story folder', () => {
+  const { out, r } = exportTo(fourStories());
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes(`in ${join(out, 'normal')}, ${join(out, 'hard')}, ${join(out, 'nightly')}, ${join(out, 'fails')}\n`), r.stdout);
+});

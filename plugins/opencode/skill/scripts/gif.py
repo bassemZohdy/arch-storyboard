@@ -7,12 +7,13 @@ Frames are seeked (`?step=N&paused&t=S`), not recorded, so the file is the same 
 README or a chat can show inline. Budgets: --width is the most it will be and --max-kb the most it will weigh; when the first
 encode is over the size budget it drops every other frame (halving the fps) and then narrows the picture in steps of 15 %,
 stopping at 400 px, and says what it did. --max-kb 0 turns the size budget off."""
-import argparse, io, os, sys
+import argparse, io, os, re, sys
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from frame_checks import fit_frames
 from browser import chrome_path
+from gif_palette import build_palette
 
 CHROME = chrome_path()  # None lets Playwright start its own Chromium
 
@@ -30,6 +31,38 @@ def fail(message):
     """One line on stderr and exit 2: a usage error, nothing written."""
     print(f'gif: {message}', file=sys.stderr)
     sys.exit(2)
+
+
+# The colours the page uses in the steps drawn, in the shown theme: every custom property of the page and the computed
+# colours of every element. The palette keeps each of them (TASK-182.5), so a red FAILED badge stays red in the GIF.
+ACCENTS_JS = """(ids) => {
+  const s = window.__storyboard, out = new Set(), root = getComputedStyle(document.documentElement);
+  for (let k = 0; k < root.length; k++) if (root[k].startsWith('--')) out.add(root.getPropertyValue(root[k]));
+  for (const i of ids) {
+    s.go(i);
+    for (const el of document.querySelectorAll('*')) { const cs = getComputedStyle(el); for (const p of ['color', 'fill', 'stroke', 'background-color']) out.add(cs.getPropertyValue(p)); }
+  }
+  return [...out];
+}"""
+HEX = re.compile(r'#([0-9a-fA-F]{6})\b')
+RGB = re.compile(r'rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)(?:[\s,/]+([\d.]+%?))?\s*\)')
+
+
+def colours_of(values):
+    """The distinct opaque rgb tuples in the page's colour values (hex or rgb()); transparent and other formats are left out."""
+    out = []
+    for v in values:
+        m = HEX.search(v)
+        if m:
+            rgb = tuple(int(m.group(1)[k:k + 2], 16) for k in (0, 2, 4))
+        else:
+            m = RGB.search(v)
+            if not m or (m.group(4) is not None and float(m.group(4).rstrip('%')) == 0):
+                continue
+            rgb = tuple(round(float(m.group(k))) for k in (1, 2, 3))
+        if rgb not in out:
+            out.append(rgb)
+    return out
 
 
 def steps_to_draw(stories, n):
@@ -54,6 +87,7 @@ with sync_playwright() as pw:
     n = pg.evaluate('window.__storyboard.total()')
     stories = pg.evaluate('window.__storyboard.stories ? window.__storyboard.stories() : null')
     idx = steps_to_draw(stories, n)  # a usage error is refused here, before any frame is drawn or file written
+    accents = colours_of(pg.evaluate(ACCENTS_JS, idx))
     cut = fit_frames(pg, url, idx, a.theme)  # a frame that cuts the caption or a card is said, not hidden
     for c in cut: print(f'gif: {c}', file=sys.stderr)
     durs = [v / 1000 for v in pg.evaluate('(ids)=>{const s=window.__storyboard,o=[];for(const i of ids){s.go(i);o.push(s.duration())}return o}', idx)]  # seconds per step at 1x
@@ -67,7 +101,7 @@ with sync_playwright() as pw:
     b.close()
 def encode(frames, fps, width):
     fs = [f.resize((width, round(f.height * width / f.width)), Image.LANCZOS) if f.width != width else f for f in frames]
-    pal = fs[0].quantize(64, method=Image.Quantize.MEDIANCUT)
+    pal = build_palette(fs, accents)
     q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in fs]
     q[0].save(a.out, save_all=True, append_images=q[1:], duration=round(1000 / fps), loop=0, optimize=True, disposal=1)
     return os.path.getsize(a.out) // 1024, len(q)

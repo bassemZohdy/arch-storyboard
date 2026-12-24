@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **TASK-182** — Several stories on one diagram: `stories: [{id, title, group, about, steps}]` in place of `steps`, for layered and deployment diagrams. The page gets a menu of stories; the step buttons, a list of step titles, Home, End and Loop follow the chosen one, only its links are drawn, and Next and Back go on into the next or previous story. `?story=ID&step=N` opens one, and the card panel names the other stories that use a card. `layer` may be left out: the build places the cards, and a boundary gets rows of its own. `export` writes one folder per story, `--story ID` picks one (also for the document profile and `gif.py`), and `verify.py` judges each story. The page limit is 150 KB with `stories`. New: `init stories` and example 44.
+- **TASK-182** — A `failed` badge, in every diagram: a red outline and a red FAILED badge that stay on the card until the end of the story, or until a step gives it another badge.
 - **TASK-181** — Click a card to learn about it. A panel shows what the part does (`about`), what to watch for (`watch`), the cards it connects to, the steps that use it and its `source`; the names and steps in it are buttons. The connections and steps come from the diagram, so every diagram gets the panel, and the two new fields are optional. Opening it pauses the story and closing it goes on. It works by mouse, touch and keyboard (Enter or Space opens, Escape closes), opens on the side that leaves its card visible, and is a sheet at the bottom of a phone screen. The exports do not change. A page grows by about 7 KB.
 - **TASK-184** — Optional page features, chosen when a diagram is generated: `"features": ["voice", "3d"]` in the spec, or `build --features voice,3d` for one build. A page carries the code and the button of a feature only when it asked for it. A page has a size limit of 100 KB, or 250 KB with `3d`; the build warns above it.
 - **TASK-184** — Spoken captions (`voice`). A Voice button, key `v`, reads the title and caption of each step with the browser's own speech, and a step waits for its voice. Off on every load. Only voices on the reader's device are used, so it works offline and no text leaves the page; the button hides when none fits the language. New field `lang` for the language of the page.
@@ -16,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **TASK-182** — A boundary's box that came too close to the row above or below it, or to another box, stopped the build with an overlap error. The build now makes room for it. A box is also made as wide as its title instead of failing.
+- **TASK-182** — GIFs keep the accent colours of the page. The palette was taken from the first frame only, so orange turned grey and red brown.
 - **TASK-179** — The npm packages no longer contain Python bytecode. Both 1.5.0 packages shipped one stray file, `scripts/__pycache__/browser.cpython-314.pyc`, which the release run had written while testing.
 - **TASK-180** — `--help` and `-h` work after a command name: `arch-storyboard build --help` prints the usage of `build` and exits 0. Until now `init c4 --help` wrote a file named `--help`, and `build`, `export` and `validate` failed with a usage error. `init` also refuses any output name that starts with `-`, so a flag it does not know no longer becomes a file.
 

@@ -16,7 +16,7 @@ import { chainOf } from './deployment.mjs';
 import { verdict, failure, expected } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { esc } from './export.mjs';
-import { expandStories, tooLargeFix, usedBy } from './stories.mjs';
+import { expandStories, tooLargeFix, usedBy, storyFooterHeight } from './stories.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
@@ -168,11 +168,17 @@ const boxes = [...Object.values(geo.nodes), ...Object.values(geo.groups), ...Obj
 const view = [rnd(Math.min(...boxes.map((b) => b.x)) - 8), rnd(Math.min(...boxes.map((b) => b.y)) - 8),
   rnd(Math.max(...boxes.map((b) => b.x + b.w)) + 16 - (Math.min(...boxes.map((b) => b.x)) - 8)),
   rnd(Math.max(...boxes.map((b) => b.y + b.h)) + 24 - (Math.min(...boxes.map((b) => b.y)) - 8))];
-const scale = Math.min(1272 / view[2], 588 / view[3]);
+// The stage at 1280x720 is 588 px high with the usual 88 px footer; a page with stories sizes it to the footer its stories can
+// reach (storyFooterHeight), so the fit scale holds for every step.
+const stageH = spec.stories ? 676 - storyFooterHeight(spec) : 588; // 676 = 720 less the 36 px header and the stage's 8 px padding
+const scale = Math.min(1272 / view[2], stageH / view[3]);
+// The refusal asks a different question: how many 1280x720 screens the picture itself takes, so it keeps the 588 px stage for
+// every spec. The start mode (DATA.scale, below) uses the stage the page really has.
+const screensScale = Math.min(1272 / view[2], 588 / view[3]);
 // A picture that does not fit 1280x720 at readable size no longer fails: the page opens it at natural size
 // (12 px text, scrolling on both axes) and the Fit button gives the scaled overview. Only a picture that
 // would need excessive scrolling still fails — split it instead of shipping an unreadable sprawl.
-if (scale < 0.6) die(`the picture draws ${view[2]}x${view[3]}; even at natural size it takes ${(1 / scale).toFixed(1)} screens at 1280x720`,
+if (screensScale < 0.6) die(`the picture draws ${view[2]}x${view[3]}; even at natural size it takes ${(1 / screensScale).toFixed(1)} screens at 1280x720`,
   spec.stories ? tooLargeFix(spec) : 'split the story into two diagrams, or group nodes into boundaries; never lower font size');
 const vars = palettes(spec), refs = (p, o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, { ...v, color: ref(p, k) }]));
 // The page picks its start mode from this: under 1 the picture cannot fit 1280x720 at readable size, so it
