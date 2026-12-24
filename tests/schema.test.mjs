@@ -28,15 +28,17 @@ test('the schema is shipped and the source field is described', () => {
   assert.ok(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).files.includes('assets'));
 });
 
-test('schema preserves layered requirements and supports derived sizes, links and sectioned cards', () => {
+test('schema keeps the layered requirements that remain, and supports derived sizes, links and sectioned cards', () => {
   const copy = (prefix) => structuredClone(specs.find(([name]) => name.startsWith(prefix))[1]);
   const a = copy('01-');
   delete a.nodes[0].size;
   assert.equal(conforms(a), false);
   a.nodes[0].sections = [{ lines: ['Details'] }];
   assert.equal(conforms(a), true);
-  delete a.nodes[0].layer;
-  assert.equal(conforms(a), false);
+  delete a.nodes[0].layer; // TASK-186.1: a layered diagram with steps may leave the layer out, the build places the card
+  assert.equal(conforms(a), true);
+  a.nodes[0].layer = -1;
+  assert.equal(conforms(a), false, 'a layer that is written must be 0 or more');
   const b = copy('10-');
   b.links = [];
   assert.equal(conforms(b), true);

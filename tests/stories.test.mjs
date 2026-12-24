@@ -326,7 +326,9 @@ test('TASK-182.1 boundaries: a boundary needs only id and title with stories; a 
   assert.equal(s.groups[0].spanLayers, true, 'the group spans layers by itself');
   const steps = withStories(two()); steps.groups = [{ id: 'G', title: 'Group' }]; steps.nodes[0].group = 'G';
   steps.stories = undefined; steps.steps = [step('x', ['a', 'b'])]; steps.nodes.forEach((n, i) => { n.layer = i; });
-  assert.throws(() => validate(steps), /Invalid spec at \$\.groups\[0\]\.layer: must be a non-negative integer/, 'steps still need a layer for a boundary');
+  // TASK-186.1: plain steps of a layered diagram need no layer for a boundary either; it spans layers by itself.
+  assert.doesNotThrow(() => validate(steps));
+  assert.equal(steps.groups[0].spanLayers, true, 'the boundary spans layers by itself');
 });
 
 test('TASK-182.1 deployment: two zones, one nested, three stories build with placed cards', () => {

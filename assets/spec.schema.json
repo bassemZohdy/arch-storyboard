@@ -954,29 +954,6 @@
     },
     {
       "if": {
-        "required": ["steps"],
-        "properties": {
-          "diagram": {
-            "const": "layered"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "nodes": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "layer"
-              ]
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
         "required": [
           "diagram"
         ],

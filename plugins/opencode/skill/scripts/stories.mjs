@@ -84,12 +84,13 @@ const pairsOf = (st, linkOf) => {
 // and the boundaries inside it the same way, so no card outside a boundary is drawn in its box; a card whose row falls in a
 // block moves below it. A written layer is a row that does not move; a boundary that holds one starts no lower than it.
 // Writes into the author's cards: a second run gives the same numbers, so validate and build can both call it.
-export function placeCards(s) {
+// `stories` is the list the links are read from: the author's stories, or (TASK-186.1) the plain steps as one story.
+export function placeCards(s, stories) {
   const nodes = (Array.isArray(s.nodes) ? s.nodes : []).filter((n) => obj(n) && typeof n.id === 'string');
-  if (!nodes.some((n) => n.layer === undefined) || !Array.isArray(s.stories)) return;
+  if (!nodes.some((n) => n.layer === undefined) || !Array.isArray(stories)) return;
   const ids = nodes.map((n) => n.id), known = new Set(ids);
   const fixed = new Map(nodes.filter((n) => Number.isInteger(n.layer)).map((n) => [n.id, n.layer]));
-  const groups = new Map((Array.isArray(s.groups) ? s.groups : []).filter(obj).map((g) => [g.id, g]));
+  const groups = new Map((Array.isArray(s.groups) ? s.groups : []).filter((g) => obj(g) && typeof g.id === 'string').map((g) => [g.id, g]));
   const groupOf = new Map(nodes.map((n) => [n.id, n.group]));
   // The boundaries a card sits in, outermost first; an unknown id is left out (validation names it).
   const chains = new Map(ids.map((id) => {
@@ -101,8 +102,8 @@ export function placeCards(s) {
   const pinned = new Map();
   for (const [id, row] of fixed) for (const g of chains.get(id)) pinned.set(g, Math.min(pinned.get(g) ?? row, row));
   const linkOf = new Map((Array.isArray(s.links) ? s.links : []).filter(obj).map((l) => [l.id, l]));
-  const perStory = s.stories.map((st) => pairsOf(st, linkOf)), n = perStory.length;
-  const storyOrder = Array.from({ length: n }, (_, i) => i).sort((x, y) => (s.stories[x].id < s.stories[y].id ? -1 : s.stories[x].id > s.stories[y].id ? 1 : 0));
+  const perStory = stories.map((st) => pairsOf(st, linkOf)), n = perStory.length;
+  const storyOrder = Array.from({ length: n }, (_, i) => i).sort((x, y) => (stories[x].id < stories[y].id ? -1 : stories[x].id > stories[y].id ? 1 : 0));
   const read = (order) => {
     const seen = new Set(), list = [];
     const add = ([a, b]) => { const key = [a, b].sort().join('\n'); if (a !== undefined && b !== undefined && !seen.has(key)) { seen.add(key); list.push([a, b]); } };
@@ -160,17 +161,24 @@ export function placeCards(s) {
   for (const card of nodes) if (card.layer === undefined) card.layer = best.L.get(card.id);
 }
 
+// The layer work of expandStories (TASK-186.1): a boundary with neither layer nor spanLayers spans layers by itself, so it needs
+// only its id and title, and the cards that have no layer are placed from the given stories.
+const placeAll = (s, stories) => {
+  for (const g of Array.isArray(s.groups) ? s.groups : []) if (obj(g) && g.spanLayers === undefined && g.layer === undefined) g.spanLayers = true;
+  placeCards(s, stories);
+};
+
 // The author's stories and steps as one list of steps. Without stories it is the same steps, with a failed badge carried on.
 // Returns the spec itself when nothing changes, so a page without stories or failed badges is built from the author's object.
 export function expandStories(s) {
   if (!Array.isArray(s.stories) || !s.stories.every((st) => Array.isArray(st?.steps))) {
     if (!Array.isArray(s.steps)) return s;
+    // Layered plain steps (TASK-186.1) are placed as one story. Other types keep their own placement (deployment sets layers in prep).
+    if (s.diagram === undefined || s.diagram === 'layered') placeAll(s, [{ steps: s.steps }]);
     const steps = carryFailed(s.steps, [0], s.nodes);
     return steps.every((x, i) => x === s.steps[i]) ? s : { ...s, steps };
   }
-  // A boundary with no layer in the spec spans layers by itself: it needs only its id and title.
-  for (const g of Array.isArray(s.groups) ? s.groups : []) if (obj(g) && g.spanLayers === undefined && g.layer === undefined) g.spanLayers = true;
-  placeCards(s);
+  placeAll(s, s.stories);
   const steps = [], stories = [];
   for (const st of s.stories) {
     stories.push({ id: st.id, title: st.title, group: st.group ?? null, about: st.about ?? null, start: steps.length, count: st.steps.length });

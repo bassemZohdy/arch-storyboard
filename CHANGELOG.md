@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **TASK-186.1** — In a layered diagram with plain `steps`, `layer` may be left out, as it may be with stories: the build places the cards from the steps. A boundary with neither `layer` nor `spanLayers` spans layers by itself. A `layer` you write is kept and still checked. Deployment diagrams are unchanged.
+- **TASK-186.1** — The layout checks of the build are in `scripts/layout-checks.mjs`, so the engine files stay under their 2000-line limit (1940 lines). The output does not change.
 - **TASK-190** — Pages are lighter: their code and styles are written without comments and indentation, about 4 KB less per page, which pays for the route panel. Nothing changes for a reader or in a spec.
 
 ### Fixed

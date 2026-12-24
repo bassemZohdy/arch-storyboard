@@ -42,7 +42,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `icon`, `title`, `sub` | icon name, one-line title, array of short single-line sub-lines |
 | `shape` | `card` (default), `database`, `queue`, `device`, `document`, `cloud`, `decision` or `terminal`; overrides the kind's `shape`. Drawn inside the same `size` box. `cloud`, `decision` and `terminal` centre the text, show no icon and leave less width for text (72 %, 56 % and 86 %) |
 | `size` | `[width, height]` **hint only** (still no position) |
-| `layer` | non-negative integer: partitions/columns, left → right |
+| `layer` | non-negative integer: partitions/columns, left → right. In a layered diagram with `steps` or `stories` it may be left out: the build places the card (TASK-186.1). A layer you write is kept |
 | `order` | model order within a layer; lower first |
 | `group` | group id; omit for a plain node |
 | `ports` | `["SIDE:name"]` where SIDE is `E|W|N|S`; names are referenced by links |
@@ -66,7 +66,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 ```
 
 - `spanLayers: true` — ELK cannot keep a compound in several partitions, so the build computes the box from member cards with padding. Do **not** add `layer`.
-- Otherwise give `layer`; ELK creates the compound box.
+- Otherwise give `layer`; ELK creates the compound box. In a layered diagram, give neither: the build sets `spanLayers` and places the boundary by its cards, as it does for stories (TASK-186.1).
 - On the page a boundary folds: its title row is a button that hides the member cards, their badges and chips and the wires that run between them, and shrinks the box to the title (a nested group folds with its parent). A wire from a folded card to a card outside stays drawn and is redrawn to end on the folded title strip. Sequence phases have no cards and never fold. The fold is page-only state; the export and the verifier draw the expanded picture.
 - `from` is the first visible step.
 - `closed: [steps]` lists the steps in which the boundary is drawn as one solid box at its full size, with its icon, title and `sub` lines in the middle. Its cards, their badges and chips, its inner boundaries and the wires between them are hidden, and a wire to the outside ends at the edge of the box. The layout is always the one with everything open. It is part of the story, so the exports draw it too. On the page the box is a button: it opens and zooms in, its title row closes it again, and the next step returns to the spec.
@@ -187,7 +187,7 @@ See `examples/44-shop-stories`, or start with `init stories spec.json`.
 Complete specs with their built pages and step screenshots are in the repository's `examples/` folder. Start from `01-monolith-to-services`: 8 nodes, 7 links, 4 steps, no groups. `02-batch-to-streaming` adds one-way traffic and a retired path. `05-refund-process-flow` is a process flow with decisions and labelled links, `06-order-state-machine` a top-to-bottom state machine, `07-checkout-sequence` a sequence diagram.
 
 ## Authoring defaults (not enforced, but use these to avoid guessing)
-- **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them.
+- **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them. Or leave `layer` out of every card and boundary: the build places them from the journeys of the steps, the same as with stories (TASK-186.1).
 - **Reverse traffic**: do **not** add a reverse link. A journey's reply or `roundTrip` travels the same links backwards; links are drawn once in the caller's direction.
 - **Step introduction**: nodes that exist from the start use `from:1`. A node added at step N uses `from:N` plus `newAt:N`; before that it may be `ghost:[N-1]`. Hide its link with `from_step:N`.
 - **Badge precedence**: `newAt` → ghost → step-level `badges` → node-level `badges` → `badgeRules`. Use `badgeRules` for "everything of this kind stays UNCHANGED from step N"; use step badges for one-off CHANGED.
