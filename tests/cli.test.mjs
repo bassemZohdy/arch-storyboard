@@ -187,3 +187,47 @@ test('export --profile document --png is refused up front with exit 2, and write
   assert.match(r.stderr, /--png.*--profile document.*Fix: /s);
   assert.equal(existsSync(join(out, 'diagram.svg')), false);
 });
+
+// TASK-180: --help or -h anywhere after the command name prints that command's usage, exits 0, runs nothing and writes nothing.
+const helpCommands = ['validate', 'init', 'diff', 'fmt', 'types', 'build', 'export'];
+for (const name of helpCommands) {
+  test(`TASK-180 ${name} --help and -h print its usage on stdout, exit 0, write nothing`, () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
+    for (const args of [[name, '--help'], [name, 'x', '-h'], [name, 'x', 'y', '--help']]) {
+      const r = run(args, { cwd });
+      assert.equal(r.status, 0, `${args.join(' ')}: ${r.stderr}`);
+      assert.match(r.stdout, new RegExp(`^Usage: arch-storyboard ${name}( |\\n|$)`), args.join(' '));
+      assert.equal(r.stderr, '', args.join(' '));
+      assert.deepEqual(readdirSync(cwd), [], `${args.join(' ')} wrote a file`);
+    }
+  });
+}
+test('TASK-180 export --png --profile document --help prints export usage and is not refused', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
+  const r = run(['export', cityAgent, 'out', '--png', '--profile', 'document', '--help'], { cwd });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^Usage: arch-storyboard export /);
+  assert.equal(r.stderr, '');
+  assert.deepEqual(readdirSync(cwd), []);
+});
+test('TASK-180 init c4 --help and init c4 -h do not write a file named after the flag', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
+  for (const flag of ['--help', '-h']) {
+    const r = run(['init', 'c4', flag], { cwd });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^Usage: arch-storyboard init /);
+  }
+  assert.deepEqual(readdirSync(cwd), []);
+});
+test('TASK-180 init c4 --force through the CLI exits 2 and writes nothing', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'as-help-'));
+  const r = run(['init', 'c4', '--force'], { cwd });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /Usage: arch-storyboard init/);
+  assert.deepEqual(readdirSync(cwd), []);
+});
+test('TASK-180 verify -h goes to the script parser like --help', { skip: !pythonHasDeps() && 'python deps missing' }, () => {
+  const r = run(['verify', '-h']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /--shots/);
+});

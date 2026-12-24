@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,4 +34,15 @@ test('validate --strict fails on a warning and passes a clean spec', () => {
   assert.equal(bin('validate', f).status, 0, 'a warning alone passes');
   assert.equal(bin('validate', f, '--strict').status, 1);
   assert.equal(JSON.parse(bin('validate', f, '--strict', '--json').stdout).ok, false);
+});
+
+// TASK-180: an output name that starts with "-" is a flag, not a file: usage and exit 2, nothing written.
+test('TASK-180 scripts/init.mjs treats a flag as the output name: usage, exit 2, no file', () => {
+  const cwd = tmp();
+  for (const flag of ['--help', '-h', '--force']) {
+    const r = spawnSync(process.execPath, [join(root, 'scripts/init.mjs'), 'c4', flag], { encoding: 'utf8', cwd });
+    assert.equal(r.status, 2, flag);
+    assert.match(r.stderr, /^Usage: arch-storyboard init </, flag);
+    assert.deepEqual(readdirSync(cwd), [], flag);
+  }
 });

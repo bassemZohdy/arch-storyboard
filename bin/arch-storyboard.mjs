@@ -38,6 +38,8 @@ const commands = {
 
 const usage = () => `Usage: arch-storyboard <command> [args]\n\n${Object.entries(commands)
   .map(([name, c]) => `  ${name} ${c.args}`).join('\n')}\n\n  --help, --version\n`;
+const commandUsage = (name) => `Usage: arch-storyboard ${name} ${commands[name].args}`.trimEnd();
+const HELP_FLAGS = ['--help', '-h'];
 const fail = (message, code = 2) => { process.stderr.write(`${message}\n`); process.exit(code); };
 
 // Runs a script with the first interpreter that exists; returns its exit status, or null when none exists.
@@ -56,12 +58,15 @@ if (name === '--version' || name === '-v') { process.stdout.write(`${version}\n`
 if (name === '--help' || name === '-h') { process.stdout.write(usage()); process.exit(0); }
 const command = Object.hasOwn(commands, name) && commands[name];
 if (!command) fail(`${name ? `Unknown command: ${name}\n` : ''}${usage()}`);
+const asksHelp = rawArgs.some((a) => HELP_FLAGS.includes(a));
+// `--help` or `-h` after the command name prints its usage and runs nothing; `verify` passes it to its script's parser.
+if (asksHelp && name !== 'verify') { process.stdout.write(`${commandUsage(name)}\n`); process.exit(0); }
 const flagged = command.flag && rawArgs.includes(command.flag);
 // --png renders the step SVGs, which the document profile does not write: refuse the pair before anything runs.
 if (flagged && rawArgs.includes('--profile')) fail(`export --png renders the step SVGs, and --profile document writes none. Fix: run them separately, or drop --png`);
 const args = command.flag ? rawArgs.filter((a) => a !== command.flag) : rawArgs;
-// `verify --help` goes to the script's own parser; the others need their positional arguments.
-if (args.length < command.min && !(name === 'verify' && args.includes('--help')) && !(name === 'diff' && args.includes('--json'))) fail(`Missing arguments for ${name}.\n${usage()}`);
+// `verify --help` or `-h` goes to the script's own parser; the others need their positional arguments.
+if (args.length < command.min && !(name === 'verify' && asksHelp) && !(name === 'diff' && args.includes('--json'))) fail(`Missing arguments for ${name}.\n${usage()}`);
 
 const status = runScript(command, args);
 if (status === null) fail(command.missing || `arch-storyboard could not find an interpreter for ${command.script}`);
