@@ -119,6 +119,8 @@ export function sequence(spec) {
 
 // A type with its own geometry (no ELK) is listed here; every other type uses the layered layout below.
 const LAYOUTS = { sequence, timeline, swimlane: swimlaneLayout };
+// True for a diagram type that draws its own geometry (no ELK layout, so no room is inserted).
+export const ownGeometry = (spec) => Boolean(LAYOUTS[spec.diagram]);
 
 // A layered spec usually leaves attachment to ELK: links name plain node ids and nodes carry no ports. Those specs
 // draw bundled wires: ELK merges the links that leave one card (or arrive at one) into a trunk that splits near the

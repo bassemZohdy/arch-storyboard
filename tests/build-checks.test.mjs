@@ -84,15 +84,16 @@ test('TASK-115 an ELK boundary is at least as wide as its title row', () => {
   assert.ok(g.w >= 240, `the group is ${g.w} px wide; its title row needs about 250`);
 });
 
-test('TASK-115 a span-layers boundary whose members are narrower than its title fails with the width it needs', () => {
+// TASK-182.1 room: a span-layers boundary narrower than its title is widened to the width the title needs (it used to fail).
+test('TASK-115 a span-layers boundary whose members are narrower than its title is widened to the width the title needs', () => {
   const s = spec({ groups: [{ id: 'g', title: 'A fairly long boundary title', icon: 'cloud', spanLayers: true }],
     nodes: [
       { id: 'a', kind: 'k', title: 'A', sub: [], size: [80, 40], layer: 0, order: 1, from: 1, group: 'g' },
       { id: 'b', kind: 'k', title: 'B', sub: [], size: [80, 40], layer: 1, order: 1, from: 1 }] });
-  const { r } = build(s);
-  assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /group g: the title "A fairly long boundary title" needs a box \d+ px wide but its members make one 104 px wide/);
-  assert.match(r.stderr, /Fix: shorten the title, or add a member/);
+  const { r, html } = build(s);
+  assert.equal(r.status, 0, r.stderr);
+  const g = bakedData(html).groups.find((x) => x.id === 'g');
+  assert.ok(g.w >= 240, `the group is ${g.w} px wide; its title row needs about 250`);
 });
 
 // TASK-117: a swimlane has no layer/order hints; its label error names gap.

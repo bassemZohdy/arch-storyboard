@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validate, BADGES } from './validate.mjs';
 import { textWidth } from './metrics.mjs';
-import { layout, groupTitleW } from './layout.mjs';
+import { layout, groupTitleW, ownGeometry } from './layout.mjs';
+import { flowAxis, makeRoom } from './room.mjs';
 import { palettes, ref, css as themeCss } from './theme.mjs';
 import { NODE_SHAPES } from './shapes.mjs';
 import { typeOf } from './types.mjs';
@@ -67,7 +68,8 @@ const badgesOn = (n) => badgesFor(n).size > 0;
 // A layer-spanning boundary may hold other boundaries (an OpenShift cluster around two namespaces): children are boxed
 // first, then the parent wraps its own cards and its children's boxes, so it never encloses a card outside the tree.
 const depthOf = (g) => { let d = 0; for (let c = g; c && c.parent; c = (spec.groups || []).find((x) => x.id === c.parent)) d++; return d; };
-for (const g of (spec.groups || []).filter((x) => x.spanLayers).sort((a, b) => depthOf(b) - depthOf(a))) {
+const members = Object.fromEntries((spec.groups || []).map((g) => [g.id, spec.nodes.filter((n) => chainOf(spec.groups, n.group).includes(g.id)).map((n) => n.id)]));
+const boxSpanning = () => { for (const g of (spec.groups || []).filter((x) => x.spanLayers).sort((a, b) => depthOf(b) - depthOf(a))) {
   const m = [...spec.nodes.filter((n) => n.group === g.id).map((n) => geo.nodes[n.id]), ...(spec.groups || []).filter((c) => c.parent === g.id).map((c) => geo.groups[c.id]).filter(Boolean)];
   if (!m.length) die(`group ${g.id} has no members`, 'set group on some nodes');
   // The title text ends about 19 px below the box top and a badge pokes 12 px above its card. Where a badge on a top
@@ -80,11 +82,17 @@ for (const g of (spec.groups || []).filter((x) => x.spanLayers).sort((a, b) => d
     return left < titleEnd && right > gx + 10; }));
   const top = 26 + (clash ? 12 : 0);
   const need = Math.ceil(groupTitleW(g)), have = Math.max(...m.map((r) => r.x + r.w)) - Math.min(...m.map((r) => r.x)) + 24;
-  if (have < need) die(`group ${g.id}: the title "${g.title}" needs a box ${need} px wide but its members make one ${Math.round(have)} px wide`, 'shorten the title, or add a member to the group so its box is wider');
-  geo.groups[g.id] = { x: Math.min(...m.map((r) => r.x)) - 12, y: Math.min(...m.map((r) => r.y)) - top,
-    w: Math.max(...m.map((r) => r.x + r.w)) + 12 - Math.min(...m.map((r) => r.x)) + 12,
-    h: Math.max(...m.map((r) => r.y + r.h)) + 12 - Math.min(...m.map((r) => r.y)) + top };
-}
+  // A title wider than the members' box widens it, half a title each side; the overlap checks below refuse a widened box that hits a card.
+  const widen = Math.max(0, need - have);
+  geo.groups[g.id] = { x: Math.min(...m.map((r) => r.x)) - 12 - widen / 2, y: Math.min(...m.map((r) => r.y)) - top,
+    w: have + widen, h: Math.max(...m.map((r) => r.y + r.h)) + 12 - Math.min(...m.map((r) => r.y)) + top };
+} };
+boxSpanning();
+// Room (TASK-182): a box that comes too near a card or box outside it along the flow gets room (room.mjs).
+const room = ownGeometry(spec) ? { overlap: null, exhausted: false } : makeRoom(geo, { flow: flowAxis(spec.direction || 'RIGHT'), boxes: boxSpanning, members: (g) => members[g],
+  related: (a, b) => chainOf(spec.groups, a).includes(b) || chainOf(spec.groups, b).includes(a) });
+if (room.exhausted) die('the boundaries need more room than the layout gives them', 'split the picture, or put fewer boundaries in the same rows');
+if (room.overlap) die(`boundaries ${room.overlap[0]} and ${room.overlap[1]} overlap`, 'put one of them in another layer, or nest one inside the other');
 const nodeOf = (ref) => type.flat && !type.wired ? ref : ref.split('.')[0];
 for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link ${e.id}`, 'check the port sides and indexes');
 const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from), b: nodeOf(e.to),
