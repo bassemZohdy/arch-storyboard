@@ -2,6 +2,7 @@
   "version": 1,
   "diagram": "deployment",
   "title": "Orders service: one region, then a second for failover",
+  "features": ["3d"],
   "pacing": {
     "speed": 30,
     "minHop": 2.0,

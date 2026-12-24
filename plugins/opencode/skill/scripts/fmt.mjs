@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { isMain } from './main.mjs';
 import { readSpecText, stripBom } from './read-spec.mjs';
 
-const ORDER = ['version', 'diagram', 'title', 'direction', 'side', 'gap', 'unit', 'pacing', 'theme', 'lightTheme', 'kinds', 'edgeKinds', 'traffic', 'legend',
+const ORDER = ['version', 'diagram', 'title', 'lang', 'features', 'direction', 'side', 'gap', 'unit', 'pacing', 'theme', 'lightTheme', 'kinds', 'edgeKinds', 'traffic', 'legend',
   'lanes', 'groups', 'nodes', 'links', 'frames', 'phases', 'steps', 'checklist', 'badgeRules'];
 const FIRST = ['id', 'kind', 'title', 'from', 'to'];
 const rank = (k, list) => { const i = list.indexOf(k); return i < 0 ? list.length : i; };

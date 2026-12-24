@@ -22,7 +22,7 @@ const commands = {
   diff: { script: 'scripts/diff.mjs', min: 2, args: '<old.json> <new.json> [--full] [--json]', interpreters: node },
   fmt: { script: 'scripts/fmt.mjs', min: 1, args: '<spec.json> [--check]', interpreters: node },
   types: { script: 'scripts/types-cli.mjs', min: 0, args: '', interpreters: node },
-  build: { script: 'scripts/build.mjs', min: 2, args: "<spec.json> <out-dir> [--json]", interpreters: node },
+  build: { script: 'scripts/build.mjs', min: 2, args: "<spec.json> <out-dir> [--json] [--features 3d,voice]", interpreters: node },
   export: {
     script: 'scripts/export.mjs', min: 2, args: '<spec.json> <out-dir> [--png] [--theme light|dark] [--profile document [--animated]]', interpreters: node,
     // --png renders the SVGs the export just wrote; the SVGs are kept when that step fails.

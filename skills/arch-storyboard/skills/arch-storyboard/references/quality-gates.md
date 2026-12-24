@@ -55,7 +55,7 @@ Warnings never fail the build; `validate --strict` exits 1 on any of them, for C
 |---|---|
 | `SKILL.md` | ≤ 150 lines |
 | Build + layout + runtime + CSS + template + theme (+ icons/metrics/validator) | ≤ 2000 lines (700 at first; raised on 2026-11-30 to 1000 for themes, then to 2000 for shapes, flows and sequence diagrams; raise it only with a reason recorded in the CHANGELOG) |
-| Example HTML | ≤ 100 KB (60 KB until the page gained folding, following and the picture modes) |
+| Example HTML | ≤ 100 KB, or ≤ 250 KB when the spec lists the `3d` feature (60 KB until the page gained folding, following and the picture modes). `build` warns over the limit and does not fail (TASK-184) |
 | `arch-storyboard build` | < 3 s |
 | Smallest text at 1280 / 1920 | ≥ 12 px |
 | Loop at 1× | 45–90 s |

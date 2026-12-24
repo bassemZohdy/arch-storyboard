@@ -27,6 +27,19 @@ const isUrl = (v) => /^https?:\/\//.test(v);
 // Chip tones the page styles (.chip.t-def ... in style.css); anything else would draw an unstyled chip.
 const TONES = ['def', 'ok', 'warn', 'idle'];
 
+// Optional page features (TASK-184): "3d" and "voice", each once. "3d" needs a diagram the view supports. A language tag
+// (BCP 47 shape only) goes into <html lang>. Both are read here, after the diagram name is known.
+export const FEATURES = ['3d', 'voice'], FEATURE_DIAGRAMS = ['layered', 'deployment'];
+const checkFeatures = (s, ok) => {
+  ok(s.lang === undefined || (typeof s.lang === 'string' && /^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(s.lang)), '$.lang',
+    'must be a language tag such as "en", "en-GB" or "ar"', 'use a BCP 47 tag with hyphens, for example "en-GB"');
+  if (s.features === undefined) return;
+  ok(Array.isArray(s.features), '$.features', 'must be an array of feature names', `list names from ${FEATURES.join(', ')}, or omit it`);
+  s.features.forEach((f, i) => ok(FEATURES.includes(f), `$.features[${i}]`, `unknown feature "${f}"`, `use ${FEATURES.map((x) => `"${x}"`).join(' or ')}, or remove it`));
+  ok(new Set(s.features).size === s.features.length, '$.features', 'names must be unique', 'remove the repeated name');
+  ok(!s.features.includes('3d') || FEATURE_DIAGRAMS.includes(s.diagram ?? 'layered'), '$.features', `"3d" is for layered and deployment diagrams, not ${s.diagram}`, 'remove "3d" from features');
+};
+
 // Group parents nest boxes in every diagram type, so the check runs for all of them, before the type's own checks: a parent
 // must name a group, a group cannot be its own parent, and no chain may loop (build walks the chain for layer spans, and ELK
 // fails on a loop).
@@ -90,6 +103,7 @@ export function validate(s, opts = {}) {
   const flat = T.flat, seq = s.diagram === 'sequence';
   const kinds = s.kinds || {}, edgeKinds = s.edgeKinds || {}, traffic = s.traffic || {};
   ok(s.diagram === undefined || NAMES.includes(s.diagram), '$.diagram', `must be one of ${NAMES.map((x) => `"${x}"`).join(', ')}`, 'omit it for an architecture or flow diagram, or name another type');
+  checkFeatures(s, ok);
   checkGroupParents(s, ok);
   T.spec?.(s, ok);
   ok(s.direction === undefined || ['RIGHT', 'DOWN'].includes(s.direction), '$.direction', 'must be "RIGHT" or "DOWN"', 'use RIGHT for left-to-right or DOWN for top-to-bottom');

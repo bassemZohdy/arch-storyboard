@@ -2,7 +2,7 @@
   "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 74.0,
+  "html_kb": 74.4,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01161
+    "resume_diff": 0.01152
   },
   "durations": [
     23.865,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 59.9,
-    "measured_8x_to_1x_s": 61.8,
+    "measured_8x_to_1x_s": 61.7,
     "in_45_90": true,
     "per_step_s": [
       23.9,
@@ -138,10 +138,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "0a97b105a1ac",
+    "original": "5b90e25293c1",
     "rebuilds": [
-      "0a97b105a1ac",
-      "0a97b105a1ac"
+      "5b90e25293c1",
+      "5b90e25293c1"
     ],
     "identical": true
   },

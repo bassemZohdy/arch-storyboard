@@ -2,7 +2,7 @@
   "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 74.1,
+  "html_kb": 74.5,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -138,10 +138,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "6d08eae7f0a0",
+    "original": "9084714ddabf",
     "rebuilds": [
-      "6d08eae7f0a0",
-      "6d08eae7f0a0"
+      "9084714ddabf",
+      "9084714ddabf"
     ],
     "identical": true
   },

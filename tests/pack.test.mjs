@@ -1,5 +1,6 @@
 // FEAT-001.3: the npm package exposes the CLI at the package version.
 // TASK-179: neither npm package ships Python bytecode.
+// TASK-184: the voice script ships with the package, so an installed copy can build a page with voice.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -28,7 +29,7 @@ test('package.json is 1.5.0 with a bin entry', () => {
 test('FEAT-001.3 npm pack lists the bin file and the scripts it runs', () => {
   const { version, files } = packedPaths(root);
   assert.equal(version, '1.5.0');
-  for (const want of ['bin/arch-storyboard.mjs', 'scripts/build.mjs', 'scripts/validate.mjs', 'scripts/verify.py']) {
+  for (const want of ['bin/arch-storyboard.mjs', 'scripts/build.mjs', 'scripts/validate.mjs', 'scripts/verify.py', 'scripts/voice.js', 'scripts/view3d.js']) {
     assert.ok(files.includes(want), `${want} missing from the pack`);
   }
 });

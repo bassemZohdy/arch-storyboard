@@ -461,6 +461,16 @@ const edgeState = (ed, step) => {
 let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
 let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
 const S = { playing: true, loop: true, rate: 1 };
+const HOOK = {};
+let held = false; // a step's end waits on HOOK.hold
+function ended() {
+  if (!S.playing) return;
+  if (HOOK.hold?.()) { held = true; return; }
+  if (cur < N - 1) go(cur + 1);
+  else if (S.loop) go(0);
+  else { S.playing = false; syncUI(); }
+}
+function release() { if (held && S.playing) { held = false; ended(); } }
 let openId = null, panelPaused = false; // the card whose panel is open; whether that panel paused a playing story
 const resolve = (ref, off, T) => {
   let t = 0;
@@ -580,12 +590,7 @@ function buildTimeline(step) {
   });
   master = $('#clock').animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
   anims.push(master);
-  master.onfinish = () => {
-    if (!S.playing) return;
-    if (cur < N - 1) go(cur + 1);
-    else if (S.loop) go(0);
-    else { S.playing = false; syncUI(); }
-  };
+  master.onfinish = ended;
 }
 const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
 function drawCheckpoints() {
@@ -603,7 +608,7 @@ function markCheckpoint(t) {
 }
 function setPlaying(p) {
   panelPaused = false; // any play or pause is the reader's own choice: closing the card panel does not resume
-  if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
+  if (p && !S.playing && cur === N - 1 && master.currentTime >= dur && !held) { // a held end (a voice still speaking) resumes, it does not restart
     S.playing = true;
     go(0);
     return;
@@ -612,6 +617,7 @@ function setPlaying(p) {
   if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
   else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
   syncUI();
+  HOOK.play?.(p);
 }
 const ZOOM_MS = 900, ZOOM_PAD = 24, FULL = DATA.view.slice();
 const OPEN_MS = Math.max(ZOOM_MS, 700); // a step's opening is done by then: its fades (700 ms) and its zoom
@@ -647,7 +653,7 @@ function zoomClick(id) {
   const inside = cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h;
   click = inside ? { from, to: '', hold: true, t0 } : { from, to: null, hold: false, t0 };
 }
-function showView(v) { camLast = v; const s = v.map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
+function showView(v) { camLast = v; const s = (HOOK.view ? HOOK.view(v) : v).map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
 function syncClosed(step) {
   const wasN = H.nodes, wasG = H.groups, wasE = new Set(DATA.edges.filter(hiddenEdgeOf).map((e) => e.id));
   DATA.groups.forEach((g) => { if (g.closed) (g.closed.includes(step + 1) ? collapsed.add(g.id) : collapsed.delete(g.id)); });
@@ -660,6 +666,7 @@ function syncClosed(step) {
 }
 function go(i) {
   cur = Math.max(0, Math.min(N - 1, i));
+  held = false;
   manualScroll = false; // a new step re-arms the animation following after a manual scroll
   anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
   syncClosed(cur);
@@ -672,6 +679,7 @@ function go(i) {
   refresh();
   drawChrome();
   reveal();
+  HOOK.step?.(cur);
 }
 const dots = $('#dots'), addlist = $('#addlist');
 DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title: `Step ${i + 1}: ${s.title}`, 'aria-label': `Go to step ${i + 1}` }, dots, i + 1); b.onclick = () => go(i); });
@@ -723,7 +731,7 @@ $('#next').onclick = () => go(cur + 1);
 $('#pp').onclick = () => setPlaying(!S.playing);
 $('#loop').onclick = () => { S.loop = !S.loop; syncUI(); };
 $('#rate').onchange = (e) => rate(+e.target.value);
-$('#seek').oninput = (e) => { if (S.playing) setPlaying(false); seek(e.target.value / 1000 * (dur - 1)); };
+$('#seek').oninput = (e) => { HOOK.stop?.(); if (S.playing) setPlaying(false); seek(e.target.value / 1000 * (dur - 1)); };
 let swipe = null;
 for (const area of [$('#cap'), document.querySelector('header')]) {
   area.addEventListener('touchstart', (e) => { swipe = e.touches.length === 1 && !e.target.closest('button,select,input') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
@@ -835,6 +843,7 @@ function settleOpening() {
 }
 function showCard(id) {
   if (!nodeById[id] || !live(id)) return;
+  HOOK.stop?.();
   if (openId !== null) nodeById[openId].e.classList.remove('sel');
   if (S.playing) { setPlaying(false); panelPaused = true; settleOpening(); } // setPlaying clears the flag, so it is set after
   openId = id; nodeById[id].e.classList.add('sel'); panel.hidden = false;
@@ -903,6 +912,7 @@ function fitCaption() {
 }
 addEventListener('resize', fitCaption);
 document.fonts?.ready.then(fitCaption);
+
 exactFrame = q.has('t') || q.has('cp');
 go((parseInt(q.get('step'), 10) || 1) - 1);
 fitCaption();
