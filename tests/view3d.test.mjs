@@ -174,16 +174,51 @@ test('TASK-185 restore: 3D on and off gives back the flat SVG, keeps the time, t
 });
 
 // Playing stays playing across the switch, and the clock keeps running.
-const PLAY_PY = PRE + `
+// Probe helpers for the play check: one "diag" line per view, printed on success and carried in the failure message.
+const PROBE_PY = `
+diag = []
+STATE_JS = """() => { const m = document.getAnimations().find((a) => a.effect && a.effect.target && a.effect.target.id === 'clock');
+  return { clk: document.querySelector('#clk').textContent, step: window.__storyboard.step(), t: m ? Math.round(m.currentTime) : null,
+    ps: m ? m.playState : null, pending: m ? m.pending : null }; }"""
+RAF_JS = """() => new Promise((res) => { let n = 0, last = null, gap = 0; const t0 = performance.now();
+  const f = (now) => { n++; if (last !== null) gap = Math.max(gap, now - last); last = now;
+    if (now - t0 < 3000) requestAnimationFrame(f); else res({ n: n, gap: Math.round(gap) }); };
+  requestAnimationFrame(f); })"""
+def probe(p, name):
+    s0 = p.evaluate(STATE_JS)
+    raf = p.evaluate(RAF_JS)
+    s1 = p.evaluate(STATE_JS)
+    line = ('%s: rAF %d in 3 s, longest gap %d ms; clk %s -> %s; step %s -> %s; master t %s -> %s, playState %s -> %s, pending %s -> %s'
+            % (name, raf['n'], raf['gap'], s0['clk'], s1['clk'], s0['step'], s1['step'], s0['t'], s1['t'],
+               s0['ps'], s1['ps'], s0['pending'], s1['pending']))
+    print('diag ' + line)
+    diag.append(line)
+    return s1
+def must_move(p, name, s1):
+    try:
+        p.wait_for_function("""(a) => {
+            const c = parseFloat(document.querySelector('#clk').textContent);
+            return window.__storyboard.step() !== a[0] || c > a[1]; }""", arg=[s1['step'], float(s1['clk'].split()[0])], timeout=15000)
+    except Exception:
+        raise AssertionError(name + ': the clock did not move on within 15 s\\n' + '\\n'.join(diag))
+    assert p.evaluate('window.__storyboard.playing()') is True, name + ': playing stopped'
+`;
+
+const PLAY_PY = PRE + PROBE_PY + `
 with sync_playwright() as pw:
     b, p, errors = open_page(pw, sys.argv[1], '?step=2')
+    # Each view is probed the same way: frames drawn in 3 s, the longest gap, and the clock and master animation at both ends.
+    # The clock text is written once per drawn frame, so a fixed wait can span no frame on a slow machine; instead the clock is
+    # waited for (15 s): later in the same step, or another step reached. A clock that really stopped times out and fails.
+    assert p.evaluate('window.__storyboard.playing()') is True, 'playing stopped in the flat view'
+    s1 = probe(p, 'flat')
+    must_move(p, 'flat', s1)
     p.keyboard.press('3')
     p.wait_for_function('window.__storyboard.view3d() === true')
     assert p.evaluate('window.__storyboard.playing()') is True, 'playing stopped on 3D'
-    before = float(p.evaluate('document.querySelector("#clk").textContent').split()[0])
-    p.wait_for_timeout(500)
-    after = float(p.evaluate('document.querySelector("#clk").textContent').split()[0])
-    assert after > before, 'the clock stopped in 3D'
+    s1 = probe(p, '3d')
+    must_move(p, '3d', s1)
+    assert p.evaluate('window.__storyboard.view3d()') is True, 'the view left 3D'
     assert not errors, errors
     b.close()
     print('ok')
@@ -192,6 +227,7 @@ with sync_playwright() as pw:
 test('TASK-185 play: a playing story stays playing in 3D and its clock keeps running', (t) => {
   const r = runPython(t, { modules: ['playwright'], source: PLAY_PY, args: [pageOf('04-smart-city-agent')] });
   if (r === null) return;
+  for (const line of r.split(/\r?\n/).filter((l) => l.startsWith('diag '))) t.diagnostic(line.slice(5));
   assert.match(r, /^ok$/m);
 });
 
