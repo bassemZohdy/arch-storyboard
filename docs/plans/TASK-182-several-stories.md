@@ -68,7 +68,7 @@ The page limit is 150 KB with `stories`, next to 100 KB without and 250 KB with 
 | `diff` | compares stories by `id` |
 | Voice, 3D view, card panel, zoom, folding | work as they are; they act on the shown step |
 
-Inside, the build joins all steps into one list and keeps the range of each story. The 25 places that read the list of steps, and `?step=N` as the tools use it, then stay as they are. This is also how the prototype works.
+Inside, the build joins all steps into one list and keeps the range of each story. The code that reads the list of steps (some 50 lines in a dozen files), and `?step=N` as the tools use it, then stay as they are. This is also how the prototype works.
 
 ## Not part of it
 
