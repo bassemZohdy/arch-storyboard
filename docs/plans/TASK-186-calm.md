@@ -1,10 +1,10 @@
 # TASK-186: a CALM file as the source of a diagram
 
-Plan, proposed 2026-12-25. Nothing in it is decided or built; the decisions are at the end. [CALM](https://calm.finos.org/) is an open JSON format of FINOS for describing an architecture (Apache-2.0, schema 1.4). The idea: arch-storyboard takes the architecture from a CALM file, and only the presentation from a file of its own.
+Plan, approved 2026-12-25; the decisions are at the end. [CALM](https://calm.finos.org/) is an open JSON format of FINOS for describing an architecture (Apache-2.0, schema 1.4). The idea: arch-storyboard takes the architecture from a CALM file, and only the presentation from a file of its own.
 
 ## Answers
 
-| Question | Proposed answer | Why |
+| Question | Answer | Why |
 |---|---|---|
 | Does today's spec stay, or does CALM become the only input? | Today's spec stays. CALM becomes a second source, for architecture diagrams. | 24 of our 44 examples are process flows, state machines, or entity, class, tree, timeline and swimlane diagrams. CALM has no way to write those. |
 | Is a CALM file enough on its own? | Yes, when it holds a flow. | That is 6 of the 17 architectures tried, all from the CALM project's own repository. The layout works for all 17, but the other 11 have no flow, so they need steps in the second file. |
@@ -37,9 +37,9 @@ What the files hold decides the rest of the design:
 |---|---|
 | `nodes`: `name`, `node-type`, `description` | A card: its title, the line under it, the text of its panel. The type sets colour and icon; a type we do not know, such as `ai:agent`, gets a neutral look. |
 | `composed-of`, `deployed-in` | A boundary around the parts. A container that has wires of its own also gets a card inside its boundary (1 of 16). |
-| `connects`, `interacts` | A wire. Several in one direction between the same two parts become one. |
+| `connects`, `interacts` | A wire, or one per part when an `interacts` names several. All relationships between the same two parts become one wire, with an arrowhead at both ends when they point both ways. |
 | `flows` | A story each, or the steps of the diagram when there is only one. |
-| `transitions` | A step each, in the order of `sequence-number`; equal numbers share a step. The description is the caption, the two names are the title ("Shop API → Orders"). An answer right after its request joins that step: 102 transitions become 89 steps. |
+| `transitions` | A step each, in the order of `sequence-number`; equal numbers share a step. The description is the caption, the two names are the title ("Shop API → Orders"). An answer right after its request joins that step: 102 transitions become 89 steps. A move against the direction of its relationship is drawn as an answer. |
 | `interfaces`, `controls`, `metadata` | Not in the page, see "Safety". |
 
 The definitions we would read are the same in all five published versions, 1.0 to 1.4, with one slip: the 1.0 schema does not enforce the required fields of a transition. Our own check has to.
@@ -56,7 +56,9 @@ A file without a flow has no story, and still pictures are out of scope. The bui
   "kinds": { "service": { "color": "#2dd4bf", "icon": "bolt" } },
   "nodes": [ { "id": "payments", "watch": "Waits for another company." } ],
   "stories": [
-    { "id": "place-an-order", "title": "An order" },
+    { "id": "place-an-order", "title": "An order",
+      "steps": [ { "transitions": [1], "title": "The order comes in" },
+                 { "transitions": [2, 3], "title": "Is it in stock?" } ] },
     { "id": "provider-down", "title": "The card provider is down",
       "steps": [ { "title": "The payment fails", "caption": "...",
                    "badges": { "card-provider": "failed" }, "journeys": [ ... ] } ] }
@@ -65,7 +67,9 @@ A file without a flow has no story, and still pictures are out of scope. The bui
 ```
 
 - An entry with an id from the CALM file is laid over what CALM gives. The field written here wins, but only for presentation: title, texts, look, size and place. The ends of a wire, the boundary of a part and anything else that says what the architecture is are refused here, or the picture could contradict the CALM file.
-- `stories` names the flows to play, in this order; without it, all of them play. An entry with `steps` of its own is a new story. CALM cannot say that something fails or happens only sometimes, so those stories live here.
+- `stories` names the flows to play, in this order; without it, all of them play. An entry whose id is not a flow is a new story and brings its own `steps`. CALM cannot say that something fails or happens only sometimes, so those stories live here.
+- In the story of a flow, a step may name `transitions` by their numbers in place of `journeys`. It takes their moves and descriptions, and may set its own `title`, `caption`, chips and badges. That solves the long titles made from two names. A flow whose entry has no `steps` keeps one step per transition.
+- A second file may also have plain `steps`, for a CALM file without a flow.
 - New parts and links go into the CALM file, never here.
 - An id the CALM file does not have is an error that names the closest one, so the two files cannot drift apart unnoticed.
 
@@ -94,27 +98,39 @@ Other places for the same content:
 
 The command line writes documentation, as Markdown or a website, with Mermaid pictures: blocks, sequences, C4. CALM Hub and the VS Code extension show an interactive diagram; in the Hub a click on a transition highlights its relationship, and a presentation mode enlarges the text. Their docs name nothing that plays a flow as a story with captions, or that shows what happens when a part fails. arch-storyboard would add that, as one offline page, a GIF or slides. It would stand next to those tools, not replace them.
 
-## Not solved yet
+## Limits
 
-- Step titles made from two names get long and are cut in a list of more than five steps. A story entry should be able to give a flow's steps their own titles. Not tried.
-- A file with one flow needs cards placed by the build without `stories`. Today a layered spec with `steps` must give every card its `layer`.
-- CALM allows three things that none of the 17 files does, so they are designed but not tried: transitions with equal numbers, a part in two containers (`composed-of` one and `deployed-in` another, while our boundaries form a tree), and a transition over an `interacts` with several parts.
+- CALM allows three things that none of the 17 files does, so they rest on our own test files only: transitions with equal numbers (one step, all moves at once), a transition over an `interacts` with several parts (the same), and a part in two containers. Our boundaries form a tree, so such a part is drawn in the one it is `composed-of`, and a warning names the other.
 - Only official examples were tried, and `calm validate` was not run, because that would have meant a download.
 
 Left for later: a CALM timeline (versions of an architecture) as a diagram that shows how a system changes, a flow as a sequence diagram, and writing a CALM file from a spec.
 
-## Proposed tasks, in this order
+## Rules
 
-1. `layer` may be left out in every layered diagram, not only with stories. Useful without CALM too. Small.
-2. `build` and `validate` accept a CALM file. A new `scripts/calm.mjs` turns it into the cards, boundaries, wires and stories of a spec. Medium.
-3. The field `calm`, resolved in `scripts/read-spec.mjs`, the one place where `build`, `validate` and `diff` read a spec. Medium.
-4. Docs, an `init calm` template and one example with generic names. Small.
+- **Ids.** A diagram id may hold letters, digits, `-` and `_`; any other character of a CALM id becomes `-` (a flow id also loses `_`, because it names files). The second file uses the ids of the diagram. Two ids that end up the same get a number.
+- **Messages.** A problem in the CALM file names that file and the place in it: `Invalid CALM file shop.architecture.json at $.flows[0].transitions[2]: ... Fix: ...`. Everything checked later names a part by its id, `$.nodes["payments"].title`, because a position in the merged list means nothing to the author of either file.
+- **Structure stays in CALM.** In a second file `nodes`, `links` and `groups` only touch entries that exist, and `group`, `from`, `to` and `parent` are refused there.
+- **Sizes** follow the texts, after the second file is laid over.
+- **Kinds.** The name of a kind is the `node-type` with the same rule as an id (`ai:agent` is `ai-agent`). Entries under `kinds` are laid over the built-in looks.
+- **Warnings** about parts and wires that no story uses are left out: they belong to the architecture.
+- A CALM pattern, timeline or flow document is recognised and refused by name, with a hint to pass the architecture.
+- `fmt` refuses a CALM file, because it would rewrite someone else's document.
 
-After task 2 a CALM file with a flow already becomes a diagram, so that is the point to look at the result before the second file is built.
+## Tasks
 
-## Decisions needed
+| Id | What |
+|---|---|
+| TASK-186.1 | Room first: the layout checks move from `build.mjs` into a module of their own, because the ten engine files stand at 1999 of 2000 lines. Then `layer` may be left out in every layered diagram, and a boundary needs only its id and title there. |
+| TASK-186.2 | `scripts/calm.mjs`: `build`, `validate`, `export` and the others accept a CALM file. |
+| TASK-186.3 | The field `calm`: a second file laid over the CALM file, resolved in `scripts/read-spec.mjs`. |
+| TASK-186.4 | `references/calm.md`, an `init calm` template and an example with generic names. |
 
-1. **Direction:** CALM beside today's spec, as proposed, or CALM as the only input?
-2. **A CALM file without a flow:** refuse it with a clear message, as proposed, or draw a still picture? Refusing turns away 11 of the 17 official files until someone writes steps for them. A still picture would add nothing to what CALM's own tools draw, and it is out of our scope today.
+After TASK-186.2 a CALM file with a flow already becomes a diagram, so that is the point to look at the result.
+
+## Decisions (2026-12-25)
+
+- CALM comes beside today's spec, not in its place.
+- A CALM file without a flow is refused with a clear message, unless a second file brings the steps. That turns away 11 of the 17 official files until someone writes steps for them; a still picture would add nothing to what CALM's own tools draw.
+- Our extra rules go into the second file, not into CALM's `metadata`.
 
 Sources, read 2026-12-25: the [CALM reference](https://calm.finos.org/reference/), the published schemas 1.0 to 1.4, and the examples in [finos/architecture-as-code](https://github.com/finos/architecture-as-code).

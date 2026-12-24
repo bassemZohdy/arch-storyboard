@@ -14,6 +14,7 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 
 ## Decisions
 
+- Decision taken 2026-12-25 (TASK-186): a CALM file may be the source of an architecture diagram, beside today's spec, which stays the one format of our own. A CALM file without a flow is refused, and what CALM has no place for goes into a second file, not into CALM's metadata. The plan is `docs/plans/TASK-186-calm.md`.
 - Decision taken 2026-12-24 (TASK-182): one diagram may tell several stories, picked from a menu, for layered and deployment diagrams. The build places the cards, and only the links of the chosen story are drawn. The design is in `docs/plans/TASK-182-several-stories.md`.
 - Decision taken 2026-12-24 (TASK-183): spoken captions and a 3D view are optional page features, chosen when a diagram is generated, so other pages do not carry them. The page limit is 100 KB, 150 KB with stories and 250 KB with the 3D view. A WebGL library stays out. The evaluation is in `docs/plans/TASK-183-3d-and-voice.md`.
 - Decision taken 2026-12-23 (TASK-177): a step may draw a boundary closed and zoom to it, so one picture tells the C4 levels of a system; free zoom stays out. The evaluation, with what was dropped, is in `docs/plans/TASK-177-c4-agentic.md`.
