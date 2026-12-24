@@ -31,7 +31,7 @@ Design, approved 2026-12-24. A system is best explained by more than one request
 - `id` is used in links to the page and in export file names. `group` and `about` are optional.
 - A step is the step of today, unchanged: journeys, chips, checkpoints, focus, zoom, badges, `appear`, `ghost`.
 - `focus` is on by default in a story.
-- `layer` may be left out: cards are then placed by the order in which the stories use them. The code for this exists (`assignLayers`); entity, class and swimlane diagrams use it.
+- `layer` may be left out: the build then places the cards itself, see "Placing the cards".
 - Fields that count steps for the whole diagram (`from`, `newAt`, `ghost` and `badges` on a card, `from_step` on a link, `closed` on a boundary, `badgeRules`, `checklist`) are refused with `stories`: "from step 2" has no meaning when every story starts at 1. A diagram that shows how a system changes over time stays a diagram with `steps`.
 - `failed` becomes a badge name in every diagram, also without stories.
 - Layered and deployment diagrams only. In a sequence diagram every story would be a different list of messages, so it stays one diagram per story.
@@ -40,23 +40,26 @@ Design, approved 2026-12-24. A system is best explained by more than one request
 
 Steps cost little: about 0.25 KB each and no room in the picture. Links decide. Measured with the parts and requests of the 3D sample, top to bottom, on today's layout:
 
-| Stories | Cards | Links | Steps | Result |
-|---|---|---|---|---|
-| 3, rows copied from the sample | 23 | 35 | 28 | refused, 2.0 screens |
-| 4, placed by the order of use | 24 | 38 | 35 | builds, 92 KB, 1 crossing |
-| 5 | 25 | 39 | 41 | builds, 94 KB, 1 crossing |
-| 7 | 26 | 42 | 59 | builds, 100 KB, 4 crossings |
-| 8 | 27 | 45 | 65 | builds, 102 KB, 4 crossings |
-| 10 | 29 | 49 | 79 | refused, 2.0 screens |
-| a different 5, which share few links | 25 | 34 | 38 | refused, 1.8 screens |
+| Stories | Cards | Links | Steps | Rows copied from the sample | Placed by the build |
+|---|---|---|---|---|---|
+| 5 | 25 | 39 | 41 | refused, 2.1 screens | builds, 94 KB |
+| another 5, which share few links | 25 | 34 | 38 | not tried | builds, 91 KB |
+| 8 | 27 | 45 | 65 | not tried | builds, 102 KB |
+| 10 | 29 | 49 | 79 | refused, 2.4 screens | builds, 107 KB |
 
-- The first estimate, three to five stories, was too low: it came from placing the cards by hand. What matters is that the stories share their links.
-- So there is no fixed limit. The build refuses a picture that is too large, as today, and its message says to drop the story with the most links of its own. `validate` warns above 8 stories, and above 12 steps in one story.
+So there is no fixed limit on stories. The build refuses a picture that is too large, as today. `validate` warns above 8 stories, because a longer menu is hard to choose from, and above 12 steps in one story.
+
+### Placing the cards
+
+A card goes one row below the lowest card that leads to it; a link that would close a loop is left out of the count. Which links close a loop depends on the order in which they are read, and that order decides how many rows there are: the same eight stories needed 10 rows or 15. The build therefore reads the links with each pair of stories first in turn, and keeps the placement with the fewest rows, then the shortest links. That is 90 tries for ten stories and takes 8 ms, before the layout itself runs once. A `layer` written in the spec is kept.
+
+More links cross in such a compact picture (15 with eight stories), but only the links of one story are drawn at a time.
+
 - The other density warnings (24 cards, 40 links) become 30 and 50 with `stories`, because only one story's links are drawn at a time.
 
 ## Size
 
-The page limit is 150 KB with `stories`, next to 100 KB without and 250 KB with `3d`. Eight stories take 102 KB before card texts. The code for the menu and the step list is about 4 KB and goes only into pages with stories, like voice and the 3D view.
+The page limit is 150 KB with `stories`, next to 100 KB without and 250 KB with `3d`. Ten stories take 107 KB before card texts. The code for the menu and the step list is about 4 KB and goes only into pages with stories, like voice and the 3D view.
 
 ## Exports, checks and other features
 
