@@ -13,7 +13,7 @@ Evaluation, 2026-12-24. Starting point: a hand-made 3D page of an AI agent archi
 
 ## Decisions (2026-12-24)
 
-- **Voice and the 3D view are options, chosen when a diagram is generated.** The spec lists them, `"features": ["3d", "voice"]`, and `build --features 3d,voice` adds them for one build without touching the spec. A page carries the code and the button of a feature only when it asked for it, so every other page stays as it is, byte for byte.
+- **Voice and the 3D view are options, chosen when a diagram is generated.** The spec lists them, `"features": ["3d", "voice"]`, and `build --features 3d,voice` adds them for one build without touching the spec. A page carries the code and the button of a feature only when it asked for it, so every other page stays as it is, apart from the few hooks the features attach to.
 - **Two size limits.** 100 KB for a page, as today, and 250 KB for a page with `3d`. The build warns when a page is over its limit. The view designed below needs about 4 KB, so the higher limit is room to grow, not a need; it does not make room for Three.js.
 - The limit of 100 KB for flat pages is looked at again with TASK-182, the feature that would need more.
 
