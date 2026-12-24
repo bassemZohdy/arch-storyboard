@@ -16,6 +16,19 @@
     "title": {
       "type": "string"
     },
+    "lang": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+      "description": "Language tag of the text, such as en, en-GB or ar. The page writes it to its html lang attribute, and the voice feature reads it. Default en."
+    },
+    "features": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["3d", "voice"]
+      },
+      "description": "Optional page features. voice adds a Voice button that speaks each step with the browser's local voices. 3d adds a 3D view button, for layered and deployment diagrams only. Each adds its code to the page only when listed here, or given to build with --features."
+    },
     "diagram": {
       "enum": [
         "layered",

@@ -35,6 +35,7 @@ One HTML file, no network, no runtime libraries. ELK runs once at build time; a 
 - Timeline (Gantt-style) diagrams: set `"diagram": "timeline"`. Nodes are task bars with `start`, `end` and `row`; links are dependencies that run forward in time; no `layer`, `ports` or `size`. See `references/spec-schema.md`.
 - Other types, each with its own section in `references/spec-schema.md` and a template in `init`: `entity` (entities with `fields`, links with `card` such as `1:N`), `class` (`attributes`, `methods`, links with `rel`), `swimlane` (`lanes`, a `lane` per node), `deployment` (nested `groups` with `parent`, up to three levels) and `tree` (each node names its `parent`; `"side": "both"` makes a mind map).
 - C4 levels and agentic systems: draw the levels inside each other in one layered spec. A group with `"closed": [steps]` is one box with a name and `sub` lines in those steps, and a step with `"zoom": "group id"` moves the camera into it. `init c4` writes one; `references/c4.md` says what belongs on each level.
+- Offer voice (`"features": ["voice"]`, speaks the captions with a local voice) or the 3D view (`"3d"`, layered and deployment diagrams) only when the user asks for them. Set `lang` when the text is not English.
 - Steps hold captions, appearance/ghost state, badges and status chips. Journeys are ordered node `route`s; the build resolves them to baked hops. Use visible links and endpoints. Timing can be seconds or a reference to an earlier journey such as `"journeyId.start|turn|end"` with `offset`.
 
 ## Critique loop (optional, at most 3 rounds)

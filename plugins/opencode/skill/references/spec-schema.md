@@ -8,6 +8,8 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 |---|---|---|
 | `version` | yes | must be `1` |
 | `title` | yes | page title |
+| `lang` | no | language tag of the text, such as `"en"`, `"en-GB"` or `"ar"`; written to the page's `<html lang>` and used by the voice feature. Default `"en"` |
+| `features` | no | optional page features, a unique list from `"3d"` and `"voice"`; see "Optional page features" below |
 | `diagram` | no | `"layered"` (default: architecture, flow, state machine), `"sequence"`, `"timeline"`, `"entity"`, `"class"`, `"swimlane"`, `"deployment"` or `"tree"` (also mind maps). `references/types.md` says when to use each; the sections below give their fields |
 | `direction` | no | `"RIGHT"` (default) or `"DOWN"`; layers become rows in `DOWN` |
 | `theme` | no | `{bg, panel, card, ink, muted}` hex colours for the dark theme |
@@ -130,6 +132,15 @@ Two links running the same direction between one pair of nodes warn as **overwir
 - `chips[].node` is a node id; `tone` is `def|ok|warn|idle`; `dur` is seconds. Chips with overlapping times stack downward; the build reserves that space.
 - `badges` on a step override node badges for that step.
 - `appear` and `ghost` list **node ids** shown, or shown dimmed, at this step only: for that step they override the node's own `from`/`ghost` (a node in `appear` is fully shown even if `from` is later; a node in `ghost` is dimmed to 42 % opacity even if it is already on). At every other step the node's own rules resume. A step-level `ghost` node is dimmed and dashed but carries **no NOT YET badge** — use node-level `ghost` when the badge is wanted. Connected links follow the endpoints: a link is on only when both endpoints are shown, and ghost when any endpoint is dimmed.
+
+## Optional page features
+
+`"features"` adds a feature to the page only when the spec lists it, so every other page is unchanged.
+
+- `"voice"`: a Voice button that speaks each step's title and caption with a local voice of the page's `lang`. Off on every load. The button is hidden when the browser has no local voice in that language. See `references/visual-language.md`.
+- `"3d"`: adds a 3D view button (layered and deployment diagrams). Only those two diagram types accept it; another type is a validation error.
+
+`build <spec.json> <out-dir> --features 3d,voice` adds the names for one build without changing the spec file. The page size limit is 100 KB, or 250 KB with `"3d"`; a larger page builds with a warning.
 
 ## Minimal valid example
 

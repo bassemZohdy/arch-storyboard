@@ -17,12 +17,16 @@ import { parseSpec } from './read-spec.mjs';
 import { esc } from './export.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
-const json = process.argv.includes('--json'), pos = process.argv.slice(2).filter((a) => a !== '--json');
+// --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
+const argv = process.argv.slice(2), fi = argv.indexOf('--features');
+const json = argv.includes('--json'), pos = argv.filter((a, i) => a !== '--json' && (fi < 0 || (i !== fi && i !== fi + 1)));
+const badFlag = fi >= 0 && (argv[fi + 1] === undefined || argv[fi + 1].startsWith('--'));
+const flags = fi >= 0 && !badFlag ? argv[fi + 1].split(',') : [];
 // An expected error (a bad spec, a failed build check, an unreadable file) prints its message only; anything else prints its stack.
 // With --json the verdict is printed instead.
 process.on('uncaughtException', (e) => { if (json) console.log(JSON.stringify(failure(e), null, 2)); else console.error(expected(e) ? e.message : e.stack); process.exit(1); });
-if (pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
-  const usage = 'Usage: arch-storyboard build <spec.json> <out-dir> [--json]';
+if (badFlag || pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
+  const usage = 'Usage: arch-storyboard build <spec.json> <out-dir> [--json] [--features 3d,voice]';
   if (json) console.log(JSON.stringify(failure(new Error(usage))));
   else console.error(usage);
   process.exit(2);
@@ -31,7 +35,10 @@ const [specPath, outDir] = pos;
 const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); };
 const t0 = performance.now();
 const spec = parseSpec(specPath);
+// A flag adds to the spec's own list without repeating a name it already has; a list that is not an array is left for the validator.
+if (flags.length && (spec.features === undefined || Array.isArray(spec.features))) spec.features = [...(spec.features || []), ...flags.filter((f) => !(spec.features || []).includes(f))];
 const warnings = validate(spec);
+const features = spec.features || [];
 const type = typeOf(spec);
 type.expand?.(spec);
 if ((spec.legend || []).length > 6) die(`legend has ${spec.legend.length} entries but the 88 px footer fits 6 (3 rows x 2)`, 'keep at most 6 legend keys, preferring traffic kinds over edge kinds');
@@ -206,15 +213,23 @@ const data = {
 };
 const read = (f) => readFileSync(join(dir, f), 'utf8');
 // The page carries the project's JavaScript, not its comments: full-line // comments are dropped here (never inside spec text).
-const inlined = (f) => read(f).replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/^export /gm, '');
+// A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
+const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' }; // a feature with no file yet adds no code
+const featureCode = features.map((f) => FEATURE_FILES[f]).filter((f) => f && existsSync(join(dir, f))).map((f) => read(f)).join('');
+const inlined = (f, extra = '') => read(f).replace('/*FEATURES*/', () => extra).replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/^export /gm, '');
+// Page size limits in KB: a feature that needs more room raises the limit of its page (TASK-184). A warning, not a failure.
+const SIZE_LIMIT_KB = { page: 100, '3d': 250 };
+const limitOf = (list) => (list.includes('3d') ? SIZE_LIMIT_KB['3d'] : SIZE_LIMIT_KB.page);
 // Spec text is data: `<` is written as \u003c so a caption can never close the inline script or open a comment.
-const html = read('template.html').replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
+const html = read('template.html').replace('<html lang="en">', () => `<html lang="${spec.lang || 'en'}">`).replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
   .replace('<!--ICONS-->', () => read('../assets/icons.txt'))
-  .replace('/*JS*/', () => ['shapes.mjs', 'markers.mjs', 'closed.mjs', 'runtime.js'].map(inlined).join(''))
+  .replace('/*JS*/', () => ['shapes.mjs', 'markers.mjs', 'closed.mjs'].map((f) => inlined(f)).join('') + inlined('runtime.js', featureCode))
   // Spec text goes in last, from the bottom of the page up: each placeholder is then the first match, so a caption or a title
   // that itself contains one (`/*JS*/`) is never filled in. The title is escaped, so markup in it stays text.
   .replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')
   .replace('/*TITLE*/', () => esc(spec.title));
+const kb = +(Buffer.byteLength(html) / 1024).toFixed(1), limit = limitOf(features);
+if (kb > limit) warnings.push({ path: '$', problem: `the page is ${kb} KB, over its ${limit} KB limit`, fix: 'shorten the long texts (captions, card details) or split the story into two diagrams' });
 mkdirSync(outDir, { recursive: true });
 const page = join(outDir, 'index.html');
 const changed = !existsSync(page) || readFileSync(page, 'utf8') !== html;

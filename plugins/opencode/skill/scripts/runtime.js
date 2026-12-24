@@ -187,6 +187,22 @@ const edgeState = (ed, step) => {
 let openers = [], exactFrame = false; // the opening fades of this step; an explicit t or cp in the URL keeps its frame
 let anims = [], master = null, dur = 0, cur = 0, shown = null, stepDurations = [], revealEls = [], cps = [], playedHops = [];
 const S = { playing: true, loop: true, rate: 1 };
+// Feature hooks (TASK-184). A feature file is inlined at the marker near the end of this file, only when the spec lists it, and
+// sets these optional functions: step(i) after step i is shown; play(on) after play (true) or pause (false); stop() when the reader
+// scrubs or opens a card; hold() returns true to keep a step's end waiting, and release() then lets it go on; view(v) maps the
+// camera before it is written to the viewBox. Without a feature none is set, so each call is a no-op.
+const HOOK = {};
+let held = false; // a step's end waits on HOOK.hold
+// The clock of a step has ended: the next step, the loop, or the stop on the last one. A held end waits for release().
+function ended() {
+  if (!S.playing) return;
+  if (HOOK.hold?.()) { held = true; return; }
+  if (cur < N - 1) go(cur + 1);
+  else if (S.loop) go(0);
+  else { S.playing = false; syncUI(); }
+}
+// A paused story keeps its held end: Play then resumes it, and a last step is restarted only when it really finished.
+function release() { if (held && S.playing) { held = false; ended(); } }
 let openId = null, panelPaused = false; // the card whose panel is open; whether that panel paused a playing story
 const resolve = (ref, off, T) => {
   let t = 0;
@@ -310,12 +326,7 @@ function buildTimeline(step) {
   });
   master = $('#clock').animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
   anims.push(master);
-  master.onfinish = () => {
-    if (!S.playing) return;
-    if (cur < N - 1) go(cur + 1);
-    else if (S.loop) go(0);
-    else { S.playing = false; syncUI(); }
-  };
+  master.onfinish = ended;
 }
 const seek = (ms) => anims.forEach((a) => { a.currentTime = ms; });
 function drawCheckpoints() {
@@ -335,7 +346,7 @@ function markCheckpoint(t) {
 function setPlaying(p) {
   panelPaused = false; // any play or pause is the reader's own choice: closing the card panel does not resume
   // With looping off the clock stops on the last frame. Play starts a fresh run.
-  if (p && !S.playing && cur === N - 1 && master.currentTime >= dur) {
+  if (p && !S.playing && cur === N - 1 && master.currentTime >= dur && !held) { // a held end (a voice still speaking) resumes, it does not restart
     S.playing = true;
     go(0);
     return;
@@ -344,6 +355,7 @@ function setPlaying(p) {
   if (p) { const t = Math.min(master.currentTime, dur - 1); seek(t); anims.forEach((a) => { a.updatePlaybackRate(S.rate); a.play(); }); }
   else { const t = master.currentTime; document.getAnimations().forEach((a) => a.pause()); seek(t); }
   syncUI();
+  HOOK.play?.(p);
 }
 // The camera is the picture's viewBox. A step zooms to its boundary over ZOOM_MS from its start, from wherever the camera was;
 // it is worked out from the step's own clock, so pause, seek and speed hold it. A click on a closed box runs on its own clock.
@@ -389,7 +401,7 @@ function zoomClick(id) {
   const inside = cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h;
   click = inside ? { from, to: '', hold: true, t0 } : { from, to: null, hold: false, t0 };
 }
-function showView(v) { camLast = v; const s = v.map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
+function showView(v) { camLast = v; const s = (HOOK.view ? HOOK.view(v) : v).map((n) => +n.toFixed(2)).join(' '); if (s !== shownView) { shownView = s; $('#svg').setAttribute('viewBox', s); } }
 // A step sets its closed boxes: one it closes here is closed, one it opens is open. The reader's toggles of those boxes last
 // until the next step; the folds of other boundaries persist. What a step opens fades in and counts as new.
 function syncClosed(step) {
@@ -404,6 +416,7 @@ function syncClosed(step) {
 }
 function go(i) {
   cur = Math.max(0, Math.min(N - 1, i));
+  held = false;
   manualScroll = false; // a new step re-arms the animation following after a manual scroll
   anims.forEach((a) => { a.onfinish = null; a.cancel(); }); anims = [];
   syncClosed(cur);
@@ -417,6 +430,7 @@ function go(i) {
   refresh();
   drawChrome();
   reveal();
+  HOOK.step?.(cur);
 }
 const dots = $('#dots'), addlist = $('#addlist');
 DATA.steps.forEach((s, i) => { const b = html('button', { type: 'button', title: `Step ${i + 1}: ${s.title}`, 'aria-label': `Go to step ${i + 1}` }, dots, i + 1); b.onclick = () => go(i); });
@@ -469,7 +483,7 @@ $('#next').onclick = () => go(cur + 1);
 $('#pp').onclick = () => setPlaying(!S.playing);
 $('#loop').onclick = () => { S.loop = !S.loop; syncUI(); };
 $('#rate').onchange = (e) => rate(+e.target.value);
-$('#seek').oninput = (e) => { if (S.playing) setPlaying(false); seek(e.target.value / 1000 * (dur - 1)); };
+$('#seek').oninput = (e) => { HOOK.stop?.(); if (S.playing) setPlaying(false); seek(e.target.value / 1000 * (dur - 1)); };
 // Swipe the caption or header to change step (the picture itself keeps its own touch panning).
 let swipe = null;
 for (const area of [$('#cap'), document.querySelector('header')]) {
@@ -600,6 +614,7 @@ function settleOpening() {
 }
 function showCard(id) {
   if (!nodeById[id] || !live(id)) return;
+  HOOK.stop?.();
   if (openId !== null) nodeById[openId].e.classList.remove('sel');
   if (S.playing) { setPlaying(false); panelPaused = true; settleOpening(); } // setPlaying clears the flag, so it is set after
   openId = id; nodeById[id].e.classList.add('sel'); panel.hidden = false;
@@ -682,6 +697,7 @@ function fitCaption() {
 }
 addEventListener('resize', fitCaption);
 document.fonts?.ready.then(fitCaption);
+/*FEATURES*/
 exactFrame = q.has('t') || q.has('cp');
 go((parseInt(q.get('step'), 10) || 1) - 1);
 fitCaption();

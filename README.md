@@ -151,7 +151,7 @@ Boundaries (group boxes) collapse: click a boundary's title row to fold it to a 
 
 A story can also draw a boundary closed: in the steps a group lists in `closed` it is one solid box with a name and a type, and `"zoom": "group id"` on a step moves the camera into it. Click a closed box to open it and zoom in; click its title row to close it. The exports draw closed boxes too, and always show the whole picture. [`references/c4.md`](references/c4.md) uses this to tell the C4 levels of a system, AI agents included.
 
-Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, speed and the seek slider in the footer; the caption and the checklist are announced to screen readers. On a touch screen, swipe the caption or the header left or right to change step.
+Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, voice (on pages that have it), speed and the seek slider in the footer; the caption and the checklist are announced to screen readers. On a touch screen, swipe the caption or the header left or right to change step.
 
 | Key | Does |
 |---|---|
@@ -159,10 +159,13 @@ Steps are controlled from the header: labelled step dots, Back/Play/Next, loop, 
 | Home, End | first, last step |
 | Space | play or pause |
 | `l` | loop on or off |
+| `v` | voice on or off (a page with the `voice` feature) |
 | `t` | light or dark |
 | Escape | close the card panel |
 
 Click a card, or focus it and press Enter or Space, to open its panel: what the part does (`about`), what to watch for (`watch`), the cards it connects to, the steps it appears in and its `source`. Opening pauses a playing story. Close, Escape or a second press on the same card closes the panel, and the story resumes only if the panel paused it; pressing Play, Pause or a step button meanwhile keeps the story as the reader left it. Folded or hidden cards cannot be opened. The panel is page-only: the exports do not show it.
+
+Optional page features are listed in the spec (`"features": ["voice"]`) or added for one build with `build spec.json out/ --features voice`. Voice reads each step aloud with a local voice of the page's `lang`, and is off until switched on; a page without the feature carries none of its code. `"3d"` adds a 3D view button (layered and deployment diagrams).
 
 A key pressed with Ctrl, Cmd or Alt is left to the browser. Use Tab to reach a step in the checklist, then Space or Enter to jump to it. The screen-reader outline identifies dimmed previews and collapsed boundaries and omits their hidden contents. With looping off, Play restarts a finished story from step 1.
 
@@ -199,7 +202,7 @@ The npm package ships a CLI, so no clone is needed (Node 22 or later):
 ```bash
 npx arch-storyboard@1.5.0 init flow spec.json   # a worked spec to start from; `types` lists the templates
 npx arch-storyboard@1.5.0 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
-npx arch-storyboard@1.5.0 build spec.json out/ [--json]   # --json prints one verdict with the layout counts
+npx arch-storyboard@1.5.0 build spec.json out/ [--json] [--features 3d,voice]   # --json prints one verdict with the layout counts; --features adds page features for this build
 npx arch-storyboard@1.5.0 fmt spec.json [--check]   # reading-order keys, two-space indent
 npx arch-storyboard@1.5.0 diff old.json new.json [--full] [--json]   # nodes and links added, removed or changed; --full adds story and settings
 npx arch-storyboard@1.5.0 types   # the diagram types and their init templates
