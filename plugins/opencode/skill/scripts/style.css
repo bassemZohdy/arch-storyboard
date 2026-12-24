@@ -75,7 +75,7 @@ text{font-family:inherit;fill:var(--ink)}
 .node .rule{stroke:var(--c);stroke-width:1;opacity:.55;fill:none}
 .node use{color:var(--c)}
 .node.changed .card{stroke:var(--chg);stroke-width:2.5}
-.node.changed .bar{fill:var(--chg)}
+.node.changed .bar{fill:var(--chg)}.node.failed .card{stroke:var(--fail);stroke-width:2.5}.node.failed .bar{fill:var(--fail)}
 .node[data-state=off],.edge[data-state=off],.group[data-state=off],.frame[data-state=off],.abar[data-state=off]{opacity:0;pointer-events:none}
 .node[data-state=ghost]{opacity:.42}
 .node[data-state=ghost] .card{stroke-dasharray:6 4}
@@ -99,7 +99,7 @@ text{font-family:inherit;fill:var(--ink)}
 .chip.t-idle rect{fill:var(--cid);stroke:var(--box)}.chip.t-idle text{fill:var(--sub)}
 .chip.t-def rect{fill:var(--cdf);stroke:var(--cdfs)}.chip.t-def text{fill:var(--cdft)}
 .bdg.new rect{fill:var(--new)}.bdg.new text{fill:var(--newi)}
-.bdg.changed rect{fill:var(--chg)}.bdg.changed text{fill:var(--chgi)}
+.bdg.changed rect{fill:var(--chg)}.bdg.changed text{fill:var(--chgi)}.bdg.failed rect{fill:var(--fail)}.bdg.failed text{fill:var(--faili)}
 .bdg.unchanged rect{fill:var(--bg);stroke:var(--unc)}.bdg.unchanged text{fill:var(--sub)}
 .bdg.ghost rect{fill:var(--bg);stroke:var(--new);stroke-dasharray:3 2}.bdg.ghost text{fill:var(--ghi)}
 .node[tabindex]{cursor:pointer}.node:focus{outline:none}
@@ -134,4 +134,4 @@ button,select{white-space:nowrap}
 @media(min-width:1800px) and (min-height:900px){header,footer{zoom:1.2}}
 @media(min-width:2400px) and (min-height:1200px){header,footer{zoom:1.6}}
 @media print{header,#scrub,#adds,#panel{display:none!important}html,body{height:auto;background:#fff;color:#000}main#stage{flex:none;height:60vh;min-height:360px}}
-@media(forced-colors:active){.node.sel .card{stroke:Highlight}.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}
+@media(forced-colors:active){.node.sel .card{stroke:Highlight}.node.failed .card{stroke-width:3}.node .card,.group rect{stroke:CanvasText;fill:Canvas}.edge path{stroke:CanvasText}.node text,.group text,.edge text{fill:CanvasText}}

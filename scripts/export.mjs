@@ -92,7 +92,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   const stp = data.steps[step - 1] || {}, usedE = new Set(), usedN = new Set();
   for (const j of stp.journeys || []) for (const [id] of j.hops) { const e = data.edges.find((x) => x.id === id); usedE.add(id); usedN.add(e.a); usedN.add(e.b); }
   for (const c of stp.chips || []) usedN.add(c.node);
-  const dimE = (id) => stp.focus && !usedE.has(id) ? ' opacity="0.38"' : '', dimN = (id) => stp.focus && !usedN.has(id) ? ' opacity="0.38"' : '';
+  const dimE = (id) => stp.focus && !usedE.has(id) ? ' opacity="0.38"' : '', dimN = (id, b) => stp.focus && !usedN.has(id) && b !== 'failed' ? ' opacity="0.38"' : '';
   // Boundaries the step closes are drawn as one box, and their members and wires into them are left out (TASK-177).
   const closedNow = new Set(data.groups.filter((g) => (g.closed || []).includes(step)).map((g) => g.id));
   const hid = hiddenIds(data.groups, closedNow), folded = (id) => foldedIn(data.groups, closedNow, id);
@@ -135,15 +135,15 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   const shown = data.nodes.filter((n) => nodeState(data, n, step) !== 'off' && !hid.nodes.has(n.id));
   const nodeSvg = shown.map((n) => {
     const badge = badgeOf(data, n, step), state = nodeState(data, n, step), vars = { ...themeVars, '--c': col(n.color) };
-    const ghost = state === 'ghost', changed = badge === 'changed';
-    const card = cssAttrs(['.node .card', ...(changed ? ['.node.changed .card'] : []), ...(ghost ? ['.node[data-state=ghost] .card'] : [])], vars);
-    const bar = cssAttrs(['.node .bar', ...(changed ? ['.node.changed .bar'] : [])], vars);
+    const ghost = state === 'ghost', mark = badge === 'changed' || badge === 'failed' ? badge : '';
+    const card = cssAttrs(['.node .card', ...(mark ? [`.node.${mark} .card`] : []), ...(ghost ? ['.node[data-state=ghost] .card'] : [])], vars);
+    const bar = cssAttrs(['.node .bar', ...(mark ? [`.node.${mark} .bar`] : [])], vars);
     const icon = n.icon ? useIcon(n.icon, `x="11" y="${rnd(n.h / 2 - 9)}" width="18" height="18"${asAttrs(cssAttrs(['.node use'], vars))}`) : '';
     const d = n.shape && outline(n.shape, n.w, n.h), life = n.life ? `<path class="life" d="M${n.w / 2} ${n.h}v${n.life}"${asAttrs(cssAttrs(['.node .life'], vars))}/>` : '';
     const body = d ? `<path class="card" d="${d}"${asAttrs(card)}/>` : `<rect class="card" width="${n.w}" height="${n.h}" rx="8"${asAttrs(card)}/><rect class="bar" x="0" y="8" width="4" height="${rnd(n.h - 16)}" rx="2"${asAttrs(bar)}/>`;
     const rules = (n.rules || []).map((y) => `<path class="rule" d="M0 ${y}H${n.w}"${asAttrs(cssAttrs(['.node .rule'], vars))}/>`).join('');
     const lines = n.lines.map((l) => text({ class: l.cls, x: l.x, y: l.y, ...(n.mid ? { 'text-anchor': 'middle' } : {}), ...(l.cls === 't' ? { 'font-size': 13, 'font-weight': 700, fill: t.ink } : l.cls === 'sh' ? { 'font-size': 11, 'font-weight': 700, fill: t.muted } : { 'font-size': 12, fill: t.muted }) }, l.text)).join('');
-    return `<g class="node${badge === 'changed' ? ' changed' : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${dimN(n.id)}${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
+    return `<g class="node${mark ? ` ${mark}` : ''}" data-id="${esc(n.id)}" data-state="${state}" transform="translate(${n.x} ${n.y})" style="--c:${col(n.color)}"${dimN(n.id, badge)}${ghost ? asAttrs(cssAttrs(['.node[data-state=ghost]'], vars)) : ''}>`
       + `${life}${body}${rules}${icon}${lines}</g>`;
   });
   const badges = shown.map((n) => [n, badgeOf(data, n, step)]).filter(([, b]) => b).map(([n, b]) => {

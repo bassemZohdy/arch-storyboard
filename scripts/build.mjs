@@ -15,6 +15,7 @@ import { chainOf } from './deployment.mjs';
 import { verdict, failure, expected } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { esc } from './export.mjs';
+import { expandStories, tooLargeFix } from './stories.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 // --features 3d,voice adds features to the spec for this build only (TASK-184); its value is required.
@@ -34,10 +35,11 @@ if (badFlag || pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
 const [specPath, outDir] = pos;
 const die = (m, f) => { throw new Error(`Build check failed: ${m}. Fix: ${f}`); };
 const t0 = performance.now();
-const spec = parseSpec(specPath);
+let spec = parseSpec(specPath);
 // A flag adds to the spec's own list without repeating a name it already has; a list that is not an array is left for the validator.
 if (flags.length && (spec.features === undefined || Array.isArray(spec.features))) spec.features = [...(spec.features || []), ...flags.filter((f) => !(spec.features || []).includes(f))];
 const warnings = validate(spec);
+spec = expandStories(spec); // one list of steps for the rest of the build; the author's object keeps its stories
 const features = spec.features || [];
 const type = typeOf(spec);
 type.expand?.(spec);
@@ -160,7 +162,7 @@ const scale = Math.min(1272 / view[2], 588 / view[3]);
 // (12 px text, scrolling on both axes) and the Fit button gives the scaled overview. Only a picture that
 // would need excessive scrolling still fails — split it instead of shipping an unreadable sprawl.
 if (scale < 0.6) die(`the picture draws ${view[2]}x${view[3]}; even at natural size it takes ${(1 / scale).toFixed(1)} screens at 1280x720`,
-  'split the story into two diagrams, or group nodes into boundaries; never lower font size');
+  spec.stories ? tooLargeFix(spec) : 'split the story into two diagrams, or group nodes into boundaries; never lower font size');
 const vars = palettes(spec), refs = (p, o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, { ...v, color: ref(p, k) }]));
 // The page picks its start mode from this: under 1 the picture cannot fit 1280x720 at readable size, so it
 // opens at natural size with two-axis scrolling and the Fit button gives the scaled overview.
@@ -211,6 +213,7 @@ const data = {
     return { id: `${b.at}.${b.of}`, node: b.of, from: l.from_step || 1, x: rnd(b.x), y: rnd(b.y), w: rnd(b.w), h: rnd(b.h) };
   }),
 };
+if (spec.stories) data.stories = spec.stories; // the story menu: id, title, group, about, and where the story's steps start and how many there are
 const read = (f) => readFileSync(join(dir, f), 'utf8');
 // The page carries the project's JavaScript, not its comments: full-line // comments are dropped here (never inside spec text).
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
@@ -218,8 +221,8 @@ const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
 const featureCode = features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => read(f)).join('');
 const inlined = (f, extra = '') => read(f).replace('/*FEATURES*/', () => extra).replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/^export /gm, '');
 // Page size limits in KB: a feature that needs more room raises the limit of its page (TASK-184). A warning, not a failure.
-const SIZE_LIMIT_KB = { page: 100, '3d': 250 };
-const limitOf = (list) => (list.includes('3d') ? SIZE_LIMIT_KB['3d'] : SIZE_LIMIT_KB.page);
+const SIZE_LIMIT_KB = { page: 100, '3d': 250, stories: 150 };
+const limitOf = (list, stories) => Math.max(list.includes('3d') ? SIZE_LIMIT_KB['3d'] : SIZE_LIMIT_KB.page, stories ? SIZE_LIMIT_KB.stories : 0);
 // Spec text is data: `<` is written as \u003c so a caption can never close the inline script or open a comment.
 const html = read('template.html').replace('<html lang="en">', () => `<html lang="${spec.lang || 'en'}">`).replace('/*THEME*/', () => themeCss(vars)).replace('/*CSS*/', () => read('style.css'))
   .replace('<!--ICONS-->', () => read('../assets/icons.txt'))
@@ -228,7 +231,7 @@ const html = read('template.html').replace('<html lang="en">', () => `<html lang
   // that itself contains one (`/*JS*/`) is never filled in. The title is escaped, so markup in it stays text.
   .replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')
   .replace('/*TITLE*/', () => esc(spec.title));
-const kb = +(Buffer.byteLength(html) / 1024).toFixed(1), limit = limitOf(features);
+const kb = +(Buffer.byteLength(html) / 1024).toFixed(1), limit = limitOf(features, spec.stories);
 if (kb > limit) warnings.push({ path: '$', problem: `the page is ${kb} KB, over its ${limit} KB limit`, fix: 'shorten the long texts (captions, card details) or split the story into two diagrams' });
 mkdirSync(outDir, { recursive: true });
 const page = join(outDir, 'index.html');

@@ -12,12 +12,13 @@ import { verdict, failure } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
 import { unknownFields } from './unknown-fields.mjs';
 import { checkClosed } from './closed-check.mjs';
+import { checkStories, expandStories, storyWarnings, stepTotal, locate } from './stories.mjs';
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
-export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET' };
+export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED' };
 // Icon names the page can draw: the symbols in assets/icons.txt.
 const ICONS = new Set([...readFileSync(new URL('../assets/icons.txt', import.meta.url), 'utf8').matchAll(/<symbol id="i-([^"]+)"/g)].map((m) => m[1]));
 
@@ -60,12 +61,17 @@ const checkGroupParents = (s, ok) => {
 
 // Returns warnings (never failures): with opts.root, a source path that no longer exists. A part that arrives
 // after step 1 (from or from_step above 1) is target state, so a missing path is expected and skipped.
-export function validate(s, opts = {}) {
-  const fail = (p, m, f) => { throw new Error(`Invalid spec at ${p}: ${m}. Fix: ${f}`); };
+// With stories the checks run on one flat list of steps (expandStories); a message names the story and step the author wrote.
+export function validate(authored, opts = {}) {
+  let expanded = null;
+  const place = (p, m) => (expanded ? locate(p, m, expanded.stories) : [p, m]);
+  const fail = (p, m, f) => { const [q, n] = place(p, m); throw new Error(`Invalid spec at ${q}: ${n}. Fix: ${f}`); };
   const ok = (c, p, m, f) => { if (!c) fail(p, m, f); };
+  ok(authored !== null && typeof authored === 'object' && !Array.isArray(authored), '$', 'expected a JSON object', 'write a JSON object with version, title, nodes, links and steps');
+  checkStories(authored, ok);
+  let s = expanded = expandStories(authored);
   const fits = []; // text-fit failures are collected so one run reports every card that needs a change
   const fit = (c, p, m, f) => { if (!c) fits.push([p, m, f]); };
-  ok(obj(s), '$', 'expected a JSON object', 'write a JSON object with version, title, nodes, links and steps');
   ok(s.version === 1, '$.version', 'must be 1', 'set "version": 1');
   ok(typeof s.title === 'string' && s.title.length, '$.title', 'must be a non-empty string', 'add a title');
   const T = TYPES[s.diagram ?? 'layered'] || TYPES.layered;
@@ -96,7 +102,7 @@ export function validate(s, opts = {}) {
     for (const key of ['appear', 'ghost']) list(st[key], `$.steps[${i}].${key}`, 'string');
     ok(st.badges === undefined || obj(st.badges), `$.steps[${i}].badges`, 'must be an object', 'map node ids to badge names or omit it');
   });
-  const unknown = unknownFields(s); // read as the author wrote it, before prep and the checks below add generated fields
+  const unknown = unknownFields(authored); // read as the author wrote it, before prep and the checks below add generated fields
   T.prep?.(s); // defaults first: a type may derive its links
   for (const key of ['nodes', 'links', 'steps']) ok(Array.isArray(s[key]) && (s[key].length || (key === 'links' && TYPES[s.diagram]?.emptyLinks)), `$.${key}`, 'must be a non-empty array', `add at least one ${key.slice(0, -1)}`);
 
@@ -245,7 +251,7 @@ export function validate(s, opts = {}) {
     const members = [...s.nodes.filter((n) => n.group === g.id), ...(s.groups || []).filter((c) => c.parent === g.id)];
     ok(members.length, `${p}.id`, 'no nodes belong to this group', 'set group on at least one node or delete the group');
   });
-  const warnings = [...unknown], warn = (path, problem, fix) => warnings.push({ path, problem, fix });
+  const warnings = [...unknown], warn = (path, problem, fix) => { const [p, m] = place(path, problem); warnings.push({ path: p, problem: m, fix }); };
   const resolveJourney = journeyResolver(s.links, portOf, T.reversed, ok, warn);
   const nodeById = new Map(s.nodes.map((n) => [n.id, n]));
   s.steps.forEach((st, i) => {
@@ -317,6 +323,7 @@ export function validate(s, opts = {}) {
   });
   T.after?.(s, warn);
   checkClosed(s, ok, warn); // after the steps, so a malformed journey fails there first (closed boundaries, sub lines and zoom)
+  storyWarnings(s, warn);
   // A part that starts after the last step is drawn only when a step or its own ghost list brings it in. Otherwise no step
   // shows it, and the reader never sees it: advice only.
   const last = s.steps.length, listed = (id, key) => s.steps.some((st) => (st[key] || []).includes(id));
@@ -337,10 +344,10 @@ export function validate(s, opts = {}) {
     }
   }
   if (s.direction !== undefined && T.direction === false) warn('$.direction', `${s.diagram} diagrams ignore direction (they always run the same way)`, 'delete direction');
-  const budget = T.budget;
+  const budget = s.stories ? { ...T.budget, nodes: 30, links: 50 } : T.budget; // with stories one story's links are drawn at a time
   if (budget.nodes && s.nodes.length > budget.nodes) warn('$.nodes', `${s.nodes.length} nodes is more than ${budget.nodes}; the picture gets hard to read`, 'split the story into two diagrams, or group nodes');
   if (!seq && s.links.length > budget.links) warn('$.links', `${s.links.length} links is more than ${budget.links}`, 'split the diagram or drop minor links');
-  if (s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
+  if (!s.stories && s.steps.length > 10) warn('$.steps', `${s.steps.length} steps is more than 10; the loop passes 90 s quickly`, 'merge steps or split the diagram');
   // Sequence height: the header row, 36 px per message (52 for a self-message), 22 px of tab band per frame and 34 px
   // per phase, plus 25 px of margin; the stage at 1280x720 is 588 px high. Over that the page opens at natural size.
   if (s.diagram === 'sequence') { // the height estimate is the budget: it counts frames, phases and self-messages, which a message count cannot
@@ -405,9 +412,9 @@ if (isMain(import.meta.url)) {
     const [file] = files;
     const s = parseSpec(file);
     const warnings = validate(s, { root }), strict = argv.includes('--strict');
-    if (json) console.log(JSON.stringify(verdict({ ok: !(strict && warnings.length), nodes: s.nodes.length, links: s.links.length, steps: s.steps.length, warnings }), null, 2));
+    if (json) console.log(JSON.stringify(verdict({ ok: !(strict && warnings.length), nodes: s.nodes.length, links: s.links.length, steps: stepTotal(s), warnings }), null, 2));
     else {
-      console.log(`${strict && warnings.length ? 'FAILED' : 'OK'} ${file} (${s.nodes.length} nodes, ${s.links.length} links, ${s.steps.length} steps)`);
+      console.log(`${strict && warnings.length ? 'FAILED' : 'OK'} ${file} (${s.nodes.length} nodes, ${s.links.length} links, ${stepTotal(s)} steps)`);
       for (const w of warnings) console.log(`Warning at ${w.path}: ${w.problem}. Fix: ${w.fix}`);
     }
     if (strict && warnings.length) process.exit(1); // for CI: warnings count as failures

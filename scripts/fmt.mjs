@@ -5,7 +5,8 @@ import { isMain } from './main.mjs';
 import { readSpecText, stripBom } from './read-spec.mjs';
 
 const ORDER = ['version', 'diagram', 'title', 'lang', 'features', 'direction', 'side', 'gap', 'unit', 'pacing', 'theme', 'lightTheme', 'kinds', 'edgeKinds', 'traffic', 'legend',
-  'lanes', 'groups', 'nodes', 'links', 'frames', 'phases', 'steps', 'checklist', 'badgeRules'];
+  'lanes', 'groups', 'nodes', 'links', 'frames', 'phases', 'stories', 'steps', 'checklist', 'badgeRules'];
+const STORY_FIRST = ['id', 'title', 'group', 'about', 'steps'];
 const FIRST = ['id', 'kind', 'title', 'from', 'to'];
 const rank = (k, list) => { const i = list.indexOf(k); return i < 0 ? list.length : i; };
 const sorted = (o, list) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => rank(a, list) - rank(b, list)));
@@ -15,6 +16,7 @@ export function format(text) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected a spec object');
   const spec = sorted(input, ORDER);
   for (const key of ['lanes', 'groups', 'nodes', 'links', 'frames', 'phases']) if (Array.isArray(spec[key])) spec[key] = spec[key].map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? sorted(x, FIRST) : x));
+  if (Array.isArray(spec.stories)) spec.stories = spec.stories.map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? sorted(x, STORY_FIRST) : x));
   return JSON.stringify(spec, null, 2) + '\n';
 }
 

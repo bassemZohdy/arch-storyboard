@@ -31,7 +31,10 @@ const branchOf = (schema, value) => (schema.anyOf ? schema.anyOf.find((b) => (b.
 
 // An object with `properties` accepts only those keys; `additionalProperties` as a schema describes user-defined names
 // (kind names, theme names), so only their values are checked. An object with neither (node.badges) is a free map.
-function walk(value, schema, path, out) {
+// A "$ref" into this schema (stories reuse the steps' shape) is followed, so the fields of the reused shape are checked too.
+const deref = (schema) => (schema?.$ref ? schema.$ref.replace(/^#\//, '').split('/').reduce((o, k) => o[k], SCHEMA) : schema);
+function walk(value, ref, path, out) {
+  const schema = deref(ref);
   if (Array.isArray(value)) {
     if (schema.items) value.forEach((v, i) => walk(v, branchOf(schema.items, v), `${path}[${i}]`, out));
     return;
@@ -40,6 +43,7 @@ function walk(value, schema, path, out) {
   const props = schema.properties, extra = isObj(schema.additionalProperties) ? schema.additionalProperties : null;
   for (const key of Object.keys(value)) {
     if (key.startsWith('$')) continue; // $schema, $comment: documentation for the reader, never reported
+    if (key === 'hops') continue; // written by validate into a journey (its resolved wires), not by the author
     if (!props) { if (extra) walk(value[key], extra, `${path}.${key}`, out); continue; }
     if (Object.hasOwn(props, key)) { walk(value[key], branchOf(props[key], value[key]), `${path}.${key}`, out); continue; }
     const known = Object.keys(props), near = closest(key, known.filter((k) => !Object.hasOwn(value, k)));

@@ -218,9 +218,9 @@ function buildTimeline(step) {
   DATA.edges.forEach((e) => { now.edges[e.id] = edgeState(e, step + 1); });
   DATA.nodes.forEach((n) => {
     const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
-    o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed');
+    o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed'); o.e.classList.toggle('failed', b === 'failed');
     if (s !== 'off' && (!p || p[0] === 'off')) { tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 }); if (s === 'on' && step > 0 && nodeState(n, step) === 'off') fresh.push(o.e); }
-    if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : 'var(--chg)' })), delay: 200, dur: 1800 });
+    if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
     o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
     if (b) {
       const w = DATA.badgeW[b], tx = o.b.lastChild;
@@ -311,7 +311,7 @@ function buildTimeline(step) {
   const used = { nodes: new Set(), edges: new Set() };
   (st.journeys || []).forEach((j) => j.hops.forEach(([id]) => { used.edges.add(id); used.nodes.add(edgeById[id].a); used.nodes.add(edgeById[id].b); }));
   (st.chips || []).forEach((c) => used.nodes.add(c.node));
-  DATA.nodes.forEach((n) => nodeById[n.id].e.classList.toggle('dim', !!st.focus && !used.nodes.has(n.id)));
+  DATA.nodes.forEach((n) => nodeById[n.id].e.classList.toggle('dim', !!st.focus && !used.nodes.has(n.id) && now.nodes[n.id][1] !== 'failed'));
   DATA.edges.forEach((e) => edgeById[e.id].e.classList.toggle('dim', !!st.focus && !used.edges.has(e.id)));
   // Checkpoints: named moments the reader can jump to, in time order.
   cps = (st.checkpoints || []).map((c) => ({ label: c.label, optional: !!c.optional, ms: sec(resolve(c.at, c.offset, T)) })).sort((a, b) => a.ms - b.ms);
@@ -450,7 +450,7 @@ function drawOutline() {
   const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
   const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
   const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
-  const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]));
+  const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : ''));
   for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
     parts.push((g.title || g.id) + ' (collapsed)');
   const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : name[id]; }; // a folded card is named by its boundary
