@@ -19,31 +19,41 @@ const REFUSED = {
 // Keys a second file writes for itself; every other key is presentation and is copied to the spec as written.
 const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title']);
 
-// The path of the CALM file, from the folder of the second file: not blank, not an address or a drive, not absolute, no backslash.
-export function calmPath(value, at = '$.calm', what = 'the path of a CALM architecture file', example = 'shop.architecture.json') {
-  ok(text(value), at, `must be a non-blank text: ${what}`, `write the file name, such as "${example}", or a path from this file's folder`);
-  ok(!String(value).includes(':'), at, `"${value}" is an address or a drive, not a path in this folder`, `write a path inside this folder, such as "${example}" or "../shared/${example}"`);
-  ok(!String(value).includes('\\'), at, `"${value}" has a backslash`, `write the path with / between folders, such as "shared/${example}"`);
-  ok(!String(value).startsWith('/'), at, `"${value}" starts with /, which is not a path in this folder`, `write a path from this file's folder, such as "${example}"`);
+// The problem with a path a CALM document names (not blank, not an address or a drive, not absolute, no backslash): [problem, fix], or null.
+export function pathProblem(value, what = 'the path of a CALM architecture file', example = 'shop.architecture.json') {
+  if (!text(value)) return [`must be a non-blank text: ${what}`, `write the file name, such as "${example}", or a path from this file's folder`];
+  if (String(value).includes(':')) return [`"${value}" is an address or a drive, not a path in this folder`, `write a path inside this folder, such as "${example}" or "../shared/${example}"`];
+  if (String(value).includes('\\')) return [`"${value}" has a backslash`, `write the path with / between folders, such as "shared/${example}"`];
+  if (String(value).startsWith('/')) return [`"${value}" starts with /, which is not a path in this folder`, `write a path from this file's folder, such as "${example}"`];
+  return null;
+}
+
+// The path of the CALM file, from the folder of the second file (pathProblem's rules). report(path, problem, fix) throws: fail by default.
+export function calmPath(value, at = '$.calm', what = 'the path of a CALM architecture file', example = 'shop.architecture.json', report = fail) {
+  const bad = pathProblem(value, what, example);
+  if (bad) report(at, ...bad);
   return value;
 }
 
-// A file the second file names (the architecture or a flow file), as JSON. at: its place in the second file; what: its kind, for the messages.
-// Its content is never printed.
-function readFileAt(name, full, at, what) {
-  ok(existsSync(full) && statSync(full).isFile(), at, `the file "${name}" does not exist next to this file`, `write the path of an existing ${what}, from this file's folder`);
+// A file a CALM document names (the architecture, a flow file or a timeline's moment), as JSON. at: its place in the document; what: its
+// kind, for the messages; report: how a missing or unreadable file is refused (fail by default). Its content is never printed.
+export function readFileAt(name, full, at, what, report = fail) {
+  if (!(existsSync(full) && statSync(full).isFile())) report(at, `the file "${name}" does not exist next to this file`, `write the path of an existing ${what}, from this file's folder`);
   let raw;
-  try { raw = readFileSync(full, 'utf8'); } catch { fail(at, `"${name}" cannot be read`, 'check the file, then write its path again'); }
+  try { raw = readFileSync(full, 'utf8'); } catch { report(at, `"${name}" cannot be read`, 'check the file, then write its path again'); }
   try { return JSON.parse(raw.replace(/^\uFEFF/, '')); } catch { throw new Error(`Invalid CALM file ${name} at $: the file is not valid JSON. Fix: make the file valid JSON, as its author wrote it`); }
 }
 
-// The CALM architecture the second file's calm names, with the flow files it lists (each { json, file }) read beside it.
-function readArch(calm, full, flowFiles) {
-  const json = readFileAt(calm, full, '$.calm', 'CALM architecture file');
+// The CALM architecture the second file's calm names, with the flow files it lists (each { json, file }) read beside it. A timeline's moment
+// is read the same way with report (its own path and messages) and withFlows false: its flows are not played, so they are not read.
+export function readArch(calm, full, flowFiles, { at = '$.calm', report = fail, withFlows = true } = {}) {
+  const json = readFileAt(calm, full, at, 'CALM architecture file', report);
   const kind = calmKind(json);
-  ok(kind === 'architecture', '$.calm', `"${calm}" is ${kind ? `${OTHER_DOCUMENTS[kind]}, not an architecture` : 'not a CALM architecture'}`,
-    'name the CALM architecture file, the one with nodes and relationships');
-  return readCalm(json, calm, flowFiles);
+  if (kind !== 'architecture') report(at, `"${calm}" is ${kind ? `${OTHER_DOCUMENTS[kind]}, not an architecture` : 'not a CALM architecture'}`,
+    kind === 'timeline' ? 'build the timeline file itself: it lists the architectures, and a second file cannot be laid over it'
+      : 'name the CALM architecture file, the one with nodes and relationships');
+  const { flows, ...rest } = json;
+  return readCalm(withFlows ? json : rest, calm, flowFiles);
 }
 
 // One flow file the second file lists: a CALM flow (not an architecture, which goes into calm), read at its place under flows.

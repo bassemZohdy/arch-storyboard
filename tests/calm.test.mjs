@@ -53,9 +53,9 @@ test('TASK-186.2 an architecture is recognised by its relationships list or by n
   assert.equal(calmKind([{ 'unique-id': 'a' }]), null);
 });
 
-test('TASK-186.2 a flow document, a timeline, a pattern and a decorator are refused by name, with a hint to pass the architecture', () => {
-  const cases = { 'flow-document.json': 'flow', 'timeline.json': 'timeline', 'pattern.json': 'pattern', 'decorator.json': 'decorator' };
-  const what = { flow: 'a CALM flow document', timeline: 'a CALM timeline', pattern: 'a CALM pattern', decorator: 'a CALM decorator' };
+test('TASK-186.2 a flow document, a pattern and a decorator are refused by name, with a hint to pass the architecture', () => {
+  const cases = { 'flow-document.json': 'flow', 'pattern.json': 'pattern', 'decorator.json': 'decorator' };
+  const what = { flow: 'a CALM flow document', pattern: 'a CALM pattern', decorator: 'a CALM decorator' };
   for (const [file, kind] of Object.entries(cases)) {
     assert.equal(calmKind(readJson(fixture(file))), kind, file);
     assert.throws(() => parseSpec(fixture(file)), (e) => {
@@ -64,6 +64,15 @@ test('TASK-186.2 a flow document, a timeline, a pattern and a decorator are refu
       return true;
     }, file);
   }
+});
+
+// TASK-197.2: a timeline is read by parseSpec itself (tests/calm-timeline.test.mjs); a timeline with one moment is refused there.
+test('TASK-197.2 a timeline is recognised as a timeline; with one moment it is refused at $.moments', () => {
+  assert.equal(calmKind(readJson(fixture('timeline.json'))), 'timeline');
+  assert.throws(() => parseSpec(fixture('timeline.json')), (e) => {
+    assert.match(e.message, /^Invalid CALM file timeline\.json at \$\.moments: the timeline has 1 moment, and it needs at least two/);
+    return true;
+  });
 });
 
 test('TASK-186.2 parseSpec returns the spec made from a CALM file, marked with its file name; every example spec loads as before', () => {

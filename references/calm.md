@@ -24,7 +24,38 @@ The build places the cards. Nothing else is needed.
 - **A file without a flow is refused.** It has nothing to play. List its flow files in a second file, add a flow to the CALM file, or write steps in a second file.
 - Parts the flows do not use are drawn and dimmed. Wires that no flow uses are not drawn when there are several flows.
 - With more than 24 cards, or more than 8 that no flow uses, only the used parts are drawn, and a warning says how many are left out.
-- Schema versions 1.0 to 1.4 work. Patterns, timelines and flow files are refused by name when they are passed alone: pass the architecture.
+- Schema versions 1.0 to 1.4 work. Patterns and flow files are refused by name when they are passed alone: pass the architecture. For a history of versions, pass the timeline file (see below).
+
+## A timeline: how a system changes
+
+A CALM timeline lists versions of one architecture, its moments, in order. Pass the timeline file itself, as the architecture:
+
+```bash
+arch-storyboard build calm.timeline.json out/
+```
+
+Each moment is one step. Every part of every moment is drawn in its place, so the eye finds what changed:
+
+| In this moment | On the picture |
+|---|---|
+| A part that was not in the moment before | Appears, with the badge NEW (not in the first step) |
+| A part whose name, type, description or boundary changed | Badge CHANGED |
+| A part that is no longer there | Dimmed, with the badge GONE, in its step only |
+| A wire or boundary that comes or goes | Fades in, or is not shown |
+
+- A moment's `details.detailed-architecture` is the path of a complete CALM architecture, from the timeline's folder. A web address is refused. A moment that names only a pattern is refused, since a pattern is not an architecture.
+- The step's title is the moment's name. Its caption is the description, after `Now, since 2026-11-10.`, `From 2025-09-30.` or `Planned.`, as `current-moment` and `valid-from` say. A date that does not exist is left out, with a warning. Without `current-moment` nothing is called now or planned.
+- A timeline needs no flow and no second file. Its steps have no legend, and each keeps five seconds of tail after its last event.
+- It is not `"diagram": "timeline"`, which draws task bars on a time axis.
+
+Limits:
+
+- A card has one name, one type and one place on the page. The latest moment's name, type and description are shown in every step, and a part that moved stands in its latest boundary. Each kind of change gets one warning that names every part: those that were renamed, retyped or moved (a boundary that moved counts too).
+- A boundary whose parts all stand in another boundary in the latest moment is not drawn. A warning says so.
+- A changed interface, control or detail gets no badge. A wire has no badge, and a new wire between old parts only fades in.
+- A wire drawn in two directions is drawn in its latest direction, with a warning.
+- The flows of the moments are not played. To play a flow, build the architecture of one moment.
+- Every part is drawn. A picture that is too large needs fewer moments.
 
 ## A second file for the presentation
 

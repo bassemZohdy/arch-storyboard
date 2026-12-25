@@ -12,7 +12,7 @@ export const CALM = Symbol.for('arch-storyboard.calm');
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
-const flat = (s) => String(s).replace(/\s+/g, ' ').trim();
+export const flat = (s) => String(s).replace(/\s+/g, ' ').trim();
 const RELATIONS = ['interacts', 'connects', 'deployed-in', 'composed-of', 'options'];
 const CONTAINMENT = ['composed-of', 'deployed-in'];
 const DIRECTIONS = ['source-to-destination', 'destination-to-source'];
@@ -38,9 +38,9 @@ export function isCalmText(raw) {
 
 // A diagram id: letters, digits, - and _ stay; any other character becomes -. __proto__ is renamed (the page writes objects by id).
 export const safeName = (raw) => raw.replace(/[^A-Za-z0-9_-]/g, '-');
-const idOf = (raw) => (raw === '__proto__' ? 'calm-__proto__' : safeName(raw));
+export const idOf = (raw) => (raw === '__proto__' ? 'calm-__proto__' : safeName(raw));
 // Hands out ids: the first free candidate, then -2, -3 and so on; `taken` is the set of ids already in use.
-const allocator = (taken) => (candidate) => {
+export const allocator = (taken) => (candidate) => {
   let id = candidate;
   for (let n = 2; taken.has(id); n++) id = `${candidate}-${n}`;
   taken.add(id);
@@ -86,6 +86,7 @@ export function readCalm(json, file, flowFiles = []) {
   const ids = idsOf(parts, relations);
   const wires = wiresOf(relations, ids);
   const cards = drawnCards(parts, holding, wires, ids);
+  const source = sourceOf(parts, holding, wires);
   const boundaries = [...holding.members.keys()].filter((c) => holding.members.get(c).length || wires.hasEnd.has(c)).map((c) => ({
     id: ids.part.get(c), name: parts.get(c).name, parent: holding.of.has(c) ? ids.part.get(holding.of.get(c).container) : null,
   }));
@@ -98,7 +99,7 @@ export function readCalm(json, file, flowFiles = []) {
   const entries = [...flows.map((f, i) => ({ f, file, root: `$.flows[${i}]` })), ...flowFiles.map((x) => ({ f: x.json, file: x.file, root: '$', flowFile: true }))];
   const flowList = flowsOf(entries, relations, { ids, archFile: file, noteIn: (name) => (path, problem, fix) => { const n = { path, problem: `${problem} (in ${name})`, fix }; notes.push(n); return n; } });
   const title = titleOf(json, file, boundaries.filter((b) => b.parent === null));
-  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list) };
+  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list), source };
 }
 
 // Every name a wire answers to: its own id, and the unique-id of each relationship it is made of (as written and as an id).
@@ -192,7 +193,7 @@ function idsOf(parts, relations) {
 // Wires: all relationships between the same two parts are one wire, named by the first relationship's id, with arrows at both ends
 // when they point both ways. Each relationship gets the wires its ends use (r.wires, in the order of r.ends).
 function wiresOf(relations, ids) {
-  const byPair = new Map(), list = [], hasEnd = new Set(), named = new Set();
+  const byPair = new Map(), list = [], made = [], hasEnd = new Set(), named = new Set();
   for (const r of relations) {
     r.wires = r.ends.map(([a, b], k) => {
       hasEnd.add(a).add(b);
@@ -202,15 +203,17 @@ function wiresOf(relations, ids) {
         const first = ids.rel.get(r.raw);
         const id = k === 0 && !named.has(first) ? first : ids.wire(`${first}-${ids.part.get(b)}`);
         named.add(id);
-        w = { id, from: a, to: b, both: false };
+        w = { id, from: a, to: b, both: false, rel: r.raw };
         byPair.set(key, w);
         list.push(w);
+        made.push(w);
       }
       if (w.from !== a) w.both = true;
       return w;
     });
   }
-  return { list: list.map((w) => ({ id: w.id, from: ids.part.get(w.from), to: ids.part.get(w.to), both: w.both })), hasEnd };
+  return { list: list.map((w) => ({ id: w.id, from: ids.part.get(w.from), to: ids.part.get(w.to), both: w.both })), hasEnd,
+    ends: made.map((w) => ({ id: w.id, from: w.from, to: w.to, both: w.both, rel: w.rel })) };
 }
 
 // The parts drawn as cards: every part but a container with no wire of its own, whose boundary stands for it.
@@ -223,6 +226,19 @@ function drawnCards(parts, holding, wires, ids) {
     cards.push({ id: ids.part.get(raw), name: p.name, type: p.type, kind: kindOf(p.type), description: p.description, group: group === undefined ? null : ids.part.get(group) });
   }
   return cards;
+}
+
+// What a timeline merges, by raw unique-id (the ids of the file as written, not the diagram's): every part of the file, drawn or not,
+// with its texts, whether it is a card, a boundary, and the container that holds it; and each wire with the raw ends of its
+// first relationship, in the order of wires. A card that is a container with a wire is placed in its own boundary.
+function sourceOf(parts, holding, wires) {
+  const out = new Map();
+  for (const [raw, p] of parts) {
+    const container = holding.members.has(raw), ends = wires.hasEnd.has(raw), count = container ? holding.members.get(raw).length : 0;
+    out.set(raw, { name: p.name, type: p.type, description: p.description, container, card: !(container && !ends),
+      boundary: container && (count > 0 || ends), holder: holding.of.get(raw)?.container ?? null });
+  }
+  return { parts: out, wires: wires.ends };
 }
 
 // Flows: transitions sorted by sequence-number (stable). Each transition keeps its moves over the wires it uses; a transition whose
@@ -280,7 +296,7 @@ function transitionOf(t, q, byRaw, fail, k, archFile = null) {
 
 // The diagram title: the file's title, else its name (a title or name that is blank or not text is ignored), else the only
 // outermost boundary, else the file name ("shop.architecture.json" gives "Shop").
-function titleOf(json, file, outer) {
+export function titleOf(json, file, outer) {
   if (text(json.title)) return flat(json.title);
   if (text(json.name)) return flat(json.name);
   if (outer.length === 1) return outer[0].name;
@@ -298,7 +314,29 @@ export function calmWarnings(warnings, spec) {
   const mark = spec?.[CALM];
   if (!mark) return warnings;
   const named = (w) => ({ ...w, path: namedPath(spec, w.path) });
-  return [...mark.notes.map(named), ...warnings.filter((w) => !ARCH_ONLY.test(w.problem)).map(named)];
+  const fitted = (w) => (mark.timeline ? { ...w, fix: timelineFix(w.fix) } : w);
+  return [...mark.notes.map(named), ...warnings.filter((w) => !ARCH_ONLY.test(w.problem)).map(named).map(fitted)];
+}
+
+// The generic fixes of validate and of the layout checks that a timeline can reach, written for moments: a timeline has no stories, no
+// second diagram, no ports and no layer hints (TASK-197). Each entry matches the text the check writes (`from`, a part of it, as in
+// scripts/validate.mjs and scripts/layout-checks.mjs; a test fails when one is no longer written) and gives the fix for a timeline.
+export const TIMELINE_FIXES = [
+  { from: 'split the story into two diagrams, or group nodes', to: 'use fewer moments, or build the architecture of one version alone' },
+  { from: 'split the diagram or drop minor links', to: 'use fewer moments, or build the architecture of one version alone' },
+  { from: 'merge steps or split the diagram', to: 'use fewer moments in the timeline file' },
+  { from: 'shorten it, or move detail into a later step', to: 'shorten the description of this moment in the timeline file' },
+  { from: 'two N ports (or two S ports)', to: 'change the relationship in the architecture of this moment, or accept the loop as drawn' },
+  { from: 'sizes or group padding in the spec', to: 'use fewer moments, or build the architecture of one version alone' },
+  { from: 'change group membership or spacing hints', to: 'use fewer moments, or build the architecture of one version alone' },
+  { from: 'increase the row gap or shorten the badge text', to: 'use fewer moments, or build the architecture of one version alone' },
+  { from: 'change port sides, layer hints or node order in the spec', to: 'use fewer moments, or build the architecture of one version alone' },
+];
+// The fix a timeline gives for a check's fix text: the table's text when the check's text contains the entry, else the text as it is.
+export function timelineFix(fix) {
+  if (typeof fix !== 'string') return fix;
+  const hit = TIMELINE_FIXES.find(({ from }) => fix.includes(from));
+  return hit ? hit.to : fix;
 }
 
 // A path of the made spec with the author's ids: $.nodes[3].title is $.nodes["payments"].title.
@@ -308,4 +346,3 @@ export function namedPath(spec, path) {
     return typeof id === 'string' ? `$.${list}["${id}"]` : m;
   });
 }
-

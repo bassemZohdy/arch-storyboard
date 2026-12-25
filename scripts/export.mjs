@@ -261,7 +261,7 @@ export function parseOptions(rest) {
 if (isMain(import.meta.url)) {
   const [spec, out, ...rest] = process.argv.slice(2);
   const usage = (e) => { process.stderr.write(`${e.message}\n`); process.exit(2); };
-  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) usage(new Error('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>]'));
+  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) usage(new Error('Usage: node scripts/export.mjs <spec.json|architecture.json|timeline.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>]'));
   let o;
   try { o = parseOptions(rest); } catch (e) { usage(e); }
   if (o.profile) {

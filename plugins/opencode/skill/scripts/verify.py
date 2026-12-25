@@ -549,7 +549,7 @@ def failed_checks(r):
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser()
-    a.add_argument('spec'); a.add_argument('out')
+    a.add_argument('spec', help='a spec.json, an architecture.json or a timeline.json'); a.add_argument('out')
     a.add_argument('--shots'); a.add_argument('--label', default='example')
     a.add_argument('--no-determinism', action='store_true')
     a.add_argument('--browser', choices=BROWSERS, default='chrome', help='engine to run the gates in (default: chrome)')

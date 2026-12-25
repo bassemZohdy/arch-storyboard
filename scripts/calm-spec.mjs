@@ -289,7 +289,8 @@ export function assemble(arch, layer = null) {
     ...(body.steps ? { steps: body.steps } : { stories: body.stories }),
   };
   const notes = [...arch.notes, ...(L.notes ?? []), ...fit.notes];
-  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn }, enumerable: true });
+  // A timeline (TASK-197) draws every part of its moments, and its steps are not a second file's: no unused-parts note applies to it.
+  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline, timeline: L.timeline === true }, enumerable: true });
   return out;
 }
 

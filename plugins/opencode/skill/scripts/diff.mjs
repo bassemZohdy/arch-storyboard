@@ -100,7 +100,7 @@ if (isMain(import.meta.url)) {
   const files = args.filter((x) => !x.startsWith('--'));
   try {
     if (files.length !== 2 || args.some((x) => x.startsWith('--') && !['--json', '--full'].includes(x)))
-      throw new Error('Usage: arch-storyboard diff <old.json> <new.json> [--full] [--json]');
+      throw new Error('Usage: arch-storyboard diff <old.json|architecture.json|timeline.json> <new.json|architecture.json|timeline.json> [--full] [--json]');
     const [a, b] = files.map((file) => parseSpec(file));
     const changes = compareSpecs(a, b, { full });
     if (json) console.log(JSON.stringify({ different: changes.length > 0, changes }, null, 2));
