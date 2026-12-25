@@ -11,7 +11,9 @@ import { boxesOf, foldedIn, foldWire, hiddenEdge, hiddenIds, labelCentre } from 
 import { badgeAt } from './badges.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
-export const read = (f) => readFileSync(join(dir, f), 'utf8');
+// The page and the exports are LF whatever the checkout's line endings: a Windows checkout with autocrlf has CRLF sources
+// (TASK-190), and an export must have the same bytes on every machine (TASK-182.4).
+export const read = (f) => readFileSync(join(dir, f), 'utf8').replace(/\r\n/g, '\n');
 const rnd = (v) => Math.round(v * 10) / 10;
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

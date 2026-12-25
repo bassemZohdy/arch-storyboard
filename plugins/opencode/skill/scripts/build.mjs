@@ -15,7 +15,7 @@ import { layoutQuality } from './quality.mjs';
 import { chainOf } from './deployment.mjs';
 import { verdict, failure, expected } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
-import { esc } from './export.mjs';
+import { esc, read as text } from './export.mjs';
 import { expandStories, tooLargeFix, usedBy, storyFooterHeight } from './stories.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
@@ -236,11 +236,8 @@ const data = {
   }),
 };
 if (spec.stories) data.stories = spec.stories; // the story menu: id, title, group, about, and where the story's steps start and how many there are
-const read = (f) => readFileSync(join(dir, f), 'utf8');
 // A feature file (scripts/voice.js) goes where the runtime's marker stands, and only when the spec asks for it (TASK-184).
 const FEATURE_FILES = { voice: 'voice.js', '3d': 'view3d.js' };
-// The page is LF whatever the checkout's line endings: a Windows checkout with autocrlf has CRLF sources (TASK-190).
-const text = (f) => read(f).replace(/\r\n/g, '\n');
 // route.js (TASK-187, TASK-188) is on every page and comes first; the story code (TASK-182.2) comes only with stories: the menu, the step list, the links of the chosen story.
 const featureCode = text('route.js') + features.map((f) => FEATURE_FILES[f]).filter(Boolean).map((f) => text(f)).join('') + (spec.stories ? text('stories-page.js') : '');
 // The page carries no comments and no indentation, only the code (TASK-190): full-line comments, then a comment at the end of a line
