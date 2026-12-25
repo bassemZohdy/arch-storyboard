@@ -24,7 +24,7 @@ test('two builds of the same spec produce byte-identical pages', () => {
 test('every built page is self-contained: no external src/href or url() reference', () => {
   for (const name of readdirSync(join(root, 'examples'))) {
     const html = readFileSync(build(join(root, 'examples', name, 'spec.json')), 'utf8');
-    const checkedIn = readFileSync(join(root, 'examples', name, 'index.html'), 'utf8');
+    const checkedIn = readFileSync(join(root, 'examples', name, 'index.html'), 'utf8').replace(/\r\n/g, '\n'); // a CRLF checkout holds the same page
     assert.ok(html === checkedIn, `${name}: rebuild the checked-in page before testing it`);
     assert.doesNotMatch(html, /(?:src|href)\s*=\s*["']?https?:/i, `${name}: external reference`);
     assert.doesNotMatch(html, /url\(\s*["']?https?:/i, `${name}: external url()`);
