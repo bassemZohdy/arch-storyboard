@@ -36,6 +36,7 @@ One HTML file, no network, no runtime libraries. ELK runs once at build time; a 
 - Other types, each with its own section in `references/spec-schema.md` and a template in `init`: `entity` (entities with `fields`, links with `card` such as `1:N`), `class` (`attributes`, `methods`, links with `rel`), `swimlane` (`lanes`, a `lane` per node), `deployment` (nested `groups` with `parent`, up to three levels) and `tree` (each node names its `parent`; `"side": "both"` makes a mind map).
 - C4 levels and agentic systems: draw the levels inside each other in one layered spec. A group with `"closed": [steps]` is one box with a name and `sub` lines in those steps, and a step with `"zoom": "group id"` moves the camera into it. `init c4` writes one; `references/c4.md` says what belongs on each level.
 - Several stories on one system (a normal request, a scheduled one, a failure): write `stories: [{id, title, group, about, steps}]` in place of `steps`, leave `layer` and `order` out (the build places the cards) and mark what breaks with `"badges": {"id": "failed"}` in the step. The page gets a story menu and draws one story's links at a time. Layered and deployment diagrams; `init stories` writes one. See "Several stories" in `references/spec-schema.md`.
+- An architecture in CALM (FINOS's format, a file with `nodes`, `relationships` and `flows`): every command takes the CALM file in place of a spec, and each flow becomes a story. For better titles, a failure story or other looks write a second file with `"calm": "<file>"`; `init calm` writes a pair. Never copy the architecture into a spec by hand. See `references/calm.md`.
 - Offer voice (`"features": ["voice"]`, speaks the captions with a local voice) or the 3D view (`"3d"`, layered and deployment diagrams) only when the user asks for them. Set `lang` when the text is not English.
 - Steps hold captions, appearance/ghost state, badges and status chips. Journeys are ordered node `route`s; the build resolves them to baked hops. Use visible links and endpoints. Timing can be seconds or a reference to an earlier journey such as `"journeyId.start|turn|end"` with `offset`.
 
@@ -46,6 +47,7 @@ Run `build --json` and read the layout counts, screenshot every step (`verify.py
 - `references/interview.md` — the questions to settle before writing a spec.
 - `references/spec-schema.md` — every field, short example, validator errors and fixes.
 - `references/c4.md` — C4 levels, and what to draw for an AI agent: its decision loop, its limits, a token passed on for a user.
+- `references/calm.md` — a CALM architecture as the source: what is drawn from it, and the second file for the presentation.
 - `references/layout-hints.md` — what works in ELK, what is ignored, and the build's geometry checks.
 - `references/visual-language.md` — data-driven packets/edges/badges/chips/legend and accessibility.
 - `references/quality-gates.md` — text measurement, scale, pacing, verification commands and claim limits.

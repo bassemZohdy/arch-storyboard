@@ -337,6 +337,37 @@ test('TASK-186.3 parts "all" draws every part with no warning; parts "used" leav
   assert.equal(validate(used).some((w) => /parts are left out/.test(w.problem)), false);
 });
 
+// A CALM file of `total` parts: a chain of the first total - idle parts, then `idle` parts that no step plays.
+function withIdle(total, idle) {
+  const used = total - idle;
+  const nodes = Array.from({ length: total }, (_, i) => part(`p${i}`, 'service', `Part ${i}`));
+  const rels = Array.from({ length: used - 1 }, (_, i) => wire(`w${i}`, `p${i}`, `p${i + 1}`));
+  const steps = rels.map((r, i) => step(r['unique-id'], i + 1, `Step ${i + 1}.`));
+  return arch(nodes, rels, [flow('chain', steps, 'The chain')]);
+}
+
+test('TASK-186.3 with 8 parts no step plays among 12 every part is drawn and nothing is warned', () => {
+  const spec = load(withIdle(12, 8), withCalm({}));
+  assert.equal(spec.nodes.length, 12, 'eight unused parts still fit');
+  assert.equal(spec[CALM].unusedDrawn, true);
+  assert.equal(validate(spec).some((w) => /parts are left out/.test(w.problem)), false);
+});
+
+test('TASK-186.3 with 9 parts no step plays among 13 the parts in use are drawn, with a warning that gives both reasons', () => {
+  const spec = load(withIdle(13, 9), withCalm({}));
+  assert.equal(spec.nodes.length, 4, 'only the parts in use are drawn');
+  const left = validate(spec).find((w) => /parts are left out/.test(w.problem));
+  assert.ok(left, 'a warning is given');
+  assert.match(left.problem, /9 of 13 parts are left out, since no step plays them; a picture with more than 24 parts, or with more than 8 that no step plays, draws only the parts in use/);
+  assert.match(left.fix, /"parts": "all"/);
+});
+
+test('TASK-186.3 parts "all" draws the 9 parts no step plays among 13 with no warning', () => {
+  const spec = load(withIdle(13, 9), withCalm({ parts: 'all' }));
+  assert.equal(spec.nodes.length, 13);
+  assert.equal(validate(spec).some((w) => /parts are left out/.test(w.problem)), false);
+});
+
 test('TASK-186.3 a typo in a list is reported by the id of its part, and the closest field is named', () => {
   const spec = load(SHOP(), withCalm({ nodes: [{ id: 'api', shpae: 'box' }], links: [{ id: 'r-web', from_stap: 2 }] }));
   const warnings = validate(spec);
@@ -445,7 +476,7 @@ test('TASK-186.3 a damaged second file gives only clear messages: 3,000 random c
 test('TASK-186.3 a picture from a CALM file that is too large is told what helps: parts used when unused parts are drawn, else fewer stories or transitions', () => {
   const unused = load(chain(25), withCalm({ parts: 'all' }));
   assert.equal(unused[CALM].unusedDrawn, true, 'the part no step plays is drawn');
-  assert.match(tooLargeFix(unused), /"parts": "used" in the second file/);
+  assert.match(tooLargeFix(unused), /"parts": "used" in a second file/);
   const plain = load(SHOP(), withCalm({ stories: [{ id: 'place-order' }, { id: 'refund' }] }));
   assert.equal(plain[CALM].unusedDrawn, false, 'every part of the shop is in a step');
   assert.match(tooLargeFix(plain), /fewer stories, or fewer transitions in a second file/);
@@ -499,4 +530,45 @@ with sync_playwright() as p:
   });
   if (result === null) return;
   assert.equal(result.trim(), 'ok');
+});
+
+test('TASK-186.3 a card with several sub-lines is as tall as its text needs; the bare CALM card stays 44 px high', () => {
+  const spec = load(SHOP(), withCalm({ nodes: [{ id: 'api', sub: ['owns the order', 'from cart to delivery'] }], stories: [{ id: 'place-order' }, { id: 'refund' }] }));
+  assert.ok(cardOf(spec, 'api').size[1] >= 54, JSON.stringify(cardOf(spec, 'api').size));
+  assert.doesNotThrow(() => validate(spec));
+  assert.equal(cardOf(load(SHOP(), withCalm({ stories: [{ id: 'place-order' }, { id: 'refund' }] })), 'web').size[1], 44);
+});
+
+test('TASK-186.3 an icon or shape written on the node counts for the width of its card, as validate measures it', () => {
+  const iconed = load(SHOP(), withCalm({ nodes: [{ id: 'db', icon: 'shield', title: 'A rather long name for data' }], stories: [{ id: 'place-order' }, { id: 'refund' }] }));
+  assert.doesNotThrow(() => validate(iconed));
+  const shaped = load(SHOP(), withCalm({ nodes: [{ id: 'api', shape: 'database', title: 'A rather long name for an API that needs width' }], stories: [{ id: 'place-order' }, { id: 'refund' }] }));
+  assert.doesNotThrow(() => validate(shaped));
+});
+
+test('TASK-186.3 traffic of the author\'s own that the steps use is in the made legend, named with a capital', () => {
+  const spec = load(SHOP(), withCalm({ traffic: { query: { color: '#ff8800', shape: 'square', filled: true } }, stories: [{ id: 'refund' }, { id: 'lookup', title: 'Lookup',
+    steps: [{ title: 'Ask', caption: 'Ask.', journeys: [{ id: 'q', kind: 'query', at: 0.4, route: ['web', 'api'] }] }] }] }));
+  assert.ok(spec.legend.some((x) => x.kind === 'query' && x.label === 'Query'), JSON.stringify(spec.legend));
+});
+
+test('TASK-186.3 traffic named by a journey\'s via or replyVia is in the legend too', () => {
+  const spec = load(SHOP(), withCalm({ traffic: { query: { color: '#ff8800', shape: 'square', filled: true } }, stories: [{ id: 'refund' }, { id: 'lookup', title: 'Lookup',
+    steps: [{ title: 'Ask', caption: 'Ask.', journeys: [{ id: 'q', kind: 'request', at: 0.4, route: ['web', 'api'], via: { link: 'query' } }] }] }] }));
+  assert.ok(spec.legend.some((x) => x.kind === 'query'), JSON.stringify(spec.legend));
+});
+
+test('TASK-186.3 a story id close to a flow id names that flow in each message', () => {
+  refused(() => load(SHOP(), withCalm({ stories: [{ id: 'place-ordr' }, { id: 'refund' }] })), /place-order/);
+  refused(() => load(SHOP(), withCalm({ stories: [{ id: 'place-ordr', steps: [{ transitions: [1] }] }, { id: 'refund' }] })), /place-order/);
+});
+
+test('TASK-186.3 built-in names are own keys: a kind called constructor is a kind, and a kind called __proto__ is kept', () => {
+  const odd = arch([part('c', 'constructor', 'Ctor'), part('d', 'service', 'D')], [wire('r', 'c', 'd')], [flow('f', [step('r', 1)])]);
+  const spec = load(odd, withCalm({ kinds: JSON.parse('{"__proto__": {"color": "#112233"}}'), traffic: { constructor: { color: '#445566', shape: 'circle', filled: true } } }));
+  assert.equal(Object.hasOwn(spec.kinds, 'constructor'), true);
+  assert.equal(Object.hasOwn(spec.kinds, '__proto__'), true, 'the kind is not lost to the prototype');
+  assert.equal(Object.getOwnPropertyDescriptor(spec.kinds, '__proto__').value.color, '#112233');
+  assert.equal(Object.hasOwn(spec.traffic, 'constructor'), true);
+  assert.equal(spec.traffic.constructor.color, '#445566');
 });

@@ -1,6 +1,6 @@
 # TASK-186: a CALM file as the source of a diagram
 
-Plan, approved 2026-12-25; the decisions are at the end. [CALM](https://calm.finos.org/) is an open JSON format of FINOS for describing an architecture (Apache-2.0, schema 1.4). The idea: arch-storyboard takes the architecture from a CALM file, and only the presentation from a file of its own.
+Plan, approved and built 2026-12-25; the decisions are at the end. How to use it is in `references/calm.md`. [CALM](https://calm.finos.org/) is an open JSON format of FINOS for describing an architecture (Apache-2.0, schema 1.4). The idea: arch-storyboard takes the architecture from a CALM file, and only the presentation from a file of its own.
 
 ## Answers
 
@@ -111,7 +111,8 @@ Left for later: a CALM timeline (versions of an architecture) as a diagram that 
 - **Messages.** A problem in the CALM file names that file and the place in it: `Invalid CALM file shop.architecture.json at $.flows[0].transitions[2]: ... Fix: ...`. Everything checked later names a part by its id, `$.nodes["payments"].title`, because a position in the merged list means nothing to the author of either file.
 - **Structure stays in CALM.** In a second file `nodes`, `links` and `groups` only touch entries that exist, and `group`, `from`, `to` and `parent` are refused there.
 - **Sizes** follow the texts, after the second file is laid over.
-- **Large architectures.** With more than 24 cards only the parts that the stories use are drawn, and a warning says how many are left out. `"parts": "all"` or `"parts": "used"` in the second file decides it by hand. Added while building, after a measurement: of 80 random CALM files with 25 to 50 parts, 77 were refused as too large with every part drawn, and none with the used ones.
+- **Transitions** play in the order in which a step lists them, each after the one before. A number listed again later in the same step is refused, and a flow's transitions that no step of its story uses get a warning.
+- **Large architectures.** With more than 24 cards, or more than 8 that no story uses, only the used parts are drawn, and a warning says how many are left out. `"parts": "all"` or `"parts": "used"` in the second file decides it by hand. Added while building, after a measurement: of 80 random CALM files with 25 to 50 parts, 77 were refused as too large with every part drawn, and none with the used ones. Parts that no story uses stand side by side in one row: up to 8 of them always fit, and the official files have at most 5.
 - **The path in `calm`** starts at the folder of the second file. Addresses, absolute paths and paths with a backslash are refused: on Windows some of them would reach a network share.
 - **`options`**, the fifth type of relationship, is not drawn; a warning says so. A move over a containment has no wire: its step keeps the caption and nothing moves.
 - **Kinds.** The name of a kind is the `node-type` with the same rule as an id (`ai:agent` is `ai-agent`). Entries under `kinds` are laid over the built-in looks.

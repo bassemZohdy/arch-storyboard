@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakedData } from '../scripts/export.mjs';
 import { stepTotal } from '../scripts/stories.mjs';
+import { parseSpec } from '../scripts/read-spec.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const exporter = join(root, 'scripts/export.mjs');
@@ -39,7 +40,7 @@ const exportExample = (name, ...extra) => {
   const r = spawnSync(process.execPath, [exporter, spec, out, ...extra], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   // A diagram with stories writes one folder per story (TASK-182.4): the files are listed with their folder.
-  const steps = stepTotal(JSON.parse(readFileSync(spec, 'utf8')));
+  const steps = stepTotal(parseSpec(spec)); // the finished spec: a spec with calm takes its steps from the second file and its CALM file
   const files = svgsUnder(out).sort();
   return { out, steps, files, read: (f) => readFileSync(join(out, f), 'utf8') };
 };

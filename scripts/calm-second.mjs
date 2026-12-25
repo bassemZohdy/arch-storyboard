@@ -56,13 +56,13 @@ const listOf = (v, path) => {
 // Kind names (kinds, edgeKinds, traffic, and the kind of a node or link) follow the id rule: ai:agent is ai-agent.
 const kindsOf = (v, path) => {
   ok(v === undefined || obj(v), path, 'must be an object', 'map each kind name to its settings');
-  const out = {};
+  const out = new Map();
   for (const [k, entry] of Object.entries(v ?? {})) {
     ok(obj(entry), `${path}.${k}`, 'must be an object', 'give the kind its settings, such as a color');
     const name = safeName(k);
-    out[name] = { ...(out[name] ?? {}), ...entry };
+    out.set(name, { ...(out.get(name) ?? {}), ...entry });
   }
-  return out;
+  return Object.fromEntries(out);
 };
 
 // Entries of nodes, links and groups: each one is laid over the entry with its id. Structure is refused, and an unknown id names
@@ -171,6 +171,9 @@ function storyFrom(e, i, flowById, names, notes) {
   ok(text(e.id), `${p}.id`, 'must be the id of a flow, or a new id for a story of its own', 'name a flow, such as "place-an-order", or give the story an id of its own');
   const { id, steps: own, ...rest } = e;
   const flow = flowById.get(id);
+  // An id close to a flow's id is most likely that flow, mistyped: the messages of a story of its own name it.
+  const near = flow ? null : closest(id, [...flowById.keys()]);
+  const hint = near ? ` ("${id}" is close to the flow "${near}")` : '';
   if (flow) {
     const used = new Set();
     const steps = own === undefined ? stepsOfFlow(flow, names)
@@ -178,9 +181,13 @@ function storyFrom(e, i, flowById, names, notes) {
     if (own !== undefined) leftOver(flow, used, p, notes);
     return { id, title: flow.name, ...(flow.about ? { about: flow.about } : {}), ...rest, steps };
   }
-  ok(text(rest.title), `${p}.title`, 'a story of its own needs a title', 'name the story in a few words, or give the id of a flow');
-  ok(Array.isArray(own) && own.length > 0, `${p}.steps`, 'a story of its own needs steps', 'write its steps, or give the id of a flow to play that flow');
-  const steps = stepsFrom(own, `${p}.steps`, null, { names, noFlow: 'a story of its own names no flow, so it has no transitions to take', noFlowFix: 'write journeys in the step, or use the id of a flow as the story id' }, new Set());
+  const fix = near ? `write the id as "${near}" to play that flow, or give this story a title` : 'name the story in a few words, or give the id of a flow';
+  ok(text(rest.title), `${p}.title`, `a story of its own needs a title${hint}`, fix);
+  ok(Array.isArray(own) && own.length > 0, `${p}.steps`, `a story of its own needs steps${hint}`, near ? `write the id as "${near}" to play that flow, or write its steps` : 'write its steps, or give the id of a flow to play that flow');
+  const steps = stepsFrom(own, `${p}.steps`, null, {
+    names, noFlow: `a story of its own names no flow, so it has no transitions to take${hint}`,
+    noFlowFix: near ? `write journeys in the step, or write the id as "${near}" to play that flow` : 'write journeys in the step, or use the id of a flow as the story id',
+  }, new Set());
   return { id, ...rest, steps };
 }
 

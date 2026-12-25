@@ -5,7 +5,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 ## State (2026-12-25)
 
 - 1.5.0 is released: tag `v1.5.0` (commit `53e8522`), `arch-storyboard@1.5.0` and `opencode-arch-storyboard@1.5.0` on npm, GitHub release with notes from the changelog.
-- Not released yet, under `[Unreleased]` in `CHANGELOG.md`: card details (TASK-181), several stories (TASK-182), voice and the 3D view as optional features (TASK-184, TASK-185), the route of a step in words (TASK-187), links to a card (TASK-188) and lighter pages (TASK-190). The docs on `main` describe them, and 1.5.0 on npm does not have them, so a release is due.
+- Not released yet, under `[Unreleased]` in `CHANGELOG.md`: card details (TASK-181), several stories (TASK-182), voice and the 3D view as optional features (TASK-184, TASK-185), the route of a step in words (TASK-187), links to a card (TASK-188), lighter pages (TASK-190) and CALM files as a source (TASK-186). The docs on `main` describe them, and 1.5.0 on npm does not have them, so a release is due.
 - 1.5.0 changed the text of `directory/claude/arch-storyboard` as well as its version (TASK-171, TASK-173, TASK-176, TASK-177).
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
@@ -20,7 +20,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open on 2026-12-25). TASK-186 waits for the two decisions at the end of `docs/plans/TASK-186-calm.md`.
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open on 2026-12-25).
 
 ## Working rules
 
@@ -30,9 +30,10 @@ The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the 
 - A new validator rule fails with `Invalid spec at <path>: <problem>. Fix: <fix>`; a raw `TypeError` on a malformed spec is a bug.
 - A new spec field goes into `assets/spec.schema.json` too: `validate` warns about any field the schema does not name.
 - What a folded or closed boundary hides, and where its wires and labels go, lives in `scripts/closed.mjs` only: the page, the step SVGs, the animated SVG and `scripts/timing.mjs` all read it.
-- Code that not every page needs has its own file (`scripts/voice.js`, `view3d.js`, `stories-page.js`), and so has `route.js`, which every page gets. The build inlines them into the closure of `runtime.js` at its `/*FEATURES*/` marker; they attach through the `HOOK` object, documented there. The 2000-line limit counts the ten engine files (`docs/RESULT.md`), not these. They stood at 1999 until TASK-186.1 moved the layout checks of `build.mjs` into `scripts/layout-checks.mjs`; they stand at 1940. Move something out before you add to them.
+- Code that not every page needs has its own file (`scripts/voice.js`, `view3d.js`, `stories-page.js`), and so has `route.js`, which every page gets. The build inlines them into the closure of `runtime.js` at its `/*FEATURES*/` marker; they attach through the `HOOK` object, documented there. The 2000-line limit counts the ten engine files (`docs/RESULT.md`), not these. They stood at 1999 until TASK-186.1 moved the layout checks of `build.mjs` into `scripts/layout-checks.mjs`; they stand at 1941. Move something out before you add to them.
 - A spec with `stories` becomes one flat list of steps before anything reads it (`scripts/stories.mjs`), and `DATA.stories` holds the range of each story. Code that reads `steps` needs to know about stories only when it counts for a reader.
 - A layered spec with plain `steps` is placed the same way, as one story (`placeAll` and `placeCards` in `scripts/stories.mjs`, TASK-186.1). `expandStories` runs before the shape checks of `validate.mjs`, so placement must never throw on a damaged spec: it reads only what it can read, and writes only the `layer` and `spanLayers` that are missing. Deployment diagrams place their cards in `prep` and are not changed.
+- A CALM file becomes a spec before anything else reads it: `scripts/read-spec.mjs` hands it to `scripts/calm.mjs`, which first says what the architecture is and then makes the spec; a second file is laid over in between. The spec carries a mark (a symbol key) with the file name, so messages name parts by id. Never copy a FINOS file into this repository: examples use generic names only.
 - A step can start while the story is paused (reduced motion always does). Anything a step opens with must then show at once: `go()` drops the opening fades (`openers`) and puts the camera at its target. An explicit `t` in the URL still shows the exact frame, which `gif.py` and `verify.py` rely on.
 - `scripts/room.mjs` gives the boxes of boundaries their space. Along the flow it moves cards in the finished picture; across the flow it raises the `gap` of the cards and lays out again, only where two boxes really overlap, so a picture that was right stays the same to the byte. It also slides the title of a box past a wire that would run through it (`titleX` in the page data); where the box has no free spot, the title stays.
 - After a change of the layout or of a build check, build many random specs with the last release and with the new code: what built before must still build. In TASK-182 this found what 760 tests had not.

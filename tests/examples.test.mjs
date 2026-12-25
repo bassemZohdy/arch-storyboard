@@ -93,7 +93,11 @@ import { tmpdir as td } from 'node:os';
 import { join as j } from 'node:path';
 test('the gallery page links every example and has no external references', () => {
   const root = j(import.meta.dirname, '..'), out = mk(j(td(), 'asb-gal-'));
-  for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) cp(j(root, 'examples', d.name, 'spec.json'), j(out, d.name, 'spec.json'), { recursive: true });
+  // A spec with calm (TASK-186.4) reads the architecture file beside it, so that file is copied with the spec.
+  for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) {
+    cp(j(root, 'examples', d.name, 'spec.json'), j(out, d.name, 'spec.json'), { recursive: true });
+    for (const f of ls(j(root, 'examples', d.name))) if (f.endsWith('.architecture.json')) cp(j(root, 'examples', d.name, f), j(out, d.name, f));
+  }
   gx('node', [j(root, 'scripts/gallery.mjs'), out, j(out, 'index.html')]);
   const html = rd(j(out, 'index.html'), 'utf8');
   for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) assert.ok(html.includes(`href="${d.name}/index.html"`), d.name);

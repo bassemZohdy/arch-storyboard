@@ -11,11 +11,11 @@
     "calm": {
       "type": "string",
       "minLength": 1,
-      "description": "TASK-186.3: a path, from this file's folder, to a CALM architecture file. The spec below lays presentation over it; nodes, links and groups then need only their id, and title and nodes are not required."
+      "description": "TASK-186.3: the path, from this file's folder, of a CALM architecture file. This file then lays its presentation over that architecture: nodes, links and groups need only their id, and title and nodes are not required."
     },
     "parts": {
       "enum": ["all", "used"],
-      "description": "With calm: all draws every part of the CALM file; used draws only the parts a step plays. Left out: more than 24 parts draws only the parts in use, with a warning."
+      "description": "With calm: all draws every part of the CALM file; used draws only the parts a step plays. Left out, a picture of more than 24 parts draws only the parts in use, with a warning."
     },
     "title": {
       "type": "string"
@@ -46,7 +46,10 @@
       ]
     },
     "direction": {
-      "enum": ["RIGHT", "DOWN"]
+      "enum": [
+        "RIGHT",
+        "DOWN"
+      ]
     },
     "theme": {
       "type": "object",
@@ -247,7 +250,9 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id"],
+        "required": [
+          "id"
+        ],
         "properties": {
           "id": {
             "type": "string"
@@ -411,7 +416,9 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["lines"],
+              "required": [
+                "lines"
+              ],
               "properties": {
                 "title": {
                   "type": "string"
@@ -429,7 +436,9 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["name"],
+              "required": [
+                "name"
+              ],
               "properties": {
                 "name": {
                   "type": "string"
@@ -438,13 +447,21 @@
                   "type": "string"
                 },
                 "key": {
-                  "enum": ["PK", "FK", "UK"]
+                  "enum": [
+                    "PK",
+                    "FK",
+                    "UK"
+                  ]
                 }
               }
             }
           },
           "stereotype": {
-            "enum": ["interface", "abstract", "enum"]
+            "enum": [
+              "interface",
+              "abstract",
+              "enum"
+            ]
           },
           "attributes": {
             "type": "array",
@@ -465,7 +482,10 @@
             "type": "string"
           },
           "side": {
-            "enum": ["left", "right"]
+            "enum": [
+              "left",
+              "right"
+            ]
           }
         }
       }
@@ -558,13 +578,21 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "kind", "messages"],
+        "required": [
+          "id",
+          "kind",
+          "messages"
+        ],
         "properties": {
           "id": {
             "type": "string"
           },
           "kind": {
-            "enum": ["alt", "loop", "opt"]
+            "enum": [
+              "alt",
+              "loop",
+              "opt"
+            ]
           },
           "label": {
             "type": "string"
@@ -590,26 +618,11 @@
         "type": "object",
         "required": ["id"],
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9-]+$",
-            "description": "Letters, digits and hyphens. It goes into links (?story=id) and into export file names; names Windows reserves, such as con, are refused."
-          },
-          "title": {
-            "type": "string",
-            "description": "The name in the story menu and on the caption line."
-          },
-          "group": {
-            "type": "string",
-            "description": "Optional heading in the story menu. Stories of one group stand together in the list."
-          },
-          "about": {
-            "type": "string",
-            "description": "Optional one-line summary of the story."
-          },
-          "steps": {
-            "$ref": "#/properties/steps"
-          }
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9-]+$", "description": "Letters, digits and hyphens. It goes into links (?story=id) and into export file names; names Windows reserves, such as con, are refused." },
+          "title": { "type": "string", "description": "The name in the story menu and on the caption line." },
+          "group": { "type": "string", "description": "Optional heading in the story menu. Stories of one group stand together in the list." },
+          "about": { "type": "string", "description": "Optional one-line summary of the story." },
+          "steps": { "$ref": "#/properties/steps" }
         }
       }
     },
@@ -620,6 +633,12 @@
         "type": "object",
         "required": [],
         "properties": {
+          "transitions": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "integer", "minimum": 1 },
+            "description": "TASK-186.3: the sequence numbers of the flow's transitions, played in the order written, in place of journeys. Needs calm, or a flow of the same id."
+          },
           "title": {
             "type": "string"
           },
@@ -640,18 +659,10 @@
               "type": "object",
               "required": ["label", "at"],
               "properties": {
-                "label": {
-                  "type": "string"
-                },
-                "at": {
-                  "type": ["number", "string"]
-                },
-                "offset": {
-                  "type": "number"
-                },
-                "optional": {
-                  "type": "boolean"
-                }
+                "label": { "type": "string" },
+                "at": { "type": ["number", "string"] },
+                "offset": { "type": "number" },
+                "optional": { "type": "boolean" }
               }
             }
           },
@@ -659,13 +670,21 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["id", "kind", "at"],
+              "required": [
+                "id",
+                "kind",
+                "at"
+              ],
               "anyOf": [
                 {
-                  "required": ["links"]
+                  "required": [
+                    "links"
+                  ]
                 },
                 {
-                  "required": ["route"]
+                  "required": [
+                    "route"
+                  ]
                 }
               ],
               "properties": {
@@ -726,7 +745,12 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["node", "text", "at", "dur"],
+              "required": [
+                "node",
+                "text",
+                "at",
+                "dur"
+              ],
               "properties": {
                 "node": {
                   "type": "string"
@@ -741,7 +765,12 @@
                   "type": "number"
                 },
                 "tone": {
-                  "enum": ["def", "ok", "warn", "idle"]
+                  "enum": [
+                    "def",
+                    "ok",
+                    "warn",
+                    "idle"
+                  ]
                 },
                 "dur": {
                   "type": "number",
@@ -764,15 +793,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "transitions": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "description": "TASK-186.3: the sequence numbers of the flow's transitions, in the order they play, in place of journeys (the CALM file's flow of the same id, or the only flow)."
           }
         }
       }
@@ -801,7 +821,10 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "title"],
+        "required": [
+          "id",
+          "title"
+        ],
         "properties": {
           "id": {
             "type": "string"
@@ -823,7 +846,11 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "title", "messages"],
+        "required": [
+          "id",
+          "title",
+          "messages"
+        ],
         "properties": {
           "id": {
             "type": "string"
@@ -845,16 +872,24 @@
       }
     },
     "side": {
-      "enum": ["right", "both"]
+      "enum": [
+        "right",
+        "both"
+      ]
     }
   },
   "allOf": [
     {
       "if": {
-        "required": ["diagram"],
+        "required": [
+          "diagram"
+        ],
         "properties": {
           "diagram": {
-            "enum": ["timeline", "tree"]
+            "enum": [
+              "timeline",
+              "tree"
+            ]
           }
         }
       },
@@ -869,39 +904,27 @@
     },
     {
       "if": {
-        "required": ["diagram"],
+        "required": [
+          "diagram"
+        ],
         "properties": {
           "diagram": {
-            "enum": ["tree"]
+            "enum": [
+              "tree"
+            ]
           }
         }
       },
       "else": {
-        "if": {
-          "not": {
-            "required": ["calm"]
-          }
-        },
-        "then": {
-          "required": ["links"]
-        }
+        "if": { "not": { "required": ["calm"] } },
+        "then": { "required": ["links"] }
       }
     },
     {
       "if": {
         "allOf": [
-          {
-            "properties": {
-              "diagram": {
-                "enum": ["layered", "sequence"]
-              }
-            }
-          },
-          {
-            "not": {
-              "required": ["calm"]
-            }
-          }
+          { "properties": { "diagram": { "enum": ["layered", "sequence"] } } },
+          { "not": { "required": ["calm"] } }
         ]
       },
       "then": {
@@ -912,10 +935,15 @@
               "type": "object",
               "anyOf": [
                 {
-                  "required": ["size", "sub"]
+                  "required": [
+                    "size",
+                    "sub"
+                  ]
                 },
                 {
-                  "required": ["sections"]
+                  "required": [
+                    "sections"
+                  ]
                 }
               ]
             }
@@ -925,10 +953,14 @@
     },
     {
       "if": {
-        "required": ["diagram"],
+        "required": [
+          "diagram"
+        ],
         "properties": {
           "diagram": {
-            "enum": ["timeline"]
+            "enum": [
+              "timeline"
+            ]
           }
         }
       },
@@ -938,7 +970,11 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["start", "end", "row"]
+              "required": [
+                "start",
+                "end",
+                "row"
+              ]
             }
           }
         }
@@ -946,10 +982,14 @@
     },
     {
       "if": {
-        "required": ["diagram"],
+        "required": [
+          "diagram"
+        ],
         "properties": {
           "diagram": {
-            "enum": ["entity"]
+            "enum": [
+              "entity"
+            ]
           }
         }
       },
@@ -959,7 +999,9 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["fields"]
+              "required": [
+                "fields"
+              ]
             }
           }
         }
@@ -967,10 +1009,14 @@
     },
     {
       "if": {
-        "required": ["diagram"],
+        "required": [
+          "diagram"
+        ],
         "properties": {
           "diagram": {
-            "enum": ["swimlane"]
+            "enum": [
+              "swimlane"
+            ]
           }
         }
       },
@@ -980,65 +1026,28 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["lane"]
+              "required": [
+                "lane"
+              ]
             }
           }
         }
       }
     },
     {
-      "if": {
-        "required": ["calm"]
-      },
-      "then": {
-        "not": {
-          "required": ["steps", "stories"]
-        }
-      },
-      "else": {
-        "oneOf": [
-          {
-            "required": ["steps"]
-          },
-          {
-            "required": ["stories"]
-          }
-        ]
-      }
+      "if": { "required": ["calm"] },
+      "then": { "not": { "required": ["steps", "stories"] } },
+      "else": { "oneOf": [{ "required": ["steps"] }, { "required": ["stories"] }] }
     },
     {
-      "if": {
-        "not": {
-          "required": ["calm"]
-        }
-      },
+      "if": { "not": { "required": ["calm"] } },
       "then": {
         "required": ["title", "nodes"],
         "properties": {
-          "nodes": {
-            "type": "array",
-            "items": {
-              "required": ["kind", "title"]
-            }
-          },
-          "links": {
-            "type": "array",
-            "items": {
-              "required": ["from", "to"]
-            }
-          },
-          "stories": {
-            "type": "array",
-            "items": {
-              "required": ["title", "steps"]
-            }
-          },
-          "steps": {
-            "type": "array",
-            "items": {
-              "required": ["title", "caption"]
-            }
-          }
+          "nodes": { "type": "array", "items": { "required": ["kind", "title"] } },
+          "links": { "type": "array", "items": { "required": ["from", "to"] } },
+          "stories": { "type": "array", "items": { "required": ["title", "steps"] } },
+          "steps": { "type": "array", "items": { "required": ["title", "caption"] } }
         }
       }
     }

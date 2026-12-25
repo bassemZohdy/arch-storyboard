@@ -2,7 +2,7 @@
 // file over the architecture (calm-second.mjs reads that file and passes its entries in); with no layer it is the spec of the
 // CALM file alone. Looks, sizes, steps, traffic and the rule for large pictures live here, so calm.mjs only reads the file.
 import { textWidth } from './metrics.mjs';
-import { textRoom } from './sections.mjs';
+import { textRoom, contentHeight, sectionLines } from './sections.mjs';
 import { CALM, kindOf, readCalm, calmKind, OTHER_DOCUMENTS } from './calm.mjs';
 
 // The look of each known node type (the icons are in assets/icons.txt); datastore is what official files call a database.
@@ -18,10 +18,21 @@ export const LABELS = { request: 'Request', answer: 'Answer' };
 const CARD_H = 44;
 // More cards than this: the picture draws only the parts its steps play, unless the second file says "all" (TASK-186.3).
 export const LARGE = 24;
+// Parts no step plays stand side by side in one row: up to 8 always fit, refusals start at about 10 (measured on 330 random files, TASK-186.3).
+export const IDLE_MAX = 8;
 
 const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const arr = (v) => (Array.isArray(v) ? v : []);
+// Built-in tables are read as own keys only: a name such as constructor is an ordinary kind name.
+const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined);
 const lookOf = (type) => LOOKS.get(type) ?? NEUTRAL;
+// The kinds, edge kinds or traffic of a spec: a base map with the overlay laid over each entry. Built from entries, so that a key
+// named __proto__ stays an own property.
+const laidMap = (base, overlay) => {
+  const m = new Map(Object.entries(base));
+  for (const [k, v] of Object.entries(overlay)) m.set(k, { ...(m.get(k) ?? {}), ...v });
+  return Object.fromEntries(m);
+};
 const endOf = (ref) => (typeof ref === 'string' ? ref.split('.')[0] : ref);
 
 // The file as a spec, or the error for a CALM document that is not an architecture.
@@ -31,12 +42,18 @@ export function specFromCalm(json, file) {
   return specOf(readCalm(json, file));
 }
 
-// The width that fits the title and the sub-line, at least 130 px and in steps of 10 px; the height is one row of 44 px.
-export function sizeOf(title, sub, look) {
-  const need = Math.max(textWidth(title, 13), textWidth(sub, 12));
+// The size of a card from its texts, measured as validate measures them: the widest single line (the title at 13 px, every other
+// line at 12 px, sections included) must fit the room of the card's look, at least 130 px in steps of 10 px. The height holds the
+// lines (contentHeight) with a margin of 8 px, and is at least one row of 44 px, so a card with one sub-line keeps 44 px.
+// look: { shape, icon } of the card itself, its own shape and icon first, then its kind's.
+export function sizeOf(n, look) {
+  const title = String(n.title ?? ''), sub = arr(n.sub).map(String);
+  const sections = arr(n.sections).filter(obj).map((x) => ({ ...(typeof x.title === 'string' ? { title: x.title } : {}), lines: arr(x.lines).map(String) }));
+  const node = { title, sub, sections };
+  const need = Math.max(textWidth(title, 13), ...sub.map((t) => textWidth(t, 12)), ...sectionLines(node).flat().map((t) => textWidth(t, 12)));
   let w = 130;
   while (textRoom(w, look.shape, !!look.icon) < need) w += 10;
-  return [w, CARD_H];
+  return [w, Math.max(CARD_H, contentHeight(node) + 8)];
 }
 
 // The parts of the architecture before any second file: cards with sizes and looks, wires, boundaries, and the kinds they use.
@@ -45,7 +62,7 @@ export function draftOf(arch) {
   const nodes = arch.cards.map((c) => {
     const look = lookOf(c.type);
     if (!kinds.has(c.kind)) kinds.set(c.kind, { color: look.color, ...(look.icon ? { icon: look.icon } : {}), ...(look.shape ? { shape: look.shape } : {}) });
-    return { id: c.id, kind: c.kind, title: c.name, sub: [c.type], size: sizeOf(c.name, c.type, look), ...(c.description ? { about: c.description } : {}), ...(c.group ? { group: c.group } : {}) };
+    return { id: c.id, kind: c.kind, title: c.name, sub: [c.type], size: sizeOf({ title: c.name, sub: [c.type] }, look), ...(c.description ? { about: c.description } : {}), ...(c.group ? { group: c.group } : {}) };
   });
   const links = arch.wires.map((w) => {
     const kind = w.both ? 'both' : 'link';
@@ -142,7 +159,11 @@ export function flowStory(flow, names) {
 export function trafficOf(steps) {
   const kinds = [];
   const add = (k) => { if (typeof k === 'string' && !kinds.includes(k)) kinds.push(k); };
-  for (const s of steps) for (const j of arr(s?.journeys)) { add(j?.kind); add(j?.reply); }
+  for (const s of steps) for (const j of arr(s?.journeys)) {
+    add(j?.kind);
+    add(j?.reply);
+    for (const map of [j?.via, j?.replyVia]) if (obj(map)) for (const v of Object.values(map)) add(v);
+  }
   return kinds;
 }
 
@@ -162,12 +183,14 @@ export function usedCards(steps, links) {
   return used;
 }
 
-// The parts drawn: all of them, or with more than LARGE cards (or parts "used") only the ones in use, with the boundaries that hold
-// one of them and the wires whose ends are both drawn. Returns the lists and the note of the parts left out.
+// The parts drawn: all of them, or with more than LARGE cards or more than IDLE_MAX parts no step plays (or parts "used") only the
+// ones in use, with the boundaries that hold one of them and the wires whose ends are both drawn. Returns the lists and the note
+// of the parts left out.
 function fitParts({ nodes, links, groups, steps }, mode, fromSecond) {
   const used = usedCards(steps, links);
-  const cut = mode === 'used' || (mode === undefined && nodes.length > LARGE);
-  if (!cut) return { nodes, links, groups, notes: [], unusedDrawn: nodes.some((n) => !used.has(n.id)) };
+  const idle = nodes.filter((n) => !used.has(n.id)).length;
+  const cut = mode === 'used' || (mode === undefined && (nodes.length > LARGE || idle > IDLE_MAX));
+  if (!cut) return { nodes, links, groups, notes: [], unusedDrawn: idle > 0 };
   const kept = nodes.filter((n) => used.has(n.id)), drawn = new Set(kept.map((n) => n.id));
   const parent = new Map(groups.map((g) => [g.id, g.parent]));
   const boxes = new Set();
@@ -176,7 +199,7 @@ function fitParts({ nodes, links, groups, steps }, mode, fromSecond) {
     for (let g = n.group, guard = 0; g !== undefined && guard <= groups.length; g = parent.get(g), guard++) boxes.add(g);
   }
   const left = nodes.length - kept.length;
-  const notes = left && mode === undefined ? [{ path: '$.nodes', problem: `${left} of ${nodes.length} parts are left out, since no step plays them; a picture of more than ${LARGE} parts draws only the parts in use`,
+  const notes = left && mode === undefined ? [{ path: '$.nodes', problem: `${left} of ${nodes.length} parts are left out, since no step plays them; a picture with more than ${LARGE} parts, or with more than ${IDLE_MAX} that no step plays, draws only the parts in use`,
     fix: fromSecond ? 'write "parts": "all" in the second file to draw every part, or "parts": "used" to keep this choice and hide this warning' : 'add a second file for this CALM file with "parts": "all" to draw every part' }] : [];
   return { nodes: kept, links: links.filter((l) => drawn.has(l.from) && drawn.has(l.to)), groups: groups.filter((g) => boxes.has(g.id)), notes, unusedDrawn: false };
 }
@@ -196,9 +219,7 @@ export function assemble(arch, layer = null) {
   const L = layer ?? {};
   const draft = draftOf(arch);
   const authoredSize = new Set((L.nodes ?? []).filter((e) => Object.hasOwn(e.rest, 'size')).map((e) => e.id));
-  const kinds = { ...draft.kinds }, edgeKinds = { ...draft.edgeKinds };
-  for (const [k, v] of Object.entries(L.kinds ?? {})) kinds[k] = { ...(kinds[k] ?? {}), ...v };
-  for (const [k, v] of Object.entries(L.edgeKinds ?? {})) edgeKinds[k] = { ...(edgeKinds[k] ?? {}), ...v };
+  const kinds = laidMap(draft.kinds, L.kinds ?? {}), edgeKinds = laidMap(draft.edgeKinds, L.edgeKinds ?? {});
   const nodes = laid(draft.nodes, L.nodes ?? []), links = laid(draft.links, L.links ?? []), groups = laid(draft.groups, L.groups ?? []);
   const body = L.steps !== undefined ? { steps: L.steps }
     : L.stories !== undefined ? { stories: L.stories }
@@ -206,13 +227,15 @@ export function assemble(arch, layer = null) {
   const steps = body.steps ?? body.stories.flatMap((st) => st.steps);
   const fit = fitParts({ nodes, links: links, groups, steps }, L.parts, L.fromSecond === true);
   const used = trafficOf(steps);
-  const traffic = {};
-  for (const k of used) if (TRAFFIC[k]) traffic[k] = { ...TRAFFIC[k] };
-  for (const [k, v] of Object.entries(L.traffic ?? {})) traffic[k] = { ...(TRAFFIC[k] ?? {}), ...v };
-  const legend = L.legend !== undefined ? L.legend : used.filter((k) => TRAFFIC[k]).map((k) => ({ kind: k, label: LABELS[k] }));
+  const defaults = Object.fromEntries(used.filter((k) => own(TRAFFIC, k)).map((k) => [k, { ...TRAFFIC[k] }]));
+  const traffic = laidMap(defaults, Object.fromEntries(Object.entries(L.traffic ?? {}).map(([k, v]) => [k, { ...(own(TRAFFIC, k) ?? {}), ...v }])));
+  const declared = Object.keys(traffic);
+  const legend = L.legend !== undefined ? L.legend : used.filter((k) => declared.includes(k)).map((k) => ({ kind: k, label: own(LABELS, k) ?? k.charAt(0).toUpperCase() + k.slice(1) }));
   const authored = (names) => new Set(Object.keys(names));
-  const pick = (all, keep, own) => Object.fromEntries(Object.entries(all).filter(([k]) => keep.has(k) || own.has(k)));
-  const drawnNodes = fit.nodes.map((n) => (authoredSize.has(n.id) ? n : { ...n, size: sizeOf(String(n.title ?? ''), arr(n.sub).map(String).join(' '), kinds[n.kind] ?? {}) }));
+  const pick = (all, keep, ownKeys) => Object.fromEntries(Object.entries(all).filter(([k]) => keep.has(k) || ownKeys.has(k)));
+  const kindLook = (name) => (Object.hasOwn(kinds, name) ? kinds[name] : {});
+  const drawnNodes = fit.nodes.map((n) => (authoredSize.has(n.id) ? n
+    : { ...n, size: sizeOf(n, { shape: n.shape || kindLook(n.kind).shape, icon: n.icon || kindLook(n.kind).icon }) }));
   const out = {
     version: 1, direction: 'DOWN', ...(L.presentation ?? {}),
     title: L.title !== undefined ? L.title : draft.title,

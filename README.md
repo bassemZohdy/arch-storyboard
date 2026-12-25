@@ -17,6 +17,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 | Architecture | A system moving from its current to its target state, with NEW, CHANGED and UNCHANGED parts | [`01`](examples/01-monolith-to-services) to [`04`](examples/04-smart-city-agent), [`08`](examples/08-release-pipeline) |
 | C4 levels | One system as context, containers and components in one picture: a step opens a box and zooms into it | [`41`](examples/41-agent-c4-levels) |
 | Several stories | One system and a menu of requests: a normal one, one that runs at night, one that fails | [`44`](examples/44-shop-stories) |
+| A CALM architecture | A file in [CALM](https://calm.finos.org/), the open architecture format of FINOS: each of its flows plays as a story | [`45`](examples/45-calm-shop) |
 | Process or activity flow | Steps, decisions and labelled branches, and how the flow changes | [`05`](examples/05-refund-process-flow) |
 | State machine | States and labelled transitions, left to right or top to bottom | [`06`](examples/06-order-state-machine) |
 | Entity-relationship | Entities with typed fields and crow's-foot relationships, added step by step | [`11`](examples/11-shop-data-model) |
@@ -28,7 +29,7 @@ An Agent Skill that turns a data-only spec into **one self-contained, offline HT
 | Sequence diagram | Participants, lifelines and messages in order, added step by step | [`07`](examples/07-checkout-sequence), [`09`](examples/09-retry-sequence) |
 | Timeline (Gantt-style) | Tasks as bars on a time axis with dependencies, added step by step | [`10`](examples/10-project-timeline) |
 
-Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree`, `mindmap` and `stories`.
+Run `npx arch-storyboard types` to list the types, and `npx arch-storyboard init <template> spec.json` to start from a worked example. The templates are `architecture`, `streaming`, `c4`, `flow`, `state`, `sequence`, `timeline`, `entity`, `class`, `swimlane`, `deployment`, `tree`, `mindmap`, `stories` and `calm`.
 
 Every page has step dots, Back/Play/Next, a speed control, a loop switch, a caption per step, a checklist of what each step adds and a legend.
 
@@ -42,6 +43,16 @@ python3 scripts/verify.py examples/01-monolith-to-services/spec.json out/ --shot
 ```
 
 The built `out/index.html` works from `file://` with no network. `validate` and `build` name the failing JSON path and the fix, and exit 1 on a problem. `verify` opens the page in headless Chrome (Python 3 with Pillow, numpy and playwright), or in Firefox or WebKit with `--browser firefox|webkit`, writes `verify.json` and exits 1 when a hard gate fails; the gates are in [`references/quality-gates.md`](references/quality-gates.md). Tests: `npm test`; see [`tests/README.md`](tests/README.md).
+
+## From a CALM file
+
+An architecture that is already described in [CALM](https://calm.finos.org/) needs no spec. Every command takes the CALM file:
+
+```bash
+node scripts/build.mjs examples/45-calm-shop/shop.architecture.json out/
+```
+
+Its parts become cards, its containers boundaries and each of its flows a story; the build places everything. A file without a flow is refused, because there is nothing to play. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. Hosts, ports, controls and metadata never reach the page. Details: [`references/calm.md`](references/calm.md).
 
 ## Examples
 
@@ -69,6 +80,7 @@ Each folder holds the spec, the built page (`index.html`, open it directly), the
 | [`examples/42-agent-decision-loop`](examples/42-agent-decision-loop) | An agent's decision loop drawn twice, as a flow and as a state machine that moves with it, with a limit that hands over to a person | 12 nodes, 3 steps |
 | [`examples/43-agent-token-hops`](examples/43-agent-token-hops) | A token passed on for a user: the agent swaps the user's token for its own, every hop checks it, and the shortcut is refused | 7 nodes, 4 steps |
 | [`examples/44-shop-stories`](examples/44-shop-stories) | An online shop in four stories: an order, a refused card, the nightly check, and a card provider that is down. The build places the cards by itself | 12 nodes, 14 links, 18 steps |
+| [`examples/45-calm-shop`](examples/45-calm-shop) | An online shop from its CALM file: two flows, and a failure story from the second file | 11 nodes, 10 links, 8 steps |
 
 ### Sequence
 
@@ -282,6 +294,7 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and
 
 - Supported: architecture diagrams, process and activity flows, state machines, sequence, timeline, entity-relationship, class, swimlane, deployment and tree (mind map) diagrams, each as a stepped story; per-step SVG and PNG export, a document profile (still, flow summary, animated SVG) and an animated GIF of the whole loop (`scripts/gif.py`).
 - Several stories on one diagram work for layered and deployment diagrams.
+- From a CALM file come layered architecture diagrams. The rules of CALM itself are checked by `calm validate`, not here.
 - Out of scope: static diagrams, user stories, editor UIs, and video export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.

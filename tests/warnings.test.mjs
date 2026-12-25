@@ -7,9 +7,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from '../scripts/validate.mjs';
+import { parseSpec } from '../scripts/read-spec.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const spec = (n = '01-monolith-to-services') => JSON.parse(readFileSync(join(root, 'examples', n, 'spec.json'), 'utf8'));
+// The finished spec, as every command reads it (a spec with calm is laid over its CALM file).
+const spec = (n = '01-monolith-to-services') => parseSpec(join(root, 'examples', n, 'spec.json'));
 
 test('no example produces a warning', () => {
   for (const d of readdirSync(join(root, 'examples'))) assert.deepEqual(validate(spec(d)), [], d);

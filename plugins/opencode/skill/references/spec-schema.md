@@ -7,7 +7,9 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | Field | Required | Meaning |
 |---|---|---|
 | `version` | yes | must be `1` |
-| `title` | yes | page title |
+| `calm` | no | path of a CALM file, from the folder of this spec, with `/` between folders. The CALM file then gives the cards, boundaries, links and stories, and this spec only what is laid over them; see `references/calm.md` |
+| `parts` | no, only with `calm` | `"all"` or `"used"`: draw every part of the architecture, or only those its stories use. Left out: every part, but only the used ones with more than 24 cards or more than 8 unused ones |
+| `title` | yes, not with `calm` | page title |
 | `lang` | no | language tag of the text, such as `"en"`, `"en-GB"` or `"ar"`; written to the page's `<html lang>` and used by the voice feature. Default `"en"` |
 | `features` | no | optional page features, a unique list from `"3d"` and `"voice"`; see "Optional page features" below |
 | `diagram` | no | `"layered"` (default: architecture, flow, state machine), `"sequence"`, `"timeline"`, `"entity"`, `"class"`, `"swimlane"`, `"deployment"` or `"tree"` (also mind maps). `references/types.md` says when to use each; the sections below give their fields |
@@ -21,9 +23,9 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `legend` | no | list of traffic/edge kind keys, or `{kind, label}` objects; each must name a declared kind (at most 6) |
 | `groups` | no | group definitions (see below) |
 | `badgeRules` | no | `[{from: step, kinds: [...], badge: '…'}]` applies badges from a step onward |
-| `nodes` | yes | cards |
-| `links` | yes | connections between node ports |
-| `steps` | yes, or `stories` | storyboard |
+| `nodes` | yes, not with `calm` | cards |
+| `links` | yes, not with `calm` | connections between node ports |
+| `steps` | yes, or `stories`; neither with `calm` when all its flows are to play | storyboard |
 | `stories` | no | several stories on one diagram, in place of `steps`; see "Several stories" below |
 | `checklist` | no | `[{label, step}]`; each item jumps to its step |
 

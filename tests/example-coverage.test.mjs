@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseSpec } from '../scripts/read-spec.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const specs = readdirSync(join(root, 'examples'), { withFileTypes: true }).filter((d) => d.isDirectory())
-  .map((d) => JSON.parse(readFileSync(join(root, 'examples', d.name, 'spec.json'), 'utf8')));
+  .map((d) => parseSpec(join(root, 'examples', d.name, 'spec.json'))); // the finished spec: a spec with calm reads its CALM file
 const any = (f) => specs.some(f);
 
 const features = {

@@ -75,7 +75,7 @@ test('TASK-186.2 parseSpec returns the spec made from a CALM file, marked with i
   assert.equal(JSON.stringify(spec).includes('shop.architecture'), false, 'the mark does not reach JSON');
   for (const name of readdirSync(join(root, 'examples'))) {
     const file = join(root, 'examples', name, 'spec.json');
-    if (!existsSync(file)) continue;
+    if (!existsSync(file) || readJson(file).calm !== undefined) continue; // a spec with calm is checked by calm-example.test.mjs
     assert.deepEqual(parseSpec(file), readJson(file), `${name} loads as before`);
   }
 });

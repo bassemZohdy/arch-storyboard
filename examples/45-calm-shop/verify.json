@@ -1,0 +1,275 @@
+{
+  "label": "example",
+  "browser": "chrome",
+  "spec": "spec.json",
+  "html_kb": 84.0,
+  "steps": 8,
+  "console_errors": [],
+  "external_requests": [],
+  "stories": [
+    {
+      "id": "place-an-order",
+      "title": "An order",
+      "first": 1,
+      "steps": 4,
+      "durations": [
+        3.11,
+        7.202,
+        4.118,
+        2.776
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "jump4": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00693
+      },
+      "loop": {
+        "sum_1x_s": 17.2,
+        "measured_8x_to_1x_s": 19.0,
+        "in_45_90": false,
+        "per_step_s": [
+          3.1,
+          7.2,
+          4.1,
+          2.8
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "send-the-mail",
+      "title": "The mail goes out",
+      "first": 5,
+      "steps": 2,
+      "durations": [
+        1.97,
+        1.97
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00502
+      },
+      "loop": {
+        "sum_1x_s": 3.9,
+        "measured_8x_to_1x_s": 5.2,
+        "in_45_90": false,
+        "per_step_s": [
+          2.0,
+          2.0
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "provider-down",
+      "title": "The card provider is down",
+      "first": 7,
+      "steps": 2,
+      "durations": [
+        4.655,
+        5.884
+      ],
+      "controls_playing": {
+        "next": true,
+        "back": true,
+        "arrow_next": true,
+        "jump2": true,
+        "while_playing": true,
+        "nav": {
+          "label": "Storyboard steps",
+          "labelled": true,
+          "current": 1
+        },
+        "nav_ok": true
+      },
+      "pause": {
+        "frozen": true,
+        "paused_diff": 0.0,
+        "running_while_paused": 0,
+        "resume_diff": 0.00639
+      },
+      "loop": {
+        "sum_1x_s": 10.5,
+        "measured_8x_to_1x_s": 12.1,
+        "in_45_90": false,
+        "per_step_s": [
+          4.7,
+          5.9
+        ]
+      },
+      "visible": {
+        "ok": true,
+        "problems": []
+      },
+      "links": {
+        "ok": true,
+        "problems": []
+      }
+    }
+  ],
+  "boundaries": {
+    "groups": 1,
+    "foldable": 1,
+    "folds": [
+      {
+        "group": "shop",
+        "expanded_px": 394,
+        "folded_px": 28,
+        "expanded": true,
+        "folded": true,
+        "cards_hidden": 8,
+        "edges_hidden": 7
+      }
+    ],
+    "ok": true
+  },
+  "follow": {
+    "scrollable_px": [
+      0,
+      0
+    ],
+    "applies": false
+  },
+  "text": {
+    "after_11s_step": 4,
+    "after_11s_playing": false,
+    "at_1280": {
+      "chars": 914,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 46
+    },
+    "scroll_px_at_1280x720": 0,
+    "at_1920": {
+      "chars": 914,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 46
+    }
+  },
+  "exports": {
+    "ok": true,
+    "frames": 14,
+    "problems": [],
+    "gif_frames": []
+  },
+  "mode": {
+    "initial": "fit",
+    "baked_scale": 1.04,
+    "readable_natural": {
+      "chars": 905,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 46
+    },
+    "readable_fit": {
+      "chars": 914,
+      "small": 0,
+      "min_px": 12,
+      "pct_under_12": 0,
+      "elements": 46
+    },
+    "ok": true
+  },
+  "themes": {
+    "light": {
+      "applied": true,
+      "mean_grey": 241.7,
+      "controls": {
+        "story": 229.6,
+        "back": 219.0,
+        "pp": 219.5,
+        "next": 218.5,
+        "loop": 220.4,
+        "fit": 207.4,
+        "theme": 219.0,
+        "rate": 226.3
+      },
+      "controls_off_theme": []
+    },
+    "dark": {
+      "applied": true,
+      "mean_grey": 23.3,
+      "controls": {
+        "story": 50.0,
+        "back": 61.5,
+        "pp": 59.0,
+        "next": 61.9,
+        "loop": 59.7,
+        "fit": 74.4,
+        "theme": 61.1,
+        "rate": 52.3
+      },
+      "controls_off_theme": []
+    },
+    "toggle": true,
+    "ok": true
+  },
+  "console_errors_end": [],
+  "external_requests_end": [],
+  "offline_ok": true,
+  "shots": "screenshots",
+  "determinism": {
+    "original": "fc09c823f966",
+    "rebuilds": [
+      "fc09c823f966",
+      "fc09c823f966"
+    ],
+    "identical": true
+  },
+  "failed": [],
+  "ok": true,
+  "layout": {
+    "crossings": 0,
+    "againstFlow": 0,
+    "bends": 6,
+    "groupPass": 0
+  }
+}
