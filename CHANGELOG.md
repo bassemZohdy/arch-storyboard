@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **TASK-186.1** — In a layered diagram with plain `steps`, `layer` may be left out, as it may be with stories: the build places the cards from the steps. A boundary with neither `layer` nor `spanLayers` spans layers by itself. A `layer` you write is kept and still checked. Deployment diagrams are unchanged.
 - **TASK-186.1** — The layout checks of the build are in `scripts/layout-checks.mjs`, so the engine files stay under their 2000-line limit (1940 lines). The output does not change.
 - **TASK-190** — Pages are lighter: their code and styles are written without comments and indentation, about 4 KB less per page, which pays for the route panel. Nothing changes for a reader or in a spec.
+- **TASK-182** — CI runs every gate on a page with several stories in Firefox and WebKit too, so five pages are verified in all three engines.
 - **TASK-182, TASK-184, TASK-186** — The skill text of the Claude plugin covers what is new: stories, CALM files, the card panel, the route in words, voice and the 3D view.
 - **TASK-192** — `validate` and `types` no longer load the layout engine, which they never needed, and take about 0.1 s less. Builds of diagrams with a layout of their own, such as sequences, do not load it either.
 

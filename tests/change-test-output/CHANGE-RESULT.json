@@ -1,12 +1,12 @@
 {
-  "started_utc": "2026-12-24T08:40:02+00:00",
-  "minutes": 0.7,
-  "spec_lines_added": 238,
+  "started_utc": "2026-12-25T04:10:11+00:00",
+  "minutes": 0.8,
+  "spec_lines_added": 239,
   "spec_lines_removed": 13,
-  "spec_lines_changed": 251,
+  "spec_lines_changed": 252,
   "code_files_changed": 0,
-  "build_output": "tests\\change-test-output\\spec.json -> tests\\change-test-output\\index.html: 96.7 KB, view 1315x577, scale 0.97, layout 0 crossings / 0 against flow / 40 bends / 1 through groups, 255 ms",
-  "verify_output_tail": "   },\n    \"toggle\": true,\n    \"ok\": true\n  },\n  \"console_errors_end\": [],\n  \"external_requests_end\": [],\n  \"offline_ok\": true,\n  \"determinism\": {\n    \"original\": \"96f5361dd699\",\n    \"rebuilds\": [\n      \"96f5361dd699\",\n      \"96f5361dd699\"\n    ],\n    \"identical\": true\n  },\n  \"failed\": [],\n  \"ok\": true,\n  \"layout\": {\n    \"crossings\": 0,\n    \"againstFlow\": 0,\n    \"bends\": 40,\n    \"groupPass\": 1\n  }\n}",
+  "build_output": "tests\\change-test-output\\spec.json -> tests\\change-test-output\\index.html: 102.4 KB, view 1315x577, scale 0.97, layout 0 crossings / 0 against flow / 40 bends / 1 through groups, 565 ms",
+  "verify_output_tail": "   },\n    \"toggle\": true,\n    \"ok\": true\n  },\n  \"console_errors_end\": [],\n  \"external_requests_end\": [],\n  \"offline_ok\": true,\n  \"determinism\": {\n    \"original\": \"8b19ac522322\",\n    \"rebuilds\": [\n      \"8b19ac522322\",\n      \"8b19ac522322\"\n    ],\n    \"identical\": true\n  },\n  \"failed\": [],\n  \"ok\": true,\n  \"layout\": {\n    \"crossings\": 0,\n    \"againstFlow\": 0,\n    \"bends\": 40,\n    \"groupPass\": 1\n  }\n}",
   "checks": {
     "offline_ok": true,
     "controls": true,

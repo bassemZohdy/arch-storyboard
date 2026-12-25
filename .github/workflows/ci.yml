@@ -87,10 +87,10 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install --quiet playwright pillow numpy
           .venv/bin/python -m playwright install --with-deps ${{ matrix.browser }}
-      - name: Verify an architecture, a sequence, C4 levels (closed boxes and zoom) and the large fixture
+      - name: Verify an architecture, a sequence, C4 levels (closed boxes and zoom), several stories and the large fixture
         run: |
           for spec in examples/01-monolith-to-services/spec.json examples/07-checkout-sequence/spec.json \
-                      examples/41-agent-c4-levels/spec.json tests/fixtures/large-diagram.json; do
+                      examples/41-agent-c4-levels/spec.json examples/44-shop-stories/spec.json tests/fixtures/large-diagram.json; do
             out="$RUNNER_TEMP/$(echo "$spec" | tr '/.' '--')"
             node scripts/build.mjs "$spec" "$out"
             .venv/bin/python scripts/verify.py "$spec" "$out" --browser ${{ matrix.browser }} --no-determinism
