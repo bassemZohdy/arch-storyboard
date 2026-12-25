@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **TASK-189** — An id such as `constructor` or `toString` crashed the build of a deployment, tree, class or swimlane diagram, and broke the badges of the page in the others. Such ids work now; `__proto__`, which cannot work, is refused with a clear message.
 - **TASK-190** — `export` writes the same bytes on every checkout. On a Windows checkout with CRLF files the drawings carried those line endings; pages and exports are LF now.
 - **TASK-182** — GIFs keep the accent colours of the page. The palette was taken from the first frame only, so orange turned grey and red brown.
+- **TASK-193** — GIFs no longer blink. Every step began with an empty picture, and so did the GIF itself, which is what GitHub shows when animations are paused. Only what a step adds fades in now, and a zoom starts from the step before, as on the page.
+- **TASK-194** — The screenshots of `verify --shots` keep the colours of small marks. A red mark in the legend came out orange and a purple one grey.
 - **TASK-179** — The npm packages no longer contain Python bytecode. Both 1.5.0 packages shipped one stray file, `scripts/__pycache__/browser.cpython-314.pyc`, which the release run had written while testing.
 - **TASK-180** — `--help` and `-h` work after a command name: `arch-storyboard build --help` prints the usage of `build` and exits 0. Until now `init c4 --help` wrote a file named `--help`, and `build`, `export` and `validate` failed with a usage error. `init` also refuses any output name that starts with `-`, so a flag it does not know no longer becomes a file.
 

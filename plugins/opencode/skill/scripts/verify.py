@@ -310,6 +310,33 @@ def determinism(spec, html_path):
     return {'original': original[:12], 'rebuilds': [h[:12] for h in hashes], 'identical': all(h == original for h in hashes)}
 
 
+def shrink(im, size=256):
+    """A picture of at most `size` colours, for the screenshots (TASK-194).
+
+    Pillow's median cut (quantize) merges a small mark into a colour of its neighbourhood: a red badge came out orange, a purple
+    one grey. Here the most common colours are taken first, then the colour furthest from all taken so far, so white, the grey
+    areas and small marks keep their colour. A picture with fewer colours than size comes back exactly.
+
+    Args:
+        im: a PIL image in any mode (converted to RGB first).
+        size: the most colours the result may have.
+
+    Returns:
+        a P-mode PIL image with its palette.
+    """
+    px = np.asarray(im.convert('RGB')).astype(int)
+    key, where, count = np.unique(px[..., 0] << 16 | px[..., 1] << 8 | px[..., 2], return_inverse=True, return_counts=True)
+    c = np.stack([key >> 16, key >> 8 & 255, key & 255], 1)
+    far = lambda k: ((c - c[k]) ** 2).sum(1)
+    picks = list(np.argsort(-count, kind='stable')[:size // 2]); gap = np.min([far(k) for k in picks], axis=0)
+    while len(picks) < size and gap.max() > 0:
+        picks.append(gap.argmax()); gap = np.minimum(gap, far(picks[-1]))
+    near = np.argmin([far(k) for k in picks], axis=0)  # reshape: return_inverse is flat in numpy 2.0.0 and shaped in later ones
+    out = Image.frombytes('P', (px.shape[1], px.shape[0]), near[where].reshape(px.shape[:2]).astype('uint8').tobytes())
+    out.putpalette(c[picks].astype('uint8').tobytes())
+    return out
+
+
 def contact_sheet(files, out):
     thumbs = []
     for f in files:
@@ -320,7 +347,7 @@ def contact_sheet(files, out):
     for i, im in enumerate(thumbs):
         sheet.paste(im, ((i % cols) * 640, (i // cols) * 360))
         ImageDraw.Draw(sheet).text(((i % cols) * 640 + 8, (i // cols) * 360 + 6), f'step {i+1}', fill='#e11d48')
-    sheet.quantize(128).save(out, optimize=True)
+    shrink(sheet).save(out, optimize=True)
 
 
 def control_greys(pg):
@@ -482,7 +509,7 @@ def verify(spec, outdir, shots=None, label='example', do_det=True, browser='chro
                         t = min(4.0, max(0.8, d * .45))
                         pg.goto(f'{URL}?step={first + i + 1}&paused&t={t:.2f}&theme={theme}&fit', wait_until='load'); pg.wait_for_timeout(350)
                         f = folder / f'{tag}step-{i+1}.png'; pg.screenshot(path=str(f)); files.append(f)
-                        Image.open(f).quantize(128).save(f, optimize=True)  # flat colours: about a third of the size
+                        shrink(Image.open(f)).save(f, optimize=True)  # flat colours: about a third of the size
                     contact_sheet(files, folder / f'{tag}contact.png')
             b.close()
         r['shots'] = os.path.relpath(shots, outdir).replace(os.sep, '/')
