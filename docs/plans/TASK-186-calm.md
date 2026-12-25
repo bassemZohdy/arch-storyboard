@@ -103,7 +103,7 @@ The command line writes documentation, as Markdown or a website, with Mermaid pi
 - CALM allows three things that none of the 17 files does, so they rest on our own test files only: transitions with equal numbers (one step, all moves at once), a transition over an `interacts` with several parts (the same), and a part in two containers. Our boundaries form a tree, so such a part is drawn in the one it is `composed-of`, and a warning names the other.
 - Only official examples were tried, and `calm validate` was not run, because that would have meant a download.
 
-Left for later: flows kept in documents of their own (some official architectures without a flow have them beside), a CALM timeline (versions of an architecture) as a diagram that shows how a system changes, a flow as a sequence diagram, and writing a CALM file from a spec.
+Left for later: flows kept in documents of their own (some official architectures without a flow have them beside), a CALM timeline (versions of an architecture) as a diagram that shows how a system changes, and writing a CALM file from a spec. (A flow as a sequence diagram was on this list and became [TASK-195](TASK-195-calm-sequence.md).)
 
 ## Rules
 

@@ -62,6 +62,29 @@ Start from this one with `init calm my-shop.json`, which writes both files.
 - **Kinds** have the name of the `node-type`; other characters than letters, digits, `-` and `_` become `-`, so `ai:agent` is `ai-agent`. The same holds for ids.
 - Traffic is `request` and `answer`. Add kinds of your own under `traffic`.
 
+## One flow as a sequence diagram
+
+When the question is who calls whom and in what order, set `diagram` in the second file. The parts of one flow stand side by side, and each transition is a message:
+
+```json
+{
+  "version": 1,
+  "calm": "shop.architecture.json",
+  "diagram": "sequence",
+  "stories": [ { "id": "place-an-order", "steps": [
+    { "transitions": [1, 2, 3], "title": "The order comes in" },
+    { "transitions": [4, 5], "title": "The goods are kept" } ] } ],
+  "links": [ { "id": "t4", "label": "keep the goods" }, { "id": "t5", "label": "kept" } ]
+}
+```
+
+- **One picture, one flow.** Name it as the only entry of `stories`; leave `stories` out when the CALM file has one flow. Without `steps` it plays the flow's own steps. For two flows build two pages.
+- **`links`** here name messages, not wires: `t4` is transition 4, and a second message with the same number is `t4-2`. An answer is a message of its own, so `t4.end` is the moment the request has arrived.
+- **Write short labels.** A description that is too long for its arrow is replaced by the number of the transition, and `validate` lists those messages. Two to four words are enough; the caption keeps the full text.
+- Only messages that a step uses are drawn, so leave transitions out to shorten a long flow. `order` under `nodes` moves a participant.
+- `frames`, `phases` and `activate` work as in any sequence diagram (`references/spec-schema.md`) and take the same ids.
+- Boundaries are not drawn; `parts` and `groups` are refused, and so is an entry, chip or badge for a part that no message reaches.
+
 ## What to check with whom
 
 - `calm validate` checks the rules of CALM, and rules of an organisation belong in a CALM standard or pattern. Suggest running it first; arch-storyboard does not replace it.

@@ -1,6 +1,6 @@
 # TASK-195: a CALM flow as a sequence diagram
 
-Design, 2026-12-25. Builds on [TASK-186](TASK-186-calm.md). A flow in a CALM file says who calls whom and in what order. Today it plays on the architecture picture; this task also draws it as a sequence diagram: the parts of the flow side by side, one row for each message.
+Design, built 2026-12-25. How to use it is in `references/calm.md`. Builds on [TASK-186](TASK-186-calm.md). A flow in a CALM file says who calls whom and in what order. Today it plays on the architecture picture; this task also draws it as a sequence diagram: the parts of the flow side by side, one row for each message.
 
 ## How to ask for it
 
@@ -43,6 +43,7 @@ One picture shows one flow: the only flow of the CALM file, or the one entry of 
 - a flow whose steps draw no message
 - `parts` and `groups`: a sequence diagram has neither, and ignoring them would hide a mistake
 - `from` and `to` under `links`, as on the architecture picture, and an id that is no message of the picture (names the closest)
+- an entry under `nodes`, a chip or a badge for a part that no message reaches
 
 Any other value of `diagram` stays refused.
 

@@ -166,7 +166,7 @@ test('TASK-186.3 the second file lays over edge kinds and traffic too; declared 
 });
 
 test('TASK-186.3 diagram may only be left out or "layered"; parts may only be "all" or "used"', () => {
-  refused(() => load(SHOP(), withCalm({ diagram: 'sequence' })), /^Invalid spec at \$\.diagram: /);
+  refused(() => load(SHOP(), withCalm({ diagram: 'timeline' })), /^Invalid spec at \$\.diagram: must be "layered" or "sequence"/);
   assert.equal(load(SHOP(), withCalm({ diagram: 'layered', stories: [{ id: 'refund' }, { id: 'place-order' }] })).stories.length, 2);
   refused(() => load(SHOP(), withCalm({ parts: 'some' })), /^Invalid spec at \$\.parts: must be "all" or "used"/);
 });

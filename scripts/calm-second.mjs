@@ -4,13 +4,9 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { calmKind, readCalm, OTHER_DOCUMENTS, safeName } from './calm.mjs';
-import { assemble, flowStory, stepsOfFlow, journeysOf, captionOf, titleOf2 } from './calm-spec.mjs';
+import { assemble, flowStory, stepsOfFlow, journeysOf, messageJourneysOf, captionOf, titleOf2, fail, ok, obj, text } from './calm-spec.mjs';
+import { sequenceSpec } from './calm-sequence.mjs';
 import { closest } from './unknown-fields.mjs';
-
-const fail = (path, problem, fix) => { throw new Error(`Invalid spec at ${path}: ${problem}. Fix: ${fix}`); };
-const ok = (c, path, problem, fix) => { if (!c) fail(path, problem, fix); };
-const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const text = (v) => typeof v === 'string' && v.trim().length > 0;
 
 // The fields a second file may not write: they say what the architecture is, and they stay in the CALM file.
 const REFUSED = {
@@ -153,7 +149,7 @@ function stepsFrom(list, path, flow, ctx, used) {
     const moves = all.flatMap((t) => t.moves);
     const title = moves.length ? `${ctx.names.get(moves[0].from) ?? moves[0].from} → ${ctx.names.get(moves[moves.length - 1].to) ?? moves[moves.length - 1].to}` : titleOf2([], all, ctx.names);
     const { transitions, ...own } = raw;
-    return { title, caption: captionOf(all, title), journeys: journeysOf(runs), focus: true, ...own };
+    return { title, caption: captionOf(all, title), journeys: (ctx.journeys ?? journeysOf)(runs), focus: true, ...own };
   });
 }
 
@@ -193,12 +189,78 @@ function storyFrom(e, i, flowById, names, notes) {
 
 // The steps and stories the second file gives, or the flows of the CALM file: all of them, or one as plain steps with focus.
 // A story of the second file that is played as plain steps keeps no title, about or group: say so for the ones written.
-function unshownNote(e, notes) {
-  const written = ['title', 'about', 'group'].filter((k) => obj(e) && Object.hasOwn(e, k));
+function unshownNote(e, notes, keys = ['title', 'about', 'group'], fix = 'write the title at the top of this file, or add a second story') {
+  const written = keys.filter((k) => obj(e) && Object.hasOwn(e, k));
   if (!written.length) return;
   const list = written.length === 1 ? written[0] : `${written.slice(0, -1).join(', ')} and ${written[written.length - 1]}`;
-  notes.push({ path: '$.stories[0]', problem: `one story is played as the steps of the diagram, so its ${list} ${written.length > 1 ? 'are' : 'is'} not shown`,
-    fix: 'write the title at the top of this file, or add a second story' });
+  notes.push({ path: '$.stories[0]', problem: `one story is played as the steps of the diagram, so its ${list} ${written.length > 1 ? 'are' : 'is'} not shown`, fix });
+}
+
+// A sequence diagram's story: its about and group are not drawn, and its title is hidden when the second file has a title of its own.
+function sequenceUnshown(e, second, notes) {
+  unshownNote(e, notes, ['about', 'group', ...(second.title !== undefined ? ['title'] : [])],
+    'remove them: a sequence diagram shows the title of this file, else the title of the story, and no about or group');
+}
+
+// The flow a sequence diagram plays, and its steps. A story names the flow (the only story allowed, and its id is the flow's); plain
+// steps and no steps at all play the one flow of the CALM file. Returns the flow, its steps, the sequence numbers the steps use, the
+// path of the steps and the story (if any); the notes of the second file are added to notes.
+function sequencePlay(second, arch, notes) {
+  const { flows, names } = arch;
+  const ids = flows.map((f) => f.id).join(', ');
+  const seqCtx = { names, journeys: messageJourneysOf, noFlow: '', noFlowFix: '' };
+  ok(flows.length > 0, '$.diagram', 'the CALM file has no flow, so a sequence diagram has no message to draw', 'add a flow to the CALM file');
+  const only = (path) => {
+    if (flows.length === 1) return flows[0];
+    return fail(path, `the CALM file has ${flows.length} flows (${ids}), and a sequence diagram plays one`,
+      `write "stories": [{ "id": "<flow id>" }] with the flow to play; the ids are ${ids}`);
+  };
+  if (second.stories !== undefined) {
+    const list = listOf(second.stories, '$.stories');
+    ok(list.length === 1, '$.stories', list.length ? `a sequence diagram plays one flow, and this file lists ${list.length} stories` : 'lists no story',
+      'keep one story, the flow to play, or leave stories out');
+    const e = list[0], p = '$.stories[0]';
+    ok(obj(e), p, 'must be an object', 'write { "id": "<flow id>", "steps": [...] }');
+    ok(text(e.id), `${p}.id`, 'must be the id of a flow', `use one of the flow ids: ${ids}`);
+    const flow = flows.find((f) => f.id === e.id);
+    if (!flow) {
+      const near = closest(e.id, flows.map((f) => f.id));
+      fail(`${p}.id`, `"${e.id}" is not a flow of the CALM file, so a sequence diagram cannot play it`,
+        near ? `write the id as "${near}", the closest flow` : `use one of the flow ids: ${ids}`);
+    }
+    const used = new Set(), path = `${p}.steps`;
+    const steps = e.steps === undefined ? stepsOfFlow(flow, names, messageJourneysOf) : stepsFrom(listOf(e.steps, path), path, flow, seqCtx, used);
+    if (e.steps !== undefined) leftOver(flow, used, p, notes);
+    if (e.steps === undefined) for (const t of flow.transitions) used.add(t.n);
+    return { flow, steps, used, path, story: e, storyTitle: text(e.title) ? e.title : null };
+  }
+  if (second.steps !== undefined) {
+    const flow = only('$.steps'), used = new Set();
+    const steps = stepsFrom(listOf(second.steps, '$.steps'), '$.steps', flow, seqCtx, used);
+    leftOver(flow, used, '$.steps', notes);
+    return { flow, steps, used, path: '$.steps', story: null, storyTitle: null };
+  }
+  const flow = only('$.stories');
+  return { flow, steps: stepsOfFlow(flow, names, messageJourneysOf), used: new Set(flow.transitions.map((t) => t.n)), path: '$.steps', story: null, storyTitle: null };
+}
+
+// The spec of a sequence diagram (TASK-195): the flow the second file plays, its messages and participants, laid over the CALM file.
+// parts and groups do not apply to it; the title is the second file's, else the story's, else the flow's name.
+function specFromSequence(second, arch) {
+  ok(second.parts === undefined, '$.parts', 'a sequence diagram has no parts setting: its participants are the parts at the ends of its messages',
+    'remove parts; a part is drawn when a message reaches it');
+  ok(second.groups === undefined, '$.groups', 'a sequence diagram draws no boundaries', 'remove groups; the boundaries stay in the CALM file');
+  const notes = [];
+  const play = sequencePlay(second, arch, notes);
+  if (play.story) sequenceUnshown(play.story, second, notes);
+  return sequenceSpec(arch, {
+    ...play, notes,
+    title: second.title !== undefined ? second.title : (play.storyTitle ?? play.flow.name),
+    nodes: listOf(second.nodes, '$.nodes'), links: listOf(second.links, '$.links'),
+    kinds: kindsOf(second.kinds, '$.kinds'), edgeKinds: kindsOf(second.edgeKinds, '$.edgeKinds'), traffic: kindsOf(second.traffic, '$.traffic'),
+    legend: second.legend,
+    presentation: Object.fromEntries(Object.entries(second).filter(([k]) => !OWN.has(k))),
+  });
 }
 
 function playOf(second, arch, notes) {
@@ -233,11 +295,12 @@ function playOf(second, arch, notes) {
 export function specFromSecond(second, folder) {
   const calm = calmPath(second.calm);
   const arch = readArch(calm, resolve(folder, calm));
+  ok(second.diagram === undefined || second.diagram === 'layered' || second.diagram === 'sequence', '$.diagram', 'must be "layered" or "sequence", or left out',
+    'write "layered" for the architecture picture, "sequence" for a sequence diagram of one flow, or remove diagram');
+  ok(second.steps === undefined || second.stories === undefined, '$.stories', 'a diagram has steps or stories, not both', 'move the steps into a story, or delete stories');
+  if (second.diagram === 'sequence') return specFromSequence(second, arch);
   ok(second.parts === undefined || second.parts === 'all' || second.parts === 'used', '$.parts', 'must be "all" or "used"',
     'write "all" to draw every part, "used" to draw only the parts the steps play, or leave it out');
-  ok(second.diagram === undefined || second.diagram === 'layered', '$.diagram', 'must be "layered", or left out',
-    'a CALM file draws a layered diagram; remove diagram, or set it to "layered"');
-  ok(second.steps === undefined || second.stories === undefined, '$.stories', 'a diagram has steps or stories, not both', 'move the steps into a story, or delete stories');
   const notes = [];
   const over = overlaysOf(second, arch);
   const play = playOf(second, arch, notes);

@@ -612,7 +612,6 @@
     },
     "stories": {
       "type": "array",
-      "minItems": 2,
       "description": "Several stories on one diagram, each with its own steps (layered and deployment diagrams only). Use stories instead of steps, never both. The page gets a story menu; a link opens one story (?story=id). Cards with no layer are placed by the build.",
       "items": {
         "type": "object",
@@ -879,6 +878,10 @@
     }
   },
   "allOf": [
+    {
+      "if": { "not": { "required": ["calm"] } },
+      "then": { "properties": { "stories": { "minItems": 2 } } }
+    },
     {
       "if": {
         "required": [

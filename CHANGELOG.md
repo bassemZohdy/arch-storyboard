@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TASK-195** — A flow of a CALM file as a sequence diagram: `"diagram": "sequence"` in the second file. The parts of the flow become participants and each transition a message, answers included. A description that is too long for its arrow is replaced by the number of the transition; short labels are written under `links` by message id (`t4`).
+
 ## [1.6.0] - 2026-12-25
 
 ### Added
