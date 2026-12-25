@@ -21,10 +21,10 @@ arch-storyboard build shop.architecture.json out/
 
 The build places the cards. Nothing else is needed.
 
-- **A file without a flow is refused.** It has nothing to play. Add a flow to the CALM file, or write steps in a second file.
+- **A file without a flow is refused.** It has nothing to play. List its flow files in a second file, add a flow to the CALM file, or write steps in a second file.
 - Parts the flows do not use are drawn and dimmed. Wires that no flow uses are not drawn when there are several flows.
 - With more than 24 cards, or more than 8 that no flow uses, only the used parts are drawn, and a warning says how many are left out.
-- Schema versions 1.0 to 1.4 work. Patterns, timelines and flow documents are refused by name: pass the architecture. A flow that is kept in a document of its own is not read; copy it into `flows` of the architecture.
+- Schema versions 1.0 to 1.4 work. Patterns, timelines and flow files are refused by name when they are passed alone: pass the architecture.
 
 ## A second file for the presentation
 
@@ -61,6 +61,22 @@ Start from this one with `init calm my-shop.json`, which writes both files.
 - **`parts`**: `"all"` draws every part of a large architecture, `"used"` only those the stories use, also in a small one.
 - **Kinds** have the name of the `node-type`; other characters than letters, digits, `-` and `_` become `-`, so `ai:agent` is `ai-agent`. The same holds for ids.
 - Traffic is `request` and `answer`. Add kinds of your own under `traffic`.
+
+## Flows kept in files of their own
+
+Some projects keep each flow in its own file, a document with `transitions` at the top. List them in the second file, by their path from its folder; nothing is copied:
+
+```json
+{
+  "version": 1,
+  "calm": "shop.architecture.json",
+  "flows": ["place-an-order.flow.json", "refund.flow.json"]
+}
+```
+
+- They play after the flows of the architecture, in this order, and work like any other flow: in `stories`, in `transitions` and as a sequence diagram.
+- A flow file does not say which architecture it belongs to. The relationship ids in its transitions tell: an `unknown relationship` error often means that the flow was listed beside the wrong architecture.
+- A flow that is also written inside the architecture is refused as a duplicate. Keep it in one place.
 
 ## One flow as a sequence diagram
 

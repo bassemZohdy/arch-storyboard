@@ -109,15 +109,12 @@ function linkOverlays(list, known, drawn) {
 }
 
 // The notes of the CALM file a sequence diagram shows. Boundaries are not drawn, so the notes about containers are left out (ARCH_ONLY
-// in calm.mjs is the precedent); a note about a flow is shown only for the flow played, and notes about options and interacts stay.
+// in calm.mjs is the precedent); a note about a flow is shown only for the flow played, found by identity (each flow keeps its own
+// notes, so a flow file's notes follow it), and notes about options and interacts stay.
 const NOT_IN_SEQUENCE = /^(part "[^"]*" is in two containers|container "[^"]*" has no parts and no wire)/;
 function notesOfPicture(arch, flow) {
-  const own = arch.flows.indexOf(flow);
-  return arch.notes.filter((n) => {
-    if (NOT_IN_SEQUENCE.test(n.problem)) return false;
-    const m = /^\$\.flows\[(\d+)\]/.exec(n.path);
-    return !m || Number(m[1]) === own;
-  });
+  const others = new Set(arch.flows.filter((f) => f !== flow).flatMap((f) => f.notes ?? []));
+  return arch.notes.filter((n) => !others.has(n) && !NOT_IN_SEQUENCE.test(n.problem));
 }
 
 // The spec of a sequence diagram. arch: the CALM file as read (readCalm). play: the flow, its steps (already made), the sequence

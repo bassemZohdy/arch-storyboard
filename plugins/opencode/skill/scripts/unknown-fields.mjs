@@ -58,5 +58,11 @@ const renameTo = (name) => `rename it to "${name}", or delete it`;
 export function unknownFields(spec) {
   const out = [];
   walk(spec, SCHEMA, '$', out);
+  // flows and parts are fields of a second file beside its CALM file; in a spec without calm they do nothing (TASK-196).
+  if (isObj(spec) && !Object.hasOwn(spec, 'calm')) {
+    for (const key of ['flows', 'parts']) {
+      if (Object.hasOwn(spec, key)) out.push({ path: `$.${key}`, problem: `"${key}" has no effect without calm`, fix: `name the CALM architecture file in calm, or delete ${key}` });
+    }
+  }
   return out;
 }

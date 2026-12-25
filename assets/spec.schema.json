@@ -13,6 +13,12 @@
       "minLength": 1,
       "description": "TASK-186.3: the path, from this file's folder, of a CALM architecture file. This file then lays its presentation over that architecture: nodes, links and groups need only their id, and title and nodes are not required."
     },
+    "flows": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "TASK-196: with calm, the paths, from this file's folder, of CALM flow files (one flow each). The flows come after the flows of the architecture, in the order listed, and play like any flow of it. Without calm it has no effect."
+    },
     "parts": {
       "enum": ["all", "used"],
       "description": "With calm: all draws every part of the CALM file; used draws only the parts a step plays. Left out, a picture of more than 24 parts draws only the parts in use, with a warning."

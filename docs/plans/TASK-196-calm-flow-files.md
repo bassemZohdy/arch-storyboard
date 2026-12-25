@@ -1,6 +1,6 @@
 # TASK-196: CALM flows kept in files of their own
 
-Design, 2026-12-25. Builds on [TASK-186](TASK-186-calm.md) and [TASK-195](TASK-195-calm-sequence.md). Some CALM projects keep a flow in its own file beside the architecture. Until now such a file was refused, and the flow had to be copied into the architecture by hand.
+Design, built 2026-12-25. How to use it is in `references/calm.md`. Builds on [TASK-186](TASK-186-calm.md) and [TASK-195](TASK-195-calm-sequence.md). Some CALM projects keep a flow in its own file beside the architecture. Before this task such a file was refused, and the flow had to be copied into the architecture by hand.
 
 ## What the official files look like
 
@@ -28,7 +28,7 @@ The flows of the architecture come first, then the files in the order listed. Fr
 - A problem in a flow file names that file and the place in it: `Invalid CALM file refund.flow.json at $.transitions[2].relationship-unique-id: ...`. A relationship that is not there also names the architecture, because a flow beside the wrong architecture is the likeliest mistake. The warnings name the file too.
 - Refused at `$.flows[i]`: a path that is an address, a drive, absolute or written with a backslash; a file that is missing, cannot be read or is not a CALM flow (an architecture is told to go into `calm`); a file listed twice. Refused at `$.flows`: anything but a list, and an empty list.
 - Two flows with one `unique-id` are refused, and the message names both files. That also catches a flow that was copied into the architecture and then listed.
-- `flows` in a spec without `calm` has no effect and gets a warning.
+- `flows` in a spec without `calm` has no effect and gets a warning; so does `parts`, which had none.
 - Controls, metadata and `requirement-url` of a flow file are not read, and no message prints the content of a file.
 - The messages about an architecture without a flow, and about a flow file given in place of a spec, name this way out.
 

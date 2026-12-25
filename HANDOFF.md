@@ -6,7 +6,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 - What 1.6.0 brings: card details (TASK-181), several stories (TASK-182), voice and the 3D view as optional features (TASK-184, TASK-185), the route of a step in words (TASK-187), links to a card (TASK-188), lighter pages (TASK-190) and CALM files as a source (TASK-186).
 - Last published: 1.6.0 on 2026-12-25 (tag `v1.6.0`, commit `ece388e`, `arch-storyboard@1.6.0` and `opencode-arch-storyboard@1.6.0` on npm, GitHub release with notes from the changelog). npm can take a few minutes to show a new version after the release run is green.
-- Built since, on `claude/after-1.6.0` and not released: a CALM flow as a sequence diagram (TASK-195, `scripts/calm-sequence.mjs`). It changes `references/calm.md`, and with it the folder the plugin directory reads. The pinned `npx arch-storyboard@1.6.0` refuses `"diagram": "sequence"` in a CALM second file, so merge it together with the next release.
+- Built since, on `claude/after-1.6.0` and not released: a CALM flow as a sequence diagram (TASK-195, `scripts/calm-sequence.mjs`) and CALM flows from files of their own (TASK-196, `flows` in the second file). They change `references/calm.md`, and with it the folder the plugin directory reads. The pinned `npx arch-storyboard@1.6.0` refuses `"diagram": "sequence"` in a CALM second file and does not read `flows`, so merge both together with the next release.
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
 ## Claude plugin directory

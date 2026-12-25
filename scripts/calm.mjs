@@ -49,7 +49,8 @@ const allocator = (taken) => (candidate) => {
 
 // Stage 1. Checks the file and returns what it describes: title, names, cards (drawn parts), boundaries, wires, flows with their
 // transitions as moves, and notes (warnings the picture still shows). Every problem names the file, the path and the fix.
-export function readCalm(json, file) {
+// flowFiles: the flow files the second file lists (TASK-196), each as { json, file }; they follow the architecture's own flows.
+export function readCalm(json, file, flowFiles = []) {
   const fail = (path, problem, fix) => { throw new Error(`Invalid CALM file ${file} at ${path}: ${problem}. Fix: ${fix}`); };
   const notes = [];
   const note = (path, problem, fix) => notes.push({ path, problem: `${problem} (in ${file})`, fix });
@@ -94,7 +95,8 @@ export function readCalm(json, file) {
     }
   }
   const names = new Map([...parts].map(([raw, p]) => [ids.part.get(raw), p.name]));
-  const flowList = flowsOf(flows, relations, { ids, fail, note });
+  const entries = [...flows.map((f, i) => ({ f, file, root: `$.flows[${i}]` })), ...flowFiles.map((x) => ({ f: x.json, file: x.file, root: '$', flowFile: true }))];
+  const flowList = flowsOf(entries, relations, { ids, archFile: file, noteIn: (name) => (path, problem, fix) => { const n = { path, problem: `${problem} (in ${name})`, fix }; notes.push(n); return n; } });
   const title = titleOf(json, file, boundaries.filter((b) => b.parent === null));
   return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list) };
 }
@@ -225,40 +227,47 @@ function drawnCards(parts, holding, wires, ids) {
 
 // Flows: transitions sorted by sequence-number (stable). Each transition keeps its moves over the wires it uses; a transition whose
 // relationship draws no wire keeps none and gets a note. The label names the container and parts (or the relationship id) for a title.
-function flowsOf(flows, relations, { ids, fail, note }) {
+function flowsOf(entries, relations, { ids, archFile, noteIn }) {
   const byRaw = new Map(relations.map((r) => [r.raw, r]));
-  const takenFlow = new Set(), allocFlow = allocator(takenFlow), raws = new Set();
-  return flows.map((f, i) => {
-    const p = `$.flows[${i}]`;
+  const takenFlow = new Set(), allocFlow = allocator(takenFlow), where = new Map();
+  return entries.map(({ f, file, root, flowFile }) => {
+    const fail = (path, problem, fix) => { throw new Error(`Invalid CALM file ${file} at ${path}: ${problem}. Fix: ${fix}`); };
+    const note = noteIn(file), own = [], p = root;
     if (!isObj(f)) fail(p, 'must be an object', 'write a flow with unique-id, name and transitions');
     if (!text(f['unique-id'])) fail(`${p}.unique-id`, 'must be a non-empty string', 'give the flow a unique-id');
-    if (raws.has(f['unique-id'])) fail(`${p}.unique-id`, `duplicate unique-id "${f['unique-id']}"`, 'give each flow its own unique-id');
-    raws.add(f['unique-id']);
+    if (where.has(f['unique-id'])) {
+      const first = where.get(f['unique-id']);
+      fail(`${p}.unique-id`, first === file ? `duplicate unique-id "${f['unique-id']}"` : `duplicate unique-id "${f['unique-id']}", also in ${first}`, 'give each flow its own unique-id');
+    }
+    where.set(f['unique-id'], file);
     if (!text(f.name)) fail(`${p}.name`, 'must be a non-empty string', 'name the flow in a few words');
     if (f.description !== undefined && typeof f.description !== 'string') fail(`${p}.description`, 'must be a string', 'use a string, or "" for none');
     if (!Array.isArray(f.transitions)) fail(`${p}.transitions`, 'must be a list of transitions', 'write transitions as a JSON array');
     if (!f.transitions.length) fail(`${p}.transitions`, 'needs at least one transition', 'list the moves of the flow, each with its relationship and sequence-number');
-    const sorted = f.transitions.map((t, k) => transitionOf(t, `${p}.transitions[${k}]`, byRaw, fail, k)).sort((x, y) => x.n - y.n || x.k - y.k);
+    const from = flowFile ? archFile : null; // a flow file's relationships are those of the architecture it is listed beside
+    const sorted = f.transitions.map((t, k) => transitionOf(t, `${p}.transitions[${k}]`, byRaw, fail, k, from)).sort((x, y) => x.n - y.n || x.k - y.k);
     const transitions = sorted.map((t) => {
       const r = byRaw.get(t.rel);
       const moves = r.ends.map(([a, b], j) => ({ from: ids.part.get(t.back ? b : a), to: ids.part.get(t.back ? a : b), wire: r.wires[j].id }));
-      if (!moves.length) note(t.path, `the transition over "${t.rel}" has no wire, so its step has no move`, 'none needed; the step keeps its caption');
+      if (!moves.length) own.push(note(t.path, `the transition over "${t.rel}" has no wire, so its step has no move`, 'none needed; the step keeps its caption'));
       const label = CONTAINMENT.includes(r.type) ? { container: ids.part.get(r.container), members: r.members.map((m) => ids.part.get(m)) } : { relId: t.rel };
       return { n: t.n, back: t.back, desc: t.desc, path: t.path, rel: t.rel, moves, label };
     });
-    return { id: allocFlow(flowIdOf(f['unique-id'])), name: flat(f.name), about: typeof f.description === 'string' ? flat(f.description) : '', transitions };
+    return { id: allocFlow(flowIdOf(f['unique-id'])), name: flat(f.name), about: typeof f.description === 'string' ? flat(f.description) : '', transitions, notes: own };
   });
 }
 
 // A flow id keeps letters, digits and -; a name Windows reserves gets -flow (stories name files, see checkStories).
 export const flowIdOf = (raw) => { const id = raw.replace(/[^A-Za-z0-9-]/g, '-'); return RESERVED.test(id) ? `${id}-flow` : id; };
 
-function transitionOf(t, q, byRaw, fail, k) {
+function transitionOf(t, q, byRaw, fail, k, archFile = null) {
   if (!isObj(t)) fail(q, 'must be an object', 'write a transition with relationship-unique-id, sequence-number and description');
   const rid = t['relationship-unique-id'];
   if (!text(rid)) fail(`${q}.relationship-unique-id`, 'must be the unique-id of a relationship', 'name a relationship from relationships[]');
   if (!byRaw.has(rid)) {
     const near = closest(rid, [...byRaw.keys()]);
+    if (archFile) fail(`${q}.relationship-unique-id`, `unknown relationship "${rid}" in the architecture ${archFile}`,
+      near ? `use "${near}", the closest unique-id of ${archFile}, or list this flow beside the architecture that has the relationship` : `use a unique-id from the relationships of ${archFile}`);
     fail(`${q}.relationship-unique-id`, `unknown relationship "${rid}"`, near ? `use "${near}", the closest unique-id, or add the relationship` : 'use a unique-id from relationships[]');
   }
   if (!Number.isSafeInteger(t['sequence-number'])) fail(`${q}.sequence-number`, 'must be a whole number', 'number the moves 1, 2, 3 in the order they happen');
