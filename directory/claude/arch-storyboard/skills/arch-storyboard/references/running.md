@@ -14,4 +14,4 @@ Every command runs the package through the package runner that ships with Node 2
   Ask the package for its version through the runner with its no-fetch, offline and quiet options.
 
   It uses no network. When it prints this plugin's version, run the commands as written.
-- **Not there: ask before fetching.** Say what and from where: this plugin's version of the package and its one dependency `elkjs` (the layout engine, used only at build time), about 8 MB unpacked, from the public registry. Offer to add it to the project as a dev-only dependency with the project's own installer, or to let the runner fetch it once, and do neither until the user picks one.
+- **Not there: ask before fetching.** Say what and from where: this plugin's version of the package and its one dependency `elkjs` (the layout engine, used only at build time), about 9 MB unpacked, from the public registry. Offer to add it to the project as a dev-only dependency with the project's own installer, or to let the runner fetch it once, and do neither until the user picks one.

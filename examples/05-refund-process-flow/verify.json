@@ -34,7 +34,7 @@
   ],
   "loop": {
     "sum_1x_s": 65.7,
-    "measured_8x_to_1x_s": 66.6,
+    "measured_8x_to_1x_s": 67.6,
     "in_45_90": true,
     "per_step_s": [
       15.4,
@@ -139,6 +139,7 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
+  "shots": "screenshots",
   "determinism": {
     "original": "d26b177e45af",
     "rebuilds": [

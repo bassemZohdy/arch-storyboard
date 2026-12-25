@@ -2,7 +2,8 @@
   "version": 1,
   "title": "Adding autonomy to a smart city app",
   "features": [
-    "voice"
+    "voice",
+    "3d"
   ],
   "pacing": {
     "speed": 330,

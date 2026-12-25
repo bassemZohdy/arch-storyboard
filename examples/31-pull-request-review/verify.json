@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.0065
+    "resume_diff": 0.00653
   },
   "durations": [
     16.34,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 59.9,
-    "measured_8x_to_1x_s": 60.7,
+    "measured_8x_to_1x_s": 60.6,
     "in_45_90": true,
     "per_step_s": [
       16.3,
@@ -165,6 +165,7 @@
   "console_errors_end": [],
   "external_requests_end": [],
   "offline_ok": true,
+  "shots": "screenshots",
   "determinism": {
     "original": "92a9abb66062",
     "rebuilds": [

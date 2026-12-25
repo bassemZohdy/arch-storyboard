@@ -1,5 +1,4 @@
 // Spec -> ELK graph -> flat geometry. This file only translates formats; it never invents positions.
-import ELK from 'elkjs/lib/elk.bundled.js';
 import { textWidth } from './metrics.mjs';
 import { timeline } from './timeline.mjs';
 import { typeOf } from './types.mjs';
@@ -199,6 +198,8 @@ function tangles(geo, spec) {
 }
 
 async function elkLayout(spec) {
+  // elkjs is loaded here, not at the top: validate and types import this module but never lay out, and the engine is big.
+  const { default: ELK } = await import('elkjs/lib/elk.bundled.js');
   const mkNode = (n) => {
     const ports = n.ports.map((p) => {
       const [side, name] = p.split(':');

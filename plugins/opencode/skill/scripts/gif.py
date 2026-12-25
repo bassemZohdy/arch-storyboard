@@ -3,7 +3,9 @@
 Usage: python3 scripts/gif.py PAGE.html OUT.gif [--story <id>] [--fps 3] [--width 800] [--max-kb 1500] [--theme light|dark]
 A page with stories gets the steps of one story: --story names it, and the first story is used when it is left out (TASK-182.4).
 An unknown id, or --story on a page with steps, exits 2 and writes nothing.
-Frames are seeked (`?step=N&paused&t=S`), not recorded, so the file is the same on every run. A GIF is the format a
+Frames are seeked in ONE page, step after step, through the page's own API (`go`, `play`, `pause` and the clock of each
+animation), not recorded: each step starts from the end of the step before, as the loop plays on, so a card the step already
+showed stays solid and a zoom starts from the camera the step before it ended with (TASK-193). The file is the same on every run. A GIF is the format a
 README or a chat can show inline. Budgets: --width is the most it will be and --max-kb the most it will weigh; when the first
 encode is over the size budget it drops every other frame (halving the fps) and then narrows the picture in steps of 15 %,
 stopping at 400 px, and says what it did. --max-kb 0 turns the size budget off."""
@@ -44,6 +46,15 @@ ACCENTS_JS = """(ids) => {
   }
   return [...out];
 }"""
+# Seeks every animation of the page to ms (null: the end of the step on screen) and waits until the page has drawn that time:
+# the page writes its camera in its own animation frame, so two animation frames after the seek the picture is the sought one.
+SEEK_JS = """async (ms) => {
+  const at = ms === null ? window.__storyboard.duration() - 1 : ms;
+  for (const a of document.getAnimations()) a.currentTime = at;
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+}"""
+# Plays the step from its start the way the loop does, then pauses it at its first frame.
+ENTER_JS = "(i) => { const s = window.__storyboard; s.play(); s.go(i); s.pause(); }"
 HEX = re.compile(r'#([0-9a-fA-F]{6})\b')
 RGB = re.compile(r'rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)(?:[\s,/]+([\d.]+%?))?\s*\)')
 
@@ -91,10 +102,13 @@ with sync_playwright() as pw:
     cut = fit_frames(pg, url, idx, a.theme)  # a frame that cuts the caption or a card is said, not hidden
     for c in cut: print(f'gif: {c}', file=sys.stderr)
     durs = [v / 1000 for v in pg.evaluate('(ids)=>{const s=window.__storyboard,o=[];for(const i of ids){s.go(i);o.push(s.duration())}return o}', idx)]  # seconds per step at 1x
+    pg.goto(f'{url}?step={idx[-1]+1}&paused&t=0&theme={a.theme}&fit'); pg.wait_for_timeout(300)  # the loop's last step: the first step follows it
     for i, d in zip(idx, durs):
+        pg.evaluate(SEEK_JS, None)  # the step on screen runs to its end and its camera arrives there
+        pg.evaluate(ENTER_JS, i)
         t = 0.0
         while t < d:
-            pg.goto(f'{url}?step={i+1}&paused&t={t:.2f}&theme={a.theme}&fit'); pg.wait_for_timeout(60)
+            pg.evaluate(SEEK_JS, t * 1000)
             im = Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
             h = round(im.height * a.width / im.width)
             frames.append(im.resize((a.width, h), Image.LANCZOS)); t += 1 / a.fps

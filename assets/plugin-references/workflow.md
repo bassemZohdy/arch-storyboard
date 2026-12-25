@@ -11,4 +11,4 @@ Part of the skill in `SKILL.md`; follow it after `running.md`.
 6. **Deliver** `out/index.html` (copy it to the caller's requested path) plus the spec. Never patch generated HTML to hide a defect: fix the spec, a hint or the runtime, then rebuild.
 
 ## Export (optional)
-`arch-storyboard export spec.json svg/` writes one standalone SVG per step (`step-1.svg`, `step-2.svg`, ...) for documents and slides; the files carry their own styling and make no external request. Add the png option for a PNG per step: it needs Python 3 with playwright and Chrome, so ask before adding either, and deliver the SVGs when the user declines.
+`arch-storyboard export spec.json svg/` writes one standalone SVG per step (`step-1.svg`, `step-2.svg`, ...) for documents and slides; the files carry their own styling and make no external request. A diagram with several stories gets one folder per story, named by its id, and the story option with an id exports one of them. Add the png option for a PNG per step: it needs Python 3 with playwright and Chrome, so ask before adding either, and deliver the SVGs when the user declines.

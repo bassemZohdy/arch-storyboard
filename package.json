@@ -1,6 +1,6 @@
 {
   "name": "arch-storyboard",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "description": "Animated step-by-step diagrams as one offline HTML file: architecture, process flows, state machines, sequence, timeline, entity, class, swimlane, deployment and tree diagrams",
   "license": "MIT",
@@ -22,7 +22,7 @@
     "assets",
     "tests/README.md",
     "examples/*/spec.json",
-  "examples/45-calm-shop/shop.architecture.json",
+    "examples/45-calm-shop/shop.architecture.json",
     "plugins/README.md",
     "!**/__pycache__"
   ],

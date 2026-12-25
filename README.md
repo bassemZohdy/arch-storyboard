@@ -222,14 +222,14 @@ A node is a card unless its kind or the node itself sets `shape`: `database`, `q
 The npm package ships a CLI, so no clone is needed (Node 22 or later):
 
 ```bash
-npx arch-storyboard@1.5.0 init flow spec.json   # a worked spec to start from; `types` lists the templates
-npx arch-storyboard@1.5.0 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
-npx arch-storyboard@1.5.0 build spec.json out/ [--json] [--features 3d,voice]   # --json prints one verdict with the layout counts; --features adds page features for this build
-npx arch-storyboard@1.5.0 fmt spec.json [--check]   # reading-order keys, two-space indent
-npx arch-storyboard@1.5.0 diff old.json new.json [--full] [--json]   # nodes and links added, removed or changed; --full adds story and settings
-npx arch-storyboard@1.5.0 types   # the diagram types and their init templates
-npx arch-storyboard@1.5.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
-npx arch-storyboard@1.5.0 export spec.json svg/ [--png] [--theme light|dark] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
+npx arch-storyboard@1.6.0 init flow spec.json   # a worked spec to start from; `types` lists the templates
+npx arch-storyboard@1.6.0 validate spec.json [--json] [--strict] [--root DIR]   # --strict fails on warnings; --root checks each `source` path
+npx arch-storyboard@1.6.0 build spec.json out/ [--json] [--features 3d,voice]   # --json prints one verdict with the layout counts; --features adds page features for this build
+npx arch-storyboard@1.6.0 fmt spec.json [--check]   # reading-order keys, two-space indent
+npx arch-storyboard@1.6.0 diff old.json new.json [--full] [--json]   # nodes and links added, removed or changed; --full adds story and settings
+npx arch-storyboard@1.6.0 types   # the diagram types and their init templates
+npx arch-storyboard@1.6.0 verify spec.json out/ --shots shots/   # optional: Python 3 with Pillow, numpy, playwright, and Chrome; exits 1 when a gate fails
+npx arch-storyboard@1.6.0 export spec.json svg/ [--png] [--theme light|dark] [--story ID] [--profile document [--animated]]   # one standalone SVG per step (dark unless told otherwise); --png needs Python 3 with playwright and Chrome
 ```
 
 For `diff`, exit 0 means unchanged, 1 means differences and 2 means an input or usage error. Other commands return 0 on success. `verify` and `export --png` use `python3` (or the interpreter named in `ARCH_STORYBOARD_PYTHON`) and the browser in `CHROME_PATH`, else an installed Chrome or Chromium, else Playwright's own Chromium.
@@ -252,7 +252,7 @@ Use `--json` with either mode to read `different` and `changes` in CI. Invalid i
 /plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard
 ```
 
-The plugin lives in `skills/arch-storyboard/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx arch-storyboard@1.5.0` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 22 or later; the HTML it builds works offline.
+The plugin lives in `skills/arch-storyboard/` and holds only Markdown, JSON, PNG and text files: a `SKILL.md` that runs the pinned `npx arch-storyboard@1.6.0` above (asking before it downloads anything) and the reference docs. The first run needs network and Node 22 or later; the HTML it builds works offline.
 
 ## Provider packages
 
@@ -276,7 +276,7 @@ Install/check commands are in `plugins/README.md`. No provider manifest installs
 
 ## Releasing (CI)
 
-CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and 24 and on Windows, regenerates the plugin copies and fails on drift; a second job (`verify`) installs Python with Playwright, builds one example and the large fixture and runs `scripts/verify.py` on both in the runner's Chrome; a third (`browsers`) runs it on four pages in Firefox and in WebKit. A release is a tag:
+CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and 24 and on Windows, regenerates the plugin copies and fails on drift; a second job (`verify`) installs Python with Playwright, builds one example and the large fixture and runs `scripts/verify.py` on both in the runner's Chrome; a third (`browsers`) runs it on five pages in Firefox and in WebKit. A release is a tag:
 
 1. Bump `version` in `package.json` **and** `plugins/opencode/package.json` (they must match), and the version in the two plugin manifests (`plugins/claude/.claude-plugin/plugin.json`, `skills/arch-storyboard/.claude-plugin/plugin.json`). Change every pinned `arch-storyboard@<version>` in the docs and the plugin `SKILL.md`, then run `node scripts/package-plugins.mjs`. Move the `CHANGELOG.md` `[Unreleased]` notes into a `## [<version>] - <date>` section, commit, then `git tag v<version> && git push --tags` (publishing a GitHub release for a new tag in the web UI creates the tag too).
 2. The release workflow (`.github/workflows/release.yml`) re-runs the tests and the drift check, publishes both npm packages (`arch-storyboard`, `opencode-arch-storyboard`) with provenance, and creates a GitHub release whose notes are the changelog section (`scripts/release-notes.mjs`).
@@ -298,6 +298,6 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and
 - Out of scope: static diagrams, user stories, editor UIs, and video export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.
-- Every example is verified in headless Chrome; four pages also in Firefox and in WebKit, the engine of Safari, on every push. Safari itself, and phones, are not tested. Free-form graphs beyond the examples are not claimed as verified.
+- Every example is verified in headless Chrome; five pages also in Firefox and in WebKit, the engine of Safari, on every push. Safari itself, and phones, are not tested. Free-form graphs beyond the examples are not claimed as verified.
 - A spec is data, and the build treats it as untrusted: text is escaped, colours must be `#rrggbb` and kind names plain identifiers, so spec text cannot add markup or script to the page.
 - Open tasks are in [`TODO.md`](TODO.md); finished work is in [`CHANGELOG.md`](CHANGELOG.md).
