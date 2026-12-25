@@ -55,6 +55,11 @@ export function labelCentre(lb, pts, boxes) {
   if (!lb.beside) return mid;
   return Math.abs(p[1] - q[1]) < 1e-9 ? [mid[0], mid[1] - 2 - lb.h / 2] : [mid[0] + 4 + lb.w / 2, mid[1]];
 }
+// A boundary a step shows: its `from` is reached and the step is not in its `hidden` list (TASK-197). A fold or a closed box
+// applies only to a shown boundary, so a folded one that a step hides keeps no box to reopen and folds again when it returns.
+export const groupShown = (g, step) => step >= (g.from || 1) && !(g.hidden || []).includes(step);
+// The folds that apply at a step: the ids in `ids` whose boundary the step shows (groups: the spec's boundaries).
+export function shownFolds(groups, step, ids) { return new Set([...ids].filter((id) => { const g = groups.find((x) => x.id === id); return !!g && groupShown(g, step); })); }
 // Which cards and boundaries a set of collapsed boundaries hides. groups: [{ id, members, kids }] (kids are nested boundaries).
 export function hiddenIds(groups, collapsed) {
   const nodes = new Set(), kids = new Set();

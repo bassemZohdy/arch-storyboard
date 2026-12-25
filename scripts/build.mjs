@@ -100,7 +100,7 @@ for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link 
 const use = spec.stories ? usedBy(spec) : null;
 const storiesOf = (map, id) => (use ? { in: map[id] || [] } : {});
 const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from), b: nodeOf(e.to), ...storiesOf(use?.links, e.id),
-  from: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
+  from: e.from_step || 1, ghost: e.ghost || [], ...(e.hidden !== undefined ? { hidden: e.hidden } : {}), pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
   ...(e.label ? { label: { text: e.label, ...Object.fromEntries(Object.entries(geo.labels[e.id]).map(([k, v]) => [k, typeof v === 'number' ? rnd(v) : v])) } } : {}) }));
 const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
 const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));
@@ -148,7 +148,7 @@ const data = {
     const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };
     // A boundary the spec closes carries its steps and its box text (label); the page reads nothing else of it.
     const closed = g.closed || [];
-    return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY), ...movedTitle(g, titleY, r, geo.edges), members, kids,
+    return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, ...(g.hidden !== undefined ? { hidden: g.hidden } : {}), spanLayers: !!g.spanLayers, titleY: rnd(titleY), ...movedTitle(g, titleY, r, geo.edges), members, kids,
       ...(closed.length ? { closed, label: closedLabel(g, box) } : {}), ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
   }),
   nodes: spec.nodes.map((n) => {

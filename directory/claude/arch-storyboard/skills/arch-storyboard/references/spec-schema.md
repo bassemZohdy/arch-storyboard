@@ -55,7 +55,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `watch` | optional: what to be careful about with the part, shown under "Watch for" in the same panel; a non-empty string |
 | `ghost` | steps where the node is shown ghosted |
 | `newAt` | step where it gets a NEW badge |
-| `badges` | `{stepNumber: "new|changed|unchanged|ghost|failed"}` |
+| `badges` | `{stepNumber: "new|changed|unchanged|ghost|failed|gone"}` |
 | `gap` | per-node `spacing.individual` hint in ELK |
 | `spread` | ELK `DISTRIBUTED` port alignment on a tall box |
 
@@ -71,6 +71,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 - Otherwise give `layer`; ELK creates the compound box. In a layered diagram, give neither: the build sets `spanLayers` and places the boundary by its cards, as it does for stories (TASK-186.1).
 - On the page a boundary folds: its title row is a button that hides the member cards, their badges and chips and the wires that run between them, and shrinks the box to the title (a nested group folds with its parent). A wire from a folded card to a card outside stays drawn and is redrawn to end on the folded title strip. Sequence phases have no cards and never fold. The fold is page-only state; the export and the verifier draw the expanded picture.
 - `from` is the first visible step.
+- `hidden: [steps]` lists the steps in which the box is not drawn at all. Its cards stay. A boundary that a step hides cannot be `closed` or `zoom`ed to in that step, and the check says so.
 - `closed: [steps]` lists the steps in which the boundary is drawn as one solid box at its full size, with its icon, title and `sub` lines in the middle. Its cards, their badges and chips, its inner boundaries and the wires between them are hidden, and a wire to the outside ends at the edge of the box. The layout is always the one with everything open. It is part of the story, so the exports draw it too. On the page the box is a button: it opens and zooms in, its title row closes it again, and the next step returns to the spec.
 - `sub: ["[Software system]", ...]` gives the lines under the title of a closed box. They show only while it is closed.
 - Spacing inside a box ELK lays out (no `spanLayers`): `gapNode` is the space between rows (default 42), `gapLayer` the space between columns (default 36) and `padBottom` the space under the last card (default 28). `gapLayer` matters only when the box holds more than one column, as in a deployment diagram: raise it when a link label or chip needs room, lower it when the picture is too wide.
@@ -88,6 +89,8 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 ```
 
 `from`/`to` are `nodeId.portName` (use `api.in` or `api.W:in` for a port declared as `W:in`. Each port name must be unique on its node); a node that lists no ports also accepts the plain node id. `kind` must exist in `edgeKinds`. `from_step`/`ghost` control connector visibility. `source` (optional) works as on a node, and is skipped when `from_step` is above 1. `label` (optional, short) is drawn on the link: "yes"/"no" on a decision, an event on a transition, a message name.
+
+`hidden: [steps]` lists the steps in which the link is not drawn at all (TASK-197). It wins over `ghost` and `from_step`: a hidden link is neither drawn nor dimmed in those steps, and no journey may travel it there. Use it when a wire ends; `ghost` only dims it.
 
 Ports are optional on a layered spec. When no node lists a port, the build draws **bundled wires**: the links leaving one card (or arriving at one) share a trunk that splits near the ends, so a fan-out or fan-in reads as one wire instead of several parallel ones. Hand-author ports for a precise attachment side or order; a spec with any port keeps one port per link end instead, and links that cross at a card are untangled by swapping those ports (the same applies once every link names a port).
 
@@ -134,6 +137,7 @@ Two links running the same direction between one pair of nodes warn as **overwir
 - `fizzle: true` stops packets at 72 % of the last edge — useful for “no consumer yet”.
 - `chips[].node` is a node id; `tone` is `def|ok|warn|idle`; `dur` is seconds. Chips with overlapping times stack downward; the build reserves that space.
 - `badges` on a step override node badges for that step. `"failed"` (a red badge and outline) stays on the card in the steps that follow, until the end of the story or until a step gives the card another badge.
+- `"gone"` (a GONE badge on a dashed red outline, the card dimmed) marks a card that is removed. Put the card in the step's `ghost` list as well. To take the card off after that step, give it a `from` past the last step and list it in `appear` of every step that has it: a card shows only in the steps that name it then.
 - `appear` and `ghost` list **node ids** shown, or shown dimmed, at this step only: for that step they override the node's own `from`/`ghost` (a node in `appear` is fully shown even if `from` is later; a node in `ghost` is dimmed to 42 % opacity even if it is already on). At every other step the node's own rules resume. A step-level `ghost` node is dimmed and dashed but carries **no NOT YET badge** — use node-level `ghost` when the badge is wanted. Connected links follow the endpoints: a link is on only when both endpoints are shown, and ghost when any endpoint is dimmed.
 
 ## Optional page features

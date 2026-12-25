@@ -1,6 +1,6 @@
 # TASK-197: a CALM timeline as a diagram that shows how a system changes
 
-Design, 2026-12-25, waiting for approval; nothing is built. Builds on [TASK-186](TASK-186-calm.md). A CALM timeline lists versions of one architecture, called moments. This task plays them as steps: what is new, what changed and what is gone. It is not the existing `"diagram": "timeline"`, which draws task bars on an axis; the guide has to keep the two apart.
+Design, 2026-12-25, approved the same day. Builds on [TASK-186](TASK-186-calm.md). A CALM timeline lists versions of one architecture, called moments. This task plays them as steps: what is new, what changed and what is gone. It is not the existing `"diagram": "timeline"`, which draws task bars on an axis; the guide has to keep the two apart.
 
 ## What a timeline file looks like
 
@@ -38,6 +38,15 @@ One layered picture holds every part of every version, and each part keeps its p
 
 Each architecture is read on its own by today's reader, so a problem names that file. The results are merged, not the files: parts and boundaries by `unique-id`, wires by their two ends. Merging the files first was tried and is wrong: a wire whose ends change is then drawn with its later ends from the start, and two versions together can look like containers that hold each other.
 
+Rules of the merge:
+
+- **Ids.** Parts are matched by the `unique-id` as written, and the ids of the diagram are given out once, after the merge. Given out per file, `a.b` and `a-b` could swap theirs between two versions.
+- **NEW and GONE follow the parts of a version, not its cards.** A container without a wire has no card. When it gets one, it is not new.
+- **A boundary whose parts all stand in another one in their latest version has nothing left to hold.** It is not drawn, in any step, and a warning says so. This is the one exception to the contract.
+- **A wire that turns round** is drawn in its latest direction, with a warning. Both arrows would show a wire no version has.
+- **Flows are taken out before a file is read,** so a mistake in a flow that is never played stops nothing.
+- Today's date is never read: the same files give the same page on any day.
+
 Cards need nothing new: a step can already show, dim and badge a card that is not always there (`appear`, `ghost`, `badges`), also one that comes back. Missing in our format are two things, and both are useful in any spec:
 
 - `hidden: [steps]` on a link or a boundary: the steps in which it is not shown, as `ghost` lists those in which it is dimmed. Today a wire can start late but never end while both its cards stay.
@@ -59,7 +68,8 @@ A throwaway copy of the code, outside this repository, turned eight timelines in
 
 - All eight built. The CALM project's own has 13 cards and is an 80 KB page; the one of 29 cards is 91 KB, and small to read.
 - In the browser 28 of 29 steps showed exactly the parts of their version. The other had a boundary that left and came back, for which the trial had only a last step. `hidden` as a list covers it.
-- `verify`, `export` and `gif` were not tried on them.
+- `verify`, `export` and `gif` were tried on two of them after the approval, and pass.
+- That count looked at solid cards and wires only. The test of the real feature also counts the dimmed ones.
 
 ## Refused, with a message
 

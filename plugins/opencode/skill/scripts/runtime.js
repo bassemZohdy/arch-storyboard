@@ -43,11 +43,11 @@ const nodeById = {}, edgeById = {}, groupById = {};
 // label (a closed box). Folding hides the cards, badges, chips and wires that end inside; a nested boundary folds with its
 // parent. The geometry is shared with the exports (scripts/closed.mjs), so the page and the exports cannot drift.
 const collapsed = new Set(), membersOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {}, labOf = {};
-let H = hiddenIds(DATA.groups, collapsed); // what the current folds hide; applyCollapse refreshes it
-const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, collapsed, ed.a, ed.b);
+let folded = new Set(), H = hiddenIds(DATA.groups, folded); // folded: the folds that apply now; applyCollapse refreshes both
+const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, folded, ed.a, ed.b);
 const boxes = (id) => boxesOf(DATA.groups.find((g) => g.id === id));
 const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed; // only a boundary the spec closes carries a closed list
-const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; }; // a folded card is named by its boundary
+const who = (id) => { const f = foldedIn(DATA.groups, folded, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; }; // a folded card is named by its boundary
 DATA.groups.forEach((g) => {
   const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
   boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
@@ -94,7 +94,7 @@ function toggleGroup(id) {
 // A wire with a folded end is cut where it enters that boundary and its label moves to the part of the wire that is left.
 function reroute(ed) {
   const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
-  const fa = foldedIn(DATA.groups, collapsed, ed.a), fb = foldedIn(DATA.groups, collapsed, ed.b);
+  const fa = foldedIn(DATA.groups, folded, ed.a), fb = foldedIn(DATA.groups, folded, ed.b);
   const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
   const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
   if (moved && !pts) { x.e.style.display = 'none'; return; }
@@ -109,11 +109,12 @@ function reroute(ed) {
   }
 }
 function applyCollapse() {
-  H = hiddenIds(DATA.groups, collapsed);
+  folded = shownFolds(DATA.groups, cur + 1, collapsed); // a fold waits while its boundary is hidden or not yet shown (TASK-197)
+  H = hiddenIds(DATA.groups, folded);
   DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
   DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdgeOf(ed) ? 'none' : ''; reroute(ed); }); // always: a hidden wire restores its own path and length
   DATA.groups.forEach((g) => {
-    const e = groupById[g.id], on = collapsed.has(g.id), closed = closedGroup(g.id), shut = on && closed;
+    const e = groupById[g.id], on = folded.has(g.id), closed = closedGroup(g.id), shut = on && closed;
     if (stripOf[g.id]) {
       const { strip } = boxes(g.id), fold = on && !closed; // a boundary the spec does not close folds to its title strip
       boxOf[g.id].setAttribute('y', fold ? strip.y0 : g.y);
@@ -172,7 +173,7 @@ DATA.bars.forEach((b) => {
   barById[b.id] = g;
 });
 
-const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
+const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off'; // hidden wins over ghost and from
 // A step's own appear/ghost lists override the node's from/ghost for that step only, then its own rules resume.
 const nodeState = (n, step) => { const st = DATA.steps[step - 1];
   return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
@@ -227,7 +228,7 @@ function buildTimeline(step) {
     const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
     o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed'); o.e.classList.toggle('failed', b === 'failed');
     if (s !== 'off' && (!p || p[0] === 'off')) { tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 }); if (s === 'on' && step > 0 && nodeState(n, step) === 'off') fresh.push(o.e); }
-    if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
+    if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' || b === 'gone' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
     o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
     if (b) {
       const w = DATA.badgeW[b], tx = o.b.lastChild;
@@ -243,7 +244,7 @@ function buildTimeline(step) {
     if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
   });
   DATA.groups.forEach((g) => {
-    const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
+    const e = groupById[g.id], s = groupShown(g, step + 1) ? 'on' : 'off';
     if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
     e.dataset.state = s;
     const hit = e.querySelector('.hit');
@@ -420,7 +421,7 @@ function syncClosed(step) {
   reopened = [
     ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
     ...DATA.edges.filter((ed) => wasE.has(ed.id) && !hiddenEdgeOf(ed) && edgeState(ed, step + 1) !== 'off').map((ed) => edgeById[ed.id].e),
-    ...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && step + 1 >= (g.from || 1)).map((g) => groupById[g.id]),
+    ...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && groupShown(g, step + 1)).map((g) => groupById[g.id]),
   ];
 }
 function go(i) {
@@ -463,7 +464,7 @@ function drawOutline() {
   const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
   const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
   const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
-  const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : ''));
+  const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : shown.nodes[n.id][1] === 'gone' ? ' (gone)' : ''));
   for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
     parts.push((g.title || g.id) + ' (collapsed)');
   const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
@@ -526,6 +527,7 @@ addEventListener('keydown', (e) => {
 let tabbed = false;
 addEventListener('keydown', (e) => { if (e.key === 'Tab') tabbed = true; }, true);
 addEventListener('pointerdown', () => { tabbed = false; }, true);
+$('#legend').hidden = !DATA.legend.length; // no entries, no heading
 DATA.legend.forEach((item) => {
   const k = typeof item === 'string' ? item : item.kind, label = typeof item === 'string' ? cap(k) : item.label;
   const d = html('div', {}, $('#legbody'));

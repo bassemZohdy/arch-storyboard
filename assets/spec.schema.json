@@ -305,6 +305,14 @@
             },
             "description": "Steps in which the boundary is drawn closed."
           },
+          "hidden": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Steps in which the boundary is not drawn at all. It wins over from and closed."
+          },
           "sub": {
             "type": "array",
             "items": {
@@ -527,6 +535,14 @@
               "type": "integer",
               "minimum": 1
             }
+          },
+          "hidden": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Steps in which the link is not drawn at all. It wins over ghost and from_step."
           },
           "activate": {
             "oneOf": [

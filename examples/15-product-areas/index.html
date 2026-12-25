@@ -104,6 +104,7 @@ text{font-family:inherit;fill:var(--ink)}
 .bdg.changed rect{fill:var(--chg)}.bdg.changed text{fill:var(--chgi)}.bdg.failed rect{fill:var(--fail)}.bdg.failed text{fill:var(--faili)}
 .bdg.unchanged rect{fill:var(--bg);stroke:var(--unc)}.bdg.unchanged text{fill:var(--sub)}
 .bdg.ghost rect{fill:var(--bg);stroke:var(--new);stroke-dasharray:3 2}.bdg.ghost text{fill:var(--ghi)}
+.bdg.gone rect{fill:var(--bg);stroke:var(--fail);stroke-dasharray:3 2}.bdg.gone text{fill:var(--fail)}
 .node[tabindex]{cursor:pointer}.node:focus{outline:none}
 .node:focus-visible .card,.node.sel .card{stroke:var(--acc);stroke-width:3}
 .node.sel.dim{filter:none}
@@ -193,7 +194,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Product areas: from three areas down to the details","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-root":"#fbbf24","--k-area":"#a5b4fc","--k-feat":"#38bdf8","--k-detail":"#4ade80","--e-branch":"#64748b","--t-look":"#fbbf24"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-root":"#b08619","--k-area":"#8490ca","--k-feat":"#2d97c6","--k-detail":"#37a660","--e-branch":"#64748b","--t-look":"#b08619"}},"kinds":{"root":{"color":"var(--k-root)"},"area":{"color":"var(--k-area)"},"feat":{"color":"var(--k-feat)"},"detail":{"color":"var(--k-detail)"}},"edgeKinds":{"branch":{"color":"var(--e-branch)","width":2}},"traffic":{"look":{"color":"var(--t-look)","shape":"circle","filled":true}},"legend":[{"kind":"look","label":"Where we are looking"}],"badgeRules":[],"pacing":{"speed":30,"minHop":3.5,"dwell":12,"tail":12},"steps":[{"title":"Three areas make the product","caption":"Catalog, Checkout and Account are the areas every team plans around.","journeys":[{"id":"a","kind":"look","at":0.4,"route":["root","chk"],"hops":[["root_chk",1]]}]},{"title":"Each area has its features","caption":"Every area breaks into the features customers touch, such as search, the cart and sign in.","journeys":[{"id":"a","kind":"look","at":0.4,"route":["chk","pay"],"hops":[["chk_pay",1]]}]},{"title":"Payment and shipping go one level deeper","caption":"Only the busiest features need details: which payment methods are supported and how parcels are tracked.","journeys":[{"id":"a","kind":"look","at":0.4,"route":["pay","cards"],"hops":[["pay_cards",1]]}]}],"checklist":[],"view":[2,2,652,546],"scale":1.0769230769230769,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED"},"groups":[],"nodes":[{"id":"root","kind":"root","title":"Product","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Product","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-root)","cx":75,"x":10,"y":250,"w":130,"h":34},{"id":"cat","kind":"area","title":"Catalog","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Catalog","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-area)","cx":241,"x":176,"y":70,"w":130,"h":34},{"id":"chk","kind":"area","title":"Checkout","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Checkout","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-area)","cx":241,"x":176,"y":250,"w":130,"h":34},{"id":"acc","kind":"area","title":"Account","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Account","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-area)","cx":241,"x":176,"y":379,"w":130,"h":34},{"id":"srch","kind":"feat","title":"Search","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Search","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":10,"w":130,"h":34},{"id":"filt","kind":"feat","title":"Filters","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Filters","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":70,"w":130,"h":34},{"id":"rec","kind":"feat","title":"Recommend","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Recommend","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":130,"w":130,"h":34},{"id":"cart","kind":"feat","title":"Cart","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Cart","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":190,"w":130,"h":34},{"id":"pay","kind":"feat","title":"Payment","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Payment","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":250,"w":130,"h":34},{"id":"ship","kind":"feat","title":"Shipping","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Shipping","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":310,"w":130,"h":34},{"id":"login","kind":"feat","title":"Sign in","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Sign in","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":370,"w":130,"h":34},{"id":"prof","kind":"feat","title":"Profile","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Profile","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":430,"w":130,"h":34},{"id":"ord","kind":"feat","title":"Orders","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Orders","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":490,"w":130,"h":34},{"id":"cards","kind":"detail","title":"Cards","from":3,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Cards","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-detail)","cx":573,"x":508,"y":196,"w":130,"h":34},{"id":"wallet","kind":"detail","title":"Wallets","from":3,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Wallets","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-detail)","cx":573,"x":508,"y":256,"w":130,"h":34},{"id":"track","kind":"detail","title":"Tracking","from":3,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Tracking","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-detail)","cx":573,"x":508,"y":316,"w":130,"h":34}],"edges":[{"id":"root_cat","kind":"branch","a":"root","b":"cat","from":1,"ghost":[],"pts":[[141,258],[151,258],[151,87],[175,87]]},{"id":"root_chk","kind":"branch","a":"root","b":"chk","from":1,"ghost":[],"pts":[[141,267],[175,267]]},{"id":"root_acc","kind":"branch","a":"root","b":"acc","from":1,"ghost":[],"pts":[[141,276],[151,276],[151,396],[175,396]]},{"id":"cat_srch","kind":"branch","a":"cat","b":"srch","from":2,"ghost":[],"pts":[[307,78],[317,78],[317,27],[341,27]]},{"id":"cat_filt","kind":"branch","a":"cat","b":"filt","from":2,"ghost":[],"pts":[[307,87],[341,87]]},{"id":"cat_rec","kind":"branch","a":"cat","b":"rec","from":2,"ghost":[],"pts":[[307,96],[317,96],[317,147],[341,147]]},{"id":"chk_cart","kind":"branch","a":"chk","b":"cart","from":2,"ghost":[],"pts":[[307,258],[317,258],[317,207],[341,207]]},{"id":"chk_pay","kind":"branch","a":"chk","b":"pay","from":2,"ghost":[],"pts":[[307,267],[341,267]]},{"id":"chk_ship","kind":"branch","a":"chk","b":"ship","from":2,"ghost":[],"pts":[[307,276],[317,276],[317,327],[341,327]]},{"id":"acc_login","kind":"branch","a":"acc","b":"login","from":2,"ghost":[],"pts":[[307,387],[341,387]]},{"id":"acc_prof","kind":"branch","a":"acc","b":"prof","from":2,"ghost":[],"pts":[[307,396],[317,396],[317,447],[341,447]]},{"id":"acc_ord","kind":"branch","a":"acc","b":"ord","from":2,"ghost":[],"pts":[[307,405],[317,405],[317,507],[341,507]]},{"id":"pay_cards","kind":"branch","a":"pay","b":"cards","from":3,"ghost":[],"pts":[[473,261],[483,261],[483,213],[507,213]]},{"id":"pay_wallet","kind":"branch","a":"pay","b":"wallet","from":3,"ghost":[],"pts":[[473,273],[507,273]]},{"id":"ship_track","kind":"branch","a":"ship","b":"track","from":3,"ghost":[],"pts":[[473,327],[483,327],[483,333],[507,333]]}],"frames":[],"bars":[]};
+const DATA={"title":"Product areas: from three areas down to the details","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-root":"#fbbf24","--k-area":"#a5b4fc","--k-feat":"#38bdf8","--k-detail":"#4ade80","--e-branch":"#64748b","--t-look":"#fbbf24"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-root":"#b08619","--k-area":"#8490ca","--k-feat":"#2d97c6","--k-detail":"#37a660","--e-branch":"#64748b","--t-look":"#b08619"}},"kinds":{"root":{"color":"var(--k-root)"},"area":{"color":"var(--k-area)"},"feat":{"color":"var(--k-feat)"},"detail":{"color":"var(--k-detail)"}},"edgeKinds":{"branch":{"color":"var(--e-branch)","width":2}},"traffic":{"look":{"color":"var(--t-look)","shape":"circle","filled":true}},"legend":[{"kind":"look","label":"Where we are looking"}],"badgeRules":[],"pacing":{"speed":30,"minHop":3.5,"dwell":12,"tail":12},"steps":[{"title":"Three areas make the product","caption":"Catalog, Checkout and Account are the areas every team plans around.","journeys":[{"id":"a","kind":"look","at":0.4,"route":["root","chk"],"hops":[["root_chk",1]]}]},{"title":"Each area has its features","caption":"Every area breaks into the features customers touch, such as search, the cart and sign in.","journeys":[{"id":"a","kind":"look","at":0.4,"route":["chk","pay"],"hops":[["chk_pay",1]]}]},{"title":"Payment and shipping go one level deeper","caption":"Only the busiest features need details: which payment methods are supported and how parcels are tracked.","journeys":[{"id":"a","kind":"look","at":0.4,"route":["pay","cards"],"hops":[["pay_cards",1]]}]}],"checklist":[],"view":[2,2,652,546],"scale":1.0769230769230769,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"root","kind":"root","title":"Product","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Product","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-root)","cx":75,"x":10,"y":250,"w":130,"h":34},{"id":"cat","kind":"area","title":"Catalog","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Catalog","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-area)","cx":241,"x":176,"y":70,"w":130,"h":34},{"id":"chk","kind":"area","title":"Checkout","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Checkout","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-area)","cx":241,"x":176,"y":250,"w":130,"h":34},{"id":"acc","kind":"area","title":"Account","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Account","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-area)","cx":241,"x":176,"y":379,"w":130,"h":34},{"id":"srch","kind":"feat","title":"Search","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Search","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":10,"w":130,"h":34},{"id":"filt","kind":"feat","title":"Filters","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Filters","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":70,"w":130,"h":34},{"id":"rec","kind":"feat","title":"Recommend","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Recommend","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":130,"w":130,"h":34},{"id":"cart","kind":"feat","title":"Cart","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Cart","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":190,"w":130,"h":34},{"id":"pay","kind":"feat","title":"Payment","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Payment","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":250,"w":130,"h":34},{"id":"ship","kind":"feat","title":"Shipping","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Shipping","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":310,"w":130,"h":34},{"id":"login","kind":"feat","title":"Sign in","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Sign in","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":370,"w":130,"h":34},{"id":"prof","kind":"feat","title":"Profile","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Profile","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":430,"w":130,"h":34},{"id":"ord","kind":"feat","title":"Orders","from":2,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Orders","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-feat)","cx":407,"x":342,"y":490,"w":130,"h":34},{"id":"cards","kind":"detail","title":"Cards","from":3,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Cards","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-detail)","cx":573,"x":508,"y":196,"w":130,"h":34},{"id":"wallet","kind":"detail","title":"Wallets","from":3,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Wallets","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-detail)","cx":573,"x":508,"y":256,"w":130,"h":34},{"id":"track","kind":"detail","title":"Tracking","from":3,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Tracking","cls":"t","h":16,"y":21,"x":14}],"color":"var(--k-detail)","cx":573,"x":508,"y":316,"w":130,"h":34}],"edges":[{"id":"root_cat","kind":"branch","a":"root","b":"cat","from":1,"ghost":[],"pts":[[141,258],[151,258],[151,87],[175,87]]},{"id":"root_chk","kind":"branch","a":"root","b":"chk","from":1,"ghost":[],"pts":[[141,267],[175,267]]},{"id":"root_acc","kind":"branch","a":"root","b":"acc","from":1,"ghost":[],"pts":[[141,276],[151,276],[151,396],[175,396]]},{"id":"cat_srch","kind":"branch","a":"cat","b":"srch","from":2,"ghost":[],"pts":[[307,78],[317,78],[317,27],[341,27]]},{"id":"cat_filt","kind":"branch","a":"cat","b":"filt","from":2,"ghost":[],"pts":[[307,87],[341,87]]},{"id":"cat_rec","kind":"branch","a":"cat","b":"rec","from":2,"ghost":[],"pts":[[307,96],[317,96],[317,147],[341,147]]},{"id":"chk_cart","kind":"branch","a":"chk","b":"cart","from":2,"ghost":[],"pts":[[307,258],[317,258],[317,207],[341,207]]},{"id":"chk_pay","kind":"branch","a":"chk","b":"pay","from":2,"ghost":[],"pts":[[307,267],[341,267]]},{"id":"chk_ship","kind":"branch","a":"chk","b":"ship","from":2,"ghost":[],"pts":[[307,276],[317,276],[317,327],[341,327]]},{"id":"acc_login","kind":"branch","a":"acc","b":"login","from":2,"ghost":[],"pts":[[307,387],[341,387]]},{"id":"acc_prof","kind":"branch","a":"acc","b":"prof","from":2,"ghost":[],"pts":[[307,396],[317,396],[317,447],[341,447]]},{"id":"acc_ord","kind":"branch","a":"acc","b":"ord","from":2,"ghost":[],"pts":[[307,405],[317,405],[317,507],[341,507]]},{"id":"pay_cards","kind":"branch","a":"pay","b":"cards","from":3,"ghost":[],"pts":[[473,261],[483,261],[483,213],[507,213]]},{"id":"pay_wallet","kind":"branch","a":"pay","b":"wallet","from":3,"ghost":[],"pts":[[473,273],[507,273]]},{"id":"ship_track","kind":"branch","a":"ship","b":"track","from":3,"ghost":[],"pts":[[473,327],[483,327],[483,333],[507,333]]}],"frames":[],"bars":[]};
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
 cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
@@ -269,6 +270,8 @@ const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
 if (!lb.beside) return mid;
 return Math.abs(p[1] - q[1]) < 1e-9 ? [mid[0], mid[1] - 2 - lb.h / 2] : [mid[0] + 4 + lb.w / 2, mid[1]];
 }
+const groupShown = (g, step) => step >= (g.from || 1) && !(g.hidden || []).includes(step);
+function shownFolds(groups, step, ids) { return new Set([...ids].filter((id) => { const g = groups.find((x) => x.id === id); return !!g && groupShown(g, step); })); }
 function hiddenIds(groups, collapsed) {
 const nodes = new Set(), kids = new Set();
 for (const g of groups) if (collapsed.has(g.id)) { g.members.forEach((m) => nodes.add(m)); g.kids.forEach((k) => kids.add(k)); }
@@ -324,11 +327,11 @@ return d + ' L' + pts[pts.length - 1].join(' ');
 };
 const nodeById = {}, edgeById = {}, groupById = {};
 const collapsed = new Set(), membersOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {}, labOf = {};
-let H = hiddenIds(DATA.groups, collapsed);
-const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, collapsed, ed.a, ed.b);
+let folded = new Set(), H = hiddenIds(DATA.groups, folded);
+const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, folded, ed.a, ed.b);
 const boxes = (id) => boxesOf(DATA.groups.find((g) => g.id === id));
 const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed;
-const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; };
+const who = (id) => { const f = foldedIn(DATA.groups, folded, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; };
 DATA.groups.forEach((g) => {
 const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
 boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
@@ -372,7 +375,7 @@ drawOutline();
 }
 function reroute(ed) {
 const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
-const fa = foldedIn(DATA.groups, collapsed, ed.a), fb = foldedIn(DATA.groups, collapsed, ed.b);
+const fa = foldedIn(DATA.groups, folded, ed.a), fb = foldedIn(DATA.groups, folded, ed.b);
 const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
 const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
 if (moved && !pts) { x.e.style.display = 'none'; return; }
@@ -387,11 +390,12 @@ const tx = x.e.querySelector('.lb'); tx.setAttribute('x', mx); tx.setAttribute('
 }
 }
 function applyCollapse() {
-H = hiddenIds(DATA.groups, collapsed);
+folded = shownFolds(DATA.groups, cur + 1, collapsed);
+H = hiddenIds(DATA.groups, folded);
 DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
 DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdgeOf(ed) ? 'none' : ''; reroute(ed); });
 DATA.groups.forEach((g) => {
-const e = groupById[g.id], on = collapsed.has(g.id), closed = closedGroup(g.id), shut = on && closed;
+const e = groupById[g.id], on = folded.has(g.id), closed = closedGroup(g.id), shut = on && closed;
 if (stripOf[g.id]) {
 const { strip } = boxes(g.id), fold = on && !closed;
 boxOf[g.id].setAttribute('y', fold ? strip.y0 : g.y);
@@ -449,7 +453,7 @@ el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }, g);
 barById[b.id] = g;
 });
 
-const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
+const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
 const nodeState = (n, step) => { const st = DATA.steps[step - 1];
 return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
 const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
@@ -492,7 +496,7 @@ DATA.nodes.forEach((n) => {
 const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
 o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed'); o.e.classList.toggle('failed', b === 'failed');
 if (s !== 'off' && (!p || p[0] === 'off')) { tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 }); if (s === 'on' && step > 0 && nodeState(n, step) === 'off') fresh.push(o.e); }
-if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
+if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' || b === 'gone' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
 o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
 if (b) {
 const w = DATA.badgeW[b], tx = o.b.lastChild;
@@ -508,7 +512,7 @@ o.e.dataset.state = s;
 if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
 });
 DATA.groups.forEach((g) => {
-const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
+const e = groupById[g.id], s = groupShown(g, step + 1) ? 'on' : 'off';
 if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
 e.dataset.state = s;
 const hit = e.querySelector('.hit');
@@ -667,7 +671,7 @@ applyCollapse();
 reopened = [
 ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
 ...DATA.edges.filter((ed) => wasE.has(ed.id) && !hiddenEdgeOf(ed) && edgeState(ed, step + 1) !== 'off').map((ed) => edgeById[ed.id].e),
-...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && step + 1 >= (g.from || 1)).map((g) => groupById[g.id]),
+...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && groupShown(g, step + 1)).map((g) => groupById[g.id]),
 ];
 }
 function go(i) {
@@ -708,7 +712,7 @@ function drawOutline() {
 const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
 const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
 const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
-const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : ''));
+const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : shown.nodes[n.id][1] === 'gone' ? ' (gone)' : ''));
 for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
 parts.push((g.title || g.id) + ' (collapsed)');
 const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
@@ -766,6 +770,7 @@ else if (e.key === ' ' && !(tabbed && e.target.matches('button,[role=button]')))
 let tabbed = false;
 addEventListener('keydown', (e) => { if (e.key === 'Tab') tabbed = true; }, true);
 addEventListener('pointerdown', () => { tabbed = false; }, true);
+$('#legend').hidden = !DATA.legend.length;
 DATA.legend.forEach((item) => {
 const k = typeof item === 'string' ? item : item.kind, label = typeof item === 'string' ? cap(k) : item.label;
 const d = html('div', {}, $('#legbody'));
@@ -935,7 +940,7 @@ const sec = html('section', { id: 'proute', hidden: true }, panel), meta = html(
 const none = html('p', { id: 'prnone', hidden: true }, sec, 'Nothing moves in this step.');
 const words = (ts) => ts.map((x) => x.t).join('');
 const stop = (id) => ({ t: who(id), id: live(id) ? id : null });
-const fold = (id) => foldedIn(DATA.groups, collapsed, id);
+const fold = (id) => foldedIn(DATA.groups, folded, id);
 const same = (a, b) => a === b || (!!fold(a) && fold(a) === fold(b));
 function journeyTokens(j) {
 const hops = j.hops.filter(([id]) => !hiddenEdgeOf(edgeById[id]));
@@ -997,7 +1002,7 @@ if (resume) setPlaying(true);
 btn.focus({ preventScroll: true });
 }
 const drawn = (i, id) => nodeState(DATA.nodes.find((n) => n.id === id), i + 1) !== 'off'
-&& !hiddenIds(DATA.groups, new Set(DATA.groups.filter((g) => g.closed?.includes(i + 1)).map((g) => g.id))).nodes.has(id);
+&& !hiddenIds(DATA.groups, shownFolds(DATA.groups, i + 1, new Set(DATA.groups.filter((g) => g.closed?.includes(i + 1)).map((g) => g.id)))).nodes.has(id);
 function cardStep(id) {
 const [a, b] = q.has('story') ? range(cur) : [0, N - 1];
 let first = -1;

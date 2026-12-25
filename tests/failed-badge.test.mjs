@@ -90,7 +90,7 @@ test('TASK-182.3 page: the stylesheet and the runtime know the failed badge in b
   assert.match(html, /forced-colors:active\)\{.*\.node\.failed \.card\{stroke-width:3/);
   assert.match(html, /classList\.toggle\('failed', b === 'failed'\)/);
   assert.ok(html.includes("['failed', '--fail']"), 'the 3D side faces take the failed colour, with the changed ones');
-  assert.match(html, /'failed'\s*\?\s*'var\(--fail\)'|b === 'failed' \? 'var\(--fail\)'/);
+  assert.match(html, /'failed'\s*\?\s*'var\(--fail\)'|b === 'failed' (?:\|\| b === 'gone' )?\? 'var\(--fail\)'/);
   assert.match(readFileSync(join(root, 'scripts/theme.mjs'), 'utf8'), /\bfail faili\b/);
 });
 

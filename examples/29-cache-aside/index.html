@@ -104,6 +104,7 @@ text{font-family:inherit;fill:var(--ink)}
 .bdg.changed rect{fill:var(--chg)}.bdg.changed text{fill:var(--chgi)}.bdg.failed rect{fill:var(--fail)}.bdg.failed text{fill:var(--faili)}
 .bdg.unchanged rect{fill:var(--bg);stroke:var(--unc)}.bdg.unchanged text{fill:var(--sub)}
 .bdg.ghost rect{fill:var(--bg);stroke:var(--new);stroke-dasharray:3 2}.bdg.ghost text{fill:var(--ghi)}
+.bdg.gone rect{fill:var(--bg);stroke:var(--fail);stroke-dasharray:3 2}.bdg.gone text{fill:var(--fail)}
 .node[tabindex]{cursor:pointer}.node:focus{outline:none}
 .node:focus-visible .card,.node.sel .card{stroke:var(--acc);stroke-width:3}
 .node.sel.dim{filter:none}
@@ -193,7 +194,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Cache-aside read: hit, miss, then retries and a latency log","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-svc":"#a5b4fc","--k-cache":"#fbbf24","--k-db":"#818cf8","--e-call":"#64748b","--e-reply":"#4ade80","--e-miss":"#fb923c","--t-request":"#38bdf8","--t-response":"#4ade80","--t-problem":"#fb923c"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-svc":"#8490ca","--k-cache":"#b08619","--k-db":"#7b85ec","--e-call":"#64748b","--e-reply":"#37a660","--e-miss":"#d57c33","--t-request":"#2d97c6","--t-response":"#37a660","--t-problem":"#d57c33"}},"kinds":{"svc":{"color":"var(--k-svc)"},"cache":{"color":"var(--k-cache)"},"db":{"color":"var(--k-db)","shape":"database"}},"edgeKinds":{"call":{"color":"var(--e-call)","width":2},"reply":{"color":"var(--e-reply)","dash":"5 4","width":2},"miss":{"color":"var(--e-miss)","dash":"5 4","width":2}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"response":{"color":"var(--t-response)","shape":"circle","filled":false},"problem":{"color":"var(--t-problem)","shape":"triangle","filled":true}},"legend":[{"kind":"request","label":"Call"},{"kind":"response","label":"Reply"},{"kind":"problem","label":"Miss"}],"badgeRules":[],"pacing":{"speed":140,"minHop":0.6,"dwell":0.6,"tail":1.6},"steps":[{"title":"A miss falls through to the database","caption":"The API asks the cache first. On a miss it reads the database, stores the row for a minute and answers.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1","m2"],"hops":[["m1",1],["m2",1]]},{"id":"b","kind":"problem","at":"a.end","offset":0.2,"links":["m3"],"hops":[["m3",1]]},{"id":"c","kind":"request","at":"b.end","offset":0.2,"links":["m4"],"hops":[["m4",1]]},{"id":"d","kind":"response","at":"c.end","offset":0.2,"links":["m5"],"hops":[["m5",1]]},{"id":"e","kind":"request","at":"d.end","offset":0.2,"links":["m6"],"hops":[["m6",1]]},{"id":"f","kind":"response","at":"e.end","offset":0.2,"links":["m7"],"hops":[["m7",1]]}]},{"title":"The database read is retried","caption":"A slow database no longer fails the read: the loop frame repeats the select, waiting 200 ms between tries.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m4"],"hops":[["m4",1]]},{"id":"b","kind":"problem","at":"a.end","offset":0.2,"links":["m8"],"hops":[["m8",1]]},{"id":"c","kind":"request","at":"b.end","offset":0.2,"links":["m9"],"hops":[["m9",1]]},{"id":"d","kind":"request","at":"c.end","offset":0.2,"links":["m11"],"hops":[["m11",1]]},{"id":"e","kind":"response","at":"d.end","offset":0.2,"links":["m5"],"hops":[["m5",1]]}]},{"title":"Slow reads are logged","caption":"When a read needed retries the API notes its latency, so slow spots show up in dashboards.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m10"],"hops":[["m10",1]]}]}],"checklist":[],"view":[10,-8,618,588],"scale":1,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED"},"groups":[],"nodes":[{"id":"c","kind":"svc","life":516,"title":"Client","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Client","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-svc)","cx":78,"x":18,"y":0,"w":120,"h":40},{"id":"api","kind":"svc","life":516,"title":"Item API","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Item API","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-svc)","cx":234,"x":174,"y":0,"w":120,"h":40},{"id":"cache","kind":"cache","life":516,"title":"Cache","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Cache","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-cache)","cx":390,"x":335,"y":0,"w":110,"h":40},{"id":"db","kind":"db","shape":"database","life":516,"title":"Database","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Database","cls":"t","h":16,"y":29,"x":14}],"color":"var(--k-db)","cx":546,"x":486,"y":0,"w":120,"h":40}],"edges":[{"id":"m1","kind":"call","a":"c","b":"api","from":1,"ghost":[],"pts":[[78,74],[234,74]],"label":{"text":"GET /item/7","x":107,"y":55,"w":98,"h":16}},{"id":"m2","kind":"call","a":"api","b":"cache","from":1,"ghost":[],"pts":[[234,110],[390,110]],"label":{"text":"lookup item:7","x":262,"y":91,"w":100,"h":16}},{"id":"m3","kind":"miss","a":"cache","b":"api","from":1,"ghost":[],"pts":[[390,168],[234,168]],"label":{"text":"miss","x":290,"y":149,"w":44,"h":16}},{"id":"m4","kind":"call","a":"api","b":"db","from":1,"ghost":[],"pts":[[234,226],[546,226]],"label":{"text":"select item","x":348,"y":207,"w":84,"h":16}},{"id":"m8","kind":"miss","a":"db","b":"api","from":2,"ghost":[1],"pts":[[546,262],[234,262]],"label":{"text":"timeout","x":360.5,"y":243,"w":59,"h":16}},{"id":"m9","kind":"call","a":"api","b":"api","from":2,"ghost":[1],"pts":[[234,298],[268,298],[268,316],[234,316]],"label":{"text":"wait 200 ms","x":274,"y":299,"w":99,"h":16}},{"id":"m11","kind":"call","a":"api","b":"db","from":2,"ghost":[1],"pts":[[234,350],[546,350]],"label":{"text":"select again","x":345,"y":331,"w":90,"h":16}},{"id":"m5","kind":"reply","a":"db","b":"api","from":1,"ghost":[],"pts":[[546,386],[234,386]],"label":{"text":"row","x":371.5,"y":367,"w":37,"h":16}},{"id":"m6","kind":"call","a":"api","b":"cache","from":1,"ghost":[],"pts":[[234,422],[390,422]],"label":{"text":"store for 60 s","x":259,"y":403,"w":106,"h":16}},{"id":"m7","kind":"reply","a":"api","b":"c","from":1,"ghost":[],"pts":[[234,458],[78,458]],"label":{"text":"200 item","x":118.5,"y":439,"w":75,"h":16}},{"id":"m10","kind":"call","a":"api","b":"api","from":3,"ghost":[1,2],"pts":[[234,516],[268,516],[268,534],[234,534]],"label":{"text":"log latency","x":274,"y":517,"w":84,"h":16}}],"frames":[{"id":"alt","kind":"alt","label":"cache miss","msgs":["m3","m4","m8","m9","m11","m5","m6"],"from":1,"x":168,"y":146,"w":444,"h":282,"tabW":109},{"id":"retry","kind":"loop","label":"up to 3 tries","msgs":["m4","m8","m9","m11","m5"],"from":2,"x":174,"y":204,"w":432,"h":188,"tabW":131},{"id":"log","kind":"opt","label":"slow read","msgs":["m10"],"from":3,"x":168,"y":494,"w":132,"h":42,"tabW":103}],"bars":[{"id":"m1.api","node":"api","from":1,"x":230,"y":70,"w":8,"h":466},{"id":"m4.db","node":"db","from":1,"x":542,"y":222,"w":8,"h":168}]};
+const DATA={"title":"Cache-aside read: hit, miss, then retries and a latency log","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-svc":"#a5b4fc","--k-cache":"#fbbf24","--k-db":"#818cf8","--e-call":"#64748b","--e-reply":"#4ade80","--e-miss":"#fb923c","--t-request":"#38bdf8","--t-response":"#4ade80","--t-problem":"#fb923c"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-svc":"#8490ca","--k-cache":"#b08619","--k-db":"#7b85ec","--e-call":"#64748b","--e-reply":"#37a660","--e-miss":"#d57c33","--t-request":"#2d97c6","--t-response":"#37a660","--t-problem":"#d57c33"}},"kinds":{"svc":{"color":"var(--k-svc)"},"cache":{"color":"var(--k-cache)"},"db":{"color":"var(--k-db)","shape":"database"}},"edgeKinds":{"call":{"color":"var(--e-call)","width":2},"reply":{"color":"var(--e-reply)","dash":"5 4","width":2},"miss":{"color":"var(--e-miss)","dash":"5 4","width":2}},"traffic":{"request":{"color":"var(--t-request)","shape":"circle","filled":true},"response":{"color":"var(--t-response)","shape":"circle","filled":false},"problem":{"color":"var(--t-problem)","shape":"triangle","filled":true}},"legend":[{"kind":"request","label":"Call"},{"kind":"response","label":"Reply"},{"kind":"problem","label":"Miss"}],"badgeRules":[],"pacing":{"speed":140,"minHop":0.6,"dwell":0.6,"tail":1.6},"steps":[{"title":"A miss falls through to the database","caption":"The API asks the cache first. On a miss it reads the database, stores the row for a minute and answers.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m1","m2"],"hops":[["m1",1],["m2",1]]},{"id":"b","kind":"problem","at":"a.end","offset":0.2,"links":["m3"],"hops":[["m3",1]]},{"id":"c","kind":"request","at":"b.end","offset":0.2,"links":["m4"],"hops":[["m4",1]]},{"id":"d","kind":"response","at":"c.end","offset":0.2,"links":["m5"],"hops":[["m5",1]]},{"id":"e","kind":"request","at":"d.end","offset":0.2,"links":["m6"],"hops":[["m6",1]]},{"id":"f","kind":"response","at":"e.end","offset":0.2,"links":["m7"],"hops":[["m7",1]]}]},{"title":"The database read is retried","caption":"A slow database no longer fails the read: the loop frame repeats the select, waiting 200 ms between tries.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m4"],"hops":[["m4",1]]},{"id":"b","kind":"problem","at":"a.end","offset":0.2,"links":["m8"],"hops":[["m8",1]]},{"id":"c","kind":"request","at":"b.end","offset":0.2,"links":["m9"],"hops":[["m9",1]]},{"id":"d","kind":"request","at":"c.end","offset":0.2,"links":["m11"],"hops":[["m11",1]]},{"id":"e","kind":"response","at":"d.end","offset":0.2,"links":["m5"],"hops":[["m5",1]]}]},{"title":"Slow reads are logged","caption":"When a read needed retries the API notes its latency, so slow spots show up in dashboards.","journeys":[{"id":"a","kind":"request","at":0.4,"links":["m10"],"hops":[["m10",1]]}]}],"checklist":[],"view":[10,-8,618,588],"scale":1,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"c","kind":"svc","life":516,"title":"Client","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Client","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-svc)","cx":78,"x":18,"y":0,"w":120,"h":40},{"id":"api","kind":"svc","life":516,"title":"Item API","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Item API","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-svc)","cx":234,"x":174,"y":0,"w":120,"h":40},{"id":"cache","kind":"cache","life":516,"title":"Cache","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Cache","cls":"t","h":16,"y":24,"x":14}],"color":"var(--k-cache)","cx":390,"x":335,"y":0,"w":110,"h":40},{"id":"db","kind":"db","shape":"database","life":516,"title":"Database","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Database","cls":"t","h":16,"y":29,"x":14}],"color":"var(--k-db)","cx":546,"x":486,"y":0,"w":120,"h":40}],"edges":[{"id":"m1","kind":"call","a":"c","b":"api","from":1,"ghost":[],"pts":[[78,74],[234,74]],"label":{"text":"GET /item/7","x":107,"y":55,"w":98,"h":16}},{"id":"m2","kind":"call","a":"api","b":"cache","from":1,"ghost":[],"pts":[[234,110],[390,110]],"label":{"text":"lookup item:7","x":262,"y":91,"w":100,"h":16}},{"id":"m3","kind":"miss","a":"cache","b":"api","from":1,"ghost":[],"pts":[[390,168],[234,168]],"label":{"text":"miss","x":290,"y":149,"w":44,"h":16}},{"id":"m4","kind":"call","a":"api","b":"db","from":1,"ghost":[],"pts":[[234,226],[546,226]],"label":{"text":"select item","x":348,"y":207,"w":84,"h":16}},{"id":"m8","kind":"miss","a":"db","b":"api","from":2,"ghost":[1],"pts":[[546,262],[234,262]],"label":{"text":"timeout","x":360.5,"y":243,"w":59,"h":16}},{"id":"m9","kind":"call","a":"api","b":"api","from":2,"ghost":[1],"pts":[[234,298],[268,298],[268,316],[234,316]],"label":{"text":"wait 200 ms","x":274,"y":299,"w":99,"h":16}},{"id":"m11","kind":"call","a":"api","b":"db","from":2,"ghost":[1],"pts":[[234,350],[546,350]],"label":{"text":"select again","x":345,"y":331,"w":90,"h":16}},{"id":"m5","kind":"reply","a":"db","b":"api","from":1,"ghost":[],"pts":[[546,386],[234,386]],"label":{"text":"row","x":371.5,"y":367,"w":37,"h":16}},{"id":"m6","kind":"call","a":"api","b":"cache","from":1,"ghost":[],"pts":[[234,422],[390,422]],"label":{"text":"store for 60 s","x":259,"y":403,"w":106,"h":16}},{"id":"m7","kind":"reply","a":"api","b":"c","from":1,"ghost":[],"pts":[[234,458],[78,458]],"label":{"text":"200 item","x":118.5,"y":439,"w":75,"h":16}},{"id":"m10","kind":"call","a":"api","b":"api","from":3,"ghost":[1,2],"pts":[[234,516],[268,516],[268,534],[234,534]],"label":{"text":"log latency","x":274,"y":517,"w":84,"h":16}}],"frames":[{"id":"alt","kind":"alt","label":"cache miss","msgs":["m3","m4","m8","m9","m11","m5","m6"],"from":1,"x":168,"y":146,"w":444,"h":282,"tabW":109},{"id":"retry","kind":"loop","label":"up to 3 tries","msgs":["m4","m8","m9","m11","m5"],"from":2,"x":174,"y":204,"w":432,"h":188,"tabW":131},{"id":"log","kind":"opt","label":"slow read","msgs":["m10"],"from":3,"x":168,"y":494,"w":132,"h":42,"tabW":103}],"bars":[{"id":"m1.api","node":"api","from":1,"x":230,"y":70,"w":8,"h":466},{"id":"m4.db","node":"db","from":1,"x":542,"y":222,"w":8,"h":168}]};
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
 cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
@@ -269,6 +270,8 @@ const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
 if (!lb.beside) return mid;
 return Math.abs(p[1] - q[1]) < 1e-9 ? [mid[0], mid[1] - 2 - lb.h / 2] : [mid[0] + 4 + lb.w / 2, mid[1]];
 }
+const groupShown = (g, step) => step >= (g.from || 1) && !(g.hidden || []).includes(step);
+function shownFolds(groups, step, ids) { return new Set([...ids].filter((id) => { const g = groups.find((x) => x.id === id); return !!g && groupShown(g, step); })); }
 function hiddenIds(groups, collapsed) {
 const nodes = new Set(), kids = new Set();
 for (const g of groups) if (collapsed.has(g.id)) { g.members.forEach((m) => nodes.add(m)); g.kids.forEach((k) => kids.add(k)); }
@@ -324,11 +327,11 @@ return d + ' L' + pts[pts.length - 1].join(' ');
 };
 const nodeById = {}, edgeById = {}, groupById = {};
 const collapsed = new Set(), membersOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {}, labOf = {};
-let H = hiddenIds(DATA.groups, collapsed);
-const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, collapsed, ed.a, ed.b);
+let folded = new Set(), H = hiddenIds(DATA.groups, folded);
+const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, folded, ed.a, ed.b);
 const boxes = (id) => boxesOf(DATA.groups.find((g) => g.id === id));
 const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed;
-const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; };
+const who = (id) => { const f = foldedIn(DATA.groups, folded, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; };
 DATA.groups.forEach((g) => {
 const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
 boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
@@ -372,7 +375,7 @@ drawOutline();
 }
 function reroute(ed) {
 const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
-const fa = foldedIn(DATA.groups, collapsed, ed.a), fb = foldedIn(DATA.groups, collapsed, ed.b);
+const fa = foldedIn(DATA.groups, folded, ed.a), fb = foldedIn(DATA.groups, folded, ed.b);
 const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
 const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
 if (moved && !pts) { x.e.style.display = 'none'; return; }
@@ -387,11 +390,12 @@ const tx = x.e.querySelector('.lb'); tx.setAttribute('x', mx); tx.setAttribute('
 }
 }
 function applyCollapse() {
-H = hiddenIds(DATA.groups, collapsed);
+folded = shownFolds(DATA.groups, cur + 1, collapsed);
+H = hiddenIds(DATA.groups, folded);
 DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
 DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdgeOf(ed) ? 'none' : ''; reroute(ed); });
 DATA.groups.forEach((g) => {
-const e = groupById[g.id], on = collapsed.has(g.id), closed = closedGroup(g.id), shut = on && closed;
+const e = groupById[g.id], on = folded.has(g.id), closed = closedGroup(g.id), shut = on && closed;
 if (stripOf[g.id]) {
 const { strip } = boxes(g.id), fold = on && !closed;
 boxOf[g.id].setAttribute('y', fold ? strip.y0 : g.y);
@@ -449,7 +453,7 @@ el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }, g);
 barById[b.id] = g;
 });
 
-const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
+const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
 const nodeState = (n, step) => { const st = DATA.steps[step - 1];
 return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
 const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
@@ -492,7 +496,7 @@ DATA.nodes.forEach((n) => {
 const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
 o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed'); o.e.classList.toggle('failed', b === 'failed');
 if (s !== 'off' && (!p || p[0] === 'off')) { tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 }); if (s === 'on' && step > 0 && nodeState(n, step) === 'off') fresh.push(o.e); }
-if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
+if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' || b === 'gone' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
 o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
 if (b) {
 const w = DATA.badgeW[b], tx = o.b.lastChild;
@@ -508,7 +512,7 @@ o.e.dataset.state = s;
 if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
 });
 DATA.groups.forEach((g) => {
-const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
+const e = groupById[g.id], s = groupShown(g, step + 1) ? 'on' : 'off';
 if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
 e.dataset.state = s;
 const hit = e.querySelector('.hit');
@@ -667,7 +671,7 @@ applyCollapse();
 reopened = [
 ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
 ...DATA.edges.filter((ed) => wasE.has(ed.id) && !hiddenEdgeOf(ed) && edgeState(ed, step + 1) !== 'off').map((ed) => edgeById[ed.id].e),
-...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && step + 1 >= (g.from || 1)).map((g) => groupById[g.id]),
+...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && groupShown(g, step + 1)).map((g) => groupById[g.id]),
 ];
 }
 function go(i) {
@@ -708,7 +712,7 @@ function drawOutline() {
 const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
 const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
 const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
-const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : ''));
+const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : shown.nodes[n.id][1] === 'gone' ? ' (gone)' : ''));
 for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
 parts.push((g.title || g.id) + ' (collapsed)');
 const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
@@ -766,6 +770,7 @@ else if (e.key === ' ' && !(tabbed && e.target.matches('button,[role=button]')))
 let tabbed = false;
 addEventListener('keydown', (e) => { if (e.key === 'Tab') tabbed = true; }, true);
 addEventListener('pointerdown', () => { tabbed = false; }, true);
+$('#legend').hidden = !DATA.legend.length;
 DATA.legend.forEach((item) => {
 const k = typeof item === 'string' ? item : item.kind, label = typeof item === 'string' ? cap(k) : item.label;
 const d = html('div', {}, $('#legbody'));
@@ -935,7 +940,7 @@ const sec = html('section', { id: 'proute', hidden: true }, panel), meta = html(
 const none = html('p', { id: 'prnone', hidden: true }, sec, 'Nothing moves in this step.');
 const words = (ts) => ts.map((x) => x.t).join('');
 const stop = (id) => ({ t: who(id), id: live(id) ? id : null });
-const fold = (id) => foldedIn(DATA.groups, collapsed, id);
+const fold = (id) => foldedIn(DATA.groups, folded, id);
 const same = (a, b) => a === b || (!!fold(a) && fold(a) === fold(b));
 function journeyTokens(j) {
 const hops = j.hops.filter(([id]) => !hiddenEdgeOf(edgeById[id]));
@@ -997,7 +1002,7 @@ if (resume) setPlaying(true);
 btn.focus({ preventScroll: true });
 }
 const drawn = (i, id) => nodeState(DATA.nodes.find((n) => n.id === id), i + 1) !== 'off'
-&& !hiddenIds(DATA.groups, new Set(DATA.groups.filter((g) => g.closed?.includes(i + 1)).map((g) => g.id))).nodes.has(id);
+&& !hiddenIds(DATA.groups, shownFolds(DATA.groups, i + 1, new Set(DATA.groups.filter((g) => g.closed?.includes(i + 1)).map((g) => g.id)))).nodes.has(id);
 function cardStep(id) {
 const [a, b] = q.has('story') ? range(cur) : [0, N - 1];
 let first = -1;

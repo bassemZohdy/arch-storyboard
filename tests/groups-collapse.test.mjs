@@ -81,12 +81,16 @@ with sync_playwright() as p:
     pg.wait_for_timeout(150)
     assert pg.evaluate("() => window.__storyboard.step()") == 2
     assert pg.evaluate(js, 'proxies')['expanded'] == 'false'
-    # the keyboard toggles a focused fold too
+    # the keyboard toggles a focused fold too. agentlayer starts at step 2: its fold hides nothing in step 1 (TASK-197), and
+    # the fold it was given applies again once step 2 shows it
     pg.evaluate("() => window.__storyboard.go(0)")
     pg.evaluate("() => document.querySelector('.group[data-group=\\"agentlayer\\"] .hit').focus()")
     pg.keyboard.press('Enter')
     pg.wait_for_timeout(120)
-    assert pg.evaluate("() => document.querySelector('.node[data-id=\\"agent\\"]').style.display") == 'none'
+    assert pg.evaluate("() => document.querySelector('.node[data-id=\\"agent\\"]').style.display") == '', 'step 1 does not show the boundary'
+    pg.evaluate("() => window.__storyboard.go(1)")
+    pg.wait_for_timeout(120)
+    assert pg.evaluate("() => document.querySelector('.node[data-id=\\"agent\\"]').style.display") == 'none', 'step 2 shows the folded boundary'
     b.close()
 `;
 test('a group title folds its boundary and the fold survives a step change', (t) =>

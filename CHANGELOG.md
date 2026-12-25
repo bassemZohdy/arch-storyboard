@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **TASK-197** — A link or a boundary that is not shown in some steps: `hidden: [steps]`. It wins over `ghost`, `from_step` and `from`, and a journey may not travel a hidden link in its step. The badge `gone` (GONE, a dashed red outline, the card dimmed) for a card that is removed; it is put in the step's `ghost` list. A folded boundary that a step hides or has not reached shows its cards, and folds again when it returns.
 - **TASK-195** — A flow of a CALM file as a sequence diagram: `"diagram": "sequence"` in the second file. The parts of the flow become participants and each transition a message, answers included. A description that is too long for its arrow is replaced by the number of the transition; short labels are written under `links` by message id (`t4`).
 - **TASK-196** — CALM flows that are kept in files of their own: `"flows": ["refund.flow.json"]` in the second file, next to `calm`. They play after the flows of the architecture and work like them in stories, steps and sequence diagrams. A problem in a flow file is reported with that file's name. `flows` or `parts` in a spec without `calm` gets a warning.
 

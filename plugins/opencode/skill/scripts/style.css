@@ -102,6 +102,7 @@ text{font-family:inherit;fill:var(--ink)}
 .bdg.changed rect{fill:var(--chg)}.bdg.changed text{fill:var(--chgi)}.bdg.failed rect{fill:var(--fail)}.bdg.failed text{fill:var(--faili)}
 .bdg.unchanged rect{fill:var(--bg);stroke:var(--unc)}.bdg.unchanged text{fill:var(--sub)}
 .bdg.ghost rect{fill:var(--bg);stroke:var(--new);stroke-dasharray:3 2}.bdg.ghost text{fill:var(--ghi)}
+.bdg.gone rect{fill:var(--bg);stroke:var(--fail);stroke-dasharray:3 2}.bdg.gone text{fill:var(--fail)}
 .node[tabindex]{cursor:pointer}.node:focus{outline:none}
 .node:focus-visible .card,.node.sel .card{stroke:var(--acc);stroke-width:3}
 .node.sel.dim{filter:none}

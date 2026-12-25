@@ -20,7 +20,7 @@ const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const hasKey = (map, key) => typeof key === 'string' && Object.hasOwn(map, key);
 const hex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
-export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED' };
+export const BADGES = { new: 'NEW', changed: 'CHANGED', unchanged: 'UNCHANGED', ghost: 'NOT YET', failed: 'FAILED', gone: 'GONE' };
 // Icon names the page can draw: the symbols in assets/icons.txt.
 const ICONS = new Set([...readFileSync(new URL('../assets/icons.txt', import.meta.url), 'utf8').matchAll(/<symbol id="i-([^"]+)"/g)].map((m) => m[1]));
 
@@ -211,7 +211,7 @@ export function validate(authored, opts = {}) {
     const p = `$.links[${i}]`;
     ok(typeof l.id === 'string' && !linkIds.has(l.id), `${p}.id`, 'missing or duplicate link id', 'use a unique string id');
     checkSource(`${p}.source`, l.source);
-    stepNo(l.from_step, `${p}.from_step`); stepList(l.ghost, `${p}.ghost`);
+    stepNo(l.from_step, `${p}.from_step`); stepList(l.ghost, `${p}.ghost`); stepList(l.hidden, `${p}.hidden`);
     linkIds.add(l.id);
     const where = flat ? `use a ${T.noun} id from nodes[]` : 'use an existing node.port from nodes[].ports, or a plain node id when the node lists no ports';
     ok(portOf(l.from), `${p}.from`, flat ? `unknown ${T.noun} "${l.from}"` : `unknown port "${l.from}"`, where);
@@ -244,7 +244,7 @@ export function validate(authored, opts = {}) {
     ok(g.id !== '__proto__', `${p}.id`, 'the id __proto__ cannot name a boundary', 'rename the boundary, for example to proto-group');
     checkIcon(`${p}.icon`, g.icon);
     ok(g.title === undefined || typeof g.title === 'string', `${p}.title`, 'must be a string', 'use a short title or omit it');
-    stepNo(g.from, `${p}.from`);
+    stepNo(g.from, `${p}.from`); stepList(g.hidden, `${p}.hidden`);
     ok(!seenGroups.has(g.id), `${p}.id`, `duplicate group id "${g.id}"`, 'give each group its own id');
     seenGroups.add(g.id);
     ok(!g.spanLayers || g.layer === undefined, `${p}.layer`, 'a layer-spanning group needs no layer', 'remove layer or set spanLayers false');
@@ -337,6 +337,12 @@ export function validate(authored, opts = {}) {
     warn(`$.links[${i}]`, `link "${l.id}" starts at step ${l.from_step} but no step shows it (the spec has ${last} steps)`, `start it at step ${last} or earlier, or give it a ghost step within range`); });
   (s.groups || []).forEach((g, i) => { if ((g.from || 1) > last)
     warn(`$.groups[${i}]`, `group "${g.id}" starts at step ${g.from} but no step shows it (the spec has ${last} steps)`, `start it at step ${last} or earlier`); });
+  // hidden (TASK-197): a link or boundary that no step draws, from its own from, its ghost or its hidden list.
+  const steps = Array.from({ length: last }, (_, k) => k + 1);
+  s.links.forEach((l, i) => { if (l.hidden?.length && !steps.some((k) => !l.hidden.includes(k) && ((l.from_step || 1) <= k || (l.ghost || []).includes(k))))
+    warn(`$.links[${i}]`, `link "${l.id}" is not shown in any of the ${last} steps`, 'show it in a step, or delete hidden'); });
+  (s.groups || []).forEach((g, i) => { if (g.hidden?.length && !steps.some((k) => k >= (g.from || 1) && !g.hidden.includes(k)))
+    warn(`$.groups[${i}]`, `group "${g.id}" is not shown in any of the ${last} steps`, 'show it in a step, or delete hidden'); });
   // Density budgets and unused definitions: advice only, never a failure.
   // A frame is a box from its first to its last message: a message between them that the frame does not list is drawn inside it.
   if (s.diagram === 'sequence') {
