@@ -69,7 +69,7 @@ A file without a flow has no story, and still pictures are out of scope. The bui
 - An entry with an id from the CALM file is laid over what CALM gives. The field written here wins, but only for presentation: title, texts, look, size and place. The ends of a wire, the boundary of a part and anything else that says what the architecture is are refused here, or the picture could contradict the CALM file.
 - `stories` names the flows to play, in this order; without it, all of them play. An entry whose id is not a flow is a new story and brings its own `steps`. CALM cannot say that something fails or happens only sometimes, so those stories live here.
 - In the story of a flow, a step may name `transitions` by their numbers in place of `journeys`. It takes their moves and descriptions, and may set its own `title`, `caption`, chips and badges. That solves the long titles made from two names. A flow whose entry has no `steps` keeps one step per transition.
-- A second file may also have plain `steps`, for a CALM file without a flow.
+- A second file may also have plain `steps`, for a CALM file without a flow. A second file that names one story ends as `steps` too.
 - New parts and links go into the CALM file, never here.
 - An id the CALM file does not have is an error that names the closest one, so the two files cannot drift apart unnoticed.
 
@@ -111,6 +111,9 @@ Left for later: a CALM timeline (versions of an architecture) as a diagram that 
 - **Messages.** A problem in the CALM file names that file and the place in it: `Invalid CALM file shop.architecture.json at $.flows[0].transitions[2]: ... Fix: ...`. Everything checked later names a part by its id, `$.nodes["payments"].title`, because a position in the merged list means nothing to the author of either file.
 - **Structure stays in CALM.** In a second file `nodes`, `links` and `groups` only touch entries that exist, and `group`, `from`, `to` and `parent` are refused there.
 - **Sizes** follow the texts, after the second file is laid over.
+- **Large architectures.** With more than 24 cards only the parts that the stories use are drawn, and a warning says how many are left out. `"parts": "all"` or `"parts": "used"` in the second file decides it by hand. Added while building, after a measurement: of 80 random CALM files with 25 to 50 parts, 77 were refused as too large with every part drawn, and none with the used ones.
+- **The path in `calm`** starts at the folder of the second file. Addresses, absolute paths and paths with a backslash are refused: on Windows some of them would reach a network share.
+- **`options`**, the fifth type of relationship, is not drawn; a warning says so. A move over a containment has no wire: its step keeps the caption and nothing moves.
 - **Kinds.** The name of a kind is the `node-type` with the same rule as an id (`ai:agent` is `ai-agent`). Entries under `kinds` are laid over the built-in looks.
 - **Warnings** about parts and wires that no story uses are left out: they belong to the architecture.
 - A CALM pattern, timeline or flow document is recognised and refused by name, with a hint to pass the architecture.
