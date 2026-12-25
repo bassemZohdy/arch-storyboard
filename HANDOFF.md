@@ -4,9 +4,10 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## State (2026-12-25)
 
-- 1.5.0 is released: tag `v1.5.0` (commit `53e8522`), `arch-storyboard@1.5.0` and `opencode-arch-storyboard@1.5.0` on npm, GitHub release with notes from the changelog.
-- Not released yet, under `[Unreleased]` in `CHANGELOG.md`: card details (TASK-181), several stories (TASK-182), voice and the 3D view as optional features (TASK-184, TASK-185), the route of a step in words (TASK-187), links to a card (TASK-188), lighter pages (TASK-190) and CALM files as a source (TASK-186). The docs on `main` describe them, and 1.5.0 on npm does not have them, so a release is due.
-- 1.5.0 changed the text of `directory/claude/arch-storyboard` as well as its version (TASK-171, TASK-173, TASK-176, TASK-177).
+- 1.6.0 is prepared: every version and pin is bumped and the changes are under `[1.6.0]` in `CHANGELOG.md`. Pushing the tag `v1.6.0` publishes it; until then the pins name a version npm does not have. Set the date in the changelog heading to the day of the tag.
+- What 1.6.0 brings: card details (TASK-181), several stories (TASK-182), voice and the 3D view as optional features (TASK-184, TASK-185), the route of a step in words (TASK-187), links to a card (TASK-188), lighter pages (TASK-190) and CALM files as a source (TASK-186).
+- Last published: 1.5.0 (tag `v1.5.0`, commit `53e8522`, `arch-storyboard@1.5.0` and `opencode-arch-storyboard@1.5.0` on npm, GitHub release with notes from the changelog).
+- 1.6.0 changes the text of `directory/claude/arch-storyboard` as well as its version: the reference docs, already on `main`, and the skill text, which now covers what is new.
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
 ## Claude plugin directory
@@ -20,7 +21,7 @@ Where the project stands and what you need to know to pick it up. Finished work 
 
 ## Open
 
-The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open on 2026-12-25).
+The open tasks are in [`TODO.md`](TODO.md). TASK-162 waits for the reply to the directory appeal (still open on 2026-12-25). Merging and tagging 1.6.0 is the owner's decision: it gives the directory a new version number and new text, which can close that appeal.
 
 ## Working rules
 

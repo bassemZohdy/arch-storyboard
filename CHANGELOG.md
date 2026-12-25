@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25
+
 ### Added
 
 - **TASK-182** — Several stories on one diagram: `stories: [{id, title, group, about, steps}]` in place of `steps`, for layered and deployment diagrams. The page gets a menu of stories; the step buttons, a list of step titles, Home, End and Loop follow the chosen one, only its links are drawn, and Next and Back go on into the next or previous story. `?story=ID&step=N` opens one, and the card panel names the other stories that use a card. `layer` may be left out: the build places the cards, and a boundary gets rows of its own. `export` writes one folder per story, `--story ID` picks one (also for the document profile and `gif.py`), and `verify.py` judges each story. The page limit is 150 KB with `stories`. New: `init stories` and example 44.
@@ -26,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **TASK-186.1** — In a layered diagram with plain `steps`, `layer` may be left out, as it may be with stories: the build places the cards from the steps. A boundary with neither `layer` nor `spanLayers` spans layers by itself. A `layer` you write is kept and still checked. Deployment diagrams are unchanged.
 - **TASK-186.1** — The layout checks of the build are in `scripts/layout-checks.mjs`, so the engine files stay under their 2000-line limit (1940 lines). The output does not change.
 - **TASK-190** — Pages are lighter: their code and styles are written without comments and indentation, about 4 KB less per page, which pays for the route panel. Nothing changes for a reader or in a spec.
+- **TASK-182, TASK-184, TASK-186** — The skill text of the Claude plugin covers what is new: stories, CALM files, the card panel, the route in words, voice and the 3D view.
 - **TASK-192** — `validate` and `types` no longer load the layout engine, which they never needed, and take about 0.1 s less. Builds of diagrams with a layout of their own, such as sequences, do not load it either.
 
 ### Fixed
