@@ -20,11 +20,11 @@ const REFUSED = {
 const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title']);
 
 // The path of the CALM file, from the folder of the second file: not blank, not an address or a drive, not absolute, no backslash.
-export function calmPath(value, at = '$.calm', what = 'the path of a CALM architecture file') {
-  ok(text(value), at, `must be a non-blank text: ${what}`, 'write the file name, such as "shop.architecture.json", or a path from this file\'s folder');
-  ok(!String(value).includes(':'), at, `"${value}" is an address or a drive, not a path in this folder`, 'write a path inside this folder, such as "shop.architecture.json" or "../shared/shop.architecture.json"');
-  ok(!String(value).includes('\\'), at, `"${value}" has a backslash`, 'write the path with / between folders, such as "shared/shop.architecture.json"');
-  ok(!String(value).startsWith('/'), at, `"${value}" starts with /, which is not a path in this folder`, 'write a path from this file\'s folder, such as "shop.architecture.json"');
+export function calmPath(value, at = '$.calm', what = 'the path of a CALM architecture file', example = 'shop.architecture.json') {
+  ok(text(value), at, `must be a non-blank text: ${what}`, `write the file name, such as "${example}", or a path from this file's folder`);
+  ok(!String(value).includes(':'), at, `"${value}" is an address or a drive, not a path in this folder`, `write a path inside this folder, such as "${example}" or "../shared/${example}"`);
+  ok(!String(value).includes('\\'), at, `"${value}" has a backslash`, `write the path with / between folders, such as "shared/${example}"`);
+  ok(!String(value).startsWith('/'), at, `"${value}" starts with /, which is not a path in this folder`, `write a path from this file's folder, such as "${example}"`);
   return value;
 }
 
@@ -65,7 +65,7 @@ function readFlowFiles(list, folder) {
   const seen = new Set();
   return list.map((value, i) => {
     const at = `$.flows[${i}]`;
-    calmPath(value, at, 'the path of a CALM flow file');
+    calmPath(value, at, 'the path of a CALM flow file', 'place-an-order.flow.json');
     const full = resolve(folder, value);
     ok(!seen.has(full), at, `"${value}" is listed twice`, 'list each flow file once');
     seen.add(full);

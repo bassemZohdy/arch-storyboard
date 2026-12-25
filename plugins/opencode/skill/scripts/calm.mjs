@@ -237,7 +237,8 @@ function flowsOf(entries, relations, { ids, archFile, noteIn }) {
     if (!text(f['unique-id'])) fail(`${p}.unique-id`, 'must be a non-empty string', 'give the flow a unique-id');
     if (where.has(f['unique-id'])) {
       const first = where.get(f['unique-id']);
-      fail(`${p}.unique-id`, first === file ? `duplicate unique-id "${f['unique-id']}"` : `duplicate unique-id "${f['unique-id']}", also in ${first}`, 'give each flow its own unique-id');
+      fail(`${p}.unique-id`, first === file ? `duplicate unique-id "${f['unique-id']}"` : `duplicate unique-id "${f['unique-id']}", also in ${first}`,
+        first === file ? 'give each flow its own unique-id' : 'keep the flow in one place: take it out of one of the two files, or list only one of them; two different flows need a unique-id each');
     }
     where.set(f['unique-id'], file);
     if (!text(f.name)) fail(`${p}.name`, 'must be a non-empty string', 'name the flow in a few words');

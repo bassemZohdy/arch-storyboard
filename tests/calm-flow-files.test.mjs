@@ -146,6 +146,17 @@ test('TASK-196 a flow file with the unique-id of a flow inside the architecture 
   refused(() => parseSpec(file), /^Invalid CALM file copy\.flow\.json at \$\.unique-id: duplicate unique-id "place-an-order", also in shop\.architecture\.json/);
 });
 
+test('TASK-196 the fix of a flow written twice says to keep it in one place; a path refused under flows suggests a flow file', () => {
+  const two = { ...PAIR, flows: [FLOWS[0]] };
+  refused(() => parseSpec(folderWith(two, { 'again.flow.json': FLOWS[0] }).file), /also in shop\.architecture\.json\. Fix: keep the flow in one place/);
+  for (const bad of ['', 'C:/x.json', 'a\\b.json', '/x.json']) {
+    const { dir, file } = folderWith(BARE, {});
+    put(dir, 'spec.json', { version: 1, calm: 'shop.architecture.json', flows: [bad] });
+    refused(() => parseSpec(file), /^Invalid spec at \$\.flows\[0\]: .* Fix: .*place-an-order\.flow\.json/);
+    assert.throws(() => parseSpec(file), (e) => !e.message.includes('shop.architecture.json'));
+  }
+});
+
 test('TASK-196 a relationship a flow file names that the architecture lacks is refused at the transition, and the architecture is named', () => {
   const bad = flowJson('bad', [step('r-nope', 1, 'Nope.')]);
   const { file } = folderWith(BARE, { 'bad.flow.json': bad });
