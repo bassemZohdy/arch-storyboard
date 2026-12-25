@@ -55,7 +55,7 @@ Forty-five examples, each rebuilt and run through `scripts/verify.py` in headles
 | 45-calm-shop | Architecture from a CALM file, 3 stories | 84.0 KB | 3.9–17.2 s a story | fit | 12 px | 0 px | 0.0 |
 | change test (04 plus a sixth service and a seventh step) | Architecture | 102.4 KB | 78.3 s | natural size | 12 px | 0 px | 0.0 |
 
-On all forty-five: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL, the button switches and the header controls follow; the boundaries tried (up to three per page) fold and expand; no exported frame cuts text or a boundary. Text is 12 px at 1920 px as well. Four examples are a little larger than the stage and open at natural size; following the packet applies to one of them (`35-data-platform`) and is also verified on `tests/fixtures/large-diagram.json`, in CI on every push. The two examples with stories passed the same gates in Firefox and in WebKit as well, on the same machine and day.
+On all forty-five: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL, the button switches and the header controls follow; the boundaries tried (up to three per page) fold and expand; no exported frame cuts text or a boundary. Text is 12 px at 1920 px as well. Four examples are a little larger than the stage and open at natural size; following the packet applies to one of them (`35-data-platform`) and is also verified on `tests/fixtures/large-diagram.json`, in CI on every push. The two examples with stories also passed in Firefox and in WebKit, on the same machine and day: every gate except the rebuild check, which does not depend on the browser, and in WebKit with a browser of its own for each page.
 
 | Limit | Target | Now |
 |---|---|---|
@@ -64,7 +64,7 @@ On all forty-five: Back, Next and jumps work while playing; 0 console errors and
 | `SKILL.md` | ≤ 150 lines | 61 |
 | Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 83.0 KB (41); 88.9 KB with stories (44); 99.4 KB with the 3D view and voice (04) |
 | Loop at 1× | 45–90 s (a target, not a gate) | 21.1–84.0 s; seven short ones are under 45 s (17, 27, 29, 32, 36, 38, 40); the stories of 44 and 45 take 3.9–21.6 s each |
-| Node tests | all pass | 561 of 562; the one skipped needs symlinks, which this Windows machine does not allow |
+| Node tests | all pass | 908 of 909, on a fresh copy with LF files and on one with CRLF files; the one skipped needs symlinks, which this Windows machine does not allow |
 
 The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB. In 1.6.0 every page grew by about 9 KB for the card panel, the links to a card and the route of a step in words; examples 04 and 14 grew more, because they also carry the 3D view.
 
