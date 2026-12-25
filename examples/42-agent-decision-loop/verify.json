@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 46.7,
-    "measured_8x_to_1x_s": 48.1,
+    "measured_8x_to_1x_s": 48.3,
     "in_45_90": true,
     "per_step_s": [
       12.4,
@@ -158,10 +158,10 @@
   "offline_ok": true,
   "shots": "screenshots",
   "determinism": {
-    "original": "2e6abe17150a",
+    "original": "feec8a12cb01",
     "rebuilds": [
-      "2e6abe17150a",
-      "2e6abe17150a"
+      "feec8a12cb01",
+      "feec8a12cb01"
     ],
     "identical": true
   },

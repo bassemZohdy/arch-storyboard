@@ -158,5 +158,20 @@ test('hidden and gone (browser): a wire hidden in this step is not listed in the
   assert.match(await page.evaluate(() => document.querySelector('#plinklist').textContent), /B/, 'step 1 lists the wire to B');
   await page.evaluate(() => window.__storyboard.go(1));
   await page.evaluate(() => window.__storyboard.showCard('a'));
-  assert.doesNotMatch(await page.evaluate(() => document.querySelector('#plinklist')?.textContent ?? ''), /B/, 'step 2 does not list the hidden wire');
+  assert.equal(await page.evaluate(() => window.__storyboard.card()), 'a', 'the panel is open on card a');
+  assert.equal(await page.evaluate(() => document.querySelector('#plinks').hidden), true, 'step 2 does not list the hidden wire, the only one of card a');
+});
+
+test('hidden and gone (browser): the card panel names the boundary only in a step that shows it', { skip }, async (t) => {
+  const dir = buildSpec(base({ groups: [{ id: 'g', title: 'G', layer: 0, hidden: [2] }], nodes: [node('a', { group: 'g' }), node('b'), node('c')],
+    steps: [step('One', {}, ['b', 'c']), step('Two', {}, ['b', 'c'])] }));
+  const browser = await launch(['--force-device-scale-factor=1']);
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const box = () => page.evaluate(() => { const s = document.querySelector('#pbox'); return s.hidden ? null : s.textContent.trim(); });
+  await page.goto(url(dir, '?step=1&paused'));
+  await page.evaluate(() => window.__storyboard.showCard('a'));
+  assert.match(await box(), /In G$/, 'step 1 shows the boundary');
+  await page.evaluate(() => window.__storyboard.go(1));
+  assert.equal(await box(), null, 'step 2 hides it, and the open panel follows');
 });

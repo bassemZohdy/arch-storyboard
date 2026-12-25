@@ -418,7 +418,7 @@ if (isMain(import.meta.url)) {
   try {
     if (files.length !== 1 || (ri >= 0 && (!root || root.startsWith('--'))) ||
         argv.some((a) => a.startsWith('--') && !['--json', '--root', '--strict'].includes(a)))
-      throw new Error('Usage: arch-storyboard validate <spec.json> [--json] [--root DIR] [--strict]');
+      throw new Error('Usage: arch-storyboard validate <spec.json|architecture.json|timeline.json> [--json] [--root DIR] [--strict]');
     const [file] = files;
     const s = parseSpec(file);
     const warnings = validate(s, { root }), strict = argv.includes('--strict');

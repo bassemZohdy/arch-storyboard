@@ -382,7 +382,7 @@ test('TASK-197.2 a long caption gives the timeline fix for a moment', () => {
 });
 
 test('TASK-197.2 every fix text the timeline table maps is still written by validate.mjs or layout-checks.mjs', () => {
-  const sources = ['scripts/validate.mjs', 'scripts/layout-checks.mjs'].map((f) => readFileSync(join(root, f), 'utf8'));
+  const sources = ['scripts/validate.mjs', 'scripts/layout-checks.mjs', 'scripts/build.mjs'].map((f) => readFileSync(join(root, f), 'utf8'));
   assert.ok(TIMELINE_FIXES.length >= 6);
   for (const { from, to } of TIMELINE_FIXES) {
     assert.ok(sources.some((src) => src.includes(from)), `the source text "${from}" is no longer written; update TIMELINE_FIXES`);

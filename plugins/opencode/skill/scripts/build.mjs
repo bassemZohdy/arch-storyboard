@@ -16,6 +16,7 @@ import { layoutQuality } from './quality.mjs';
 import { chainOf } from './deployment.mjs';
 import { verdict, failure, expected } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
+import { CALM, timelineFix } from './calm.mjs';
 import { esc, read as text } from './export.mjs';
 import { expandStories, tooLargeFix, usedBy, storyFooterHeight } from './stories.mjs';
 
@@ -29,7 +30,7 @@ const flags = fi >= 0 && !badFlag ? argv[fi + 1].split(',') : [];
 // With --json the verdict is printed instead.
 process.on('uncaughtException', (e) => { if (json) console.log(JSON.stringify(failure(e), null, 2)); else console.error(expected(e) ? e.message : e.stack); process.exit(1); });
 if (badFlag || pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
-  const usage = 'Usage: arch-storyboard build <spec.json> <out-dir> [--json] [--features 3d,voice]';
+  const usage = 'Usage: arch-storyboard build <spec.json|architecture.json|timeline.json> <out-dir> [--json] [--features 3d,voice]';
   if (json) console.log(JSON.stringify(failure(new Error(usage))));
   else console.error(usage);
   process.exit(2);
@@ -196,8 +197,9 @@ const html = text('template.html').replace('<html lang="en">', () => `<html lang
   // that itself contains one (`/*JS*/`) is never filled in. The title is escaped, so markup in it stays text.
   .replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')
   .replace('/*TITLE*/', () => esc(spec.title));
+const TOO_HEAVY = 'shorten the long texts (captions, card details) or split the story into two diagrams';
 const kb = +(Buffer.byteLength(html) / 1024).toFixed(1), limit = limitOf(features, spec.stories);
-if (kb > limit) warnings.push({ path: '$', problem: `the page is ${kb} KB, over its ${limit} KB limit`, fix: 'shorten the long texts (captions, card details) or split the story into two diagrams' });
+if (kb > limit) warnings.push({ path: '$', problem: `the page is ${kb} KB, over its ${limit} KB limit`, fix: spec[CALM]?.timeline ? timelineFix(TOO_HEAVY) : TOO_HEAVY });
 mkdirSync(outDir, { recursive: true });
 const page = join(outDir, 'index.html');
 const changed = !existsSync(page) || readFileSync(page, 'utf8').replace(/\r\n/g, '\n') !== html; // a CRLF checkout holds the same page

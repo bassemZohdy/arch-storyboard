@@ -44,7 +44,7 @@ Each moment is one step. Every part of every moment is drawn in its place, so th
 | A wire or boundary that comes or goes | Fades in, or is not shown |
 
 - A moment's `details.detailed-architecture` is the path of a complete CALM architecture, from the timeline's folder. A web address is refused. A moment that names only a pattern is refused, since a pattern is not an architecture.
-- The step's title is the moment's name. Its caption is the description, after `Now, since 2026-11-10.`, `From 2025-09-30.` or `Planned.`, as `current-moment` and `valid-from` say. A date that does not exist is left out, with a warning. Without `current-moment` nothing is called now or planned.
+- The step's title is the moment's name. Its caption is the description, after `Now, since 2026-11-10.`, `From 2025-09-30.`, `Planned.` or `Planned, from 2027-01-01.`, as `current-moment` and `valid-from` say. A date that does not exist is left out, with a warning. Without `current-moment` nothing is called now or planned.
 - A timeline needs no flow and no second file. Its steps have no legend, and each keeps five seconds of tail after its last event.
 - It is not `"diagram": "timeline"`, which draws task bars on a time axis.
 

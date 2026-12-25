@@ -610,7 +610,7 @@ function linksOf(id) {
   return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
 }
 function renderPanel() {
-  const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
+  const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && groupShown(x, cur + 1)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
   ph.textContent = n.title;
   part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
   const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist'); // rebuilt only on change, so focus survives a step

@@ -1,6 +1,6 @@
 # TASK-197: a CALM timeline as a diagram that shows how a system changes
 
-Design, 2026-12-25, approved the same day. Builds on [TASK-186](TASK-186-calm.md). A CALM timeline lists versions of one architecture, called moments. This task plays them as steps: what is new, what changed and what is gone. It is not the existing `"diagram": "timeline"`, which draws task bars on an axis; the guide has to keep the two apart.
+Design, 2026-12-25, approved the same day; stages 1 and 2 are built. Builds on [TASK-186](TASK-186-calm.md). A CALM timeline lists versions of one architecture, called moments. This task plays them as steps: what is new, what changed and what is gone. It is not the existing `"diagram": "timeline"`, which draws task bars on an axis; the guide has to keep the two apart.
 
 ## What a timeline file looks like
 
@@ -56,7 +56,7 @@ Cards need nothing new: a step can already show, dim and badge a card that is no
 
 ## Limits
 
-- A card has one text and one place on the page. After a rename the latest name is shown from the first step, and a part that moved stands in its latest boundary; a warning names each of these parts. A part that becomes a container leaves as a card without the badge GONE, since its boundary takes over.
+- A card has one text and one place on the page. Its latest name, type and description are shown from the first step, and a part that moved stands in its latest boundary; a warning names the parts whose name, type or boundary differs. A part that becomes a container leaves as a card without the badge GONE, since its boundary takes over.
 - CHANGED is about what the picture shows. A change to interfaces, controls or details gets no badge, so `calm diff` reports more. None of these texts reaches the page, as today.
 - A wire has no badge. A new wire between two old parts only fades in.
 - The flows of the versions are not played. For those, build the architecture of one version.
@@ -70,6 +70,8 @@ A throwaway copy of the code, outside this repository, turned eight timelines in
 - In the browser 28 of 29 steps showed exactly the parts of their version. The other had a boundary that left and came back, for which the trial had only a last step. `hidden` as a list covers it.
 - `verify`, `export` and `gif` were tried on two of them after the approval, and pass.
 - That count looked at solid cards and wires only. The test of the real feature also counts the dimmed ones.
+
+The finished feature was checked again: all 29 steps of the same eight timelines in the browser, and every step of 235 random timelines in the exported pictures. All of them show the parts, wires and boundaries of their version. Five more random ones were refused: three had no wire at all, two were too wide for the screen.
 
 ## Refused, with a message
 
