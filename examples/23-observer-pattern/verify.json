@@ -2,7 +2,7 @@
   "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 75.5,
+  "html_kb": 76.4,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01096
+    "resume_diff": 0.0109
   },
   "durations": [
     28.74,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 81.5,
-    "measured_8x_to_1x_s": 82.6,
+    "measured_8x_to_1x_s": 82.9,
     "in_45_90": true,
     "per_step_s": [
       28.7,
@@ -58,19 +58,19 @@
     "after_11s_step": 3,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 1077,
+      "chars": 1144,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 48
+      "elements": 50
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 1077,
+      "chars": 1144,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 48
+      "elements": 50
     }
   },
   "visible": {
@@ -87,18 +87,18 @@
     "initial": "natural",
     "baked_scale": 1.0,
     "readable_natural": {
-      "chars": 1076,
+      "chars": 1143,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 48
+      "elements": 50
     },
     "readable_fit": {
-      "chars": 1085,
+      "chars": 1152,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 48
+      "elements": 50
     },
     "ok": true
   },
@@ -138,10 +138,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "23541edec5f6",
+    "original": "7dd5f306ffc0",
     "rebuilds": [
-      "23541edec5f6",
-      "23541edec5f6"
+      "7dd5f306ffc0",
+      "7dd5f306ffc0"
     ],
     "identical": true
   },

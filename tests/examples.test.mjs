@@ -87,25 +87,34 @@ test('the validator names a bad shape, direction, diagram and journey link', asy
 });
 
 // FEAT-058: the gallery lists every example directory and loads nothing from the network.
-import { execFileSync as gx } from 'node:child_process';
+import { execFileSync as gx, spawnSync } from 'node:child_process';
 import { mkdtempSync as mk, readdirSync as ls, readFileSync as rd, cpSync as cp } from 'node:fs';
 import { tmpdir as td } from 'node:os';
 import { join as j } from 'node:path';
 test('the gallery page links every example and has no external references', () => {
   const root = j(import.meta.dirname, '..'), out = mk(j(td(), 'asb-gal-'));
-  for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) cp(j(root, 'examples', d.name, 'spec.json'), j(out, d.name, 'spec.json'), { recursive: true });
+  // A spec with calm (TASK-186.4) reads the architecture file beside it, so that file is copied with the spec.
+  for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) {
+    cp(j(root, 'examples', d.name, 'spec.json'), j(out, d.name, 'spec.json'), { recursive: true });
+    for (const f of ls(j(root, 'examples', d.name))) if (f.endsWith('.architecture.json')) cp(j(root, 'examples', d.name, f), j(out, d.name, f));
+  }
   gx('node', [j(root, 'scripts/gallery.mjs'), out, j(out, 'index.html')]);
   const html = rd(j(out, 'index.html'), 'utf8');
   for (const d of ls(j(root, 'examples'), { withFileTypes: true })) if (d.isDirectory()) assert.ok(html.includes(`href="${d.name}/index.html"`), d.name);
   assert.ok(!/https?:\/\//.test(html));
 });
 
-// TASK-071: building any example stays quick, so edit-and-rebuild stays interactive.
-test('every example builds in under 5 seconds', () => {
+// TASK-071: building any example stays quick, so edit-and-rebuild stays interactive. The limit counts the build's processor time
+// (user + system, reported by the child on exit), not its wall time: when the full suite runs beside other files the wall time
+// doubles while the build itself takes the same processor time, so a wall-clock limit fails on a busy machine.
+test('every example builds in under 5 seconds of processor time', () => {
   const root = j(import.meta.dirname, '..');
+  const cpu = "process.on('exit',()=>{const c=process.cpuUsage();process.stderr.write('CPU'+Math.round((c.user+c.system)/1000))})";
   for (const d of ls(j(root, 'examples'), { withFileTypes: true }).filter((x) => x.isDirectory())) {
-    const out = mk(j(td(), 'asb-time-')), t0 = Date.now();
-    gx('node', [j(root, 'scripts/build.mjs'), j(root, 'examples', d.name, 'spec.json'), out]);
-    assert.ok(Date.now() - t0 < 5000, `${d.name} took ${Date.now() - t0} ms`);
+    const out = mk(j(td(), 'asb-time-'));
+    const r = spawnSync(process.execPath, ['--import', `data:text/javascript,${cpu}`, j(root, 'scripts/build.mjs'), j(root, 'examples', d.name, 'spec.json'), out], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    const ms = Number(/CPU(\d+)/.exec(r.stderr)?.[1]);
+    assert.ok(ms < 5000, `${d.name} took ${ms} ms of processor time`);
   }
 });

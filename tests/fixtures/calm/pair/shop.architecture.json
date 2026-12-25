@@ -1,0 +1,55 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/calm.json",
+  "title": "An online shop",
+  "nodes": [
+    { "unique-id": "customer", "node-type": "actor", "name": "Customer", "description": "Orders in a browser." },
+    { "unique-id": "shop", "node-type": "system", "name": "The shop", "description": "Everything our own teams run." },
+    { "unique-id": "web-shop", "node-type": "webclient", "name": "Web shop", "description": "Shows the goods and keeps the cart." },
+    { "unique-id": "shop-api", "node-type": "service", "name": "Shop API", "description": "The one door to the services. Checks who is asking." },
+    { "unique-id": "orders", "node-type": "service", "name": "Orders", "description": "Owns the order from the cart to the delivery." },
+    { "unique-id": "stock", "node-type": "service", "name": "Stock", "description": "Counts the goods and keeps them for an order." },
+    { "unique-id": "payments", "node-type": "service", "name": "Payments", "description": "Talks to the card provider." },
+    { "unique-id": "order-data", "node-type": "database", "name": "Order data", "description": "Every order and its state." },
+    { "unique-id": "mail-queue", "node-type": "queue", "name": "Mail queue", "description": "Keeps messages until the mail worker takes them." },
+    { "unique-id": "mail-worker", "node-type": "service", "name": "Mail worker", "description": "Writes and sends the mails." },
+    { "unique-id": "card-provider", "node-type": "ecosystem", "name": "Card provider", "description": "Another company. Charges the card." },
+    { "unique-id": "mail-service", "node-type": "ecosystem", "name": "Mail service", "description": "Another company. Delivers the mails." }
+  ],
+  "relationships": [
+    { "unique-id": "customer-web-shop", "description": "Orders and follows the delivery.", "relationship-type": { "interacts": { "actor": "customer", "nodes": ["web-shop"] } } },
+    { "unique-id": "web-shop-shop-api", "description": "Sends every request of the page.", "relationship-type": { "connects": { "source": { "node": "web-shop" }, "destination": { "node": "shop-api" } } } },
+    { "unique-id": "shop-api-orders", "description": "Passes a checked order on.", "relationship-type": { "connects": { "source": { "node": "shop-api" }, "destination": { "node": "orders" } } } },
+    { "unique-id": "orders-stock", "description": "Asks for goods.", "relationship-type": { "connects": { "source": { "node": "orders" }, "destination": { "node": "stock" } } } },
+    { "unique-id": "orders-payments", "description": "Asks for the money.", "relationship-type": { "connects": { "source": { "node": "orders" }, "destination": { "node": "payments" } } } },
+    { "unique-id": "payments-card-provider", "description": "Charges a card.", "relationship-type": { "connects": { "source": { "node": "payments" }, "destination": { "node": "card-provider" } } } },
+    { "unique-id": "orders-order-data", "description": "Reads and writes orders.", "relationship-type": { "connects": { "source": { "node": "orders" }, "destination": { "node": "order-data" } } } },
+    { "unique-id": "orders-mail-queue", "description": "Leaves a message for the mail.", "relationship-type": { "connects": { "source": { "node": "orders" }, "destination": { "node": "mail-queue" } } } },
+    { "unique-id": "mail-queue-mail-worker", "description": "Hands over the next message.", "relationship-type": { "connects": { "source": { "node": "mail-queue" }, "destination": { "node": "mail-worker" } } } },
+    { "unique-id": "mail-worker-mail-service", "description": "Sends a mail.", "relationship-type": { "connects": { "source": { "node": "mail-worker" }, "destination": { "node": "mail-service" } } } },
+    { "unique-id": "shop-parts", "description": "What belongs to the shop.", "relationship-type": { "composed-of": { "container": "shop", "nodes": ["web-shop", "shop-api", "orders", "stock", "payments", "order-data", "mail-queue", "mail-worker"] } } }
+  ],
+  "flows": [
+    {
+      "unique-id": "place-an-order", "name": "Place an order", "description": "From the cart to the written order.",
+      "transitions": [
+        { "relationship-unique-id": "customer-web-shop", "sequence-number": 1, "description": "The customer sends the cart" },
+        { "relationship-unique-id": "web-shop-shop-api", "sequence-number": 2, "description": "The web shop asks for an order" },
+        { "relationship-unique-id": "shop-api-orders", "sequence-number": 3, "description": "The door knows the customer and passes the order on" },
+        { "relationship-unique-id": "orders-stock", "sequence-number": 4, "description": "Orders asks for the goods" },
+        { "relationship-unique-id": "orders-stock", "sequence-number": 5, "description": "Stock keeps them for 15 minutes", "direction": "destination-to-source" },
+        { "relationship-unique-id": "orders-payments", "sequence-number": 6, "description": "Orders asks for the money" },
+        { "relationship-unique-id": "payments-card-provider", "sequence-number": 7, "description": "Payments has the card charged" },
+        { "relationship-unique-id": "payments-card-provider", "sequence-number": 8, "description": "The card provider says yes", "direction": "destination-to-source" },
+        { "relationship-unique-id": "orders-order-data", "sequence-number": 9, "description": "The order is written down" },
+        { "relationship-unique-id": "orders-mail-queue", "sequence-number": 10, "description": "A message for the mail waits in the queue" }
+      ]
+    },
+    {
+      "unique-id": "send-the-mail", "name": "Send the mail", "description": "Later, without anyone waiting for it.",
+      "transitions": [
+        { "relationship-unique-id": "mail-queue-mail-worker", "sequence-number": 1, "description": "The mail worker takes the next message" },
+        { "relationship-unique-id": "mail-worker-mail-service", "sequence-number": 2, "description": "The mail service delivers the mail" }
+      ]
+    }
+  ]
+}

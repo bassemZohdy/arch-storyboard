@@ -1,0 +1,57 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/calm.json",
+  "name": "Online shop",
+  "description": "A small shop with a page, an API, orders, payments and a job queue.",
+  "nodes": [
+    { "unique-id": "customer", "node-type": "actor", "name": "Customer", "description": "Buys in the shop." },
+    { "unique-id": "web", "node-type": "webclient", "name": "Web app", "description": "The pages the customer sees." },
+    { "unique-id": "shop", "node-type": "system", "name": "Shop", "description": "" },
+    { "unique-id": "api", "node-type": "service", "name": "Shop API", "description": "The one door into the shop." },
+    { "unique-id": "orders", "node-type": "service", "name": "Orders", "description": "Keeps each order and its state." },
+    { "unique-id": "payments", "node-type": "service", "name": "Payments", "description": "Charges the card through the provider." },
+    { "unique-id": "store", "node-type": "database", "name": "Order store", "description": "" },
+    { "unique-id": "queue", "node-type": "datastore", "name": "Job queue", "description": "Holds work for later." },
+    { "unique-id": "mail", "node-type": "ecosystem", "name": "Mail service", "description": "Delivers the mails." },
+    { "unique-id": "agent", "node-type": "ai:agent", "name": "Support agent", "description": "Answers questions about orders." }
+  ],
+  "relationships": [
+    { "unique-id": "r-buy", "relationship-type": { "interacts": { "actor": "customer", "nodes": ["web"] } } },
+    { "unique-id": "r-api", "description": "Sends the request.", "relationship-type": { "connects": { "source": { "node": "web" }, "destination": { "node": "api" } } } },
+    { "unique-id": "r-back", "relationship-type": { "connects": { "source": { "node": "api" }, "destination": { "node": "web" } } } },
+    { "unique-id": "r-orders", "relationship-type": { "connects": { "source": { "node": "api" }, "destination": { "node": "orders" } } } },
+    { "unique-id": "r-store", "relationship-type": { "connects": { "source": { "node": "orders" }, "destination": { "node": "store" } } } },
+    { "unique-id": "r-pay", "relationship-type": { "connects": { "source": { "node": "orders" }, "destination": { "node": "payments" } } } },
+    { "unique-id": "r-job", "relationship-type": { "connects": { "source": { "node": "orders" }, "destination": { "node": "queue" } } } },
+    { "unique-id": "r-mail", "relationship-type": { "connects": { "source": { "node": "queue" }, "destination": { "node": "mail" } } } },
+    { "unique-id": "r-ask", "relationship-type": { "interacts": { "actor": "agent", "nodes": ["api", "store"] } } },
+    { "unique-id": "r-contains", "relationship-type": { "composed-of": { "container": "shop", "nodes": ["api", "orders"] } } }
+  ],
+  "flows": [
+    {
+      "unique-id": "place_order",
+      "name": "Place an order",
+      "description": "The normal way, from the page to the mail.",
+      "transitions": [
+        { "relationship-unique-id": "r-buy", "sequence-number": 1, "description": "The customer presses buy" },
+        { "relationship-unique-id": "r-api", "sequence-number": 2, "description": "The page sends the order to the API." },
+        { "relationship-unique-id": "r-orders", "sequence-number": 3, "description": "The API passes the order on." },
+        { "relationship-unique-id": "r-pay", "sequence-number": 4, "description": "Orders asks payments to charge the card!" },
+        { "relationship-unique-id": "r-store", "sequence-number": 5, "description": "" },
+        { "relationship-unique-id": "r-job", "sequence-number": 6, "description": "The mail goes out later" },
+        { "relationship-unique-id": "r-mail", "sequence-number": 6, "description": "" },
+        { "relationship-unique-id": "r-api", "sequence-number": 7, "direction": "destination-to-source", "description": "The page shows the result." }
+      ]
+    },
+    {
+      "unique-id": "ask_agent",
+      "name": "Ask the agent",
+      "description": "",
+      "transitions": [
+        { "relationship-unique-id": "r-ask", "sequence-number": 1, "description": "A customer asks the support agent." },
+        { "relationship-unique-id": "r-store", "sequence-number": 2, "description": "The agent reads the order." },
+        { "relationship-unique-id": "r-store", "sequence-number": 3, "direction": "destination-to-source", "description": "The order comes back." },
+        { "relationship-unique-id": "r-contains", "sequence-number": 4, "description": "The shop holds the API and the orders." }
+      ]
+    }
+  ]
+}

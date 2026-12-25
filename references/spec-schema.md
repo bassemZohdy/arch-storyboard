@@ -7,7 +7,9 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | Field | Required | Meaning |
 |---|---|---|
 | `version` | yes | must be `1` |
-| `title` | yes | page title |
+| `calm` | no | path of a CALM file, from the folder of this spec, with `/` between folders. The CALM file then gives the cards, boundaries, links and stories, and this spec only what is laid over them; see `references/calm.md` |
+| `parts` | no, only with `calm` | `"all"` or `"used"`: draw every part of the architecture, or only those its stories use. Left out: every part, but only the used ones with more than 24 cards or more than 8 unused ones |
+| `title` | yes, not with `calm` | page title |
 | `lang` | no | language tag of the text, such as `"en"`, `"en-GB"` or `"ar"`; written to the page's `<html lang>` and used by the voice feature. Default `"en"` |
 | `features` | no | optional page features, a unique list from `"3d"` and `"voice"`; see "Optional page features" below |
 | `diagram` | no | `"layered"` (default: architecture, flow, state machine), `"sequence"`, `"timeline"`, `"entity"`, `"class"`, `"swimlane"`, `"deployment"` or `"tree"` (also mind maps). `references/types.md` says when to use each; the sections below give their fields |
@@ -21,9 +23,10 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `legend` | no | list of traffic/edge kind keys, or `{kind, label}` objects; each must name a declared kind (at most 6) |
 | `groups` | no | group definitions (see below) |
 | `badgeRules` | no | `[{from: step, kinds: [...], badge: '…'}]` applies badges from a step onward |
-| `nodes` | yes | cards |
-| `links` | yes | connections between node ports |
-| `steps` | yes | storyboard |
+| `nodes` | yes, not with `calm` | cards |
+| `links` | yes, not with `calm` | connections between node ports |
+| `steps` | yes, or `stories`; neither with `calm` when all its flows are to play | storyboard |
+| `stories` | no | several stories on one diagram, in place of `steps`; see "Several stories" below |
 | `checklist` | no | `[{label, step}]`; each item jumps to its step |
 
 ## Node
@@ -41,7 +44,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `icon`, `title`, `sub` | icon name, one-line title, array of short single-line sub-lines |
 | `shape` | `card` (default), `database`, `queue`, `device`, `document`, `cloud`, `decision` or `terminal`; overrides the kind's `shape`. Drawn inside the same `size` box. `cloud`, `decision` and `terminal` centre the text, show no icon and leave less width for text (72 %, 56 % and 86 %) |
 | `size` | `[width, height]` **hint only** (still no position) |
-| `layer` | non-negative integer: partitions/columns, left → right |
+| `layer` | non-negative integer: partitions/columns, left → right. In a layered diagram with `steps` or `stories` it may be left out: the build places the card (TASK-186.1). A layer you write is kept |
 | `order` | model order within a layer; lower first |
 | `group` | group id; omit for a plain node |
 | `ports` | `["SIDE:name"]` where SIDE is `E|W|N|S`; names are referenced by links |
@@ -52,7 +55,7 @@ The spec is **data only**. It contains no x/y, no viewBox and no drawn routes. I
 | `watch` | optional: what to be careful about with the part, shown under "Watch for" in the same panel; a non-empty string |
 | `ghost` | steps where the node is shown ghosted |
 | `newAt` | step where it gets a NEW badge |
-| `badges` | `{stepNumber: "new|changed|unchanged|ghost"}` |
+| `badges` | `{stepNumber: "new|changed|unchanged|ghost|failed"}` |
 | `gap` | per-node `spacing.individual` hint in ELK |
 | `spread` | ELK `DISTRIBUTED` port alignment on a tall box |
 
@@ -65,7 +68,7 @@ Text rules enforced at build: title is 13 px, sub-lines 12 px, each must fit the
 ```
 
 - `spanLayers: true` — ELK cannot keep a compound in several partitions, so the build computes the box from member cards with padding. Do **not** add `layer`.
-- Otherwise give `layer`; ELK creates the compound box.
+- Otherwise give `layer`; ELK creates the compound box. In a layered diagram, give neither: the build sets `spanLayers` and places the boundary by its cards, as it does for stories (TASK-186.1).
 - On the page a boundary folds: its title row is a button that hides the member cards, their badges and chips and the wires that run between them, and shrinks the box to the title (a nested group folds with its parent). A wire from a folded card to a card outside stays drawn and is redrawn to end on the folded title strip. Sequence phases have no cards and never fold. The fold is page-only state; the export and the verifier draw the expanded picture.
 - `from` is the first visible step.
 - `closed: [steps]` lists the steps in which the boundary is drawn as one solid box at its full size, with its icon, title and `sub` lines in the middle. Its cards, their badges and chips, its inner boundaries and the wires between them are hidden, and a wire to the outside ends at the edge of the box. The layout is always the one with everything open. It is part of the story, so the exports draw it too. On the page the box is a button: it opens and zooms in, its title row closes it again, and the next step returns to the spec.
@@ -130,7 +133,7 @@ Two links running the same direction between one pair of nodes warn as **overwir
 - `at` is seconds, or `"journeyId.start|turn|end"`; `offset` shifts it (may be negative). A journey may reference only an earlier journey in the same step. Chips can reference any journey in their step.
 - `fizzle: true` stops packets at 72 % of the last edge — useful for “no consumer yet”.
 - `chips[].node` is a node id; `tone` is `def|ok|warn|idle`; `dur` is seconds. Chips with overlapping times stack downward; the build reserves that space.
-- `badges` on a step override node badges for that step.
+- `badges` on a step override node badges for that step. `"failed"` (a red badge and outline) stays on the card in the steps that follow, until the end of the story or until a step gives the card another badge.
 - `appear` and `ghost` list **node ids** shown, or shown dimmed, at this step only: for that step they override the node's own `from`/`ghost` (a node in `appear` is fully shown even if `from` is later; a node in `ghost` is dimmed to 42 % opacity even if it is already on). At every other step the node's own rules resume. A step-level `ghost` node is dimmed and dashed but carries **no NOT YET badge** — use node-level `ghost` when the badge is wanted. Connected links follow the endpoints: a link is on only when both endpoints are shown, and ghost when any endpoint is dimmed.
 
 ## Optional page features
@@ -140,7 +143,30 @@ Two links running the same direction between one pair of nodes warn as **overwir
 - `"voice"`: a Voice button that speaks each step's title and caption with a local voice of the page's `lang`. Off on every load. The button is hidden when the browser has no local voice in that language. See `references/visual-language.md`.
 - `"3d"`: adds a 3D view button (layered and deployment diagrams). The picture turns about 28 degrees (a left-to-right diagram rises to the right) and tilts about 42, its cards stand up as slabs and the boundary titles stay clear of them. Off on load; `?view=3d` opens it on; key `3` switches. Only those two diagram types accept it; another type is a validation error.
 
-`build <spec.json> <out-dir> --features 3d,voice` adds the names for one build without changing the spec file. The page size limit is 100 KB, or 250 KB with `"3d"`; a larger page builds with a warning.
+`build <spec.json> <out-dir> --features 3d,voice` adds the names for one build without changing the spec file. The page size limit is 100 KB, 150 KB with `stories` and 250 KB with `"3d"`; a larger page builds with a warning.
+
+## Several stories
+
+`stories` takes the place of `steps` when one system is best explained by more than one request. Layered and deployment diagrams only.
+
+```json
+"groups": [{"id":"shop","title":"The shop"}],
+"stories": [
+  {"id":"an-order","title":"An order","group":"A customer buys","about":"The normal way","steps":[
+    {"title":"The order comes in","caption":"…","journeys":[{"id":"a","kind":"request","at":0.4,"route":["customer","api","orders"]}]}]},
+  {"id":"provider-down","title":"The provider is down","group":"Something goes wrong","steps":[
+    {"title":"No answer","caption":"…","badges":{"provider":"failed"},
+     "journeys":[{"id":"a","kind":"error","fizzle":true,"at":0.4,"route":["orders","payments","provider"]}]}]}]
+```
+
+- At least two stories. `id` uses letters, digits and hyphens: it is the `?story=` in the page's address and the folder name in an export. `group` is a heading in the menu; stories of one group stand together. `about` is one line on the story.
+- A step is written as usual. `focus` is on by default.
+- **Leave out `layer` and `order`**: the build places the cards. What a link leads to stands below (or right of) where it comes from, so write a link in the direction of the call; an answer travels the same link back. A boundary gets rows of its own and needs only `id` and `title`. A `layer` you write is kept.
+- Fields that count the steps of the whole diagram have no meaning here and are refused: `from` (other than 1), `newAt`, `ghost` and `badges` on a card, `from_step` on a link, `closed` on a boundary, `badgeRules`, `checklist`. A system that changes over time is a diagram with `steps`.
+- Links decide how many stories fit, steps cost little. Stories that share their links fit well: ten stories with 29 cards and 49 links did. When the picture is too large, the build names the story to drop or split. `validate` warns above 8 stories, above 12 steps in one story, and about cards and links no story uses.
+- `export` writes one folder per story; `--story ID` picks one, also with `--profile document` and for `gif.py`.
+
+See `examples/44-shop-stories`, or start with `init stories spec.json`.
 
 ## Minimal valid example
 
@@ -163,7 +189,7 @@ Two links running the same direction between one pair of nodes warn as **overwir
 Complete specs with their built pages and step screenshots are in the repository's `examples/` folder. Start from `01-monolith-to-services`: 8 nodes, 7 links, 4 steps, no groups. `02-batch-to-streaming` adds one-way traffic and a retired path. `05-refund-process-flow` is a process flow with decisions and labelled links, `06-order-state-machine` a top-to-bottom state machine, `07-checkout-sequence` a sequence diagram.
 
 ## Authoring defaults (not enforced, but use these to avoid guessing)
-- **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them.
+- **Flow**: put end-user/channel nodes in layer 0, the front door in layer 1, shared services in the middle, providers in the last layer. Additional layers are fine when a cycle needs them. Or leave `layer` out of every card and boundary: the build places them from the journeys of the steps, the same as with stories (TASK-186.1).
 - **Reverse traffic**: do **not** add a reverse link. A journey's reply or `roundTrip` travels the same links backwards; links are drawn once in the caller's direction.
 - **Step introduction**: nodes that exist from the start use `from:1`. A node added at step N uses `from:N` plus `newAt:N`; before that it may be `ghost:[N-1]`. Hide its link with `from_step:N`.
 - **Badge precedence**: `newAt` → ghost → step-level `badges` → node-level `badges` → `badgeRules`. Use `badgeRules` for "everything of this kind stays UNCHANGED from step N"; use step badges for one-off CHANGED.

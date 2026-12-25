@@ -16,7 +16,8 @@ Evaluation, 2026-12-24. Starting point: a hand-made 3D page of an AI agent archi
 - **Voice and the 3D view are options, chosen when a diagram is generated.** The spec lists them, `"features": ["3d", "voice"]`, and `build --features 3d,voice` adds them for one build without touching the spec. A page carries the code and the button of a feature only when it asked for it, so every other page stays as it is, apart from the few hooks the features attach to.
 - **Two size limits.** 100 KB for a page, as today, and 250 KB for a page with `3d`. The build warns when a page is over its limit. The view needs about 5 KB, so the higher limit is room to grow, not a need; it does not make room for Three.js.
 - Built the same day as TASK-184 (the options and voice, 3 KB on the page) and TASK-185 (the 3D view, 5 KB). What came out differently from the design below: boundaries stay on the ground and their titles move up instead, and at natural size the 3D picture is enlarged so that its text is as tall as in the flat view.
-- The limit of 100 KB for flat pages is looked at again with TASK-182, the feature that would need more.
+- Several stories (TASK-182) got a limit of their own, 150 KB.
+- The two small ideas are accepted: the route of a step in words (TASK-187) and a link that opens one card (TASK-188). The rest is under Not planned in `TODO.md`.
 
 ## 3D
 

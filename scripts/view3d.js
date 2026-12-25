@@ -30,7 +30,7 @@ html('style', {}, document.head, `html.v3 #L-3d{transform:matrix(${[...M.map(f),
   + `html.v3 #L-nodes,html.v3 #L-badges,html.v3 #L-chips{transform:translate(${f(LIFT[0])}px,${f(LIFT[1])}px)}`
   + '.side{display:none}html.v3 .side{display:inline}'
   + `html.v3 .sa{fill:${mix('--c', 55, '--bg')}}html.v3 .sb{fill:${mix('--c', 28, '--bg')}}`
-  + `html.v3 .changed .sa{fill:${mix('--chg', 55, '--bg')}}html.v3 .changed .sb{fill:${mix('--chg', 28, '--bg')}}`
+  + [['changed', '--chg'], ['failed', '--fail']].map(([k, c]) => `html.v3 .${k} .sa{fill:${mix(c, 55, '--bg')}}html.v3 .${k} .sb{fill:${mix(c, 28, '--bg')}}`).join('')
   + `html.v3 .sel .sa{fill:${mix('--acc', 55, '--bg')}}html.v3 .sel .sb{fill:${mix('--acc', 28, '--bg')}}`
   + 'html.v3 .sel .side{stroke:var(--acc);stroke-width:1.5}'
   + `html.v3 .group:not(.closed) .head,html.v3 .group:not(.closed) .hit{transform:translateY(-${TITLE_UP}px)}`
@@ -82,6 +82,6 @@ btn.onclick = () => set3d(!on3);
 addEventListener('keydown', (e) => { if (e.key === '3' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,select')) set3d(!on3); });
 window.__storyboard.view3d = () => on3;
 window.__storyboard.set3d = set3d;
-window.__storyboard.view3dBox = () => CB.slice(); // the projected picture, in the SVG's own units (the checks use it)
+window.__storyboard.view3dBox = () => CB.slice(); // the projected picture, in the units of the SVG (the checks use it)
 if (q.get('view') === '3d') set3d(true);
 })();

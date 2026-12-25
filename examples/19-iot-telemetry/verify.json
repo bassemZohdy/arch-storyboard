@@ -2,7 +2,7 @@
   "label": "example",
   "browser": "chrome",
   "spec": "spec.json",
-  "html_kb": 77.4,
+  "html_kb": 78.3,
   "steps": 3,
   "console_errors": [],
   "external_requests": [],
@@ -24,7 +24,7 @@
     "frozen": true,
     "paused_diff": 0.0,
     "running_while_paused": 0,
-    "resume_diff": 0.01001
+    "resume_diff": 0.00966
   },
   "durations": [
     16.593,
@@ -33,7 +33,7 @@
   ],
   "loop": {
     "sum_1x_s": 45.7,
-    "measured_8x_to_1x_s": 46.7,
+    "measured_8x_to_1x_s": 46.5,
     "in_45_90": true,
     "per_step_s": [
       16.6,
@@ -77,19 +77,19 @@
     "after_11s_step": 3,
     "after_11s_playing": true,
     "at_1280": {
-      "chars": 1193,
+      "chars": 1370,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 49
+      "elements": 51
     },
     "scroll_px_at_1280x720": 0,
     "at_1920": {
-      "chars": 1193,
+      "chars": 1370,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 49
+      "elements": 51
     }
   },
   "visible": {
@@ -106,25 +106,25 @@
     "initial": "fit",
     "baked_scale": 1.11,
     "readable_natural": {
-      "chars": 1183,
+      "chars": 1360,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 49
+      "elements": 51
     },
     "readable_fit": {
-      "chars": 1192,
+      "chars": 1369,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 49
+      "elements": 51
     },
     "ok": true
   },
   "themes": {
     "light": {
       "applied": true,
-      "mean_grey": 241.0,
+      "mean_grey": 240.9,
       "controls": {
         "back": 219.0,
         "pp": 219.5,
@@ -138,7 +138,7 @@
     },
     "dark": {
       "applied": true,
-      "mean_grey": 24.9,
+      "mean_grey": 25.0,
       "controls": {
         "back": 61.5,
         "pp": 59.0,
@@ -157,10 +157,10 @@
   "external_requests_end": [],
   "offline_ok": true,
   "determinism": {
-    "original": "e2879605fd7c",
+    "original": "3f49207956d7",
     "rebuilds": [
-      "e2879605fd7c",
-      "e2879605fd7c"
+      "3f49207956d7",
+      "3f49207956d7"
     ],
     "identical": true
   },

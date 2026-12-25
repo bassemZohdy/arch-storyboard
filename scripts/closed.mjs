@@ -29,7 +29,7 @@ export function cutToBox(pts, box, strip = box) {
     const moved = Math.abs(Q[0] - P[0]) > 1e-6 || Math.abs(Q[1] - P[1]) > 1e-6;
     if (Math.abs(p[1] - q[1]) < 1e-9 && Math.abs(Q[1] - P[1]) > 1e-6) {
       if (i > 0 && Math.abs(pts[i - 1][0] - p[0]) < 1e-9) { out[i] = [p[0], Q[1]]; out.push([P[0], Q[1]]); } // slide the last run onto the strip
-      else { const mx = (p[0] + P[0]) / 2; out.push([mx, p[1]], [mx, Q[1]], [P[0], Q[1]]); } // no run to slide: jog half way, then enter the strip's side
+      else { const mx = (p[0] + P[0]) / 2; out.push([mx, p[1]], [mx, Q[1]], [P[0], Q[1]]); } // no run to slide: jog half way, then enter the side of the strip
     } else { out.push(P); if (moved) out.push(Q); }
     return out;
   }

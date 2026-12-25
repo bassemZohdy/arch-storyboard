@@ -173,6 +173,7 @@ test('checklist buttons navigate by keyboard and the outline tracks previews, di
     assert.match(await outline(), /Canary \(dimmed\)/);
     assert.doesNotMatch(await outline(), /Alerting/);
     await page.focus('#seek');
+    await page.keyboard.press('Tab'); // the Route button follows the seek bar (TASK-187)
     await page.keyboard.press('Tab');
     await page.keyboard.press('Space');
     assert.equal(await page.textContent('#addlist button[aria-current=step]'), 'Canary stage');

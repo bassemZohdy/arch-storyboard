@@ -25,11 +25,17 @@ for d in sorted((root / 'examples').iterdir()):
             print(d.name.ljust(28), 'VERIFY ERROR', ((r.stderr or r.stdout).strip().splitlines() or ['no output'])[-1][:140])
         continue
     b = v['boundaries']
+    if 'stories' in v:  # a page with stories: one entry per story, judged by its links and its navigation
+        nav = all(s['controls_playing']['nav_ok'] for s in v['stories'])
+        links = all(s['links']['ok'] for s in v['stories'])
+        steps = f"stories {len(v['stories'])} ({v['steps']} steps) | links {'ok' if links else 'FAIL'} | nav {nav}"
+    else:
+        steps = f"nav {v['controls_playing']['nav_ok']} {v['controls_playing'].get('arrow_next', 'n/a')}"
     print(d.name.ljust(28),
           'mode', v['mode']['ok'],
           '| boundaries', ('ok' if b['ok'] else 'FAIL') if b['foldable'] else 'n/a',
           '| follow', v['follow']['applies'], v['follow'].get('follows', '-') if v['follow']['applies'] else '-',
-          '| nav', v['controls_playing']['nav_ok'], v['controls_playing'].get('arrow_next', 'n/a'),
+          '|', steps,
           '| offline', v['offline_ok'],
           '| %.0fs' % (time.time() - t0))
 sys.exit(1 if bad else 0)

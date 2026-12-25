@@ -2,28 +2,30 @@
 // per relationship (its colour from a base kind, its two ends and dash from the relationship).
 
 // Nodes without a layer go one step after what points at them (longest path; a cycle stops the climb).
-// `flow(link)` gives the [from, to] node ids in the direction the picture runs.
+// `flow(link)` gives the [from, to] node ids in the direction the picture runs. Maps, not objects: an id such as
+// `constructor` is an ordinary id here, not an inherited member.
 export function assignLayers(s, flow = (l) => [l.from, l.to]) {
-  const fixed = Object.fromEntries(s.nodes.filter((n) => Number.isInteger(n.layer)).map((n) => [n.id, n.layer]));
-  const free = s.nodes.filter((n) => !Number.isInteger(n.layer)).map((n) => n.id), lay = Object.fromEntries(free.map((id) => [id, 0]));
+  const fixed = new Map(s.nodes.filter((n) => Number.isInteger(n.layer)).map((n) => [n.id, n.layer]));
+  const lay = new Map(s.nodes.filter((n) => !Number.isInteger(n.layer)).map((n) => [n.id, 0]));
   const all = (s.links || []).map(flow).filter(([a, b]) => typeof a === 'string' && typeof b === 'string' && a !== b);
   // A link that closes a cycle (a rework loop, a retry) points back to a column already placed; left in, it would push
   // every step of the loop one column right on each pass. Depth-first from the steps in order finds those links.
-  const out = {}; for (const e of all) (out[e[0]] ??= []).push(e);
-  const state = {}, back = new Set();
-  const dfs = (id) => { state[id] = 1; for (const e of out[id] || []) { if (state[e[1]] === 1) back.add(e); else if (!state[e[1]]) dfs(e[1]); } state[id] = 2; };
-  for (const n of s.nodes) if (!state[n.id]) dfs(n.id);
+  const out = new Map();
+  for (const e of all) out.set(e[0], [...(out.get(e[0]) || []), e]);
+  const state = new Map(), back = new Set();
+  const dfs = (id) => { state.set(id, 1); for (const e of out.get(id) || []) { if (state.get(e[1]) === 1) back.add(e); else if (!state.get(e[1])) dfs(e[1]); } state.set(id, 2); };
+  for (const n of s.nodes) if (!state.get(n.id)) dfs(n.id);
   const edges = all.filter((e) => !back.has(e));
   for (let pass = 0; pass < s.nodes.length; pass++) {
     let moved = false;
     for (const [a, b] of edges) {
-      if (!(b in lay)) continue;
-      const from = a in lay ? lay[a] : fixed[a] ?? 0;
-      if (lay[b] < from + 1) { lay[b] = from + 1; moved = true; }
+      if (!lay.has(b)) continue;
+      const from = lay.has(a) ? lay.get(a) : fixed.get(a) ?? 0;
+      if (lay.get(b) < from + 1) { lay.set(b, from + 1); moved = true; }
     }
     if (!moved) break;
   }
-  for (const n of s.nodes) if (!Number.isInteger(n.layer)) n.layer = lay[n.id];
+  for (const n of s.nodes) if (!Number.isInteger(n.layer)) n.layer = lay.get(n.id);
 }
 
 // One port per link end, so links that meet a card do not share an attachment point (and their end markers do not

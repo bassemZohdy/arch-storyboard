@@ -14,7 +14,7 @@ export const deployment = {
   prep(s) {
     if (!Array.isArray(s.nodes) || !Array.isArray(s.links)) return;
     s.nodes.forEach((n) => { if (n && typeof n === 'object') { n.sub ??= []; n.ports ??= []; n.size ??= [140, 44]; } });
-    (s.groups || []).forEach((g) => { if (g && typeof g === 'object') g.layer ??= 0; });
+    (s.groups || []).forEach((g) => { if (g && typeof g === 'object' && !g.spanLayers) g.layer ??= 0; }); // a boundary that spans layers has none
     assignLayers(s); // layers come from the links, as in the layered diagrams
   },
   spec(s, ok) {

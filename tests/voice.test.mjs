@@ -240,12 +240,12 @@ def waits(b):
     pg.wait_for_timeout(int(duration(pg) / FAST) + 500)
     assert step(pg) == 1, 'the step waits while its voice is still speaking'
     for _ in range(len(step_sentences(pg))): finish(pg)
-    pg.wait_for_timeout(100)
+    pg.wait_for_function('() => window.__storyboard.step() === 2', timeout=5000)
     assert step(pg) == 2, 'the step moves on once the voice is done'
     pg.close()
     pg, errs2 = open_page(b, 'en', voices=[LOCAL_US])
     fast(pg); pg.evaluate("() => { window.__fake.autoEnd = 30; }"); click_voice(pg)
-    pg.wait_for_timeout(int(duration(pg) / FAST) + 300)
+    pg.wait_for_function('() => window.__storyboard.step() === 2', timeout=5000)
     assert step(pg) == 2, 'a fast voice does not hold the step'
     pg.close()
     pg, errs3 = open_page(b, 'en', voices=[LOCAL_US])

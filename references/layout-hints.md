@@ -10,7 +10,7 @@ The build translates the spec to one ELK layered graph, calls ELK **once**, and 
 | `order` | model order inside a layer; `forceNodeModelOrder=true` and `considerModelOrder.strategy=NODES_AND_EDGES` keep it |
 | `ports: ["E:name", "W:name"]` | `portConstraints: FIXED_ORDER` with explicit `port.side`; side indexes are reversed for W and N because ELK orders ports clockwise |
 | `spread: true` | `portAlignment.default: DISTRIBUTED` on a tall node; size its height to the neighbour pitch (for 5 rows at 42 px + 42 px gaps, height = 5 × 84) so ports align with the rows |
-| `gap` | per-node `spacing.individual` (`nodeNode`: value); used to clear a crowded neighbour |
+| `gap` | per-node `spacing.individual` (`nodeNode`: value); used to clear a crowded neighbour. Where two `spanLayers` boxes would lie over each other, the build raises it by itself |
 | group `gapNode` | compound row gap (default 42); raise for chip/badge clearance, lower to fit more rows |
 | group `gapLayer` | compound column gap (default 36); only for a compound with more than one column, as in a deployment diagram |
 | group `padBottom` | compound bottom padding (default 28); room for the group title (the build drops the title below the last card and grows the box if this is too small) |
@@ -48,7 +48,7 @@ A state machine is a cycle, and a layered layout draws a cycle awkwardly without
 1. no card overlaps another card;
 2. no group box overlaps a foreign card;
 3. no edge segment crosses a foreign card;
-4. no badge or stacked chip box touches a foreign card or a foreign badge;
+4. no badge or stacked chip box touches a foreign card, and no chip a badge that another card shows in the same step;
 5. text fits at 13/12 px with the fixed metrics table;
 6. the picture is at most about two screens at 1280×720 (baked scale 0.6 or more). One that fits opens scaled to the stage with text at 12 px or larger; a larger one opens at natural size and scrolls.
 

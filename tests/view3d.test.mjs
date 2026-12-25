@@ -22,7 +22,9 @@ const buildPage = (spec, flags = []) => {
   assert.equal(r.status, 0, r.stderr + r.stdout);
   return { out, html: readFileSync(join(out, 'index.html'), 'utf8') };
 };
-const pageOf = (name) => join(buildPage(example(name), ['--features', '3d']).out, 'index.html');
+// Builds an example from its own folder, so a spec with calm finds its CALM file beside it.
+const buildExample = (name, flags = []) => { const out = tmp('page'), r = spawnSync(process.execPath, [BUILD, join(root, 'examples', name, 'spec.json'), out, ...flags], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr + r.stdout); return { out, html: readFileSync(join(out, 'index.html'), 'utf8') }; };
+const pageOf = (name) => join(buildExample(name, ['--features', '3d']).out, 'index.html');
 // Layered (the default) and deployment examples: the diagrams the 3D view is for.
 const LAYERED_OR_DEPLOYMENT = readdirSync(join(root, 'examples')).filter((d) => {
   const s = example(d);
@@ -30,8 +32,8 @@ const LAYERED_OR_DEPLOYMENT = readdirSync(join(root, 'examples')).filter((d) => 
 });
 
 test('TASK-185 the feature is inlined only for "3d", and the page grows by at most 5 KB', () => {
-  const plain = buildPage(example('01-monolith-to-services')).html;
-  const featured = buildPage(example('01-monolith-to-services'), ['--features', '3d']).html;
+  const plain = buildExample('01-monolith-to-services').html;
+  const featured = buildExample('01-monolith-to-services', ['--features', '3d']).html;
   for (const word of ['view3d', 'L-3d', '3D view', 'speechSynthesis']) assert.ok(!plain.includes(word), `plain page has ${word}`);
   assert.ok(featured.includes('L-3d') && featured.includes('3D view'), 'the 3D page carries its wrapper and button');
   assert.ok(!featured.includes('speechSynthesis'), '3d alone adds no voice code');
@@ -43,7 +45,7 @@ test('TASK-185 the feature is inlined only for "3d", and the page grows by at mo
 });
 
 test('TASK-185 every layered and deployment example builds with --features 3d', () => {
-  for (const name of LAYERED_OR_DEPLOYMENT) buildPage(example(name), ['--features', '3d']);
+  for (const name of LAYERED_OR_DEPLOYMENT) buildExample(name, ['--features', '3d']);
 });
 
 // Python helpers shared by the page checks: the engine from VIEW3D_BROWSER, each page opened at 1280 x 720.

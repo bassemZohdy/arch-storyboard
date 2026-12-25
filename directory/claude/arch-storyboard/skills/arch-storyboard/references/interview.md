@@ -14,6 +14,7 @@ Use this at workflow step 1, before any JSON. A brief that says "show how X chan
 ## 0. Which diagram
 
 - What is the story about: a system's parts (architecture), the steps of a procedure (process or activity flow), the states one thing moves through (state machine), who calls whom in what order (sequence), tasks over time (timeline), the data and its relationships (entity), classes and interfaces (class), a procedure split by who does each step (swimlane), where things run (deployment), or one topic broken into parts (tree or mind map)? `references/types.md` lists each type with the fields it needs and its starting template.
+- One story or several? Several requests over the same parts (a normal one, a hard one, one at night, one that fails) are one diagram with `stories`: ask for their names, what each one shows, and what breaks. A system that changes from today to a target is one story with `steps`.
 - One story, one diagram type. A story that needs two (the architecture and then the call order) is two specs.
 - Does it read left to right (the default, and it fits more) or top to bottom (about four rows fit)?
 

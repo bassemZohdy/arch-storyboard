@@ -5,17 +5,13 @@
 //                         as an ordinary Markdown image; prefers-reduced-motion and viewers that ignore CSS animation get
 //                         the still (the finished picture, with its caption)
 // Every piece of text is drawn inside the viewBox, wrapped to the picture's width, so nothing is clipped in a document.
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { bakedData, esc, read, renderStep, symbols } from './export.mjs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { bakeSpec, esc, read, renderStep, storyIndex, storyOf, symbols } from './export.mjs';
 import { textWidth } from './metrics.mjs';
 import { stepTimeline } from './timing.mjs';
 import { drawnPaths, hiddenIds } from './closed.mjs';
 
-const dir = dirname(fileURLToPath(import.meta.url));
 const rnd = (v) => Math.round(v * 100) / 100;
 const FONT = 'Arial,Helvetica,sans-serif';
 
@@ -38,8 +34,9 @@ const flowOf = (data, i) => {
 // The band under a picture: title, caption, flow. Returns the markup and its height for a picture `w` wide.
 function band(data, i, w, vars, y0) {
   const st = data.steps[i], pad = 14, inner = w - 2 * pad;
-  const rows = [];
-  rows.push({ text: [data.title, st.title].filter(Boolean).join(' – '), px: 14, weight: 700, fill: vars['--ink'], gap: 20, lines: wrap([data.title, st.title].filter(Boolean).join(' – '), 14, inner) });
+  const rows = [], sy = storyOf(data, i); // with stories (TASK-182.4) the title names the story and numbers the step from 1
+  const head = (sy ? [data.title, sy.title, `Step ${i - sy.start + 1}: ${st.title}`] : [data.title, st.title]).filter(Boolean).join(' – ');
+  rows.push({ text: head, px: 14, weight: 700, fill: vars['--ink'], gap: 20, lines: wrap(head, 14, inner) });
   rows.push({ px: 12, weight: 400, fill: vars['--sub'], gap: 16, lines: wrap(st.caption, 12, inner) });
   const flow = flowOf(data, i);
   if (flow) rows.push({ px: 12, weight: 700, fill: vars['--mute'], gap: 16, lines: wrap('Flow: ' + flow, 12, inner) });
@@ -86,11 +83,12 @@ const roundedPath = (pts, r = 8) => {
   return d + ' L' + pts[pts.length - 1].join(' ');
 };
 
-export function renderAnimated(data, theme = 'light', icons = symbols()) {
-  const N = data.steps.length, stills = data.steps.map((_, i) => still(data, i, theme, icons));
+// The loop of the steps in [a0, a1): the whole diagram by default, or one story's steps with stories (TASK-182.4).
+export function renderAnimated(data, theme = 'light', icons = symbols(), [a0, a1] = [0, data.steps.length]) {
+  const N = a1 - a0, story = storyOf(data, a0), stills = Array.from({ length: N }, (_, i) => still(data, a0 + i, theme, icons));
   const [x, y, w, h0] = data.view, vars = data.vars[theme];
   const bandH = Math.max(...stills.map((s) => s.band.height)), H = h0 + bandH;
-  const lines = data.steps.map((_, i) => stepTimeline(data, i));
+  const lines = Array.from({ length: N }, (_, i) => stepTimeline(data, a0 + i));
   const start = lines.reduce((a, l, i) => (a.push(i ? a[i - 1] + lines[i - 1].total : 0), a), []);
   const TOTAL = start[N - 1] + lines[N - 1].total, pct = (t) => rnd(t / TOTAL * 100);
   const FADE = .3, css = [], parts = [];
@@ -118,7 +116,7 @@ export function renderAnimated(data, theme = 'light', icons = symbols()) {
   let pk = 0, ck = 0;
   lines.forEach((tl, i) => {
     // A closed box hides its cards, chips and wires: a hidden packet is not drawn, and a cut wire carries its packet on the part drawn.
-    const closed = new Set((data.groups || []).filter((g) => (g.closed || []).includes(i + 1)).map((g) => g.id)), hid = hiddenIds(data.groups || [], closed), drawn = drawnPaths(data.groups || [], closed, data.edges);
+    const closed = new Set((data.groups || []).filter((g) => (g.closed || []).includes(a0 + i + 1)).map((g) => g.id)), hid = hiddenIds(data.groups || [], closed), drawn = drawnPaths(data.groups || [], closed, data.edges);
     for (const hop of tl.hops) {
       const base = drawn.get(hop.edge); if (!base) continue;
       const ed = edges.get(hop.edge), pts = hop.dir === 1 ? base : [...base].reverse(), traffic = data.traffic[hop.kind];
@@ -150,8 +148,8 @@ export function renderAnimated(data, theme = 'light', icons = symbols()) {
   // A viewer that ignores CSS animation, or a reader who asked for less motion, gets the finished still: later frames
   // stack on top of earlier ones at full opacity, and packets and chips stay hidden.
   const reduce = `@media (prefers-reduced-motion:reduce){.fr,.pk,.chip{animation:none!important}}`;
-  const title = [data.title, 'animated'].join(' – ');
-  const desc = data.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.caption}`).join(' ');
+  const title = [data.title, ...(story ? [story.title] : []), 'animated'].join(' – ');
+  const desc = data.steps.slice(a0, a1).map((s, i) => `${i + 1}. ${s.title}: ${s.caption}`).join(' ');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${H}" width="${w}" height="${H}" role="img"><title>${esc(title)}</title><desc>${esc(desc)}</desc>`
     + `<defs>${[...defs.values()].join('')}<style>${stat}\n${css.join('\n')}\n${reduce}</style></defs>`
     + parts.join('') + `<g class="over">${over.join('')}</g></svg>\n`;
@@ -159,28 +157,33 @@ export function renderAnimated(data, theme = 'light', icons = symbols()) {
 
 // ---- markdown summary --------------------------------------------------------------------------------------------
 const md = (s) => String(s).replace(/([\\`*_{}\[\]<>#|])/g, '\\$1');
-export function renderSummary(data, files) {
-  const out = [`# ${md(data.title)}`, '', `![${md(data.title)}](${files.still})`, ''];
+// The text list of the steps in [a0, a1), numbered from 1 (with stories, TASK-182.4, the title names the story).
+export function renderSummary(data, files, [a0, a1] = [0, data.steps.length]) {
+  const story = storyOf(data, a0), title = [data.title, story?.title].filter(Boolean).join(' – ');
+  const out = [`# ${md(title)}`, '', `![${md(title)}](${files.still})`, ''];
   if (files.animated) out.push(`Animated: [${files.animated}](${files.animated}) (plays as an image; reduced motion shows the still).`, '');
-  out.push(`The story takes ${data.steps.length} step${data.steps.length > 1 ? 's' : ''}:`, '');
-  data.steps.forEach((s, i) => {
-    const flow = flowOf(data, i);
-    out.push(`${i + 1}. **${md(s.title)}** – ${md(s.caption)}${flow ? ` Flow: ${md(flow)}.` : ''}`);
-  });
+  const n = a1 - a0;
+  out.push(`The story takes ${n} step${n > 1 ? 's' : ''}:`, '');
+  for (let i = a0; i < a1; i++) {
+    const s = data.steps[i], flow = flowOf(data, i);
+    out.push(`${i - a0 + 1}. **${md(s.title)}** – ${md(s.caption)}${flow ? ` Flow: ${md(flow)}.` : ''}`);
+  }
   return out.join('\n') + '\n';
 }
 
-export function exportDocument(specPath, outDir, { theme = 'light', animated = false } = {}) {
-  const tmp = mkdtempSync(join(tmpdir(), 'arch-storyboard-doc-'));
-  try {
-    const built = spawnSync(process.execPath, [join(dir, 'build.mjs'), specPath, tmp], { encoding: 'utf8' });
-    if (built.status !== 0) { process.stderr.write(built.stderr); process.exit(built.status || 1); }
-    const data = bakedData(readFileSync(join(tmp, 'index.html'), 'utf8')), icons = symbols();
-    mkdirSync(outDir, { recursive: true });
-    const files = { still: 'diagram.svg', ...(animated ? { animated: 'diagram-animated.svg' } : {}) };
-    writeFileSync(join(outDir, files.still), renderStill(data, theme, icons));
-    if (animated) writeFileSync(join(outDir, files.animated), renderAnimated(data, theme, icons));
-    writeFileSync(join(outDir, 'summary.md'), renderSummary(data, files));
-    return [...Object.values(files), 'summary.md'].map((f) => join(outDir, f));
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+// The document profile of one story (TASK-182.4): the first story when `story` is left out, the one it names otherwise. A
+// diagram with stories given --story writes into a folder of that story's id, so two stories never overwrite each other; without
+// --story the files of today go into outDir. Returns the files written.
+export function exportDocument(specPath, outDir, { theme = 'light', animated = false, story = null } = {}) {
+  const data = bakeSpec(specPath), icons = symbols();
+  const k = Array.isArray(data.stories) ? (story === null ? 0 : storyIndex(data, story)) : null;
+  if (k === null && story !== null) throw new Error('export: --story needs a diagram with stories; this one has steps. Fix: drop --story');
+  const range = k === null ? [0, data.steps.length] : [data.stories[k].start, data.stories[k].start + data.stories[k].count];
+  const dest = k !== null && story !== null ? join(outDir, data.stories[k].id) : outDir;
+  mkdirSync(dest, { recursive: true });
+  const files = { still: 'diagram.svg', ...(animated ? { animated: 'diagram-animated.svg' } : {}) };
+  writeFileSync(join(dest, files.still), renderStill(data, theme, icons, range[1] - 1));
+  if (animated) writeFileSync(join(dest, files.animated), renderAnimated(data, theme, icons, range));
+  writeFileSync(join(dest, 'summary.md'), renderSummary(data, files, range));
+  return [...Object.values(files), 'summary.md'].map((f) => join(dest, f));
 }

@@ -57,3 +57,17 @@ test('diff --json reports identical, changed and invalid inputs with distinct ex
   assert.deepEqual(run(1, JSON.stringify(s)), { different: true, changes: [{ op: 'change', type: 'step', step: 2, fields: ['caption'] }] });
   assert.ok(run(2, '{').error);
 });
+
+// TASK-182 review: with stories in both files, each step is counted and compared once, in its story (compareStories).
+test('TASK-182 review: with stories in both files the step counts and changes are listed per story only', () => {
+  const a = { stories: [{ id: 'x', title: 'X', steps: [{ title: '1' }, { title: '2' }] }, { id: 'y', title: 'Y', steps: [{ title: '3' }] }] };
+  const b = structuredClone(a);
+  b.stories[0].steps.push({ title: 'new' });
+  b.stories[1].steps[0].title = 'Three';
+  assert.deepEqual(diffSpecs(a, b, { full: true }), ['~ story x steps: 2 -> 3', '~ step 1 of story y: title']);
+});
+test('TASK-182 review: when only one file has stories, the flat step count is still compared', () => {
+  const a = { steps: [{ title: '1' }, { title: '2' }] };
+  const b = { stories: [{ id: 'x', title: 'X', steps: [{ title: '1' }, { title: '2' }, { title: '3' }] }] };
+  assert.ok(diffSpecs(a, b).includes('~ steps: 2 -> 3'));
+});
