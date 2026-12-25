@@ -1,14 +1,13 @@
-// TASK-186.2: a CALM architecture (FINOS, schema 1.0 to 1.4) as the source of a diagram. Two stages, two functions:
-// readCalm checks the file and names what it describes (parts, boundaries, wires, flows with their moves, notes) under the
-// diagram's own ids; specOf makes the spec (sizes, looks, steps or stories, traffic and legend). A second file (TASK-186.3)
-// is laid over the result between the two. Nothing of interfaces, controls, metadata or details is read, and no address is followed.
-import { textWidth } from './metrics.mjs';
-import { textRoom } from './sections.mjs';
+// TASK-186.2: a CALM architecture (FINOS, schema 1.0 to 1.4) read as data. readCalm checks the file and names what it describes
+// (parts, boundaries, wires, flows with their moves, notes) under the diagram's own ids. calm-spec.mjs makes the spec from that,
+// and calm-second.mjs lays a second file over it (TASK-186.3). Nothing of interfaces, controls, metadata or details is read, and
+// no address is followed.
 import { closest } from './unknown-fields.mjs';
 import { RESERVED } from './stories.mjs';
 
 // The mark of a spec made from a CALM file: an enumerable symbol key, so `{...spec}` keeps it while Object.keys and JSON ignore it.
-export const CALM = Symbol('calm');
+// Symbol.for, so that stories.mjs can read the mark without importing this module (which imports stories.mjs).
+export const CALM = Symbol.for('arch-storyboard.calm');
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
@@ -17,18 +16,7 @@ const flat = (s) => String(s).replace(/\s+/g, ' ').trim();
 const RELATIONS = ['interacts', 'connects', 'deployed-in', 'composed-of', 'options'];
 const CONTAINMENT = ['composed-of', 'deployed-in'];
 const DIRECTIONS = ['source-to-destination', 'destination-to-source'];
-const OTHER_DOCUMENTS = { flow: 'a CALM flow document', timeline: 'a CALM timeline', pattern: 'a CALM pattern', decorator: 'a CALM decorator' };
-// The look of each known node type (the icons are in assets/icons.txt); datastore is what official files call a database.
-const LOOKS = new Map([
-  ['actor', { color: '#f59e0b', icon: 'user' }], ['webclient', { color: '#38bdf8', icon: 'globe' }], ['service', { color: '#2dd4bf', icon: 'gear' }],
-  ['database', { color: '#60a5fa', shape: 'database' }], ['datastore', { color: '#60a5fa', shape: 'database' }], ['data-asset', { color: '#fbbf24', shape: 'document' }],
-  ['system', { color: '#a78bfa', icon: 'server' }], ['ecosystem', { color: '#c084fc', icon: 'cloud' }], ['network', { color: '#0ea5e9', icon: 'cloud' }],
-  ['ldap', { color: '#f472b6', icon: 'key' }],
-]);
-const NEUTRAL = { color: '#94a3b8' };
-const TRAFFIC = { request: { color: '#38bdf8', shape: 'circle', filled: true }, answer: { color: '#4ade80', shape: 'circle', filled: false } };
-const LABELS = { request: 'Request', answer: 'Answer' };
-const CARD_H = 44;
+export const OTHER_DOCUMENTS = { flow: 'a CALM flow document', timeline: 'a CALM timeline', pattern: 'a CALM pattern', decorator: 'a CALM decorator' };
 
 // What a document is, by its keys: 'architecture', one of the OTHER_DOCUMENTS, or null for anything else (our own specs included).
 export function calmKind(json) {
@@ -43,20 +31,13 @@ export function calmKind(json) {
   return null;
 }
 
-// The file as a spec, or the error for a CALM document that is not an architecture.
-export function specFromCalm(json, file) {
-  const kind = calmKind(json);
-  if (kind !== 'architecture') throw new Error(`Invalid CALM file ${file} at $: this is ${OTHER_DOCUMENTS[kind]}, not an architecture. Fix: pass the architecture file, the one with nodes and relationships`);
-  return specOf(readCalm(json, file));
-}
-
 // fmt asks this before it reads a file as a spec: a CALM file is someone else's document.
 export function isCalmText(raw) {
   try { return calmKind(JSON.parse(raw.replace(/^\uFEFF/, ''))) !== null; } catch { return false; }
 }
 
 // A diagram id: letters, digits, - and _ stay; any other character becomes -. __proto__ is renamed (the page writes objects by id).
-const safeName = (raw) => raw.replace(/[^A-Za-z0-9_-]/g, '-');
+export const safeName = (raw) => raw.replace(/[^A-Za-z0-9_-]/g, '-');
 const idOf = (raw) => (raw === '__proto__' ? 'calm-__proto__' : safeName(raw));
 // Hands out ids: the first free candidate, then -2, -3 and so on; `taken` is the set of ids already in use.
 const allocator = (taken) => (candidate) => {
@@ -114,8 +95,18 @@ export function readCalm(json, file) {
   }
   const names = new Map([...parts].map(([raw, p]) => [ids.part.get(raw), p.name]));
   const flowList = flowsOf(flows, relations, { ids, fail, note });
-  const title = titleOf(json, file, boundaries.filter((b) => b.parent === null), fail);
-  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes };
+  const title = titleOf(json, file, boundaries.filter((b) => b.parent === null));
+  return { file, title, names, cards, boundaries, wires: wires.list, flows: flowList, notes, aliases: aliasesOf(relations, wires.list) };
+}
+
+// Every name a wire answers to: its own id, and the unique-id of each relationship it is made of (as written and as an id).
+// A relationship that draws no wire has no name here, so a second file cannot lay anything over it.
+function aliasesOf(relations, wires) {
+  const map = new Map();
+  const add = (key, id) => { const list = map.get(key) ?? []; if (!list.includes(id)) list.push(id); map.set(key, list); };
+  for (const w of wires) add(w.id, w.id);
+  for (const r of relations) for (const w of r.wires ?? []) { add(r.raw, w.id); add(safeName(r.raw), w.id); }
+  return map;
 }
 
 // Relationships as the picture uses them: the ends of a wire, or for containment the container and its parts.
@@ -260,7 +251,7 @@ function flowsOf(flows, relations, { ids, fail, note }) {
 }
 
 // A flow id keeps letters, digits and -; a name Windows reserves gets -flow (stories name files, see checkStories).
-const flowIdOf = (raw) => { const id = raw.replace(/[^A-Za-z0-9-]/g, '-'); return RESERVED.test(id) ? `${id}-flow` : id; };
+export const flowIdOf = (raw) => { const id = raw.replace(/[^A-Za-z0-9-]/g, '-'); return RESERVED.test(id) ? `${id}-flow` : id; };
 
 function transitionOf(t, q, byRaw, fail, k) {
   if (!isObj(t)) fail(q, 'must be an object', 'write a transition with relationship-unique-id, sequence-number and description');
@@ -277,112 +268,26 @@ function transitionOf(t, q, byRaw, fail, k) {
   return { rel: rid, n: t['sequence-number'], back: direction === DIRECTIONS[1], desc: typeof t.description === 'string' ? flat(t.description) : '', path: q, k };
 }
 
-// The diagram title: the file's title, else its name, else the only outermost boundary, else the file name ("shop.architecture.json" gives "Shop").
-function titleOf(json, file, outer, fail) {
-  if (has(json, 'title')) { if (!text(json.title)) fail('$.title', 'must be a non-empty string', 'write the title, or delete the field'); return flat(json.title); }
-  if (has(json, 'name')) { if (!text(json.name)) fail('$.name', 'must be a non-empty string', 'write the name, or delete the field'); return flat(json.name); }
+// The diagram title: the file's title, else its name (a title or name that is blank or not text is ignored), else the only
+// outermost boundary, else the file name ("shop.architecture.json" gives "Shop").
+function titleOf(json, file, outer) {
+  if (text(json.title)) return flat(json.title);
+  if (text(json.name)) return flat(json.name);
   if (outer.length === 1) return outer[0].name;
   const base = file.replace(/\..*$/, '');
   return base ? base[0].toUpperCase() + base.slice(1) : 'Architecture';
 }
 
-const kindOf = (type) => (type === '__proto__' ? 'calm-__proto__' : safeName(type));
-const lookOf = (type) => LOOKS.get(type) ?? NEUTRAL;
-// The width that fits the title and the sub-line, at least 130 px and in steps of 10 px; the height is one row of 44 px.
-function sizeOf(title, sub, look) {
-  const need = Math.max(textWidth(title, 13), textWidth(sub, 12));
-  let w = 130;
-  while (textRoom(w, look.shape, !!look.icon) < need) w += 10;
-  return [w, CARD_H];
-}
-
-// Stage 2. The spec of a checked architecture: one flow gives the steps (focus on each); two or more give a story each.
-// Carries the mark (the file name and the notes) under CALM.
-export function specOf(arch) {
-  // 186.3: the steps of a second file go here, in place of this refusal, and lay over the flows of this file.
-  if (!arch.flows.length) throw new Error(`Invalid CALM file ${arch.file} at $.flows: the architecture has no flow, so there is nothing to play. Fix: add a flow to the CALM file`);
-  if (!arch.wires.length) throw new Error(`Invalid CALM file ${arch.file} at $.relationships: no relationship connects parts, so there is no wire to draw. Fix: add a connects or interacts relationship between two parts`);
-  const kinds = new Map(), used = new Set(), edgeKinds = new Set();
-  const nodes = arch.cards.map((c) => {
-    const look = lookOf(c.type), kind = c.kind;
-    if (!kinds.has(kind)) kinds.set(kind, { color: look.color, ...(look.icon ? { icon: look.icon } : {}), ...(look.shape ? { shape: look.shape } : {}) });
-    return { id: c.id, kind, title: c.name, sub: [c.type], size: sizeOf(c.name, c.type, look), ...(c.description ? { about: c.description } : {}), ...(c.group ? { group: c.group } : {}) };
-  });
-  const links = arch.wires.map((w) => {
-    const kind = w.both ? 'both' : 'link';
-    edgeKinds.add(kind);
-    return { id: w.id, from: w.from, to: w.to, kind };
-  });
-  const groups = arch.boundaries.map((b) => ({ id: b.id, title: b.name, ...(b.parent ? { parent: b.parent } : {}) }));
-  const flowSteps = arch.flows.map((f) => stepsOf(f, arch, used));
-  const spec = {
-    version: 1, title: arch.title, direction: 'DOWN',
-    kinds: Object.fromEntries(kinds),
-    edgeKinds: Object.fromEntries([...edgeKinds].map((k) => [k, k === 'both' ? { color: '#64748b', start: 'arrow', end: 'arrow' } : { color: '#64748b' }])),
-    traffic: Object.fromEntries([...used].map((k) => [k, TRAFFIC[k]])),
-    legend: [...used].map((k) => ({ kind: k, label: LABELS[k] })),
-    ...(groups.length ? { groups } : {}), nodes, links,
-  };
-  if (arch.flows.length === 1) spec.steps = flowSteps[0].map((s) => ({ ...s, focus: true }));
-  else spec.stories = arch.flows.map((f, i) => ({ id: f.id, title: f.name, ...(f.about ? { about: f.about } : {}), steps: flowSteps[i] }));
-  Object.defineProperty(spec, CALM, { value: { file: arch.file, notes: arch.notes }, enumerable: true });
-  return spec;
-}
-
-// The steps of one flow. Equal numbers share a step; a transition directly after another over the same wire, forward and then back,
-// both alone at their number, is one round trip; the reverse order is never one.
-function stepsOf(flow, arch, used) {
-  const groups = [];
-  for (const t of flow.transitions) {
-    const g = groups[groups.length - 1];
-    if (g && g.n === t.n) g.ts.push(t); else groups.push({ n: t.n, ts: [t] });
-  }
-  const steps = [];
-  for (let i = 0; i < groups.length; i++) {
-    const g = groups[i], nx = groups[i + 1];
-    if (nx && g.ts.length === 1 && nx.ts.length === 1 && joins(g.ts[0], nx.ts[0])) {
-      steps.push(stepFrom([g.ts[0]], [g.ts[0], nx.ts[0]], arch, used, true));
-      i++;
-    } else steps.push(stepFrom(g.ts, g.ts, arch, used, false));
-  }
-  return steps;
-}
-const joins = (x, y) => x.rel === y.rel && !x.back && y.back && x.moves.length === 1 && y.moves.length === 1;
-
-// One step from its transitions: its journeys (t<n>, then t<n>-2 ...), its title (from the moves) and its caption (the descriptions).
-function stepFrom(moveTs, descTs, arch, used, joined) {
-  const n = moveTs[0].n, moves = moveTs.flatMap((t) => t.moves.map((m) => ({ ...m, back: t.back })));
-  const journeys = joined
-    ? [{ id: `t${n}`, kind: 'request', reply: 'answer', roundTrip: true, at: 0.4, route: [moves[0].from, moves[0].to] }]
-    : moves.map((m, k) => ({ id: k === 0 ? `t${n}` : `t${n}-${k + 1}`, kind: m.back ? 'answer' : 'request', at: 0.4, route: [m.from, m.to] }));
-  for (const j of journeys) used.add(j.kind);
-  if (joined) used.add('answer');
-  const title = titleOf2(moves, moveTs, arch.names);
-  const desc = descTs.map((t) => t.desc).filter(Boolean).map((d) => (/[.!?]$/.test(d) ? d : `${d}.`));
-  return { title, caption: desc.length ? desc.join(' ') : `${title}.`, journeys };
-}
-
-// The step's title: From → To for its first move; several targets of one source read From → To, To; otherwise the first and "and N more".
-// A step with no move is named by its container and parts, or by its relationship id.
-function titleOf2(moves, ts, names) {
-  const name = (id) => names.get(id) ?? id;
-  if (!moves.length) {
-    const label = ts.map((t) => t.label).find((l) => l.members) ?? null;
-    if (label) return `${name(label.container)}: ${label.members.map(name).join(', ')}`;
-    return ts[0].rel;
-  }
-  const sources = [...new Set(moves.map((m) => m.from))];
-  if (sources.length === 1 && moves.length > 1) return `${name(sources[0])} → ${moves.map((m) => name(m.to)).join(', ')}`;
-  return `${name(moves[0].from)} → ${name(moves[0].to)}${moves.length > 1 ? ` and ${moves.length - 1} more` : ''}`;
-}
+export const kindOf = (type) => (type === '__proto__' ? 'calm-__proto__' : safeName(type));
 
 // Notes and checks that read the mark of a spec: the CALM notes come first, and the warnings that a part or wire is in no
-// story or has no link are left out (they are about the architecture, which the CALM file owns).
+// story or has no link are left out (they are about the architecture, which the CALM file owns). Paths name parts by id.
 const ARCH_ONLY = /^(node "[^"]*" has no link|(node|link) "[^"]*" is in no story)$/;
 export function calmWarnings(warnings, spec) {
   const mark = spec?.[CALM];
   if (!mark) return warnings;
-  return [...mark.notes, ...warnings.filter((w) => !ARCH_ONLY.test(w.problem))];
+  const named = (w) => ({ ...w, path: namedPath(spec, w.path) });
+  return [...mark.notes.map(named), ...warnings.filter((w) => !ARCH_ONLY.test(w.problem)).map(named)];
 }
 
 // A path of the made spec with the author's ids: $.nodes[3].title is $.nodes["payments"].title.
@@ -392,3 +297,4 @@ export function namedPath(spec, path) {
     return typeof id === 'string' ? `$.${list}["${id}"]` : m;
   });
 }
+

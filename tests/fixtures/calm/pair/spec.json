@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "calm": "shop.architecture.json",
+  "title": "An online shop, from its CALM file",
+  "kinds": { "queue": { "color": "#c084fc", "shape": "queue" } },
+  "nodes": [
+    { "id": "payments", "watch": "Waits for another company, so it needs a time limit." }
+  ],
+  "stories": [
+    { "id": "place-an-order", "title": "An order", "group": "A normal day", "steps": [
+      { "transitions": [1, 2, 3], "title": "The order comes in" },
+      { "transitions": [4, 5], "title": "The goods are kept", "chips": [{ "node": "stock", "text": "for 15 min", "at": "t4.end", "dur": 2, "tone": "ok" }] },
+      { "transitions": [6, 7, 8], "title": "The card is charged" },
+      { "transitions": [9, 10], "title": "Written down, mail waiting" }
+    ] },
+    { "id": "send-the-mail", "title": "The mail goes out", "group": "A normal day" },
+    { "id": "provider-down", "title": "The card provider is down", "group": "When something fails", "about": "The order waits, and nothing is lost", "steps": [
+      { "title": "No answer from the provider", "caption": "Payments waits for 5 seconds and then stops.", "badges": { "card-provider": "failed" },
+        "journeys": [{ "id": "ask", "kind": "request", "at": 0.3, "route": ["orders", "payments", "card-provider"], "fizzle": true }],
+        "chips": [{ "node": "payments", "text": "time limit", "at": "ask.end", "dur": 2, "tone": "warn" }] },
+      { "title": "The order waits", "caption": "Orders writes down that the money is still missing. The customer sees that the order is being checked.",
+        "journeys": [{ "id": "back", "kind": "answer", "at": 0.3, "route": ["payments", "orders"] }, { "id": "save", "kind": "request", "at": "back.end", "offset": 0.2, "route": ["orders", "order-data"] }],
+        "chips": [{ "node": "orders", "text": "waiting for the money", "at": "save.end", "dur": 2.5, "tone": "idle" }] }
+    ] }
+  ]
+}

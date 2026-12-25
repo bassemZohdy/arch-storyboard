@@ -1,0 +1,232 @@
+// TASK-186.3: a second file lays its own spec over a CALM architecture. The second file names the CALM file in its calm field; this
+// module reads that file, checks what the second file writes and passes it to assemble (calm-spec.mjs). What is laid over is
+// presentation only: the boundary of a part, the ends of a wire and the nesting of boundaries stay in the CALM file.
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { calmKind, readCalm, OTHER_DOCUMENTS, safeName } from './calm.mjs';
+import { assemble, flowStory, stepsOfFlow, journeysOf, captionOf, titleOf2 } from './calm-spec.mjs';
+import { closest } from './unknown-fields.mjs';
+
+const fail = (path, problem, fix) => { throw new Error(`Invalid spec at ${path}: ${problem}. Fix: ${fix}`); };
+const ok = (c, path, problem, fix) => { if (!c) fail(path, problem, fix); };
+const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const text = (v) => typeof v === 'string' && v.trim().length > 0;
+
+// The fields a second file may not write: they say what the architecture is, and they stay in the CALM file.
+const REFUSED = {
+  nodes: { group: ['the boundary a part is in comes from the CALM file', 'remove it, and change composed-of or deployed-in in the CALM file to move the part'],
+    ports: ['the connection points of a part come from the wires of the CALM file', 'remove it; the wires are drawn from the relationships of the CALM file'] },
+  links: { from: ['the ends of a wire come from the CALM file', 'remove it; the ends come from the relationship in the CALM file'],
+    to: ['the ends of a wire come from the CALM file', 'remove it; the ends come from the relationship in the CALM file'] },
+  groups: { parent: ['the nesting of boundaries comes from the CALM file', 'remove it, and change composed-of or deployed-in in the CALM file'] },
+};
+// Keys a second file writes for itself; every other key is presentation and is copied to the spec as written.
+const OWN = new Set(['calm', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title']);
+
+// The path of the CALM file, from the folder of the second file: not blank, not an address or a drive, not absolute, no backslash.
+export function calmPath(value) {
+  const at = '$.calm';
+  ok(text(value), at, 'must be a non-blank text: the path of a CALM architecture file', 'write the file name, such as "shop.architecture.json", or a path from this file\'s folder');
+  ok(!String(value).includes(':'), at, `"${value}" is an address or a drive, not a path in this folder`, 'write a path inside this folder, such as "shop.architecture.json" or "../shared/shop.architecture.json"');
+  ok(!String(value).includes('\\'), at, `"${value}" has a backslash`, 'write the path with / between folders, such as "shared/shop.architecture.json"');
+  ok(!String(value).startsWith('/'), at, `"${value}" starts with /, which is not a path in this folder`, 'write a path from this file\'s folder, such as "shop.architecture.json"');
+  return value;
+}
+
+// The CALM architecture the path names, read by readCalm. Its content is never printed in a message.
+function readArch(calm, full) {
+  ok(existsSync(full) && statSync(full).isFile(), '$.calm', `the file "${calm}" does not exist next to this file`, 'write the path of an existing CALM architecture file, from this file\'s folder');
+  let raw;
+  try { raw = readFileSync(full, 'utf8'); } catch { fail('$.calm', `"${calm}" cannot be read`, 'check the file, then write its path again'); }
+  let json;
+  try { json = JSON.parse(raw.replace(/^\uFEFF/, '')); } catch { throw new Error(`Invalid CALM file ${calm} at $: the file is not valid JSON. Fix: make the file valid JSON, as its author wrote it`); }
+  const kind = calmKind(json);
+  ok(kind === 'architecture', '$.calm', `"${calm}" is ${kind ? `${OTHER_DOCUMENTS[kind]}, not an architecture` : 'not a CALM architecture'}`,
+    'name the CALM architecture file, the one with nodes and relationships');
+  return readCalm(json, calm);
+}
+
+// A list of entries, or none when the key is left out. Each entry is checked by its own reader.
+const listOf = (v, path) => {
+  if (v === undefined) return [];
+  ok(Array.isArray(v), path, 'must be a list', 'write it as a JSON array');
+  return v;
+};
+
+// Kind names (kinds, edgeKinds, traffic, and the kind of a node or link) follow the id rule: ai:agent is ai-agent.
+const kindsOf = (v, path) => {
+  ok(v === undefined || obj(v), path, 'must be an object', 'map each kind name to its settings');
+  const out = {};
+  for (const [k, entry] of Object.entries(v ?? {})) {
+    ok(obj(entry), `${path}.${k}`, 'must be an object', 'give the kind its settings, such as a color');
+    const name = safeName(k);
+    out[name] = { ...(out[name] ?? {}), ...entry };
+  }
+  return out;
+};
+
+// Entries of nodes, links and groups: each one is laid over the entry with its id. Structure is refused, and an unknown id names
+// the closest one. A wire answers to any of its relationships' ids (arch.aliases).
+function overlaysOf(second, arch) {
+  const cardIds = new Set(arch.cards.map((c) => c.id)), boundaryIds = new Set(arch.boundaries.map((b) => b.id));
+  const seen = new Set();
+  const refuse = (e, p, table) => { for (const k of Object.keys(table)) if (Object.hasOwn(e, k)) fail(`${p}.${k}`, table[k][0], table[k][1]); };
+  const nodes = listOf(second.nodes, '$.nodes').map((e, i) => {
+    const p = `$.nodes[${i}]`;
+    ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a part');
+    ok(text(e.id), `${p}.id`, 'must be the id of a part of the CALM file', 'name a part by its id');
+    refuse(e, p, REFUSED.nodes);
+    ok(!seen.has(`n:${e.id}`), `${p}.id`, `"${e.id}" is written twice`, 'keep one entry for each part');
+    seen.add(`n:${e.id}`);
+    if (!cardIds.has(e.id)) {
+      ok(!boundaryIds.has(e.id), `${p}.id`, `"${e.id}" is a boundary, not a part`, 'write it under groups');
+      const near = closest(e.id, [...cardIds]);
+      fail(`${p}.id`, `unknown part "${e.id}"; the CALM file has no part with this id`,
+        near ? `use "${near}", the closest id, or add the part to the CALM file` : 'use an id of a part from the CALM file, or add the part to it');
+    }
+    const { id, ...rest } = e;
+    if (rest.kind !== undefined) rest.kind = typeof rest.kind === 'string' ? safeName(rest.kind) : rest.kind;
+    return { id, rest };
+  });
+  const links = listOf(second.links, '$.links').flatMap((e, i) => {
+    const p = `$.links[${i}]`;
+    ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a wire');
+    ok(text(e.id), `${p}.id`, 'must be the id of a wire or a relationship of the CALM file', 'name a wire by its id');
+    refuse(e, p, REFUSED.links);
+    if (!arch.aliases.has(e.id)) {
+      const near = closest(e.id, [...arch.aliases.keys()]);
+      fail(`${p}.id`, `unknown wire "${e.id}"; the CALM file has no wire or relationship with this id`,
+        near ? `use "${near}", the closest id, or add the relationship to the CALM file` : 'use the id of a wire or relationship of the CALM file');
+    }
+    const { id, ...rest } = e;
+    if (rest.kind !== undefined) rest.kind = typeof rest.kind === 'string' ? safeName(rest.kind) : rest.kind;
+    const wires = arch.aliases.get(id);
+    for (const w of wires) { ok(!seen.has(`l:${w}`), `${p}.id`, `the wire "${w}" is written twice`, 'keep one entry for each wire'); seen.add(`l:${w}`); }
+    return wires.map((w) => ({ id: w, rest }));
+  });
+  const groups = listOf(second.groups, '$.groups').map((e, i) => {
+    const p = `$.groups[${i}]`;
+    ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a boundary');
+    ok(text(e.id), `${p}.id`, 'must be the id of a boundary of the CALM file', 'name a boundary by its id');
+    refuse(e, p, REFUSED.groups);
+    if (!boundaryIds.has(e.id)) {
+      const near = closest(e.id, [...boundaryIds]);
+      fail(`${p}.id`, `unknown boundary "${e.id}"; the CALM file has no boundary with this id`,
+        near ? `use "${near}", the closest id of a boundary` : 'use the id of a part that holds other parts (composed-of or deployed-in)');
+    }
+    const { id, ...rest } = e;
+    return { id, rest };
+  });
+  return { nodes, links, groups, kinds: kindsOf(second.kinds, '$.kinds'), edgeKinds: kindsOf(second.edgeKinds, '$.edgeKinds'), traffic: kindsOf(second.traffic, '$.traffic') };
+}
+
+// The steps a transitions list makes: every number is a run of the flow's transitions, equal numbers next to each other share a run,
+// and the runs play in the order written. Each step takes its moves; its title and caption fall back to the cards and descriptions.
+function runsFor(numbers, flow, path) {
+  const have = [...new Set(flow.transitions.map((t) => t.n))].sort((a, b) => a - b);
+  const runs = [], seen = new Set();
+  numbers.forEach((n, k) => {
+    const q = `${path}[${k}]`;
+    ok(Number.isSafeInteger(n), q, 'must be a sequence number of the flow', `use one of ${have.join(', ')}`);
+    const run = flow.transitions.filter((t) => t.n === n);
+    ok(run.length > 0, q, `the flow has no transition ${n}`, `use one of ${have.join(', ')}`);
+    if (runs.length && runs[runs.length - 1][0].n === n) return;
+    ok(!seen.has(n), q, `transition ${n} is listed again, not next to itself`, 'list each number once, or repeat it next to itself');
+    seen.add(n);
+    runs.push(run);
+  });
+  return runs;
+}
+
+// The steps of a list. A step with transitions is built from the flow; any other step is kept as written. `used` collects the numbers.
+function stepsFrom(list, path, flow, ctx, used) {
+  return list.map((raw, j) => {
+    const p = `${path}[${j}]`;
+    ok(obj(raw), p, 'must be an object', 'write a step object with title, caption and journeys, or with transitions');
+    if (raw.transitions === undefined) return raw;
+    ok(flow !== null, `${p}.transitions`, ctx.noFlow, ctx.noFlowFix);
+    ok(raw.journeys === undefined, `${p}.transitions`, 'transitions and journeys are both written in one step', 'keep one of them: transitions take the moves of the flow, journeys write them out');
+    ok(Array.isArray(raw.transitions) && raw.transitions.length > 0, `${p}.transitions`, 'must be a non-empty list of sequence numbers', 'list the sequence numbers of the flow, such as [1, 2]');
+    const runs = runsFor(raw.transitions, flow, `${p}.transitions`);
+    const all = runs.flat();
+    all.forEach((t) => used.add(t.n));
+    const moves = all.flatMap((t) => t.moves);
+    const title = moves.length ? `${ctx.names.get(moves[0].from) ?? moves[0].from} → ${ctx.names.get(moves[moves.length - 1].to) ?? moves[moves.length - 1].to}` : titleOf2([], all, ctx.names);
+    const { transitions, ...own } = raw;
+    return { title, caption: captionOf(all, title), journeys: journeysOf(runs), focus: true, ...own };
+  });
+}
+
+// The numbers of a flow that no step names get a note: the warning is about the second file, so it names its story by index.
+function leftOver(flow, used, path, notes) {
+  const left = [...new Set(flow.transitions.map((t) => t.n))].filter((n) => !used.has(n)).sort((a, b) => a - b);
+  if (left.length) notes.push({ path, problem: `transition${left.length > 1 ? 's' : ''} ${left.join(', ')} of "${flow.name}" ${left.length > 1 ? 'are' : 'is'} in no step of this story`,
+    fix: 'name them in a step\'s transitions, or leave them out of this story' });
+}
+
+// One story of the second file: a flow (by its id, with its own title, about and steps) or a story of its own (title and steps).
+function storyFrom(e, i, flowById, names, notes) {
+  const p = `$.stories[${i}]`;
+  ok(obj(e), p, 'must be an object', 'write { "id": "...", "title": "...", "steps": [...] }, or only { "id": "..." } for a flow');
+  ok(text(e.id), `${p}.id`, 'must be the id of a flow, or a new id for a story of its own', 'name a flow, such as "place-an-order", or give the story an id of its own');
+  const { id, steps: own, ...rest } = e;
+  const flow = flowById.get(id);
+  if (flow) {
+    const used = new Set();
+    const steps = own === undefined ? stepsOfFlow(flow, names)
+      : stepsFrom(listOf(own, `${p}.steps`), `${p}.steps`, flow, { names, noFlow: '', noFlowFix: '' }, used);
+    if (own !== undefined) leftOver(flow, used, p, notes);
+    return { id, title: flow.name, ...(flow.about ? { about: flow.about } : {}), ...rest, steps };
+  }
+  ok(text(rest.title), `${p}.title`, 'a story of its own needs a title', 'name the story in a few words, or give the id of a flow');
+  ok(Array.isArray(own) && own.length > 0, `${p}.steps`, 'a story of its own needs steps', 'write its steps, or give the id of a flow to play that flow');
+  const steps = stepsFrom(own, `${p}.steps`, null, { names, noFlow: 'a story of its own names no flow, so it has no transitions to take', noFlowFix: 'write journeys in the step, or use the id of a flow as the story id' }, new Set());
+  return { id, ...rest, steps };
+}
+
+// The steps and stories the second file gives, or the flows of the CALM file: all of them, or one as plain steps with focus.
+function playOf(second, arch, notes) {
+  const { flows, names } = arch;
+  const flowById = new Map(flows.map((f) => [f.id, f]));
+  if (second.steps !== undefined) {
+    const flow = flows.length === 1 ? flows[0] : null, used = new Set();
+    const steps = stepsFrom(listOf(second.steps, '$.steps'), '$.steps', flow, {
+      names, noFlow: flows.length ? `the CALM file has ${flows.length} flows, so plain steps cannot name transitions` : 'the CALM file has no flow, so plain steps cannot name transitions',
+      noFlowFix: flows.length > 1 ? 'write the steps as stories, one for each flow, and name their transitions there' : 'write journeys in the step, or add a flow to the CALM file',
+    }, used);
+    if (flow) leftOver(flow, used, '$.steps', notes);
+    return { steps };
+  }
+  let stories;
+  if (second.stories !== undefined) {
+    const list = listOf(second.stories, '$.stories');
+    ok(list.length > 0, '$.stories', 'lists no story', 'list the stories to play, in order, or leave stories out');
+    stories = list.map((e, i) => storyFrom(e, i, flowById, names, notes));
+  } else {
+    ok(flows.length > 0, '$.stories', 'the CALM file has no flow, so there is nothing to play', 'add a flow to the CALM file, or write steps or stories in this file');
+    stories = flows.map((f) => flowStory(f, names));
+  }
+  if (stories.length === 1) return { steps: stories[0].steps.map((s) => (s.focus === undefined ? { ...s, focus: true } : s)) };
+  return { stories };
+}
+
+// Reads the second file: the CALM file it names, and what the second file writes over it. Returns the spec.
+export function specFromSecond(second, folder) {
+  const calm = calmPath(second.calm);
+  const arch = readArch(calm, resolve(folder, calm));
+  ok(second.parts === undefined || second.parts === 'all' || second.parts === 'used', '$.parts', 'must be "all" or "used"',
+    'write "all" to draw every part, "used" to draw only the parts the steps play, or leave it out');
+  ok(second.diagram === undefined || second.diagram === 'layered', '$.diagram', 'must be "layered", or left out',
+    'a CALM file draws a layered diagram; remove diagram, or set it to "layered"');
+  ok(second.steps === undefined || second.stories === undefined, '$.stories', 'a diagram has steps or stories, not both', 'move the steps into a story, or delete stories');
+  const notes = [];
+  const over = overlaysOf(second, arch);
+  const play = playOf(second, arch, notes);
+  const presentation = Object.fromEntries(Object.entries(second).filter(([k]) => !OWN.has(k)));
+  return assemble(arch, {
+    presentation, notes, fromSecond: true, parts: second.parts, legend: second.legend,
+    ...(second.title !== undefined ? { title: second.title } : {}),
+    nodes: over.nodes, links: over.links, groups: over.groups, kinds: over.kinds, edgeKinds: over.edgeKinds, traffic: over.traffic,
+    ...play,
+  });
+}

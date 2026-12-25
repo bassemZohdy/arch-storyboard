@@ -125,7 +125,7 @@ const screensScale = Math.min(1272 / view[2], 588 / view[3]);
 // (12 px text, scrolling on both axes) and the Fit button gives the scaled overview. Only a picture that
 // would need excessive scrolling still fails — split it instead of shipping an unreadable sprawl.
 if (screensScale < 0.6) die(`the picture draws ${view[2]}x${view[3]}; even at natural size it takes ${(1 / screensScale).toFixed(1)} screens at 1280x720`,
-  spec.stories ? tooLargeFix(spec) : 'split the story into two diagrams, or group nodes into boundaries; never lower font size');
+  tooLargeFix(spec));
 const vars = palettes(spec), refs = (p, o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, { ...v, color: ref(p, k) }]));
 // The page picks its start mode from this: under 1 the picture cannot fit 1280x720 at readable size, so it
 // opens at natural size with two-axis scrolling and the Fit button gives the scaled overview.

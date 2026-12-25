@@ -219,6 +219,11 @@ export function storyAlone(s) {
 
 // The fix the build gives when a picture with stories is too large: name the story to drop or split.
 export function tooLargeFix(s) {
+  // A picture from a CALM file (TASK-186.3): the second file decides which parts are drawn, or it holds fewer stories or transitions.
+  const mark = s[Symbol.for('arch-storyboard.calm')];
+  if (mark?.unusedDrawn) return 'set "parts": "used" in the second file, so that the parts no step plays are left out';
+  if (mark) return 'use fewer stories, or fewer transitions in a second file';
+  if (!Array.isArray(s.stories)) return 'split the story into two diagrams, or group nodes into boundaries; never lower font size';
   const alone = storyAlone(s), nested = (s.groups || []).some((g) => g.parent !== undefined);
   return alone ? `drop or split the story "${alone.id}" (it alone needs ${alone.links} links)${nested ? ', or remove a nested boundary' : ''}`
     : 'split the stories into two diagrams, or group nodes into boundaries; never lower font size';
