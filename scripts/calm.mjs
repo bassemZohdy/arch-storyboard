@@ -274,7 +274,8 @@ function titleOf(json, file, outer) {
   if (text(json.title)) return flat(json.title);
   if (text(json.name)) return flat(json.name);
   if (outer.length === 1) return outer[0].name;
-  const base = file.replace(/\..*$/, '');
+  // The base name only: a path the second file gives (models/shop.architecture.json) titles the file as shop.
+  const base = file.split(/[\\/]/).pop().replace(/\..*$/, '');
   return base ? base[0].toUpperCase() + base.slice(1) : 'Architecture';
 }
 

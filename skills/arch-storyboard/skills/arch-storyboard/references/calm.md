@@ -4,7 +4,7 @@ Read this when the user has an architecture in CALM, the Common Architecture Lan
 
 ## From a CALM file alone
 
-Every command takes the CALM file where it takes a spec:
+`validate`, `build`, `export`, `verify` and `diff` take the CALM file where they take a spec (`fmt` does not: it would rewrite the file):
 
 ```bash
 arch-storyboard validate shop.architecture.json
@@ -24,7 +24,7 @@ The build places the cards. Nothing else is needed.
 - **A file without a flow is refused.** It has nothing to play. Add a flow to the CALM file, or write steps in a second file.
 - Parts the flows do not use are drawn and dimmed. Wires that no flow uses are not drawn when there are several flows.
 - With more than 24 cards, or more than 8 that no flow uses, only the used parts are drawn, and a warning says how many are left out.
-- Schema versions 1.0 to 1.4 work. Patterns, timelines and flow documents are refused by name: pass the architecture.
+- Schema versions 1.0 to 1.4 work. Patterns, timelines and flow documents are refused by name: pass the architecture. A flow that is kept in a document of its own is not read; copy it into `flows` of the architecture.
 
 ## A second file for the presentation
 
@@ -41,7 +41,9 @@ Write one when the user wants shorter titles, a failure story, other colours or 
     { "id": "place-an-order", "title": "An order", "steps": [
       { "transitions": [1, 2, 3], "title": "The order comes in" },
       { "transitions": [4, 5], "title": "The goods are kept",
-        "chips": [ { "node": "stock", "text": "for 15 min", "at": "t4.end", "dur": 2 } ] } ] },
+        "chips": [ { "node": "stock", "text": "for 15 min", "at": "t4.end", "dur": 2 } ] },
+      { "transitions": [6, 7, 8], "title": "The card is charged" },
+      { "transitions": [9, 10], "title": "Written down, mail waiting" } ] },
     { "id": "provider-down", "title": "The card provider is down", "steps": [
       { "title": "No answer", "caption": "Payments waits and then stops.",
         "badges": { "card-provider": "failed" },
@@ -53,7 +55,7 @@ Write one when the user wants shorter titles, a failure story, other colours or 
 Start from this one with `init calm my-shop.json`, which writes both files.
 
 - **Structure stays in CALM.** `nodes`, `links` and `groups` here only touch entries the CALM file has, by their id, and never `group`, `ports`, `parent`, `from` or `to`. A new part or link belongs in the CALM file.
-- **`stories`** names the flows to play, in this order. Without it all flows play. A story whose id is not a flow brings its own `steps`: CALM cannot say that something fails or happens only sometimes.
+- **`stories`** names the flows to play, in this order. Without it all flows play. A story whose id is not a flow brings its own `steps`: CALM cannot say that something fails or happens only sometimes. One story alone is played as the steps of the diagram, without a menu, so its title is not shown.
 - **`transitions`** in a step of a flow's story names moves by their `sequence-number`. The step takes their moves and descriptions; `title`, `caption`, chips and badges are yours. Their journeys are called `t1`, `t2` and so on, so a chip can start `"at": "t4.end"`. They play in the order written.
 - **`steps`** in place of `stories` tells one story, for a CALM file without a flow. With exactly one flow they may name its `transitions` too.
 - **`parts`**: `"all"` draws every part of a large architecture, `"used"` only those the stories use, also in a small one.

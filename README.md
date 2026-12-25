@@ -46,7 +46,7 @@ The built `out/index.html` works from `file://` with no network. `validate` and 
 
 ## From a CALM file
 
-An architecture that is already described in [CALM](https://calm.finos.org/) needs no spec. Every command takes the CALM file:
+An architecture that is already described in [CALM](https://calm.finos.org/) needs no spec. `validate`, `build`, `export`, `verify` and `diff` take the CALM file itself:
 
 ```bash
 node scripts/build.mjs examples/45-calm-shop/shop.architecture.json out/

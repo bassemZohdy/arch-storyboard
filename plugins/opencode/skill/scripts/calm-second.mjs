@@ -192,6 +192,15 @@ function storyFrom(e, i, flowById, names, notes) {
 }
 
 // The steps and stories the second file gives, or the flows of the CALM file: all of them, or one as plain steps with focus.
+// A story of the second file that is played as plain steps keeps no title, about or group: say so for the ones written.
+function unshownNote(e, notes) {
+  const written = ['title', 'about', 'group'].filter((k) => obj(e) && Object.hasOwn(e, k));
+  if (!written.length) return;
+  const list = written.length === 1 ? written[0] : `${written.slice(0, -1).join(', ')} and ${written[written.length - 1]}`;
+  notes.push({ path: '$.stories[0]', problem: `one story is played as the steps of the diagram, so its ${list} ${written.length > 1 ? 'are' : 'is'} not shown`,
+    fix: 'write the title at the top of this file, or add a second story' });
+}
+
 function playOf(second, arch, notes) {
   const { flows, names } = arch;
   const flowById = new Map(flows.map((f) => [f.id, f]));
@@ -204,16 +213,19 @@ function playOf(second, arch, notes) {
     if (flow) leftOver(flow, used, '$.steps', notes);
     return { steps };
   }
-  let stories;
+  let stories, list = [];
   if (second.stories !== undefined) {
-    const list = listOf(second.stories, '$.stories');
+    list = listOf(second.stories, '$.stories');
     ok(list.length > 0, '$.stories', 'lists no story', 'list the stories to play, in order, or leave stories out');
     stories = list.map((e, i) => storyFrom(e, i, flowById, names, notes));
   } else {
     ok(flows.length > 0, '$.stories', 'the CALM file has no flow, so there is nothing to play', 'add a flow to the CALM file, or write steps or stories in this file');
     stories = flows.map((f) => flowStory(f, names));
   }
-  if (stories.length === 1) return { steps: stories[0].steps.map((s) => (s.focus === undefined ? { ...s, focus: true } : s)) };
+  if (stories.length === 1) {
+    unshownNote(list[0], notes);
+    return { steps: stories[0].steps.map((s) => (s.focus === undefined ? { ...s, focus: true } : s)) };
+  }
   return { stories };
 }
 

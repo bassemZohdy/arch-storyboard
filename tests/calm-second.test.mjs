@@ -287,6 +287,43 @@ test('TASK-186.3 one story in the second file ends as plain steps with focus; wi
   assert.equal(load(SHOP(), withCalm({})).stories.length, 2);
 });
 
+test('TASK-186.3 one story of the second file that writes a title, about or group is warned that those are not shown', () => {
+  const titled = load(SHOP(), withCalm({ stories: [{ id: 'refund', title: 'Money back', about: 'Returns.', group: 'Back office' }] }));
+  assert.equal(titled.stories, undefined, 'the story is played as plain steps');
+  const left = validate(titled).find((w) => w.path === '$.stories[0]' && /not shown/.test(w.problem));
+  assert.ok(left, JSON.stringify(validate(titled)));
+  assert.match(left.problem, /one story is played as the steps of the diagram, so its title, about and group are not shown/);
+  assert.match(left.fix, /write the title at the top of this file, or add a second story/);
+  const flowOnly = load(SHOP(), withCalm({ stories: [{ id: 'refund' }] }));
+  assert.equal(validate(flowOnly).some((w) => /not shown/.test(w.problem)), false, 'a flow with nothing written is not warned');
+  const onlyTitle = load(SHOP(), withCalm({ stories: [{ id: 'refund', title: 'Money back' }] }));
+  const w = validate(onlyTitle).find((x) => /not shown/.test(x.problem));
+  assert.match(w.problem, /its title is not shown/, 'only the fields written are named');
+  assert.doesNotMatch(w.problem, /about|group/);
+  assert.equal(validate(load(ONE(), { version: 1, calm: 'arch.architecture.json' })).some((x) => /not shown/.test(x.problem)), false, 'a single flow with no second file is not warned');
+});
+
+// The title of a CALM file with no title or name, read from the path the second file gives.
+function titleFromPath(calmPath) {
+  const dir = tmp();
+  const target = join(dir, 'specs', calmPath);
+  mkdirSync(dirname(target), { recursive: true });
+  mkdirSync(join(dir, 'specs'), { recursive: true });
+  const noName = JSON.parse(JSON.stringify(SHOP()));
+  delete noName.name;
+  writeFileSync(target, JSON.stringify(noName));
+  const file = join(dir, 'specs', 'spec.json');
+  writeFileSync(file, JSON.stringify({ version: 1, calm: calmPath }));
+  return parseSpec(file).title;
+}
+
+test('TASK-186.3 the title of a CALM file with no title is its base name, whatever folders the second file names', () => {
+  assert.equal(titleFromPath('arch.architecture.json'), 'Arch');
+  assert.equal(titleFromPath('models/shop.architecture.json'), 'Shop');
+  assert.equal(titleFromPath('../shared/shop.architecture.json'), 'Shop');
+  assert.equal(titleFromPath('shared/x.architecture.json'), 'X');
+});
+
 test('TASK-186.3 plain steps replace all flows; with one flow they are its only story', () => {
   const plain = load(SHOP(), withCalm({ steps: [{ title: 'A', caption: 'a.', journeys: [{ id: 'j', kind: 'request', at: 0.4, route: ['web', 'api'] }] }] }));
   assert.equal(plain.stories, undefined);
