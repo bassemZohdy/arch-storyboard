@@ -1,7 +1,9 @@
 // TASK-006: semantic validation, by evidence only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -187,4 +189,24 @@ test('all text-fit failures are listed together', () => {
   const s = JSON.parse(readFileSync(new URL('../examples/20-hospital-triage/spec.json', import.meta.url), 'utf8'));
   s.nodes[0].title = 'An extremely long title that cannot fit'; s.nodes[1].title = 'Another extremely long title that cannot fit';
   assert.throws(() => validate(s), (e) => /nodes\[0\]\.title/.test(e.message) && /1 more to fix in the same run: \$\.nodes\[1\]\.title/.test(e.message));
+});
+
+// TASK-192: validate, types and a sequence build load no layout engine. A copy with no node_modules proves it.
+test('TASK-192 validate, types and a sequence build run in a copy without node_modules', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'asb-task192-'));
+  try {
+    for (const p of ['package.json', 'scripts', 'assets']) cpSync(join(root, p), join(dir, p), { recursive: true });
+    mkdirSync(join(dir, 'seq'));
+    cpSync(join(root, 'examples/05-refund-process-flow/spec.json'), join(dir, 'flow.json'));
+    cpSync(join(root, 'examples/07-checkout-sequence/spec.json'), join(dir, 'seq', 'spec.json'));
+    const runs = [
+      [join(dir, 'scripts/validate.mjs'), join(dir, 'flow.json')],
+      [join(dir, 'scripts/types-cli.mjs')],
+      [join(dir, 'scripts/build.mjs'), join(dir, 'seq', 'spec.json'), join(dir, 'seq')],
+    ];
+    for (const args of runs) {
+      const r = spawnSync(process.execPath, args, { encoding: 'utf8' });
+      assert.equal(r.status, 0, `${args[0]} exited ${r.status}: ${r.stderr}`);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
