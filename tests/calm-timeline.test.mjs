@@ -4,8 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSpec } from '../scripts/read-spec.mjs';
@@ -15,37 +14,11 @@ import { tooLargeFix } from '../scripts/stories.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { isRealDate } from '../scripts/calm-timeline.mjs';
 import { launch, skip, url } from './helpers-browser.mjs';
+import { part, wire, holds, link, arch, V, timeline, load, refused, warningsOf, tmp } from './helpers-timeline.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = join(root, 'scripts/build.mjs');
-const tmp = () => mkdtempSync(join(tmpdir(), 'asb-timeline-'));
 
-// ---- Architectures written in the test -----------------------------------------------------------------------------------------
-const part = (id, type = 'service', name = id, description = '') => ({ 'unique-id': id, 'node-type': type, name, description });
-const wire = (id, from, to) => ({ 'unique-id': id, 'relationship-type': { connects: { source: { node: from }, destination: { node: to } } } });
-const holds = (id, container, nodes) => ({ 'unique-id': id, 'relationship-type': { 'composed-of': { container, nodes } } });
-const arch = (nodes, relationships) => ({ name: 'Version', nodes, relationships, flows: [] });
-// The wire between a and b, as the pair of ends of the file (the relationship's id is built from them).
-const link = (a, b) => wire(`r-${a}-${b}`, a, b);
-
-// Writes the timeline and its architectures into a folder; versions: [{ id, name, description?, validFrom?, json?, path? }].
-// A version with the same path is the same file twice. Returns the timeline's path.
-function timeline(versions, { current, title, name = 'Timeline', extra = {}, file = 'calm.timeline.json' } = {}) {
-  const dir = tmp();
-  const files = new Map();
-  const moments = versions.map((v, i) => {
-    const path = v.path ?? `v${i + 1}.architecture.json`;
-    if (v.json && !files.has(path)) { files.set(path, true); writeFileSync(join(dir, path), JSON.stringify(v.json)); }
-    return { 'unique-id': v.id, 'node-type': 'moment', name: v.name, ...(v.description !== undefined ? { description: v.description } : {}),
-      ...(v.validFrom !== undefined ? { 'valid-from': v.validFrom } : {}), details: { 'detailed-architecture': path } };
-  });
-  const json = { $schema: 'https://calm.finos.org/release/1.2/meta/calm-timeline.json', name, ...(title ? { title } : {}),
-    ...(current !== undefined ? { 'current-moment': current } : {}), moments, ...extra };
-  const at = join(dir, file);
-  writeFileSync(at, JSON.stringify(json));
-  return at;
-}
-const load = (versions, opts) => parseSpec(timeline(versions, opts));
 
 // The page's data for a timeline file: built into a folder of its own (the build reads the file as the page does).
 function bakeFile(file) {
@@ -96,7 +69,6 @@ function contract(versions, file, { emptied = [] } = {}) {
 const dirOf = (file) => dirname(file);
 
 // Versions made from architectures written here: each is a moment with its file.
-const V = (id, json, extra = {}) => ({ id, name: extra.name ?? id, json, ...extra });
 
 // ---- Fixtures of the contract ---------------------------------------------------------------------------------------------------
 const FIXTURES = {
@@ -239,7 +211,6 @@ test('TASK-197.2 a boundary that holds no part in its latest moment is not drawn
 });
 
 // The warnings that are about the picture's changes: one warning for all parts that moved, one for all renamed, one for all retyped.
-const warningsOf = (s, re) => validate(s).filter((w) => re.test(w.problem));
 const movers = (names) => [
   V('v1', arch([part('x', 'system', 'X'), part('y', 'system', 'Y'), ...names.map(([id, n]) => part(id, 'service', n)), part('d')],
     [holds('h1', 'x', names.map(([id]) => id)), ...names.map(([id]) => link(id, 'd'))])),
@@ -378,7 +349,7 @@ test('TASK-197.2 a long caption gives the timeline fix for a moment', () => {
   const s = load([V('v1', arch([part('a'), part('b')], [link('a', 'b')]), { description: 'word '.repeat(60) }), V('v2', arch([part('a'), part('b')], [link('a', 'b')]))]);
   const w = warningsOf(s, /caption is \d+ characters/);
   assert.equal(w.length, 1);
-  assert.equal(w[0].fix, 'shorten the description of this moment in the timeline file');
+  assert.equal(w[0].fix, 'shorten the description of this moment in the timeline file, or write a caption for this moment in a second file');
 });
 
 test('TASK-197.2 every fix text the timeline table maps is still written by validate.mjs or layout-checks.mjs', () => {
@@ -386,7 +357,8 @@ test('TASK-197.2 every fix text the timeline table maps is still written by vali
   assert.ok(TIMELINE_FIXES.length >= 6);
   for (const { from, to } of TIMELINE_FIXES) {
     assert.ok(sources.some((src) => src.includes(from)), `the source text "${from}" is no longer written; update TIMELINE_FIXES`);
-    assert.ok(to.length > 0 && !/second file|stor(y|ies)|journey|"parts"|diagram/.test(to), to);
+    // The caption fix offers a caption in a second file (TASK-197.3); no other timeline fix names one.
+    assert.ok(to.length > 0 && !/stor(y|ies)|journey|"parts"|diagram/.test(to) && (!/second file/.test(to) || /caption for this moment/.test(to)), to);
   }
 });
 
@@ -400,11 +372,6 @@ test('TASK-197.2 the command line names timeline.json where it names architectur
 });
 
 // ---- Refusals, with their paths -------------------------------------------------------------------------------------------------------
-const refused = (fn, re) => assert.throws(fn, (e) => {
-  assert.match(e.message, re);
-  assert.match(e.message, /\. Fix: /);
-  return true;
-});
 
 test('TASK-197.2 a timeline with fewer than two moments is refused at $.moments', () => {
   refused(() => load([V('v1', arch([part('a'), part('b')], [link('a', 'b')]))]), /^Invalid CALM file calm\.timeline\.json at \$\.moments: the timeline has 1 moment, and it needs at least two/);
@@ -464,14 +431,6 @@ test('TASK-197.2 a damaged architecture names its own file, the path in it, and 
 test('TASK-197.2 a moment that is a timeline, a flow or a pattern is refused by name, with the fix to build the timeline file itself', () => {
   const pointing = V('v2', { 'unique-id': 'x', 'node-type': 'moment', name: 'Other', moments: [] }, { path: 'other.timeline.json' });
   refused(() => load([FIXTURES.arrival[0], pointing]), /^Invalid CALM file calm\.timeline\.json at \$\.moments\[1\]\.details\.detailed-architecture: "other\.timeline\.json" is a CALM timeline, not an architecture/);
-});
-
-test('TASK-197.2 a second file that names a timeline is refused, with the fix to build the timeline itself', () => {
-  const dir = tmp();
-  writeFileSync(join(dir, 'history.timeline.json'), JSON.stringify({ name: 'H', moments: [] }));
-  const second = join(dir, 'spec.json');
-  writeFileSync(second, JSON.stringify({ version: 1, calm: 'history.timeline.json' }));
-  refused(() => parseSpec(second), /^Invalid spec at \$\.calm: "history\.timeline\.json" is a CALM timeline, not an architecture\. Fix: build the timeline file itself/);
 });
 
 test('TASK-197.2 an invalid JSON moment is named by its own file; a timeline file that is invalid JSON is the same error as a spec', () => {

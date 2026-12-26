@@ -1,6 +1,6 @@
 # TASK-197: a CALM timeline as a diagram that shows how a system changes
 
-Design, 2026-12-25, approved the same day; stages 1 and 2 are built. Builds on [TASK-186](TASK-186-calm.md). A CALM timeline lists versions of one architecture, called moments. This task plays them as steps: what is new, what changed and what is gone. It is not the existing `"diagram": "timeline"`, which draws task bars on an axis; the guide has to keep the two apart.
+Design, 2026-12-25, approved the same day; all three stages are built. Builds on [TASK-186](TASK-186-calm.md). A CALM timeline lists versions of one architecture, called moments. This task plays them as steps: what is new, what changed and what is gone. It is not the existing `"diagram": "timeline"`, which draws task bars on an axis; the guide has to keep the two apart.
 
 ## What a timeline file looks like
 
@@ -31,7 +31,7 @@ One layered picture holds every part of every version, and each part keeps its p
 
 - **The contract: at every step the visible cards, wires and boundaries are those of that version read alone**, plus the cards that are just leaving. This is the main test.
 - The title of the step is the name of the moment. The caption is its description, after `Now, since 2026-11-10.`, `From 2025-09-30.` or `Planned.`, as `current-moment` and `valid-from` say. Without `current-moment` nothing is called now or planned. A `current-moment` that names no moment is refused. A date that does not exist (an official test file has 2030-13-01) is left out, with a warning.
-- A step lasts five seconds when it plays, to leave time to read. A second file or `pacing` could change that later.
+- A step lasts five seconds when it plays, to leave time to read. A second file can change that with `pacing`.
 - The empty heading LEGEND, which every page without traffic shows, goes away.
 
 ## How it is made
@@ -81,6 +81,13 @@ A timeline with fewer than two moments; a moment without `detailed-architecture`
 
 1. **`hidden` and the badge `gone`** for any spec, with the schema, `validate`, `export` and the guide; the examples built again.
 2. **The timeline file as input** for `validate`, `build`, `export`, `verify` and `diff`, with the guide, README, SKILL and changelog. Then a stop, to look at the result.
-3. **A second file** over a timeline: titles, colours, and own titles and captions for the steps by moment. Only if the result of stage 2 asks for it.
+3. **A second file** over a timeline: titles, colours, and own titles and captions for the steps by moment. Built on 2026-12-26, after the look at stage 2.
+
+Rules of stage 3:
+
+- `calm` names the timeline, and `steps` is laid over its moments by their `unique-id`, as `nodes` is laid over the parts. It never leaves out or reorders a moment.
+- A step takes only `moment`, `title` and `caption`. Whatever changes what a step shows is refused, so the contract above also holds with a second file. Checked on 126 timelines (8 real, 118 random): each of the 452 steps shows the same picture with a second file as without.
+- A wire answers to the id of every relationship that draws it in any version. The ids given out per version are not used: after the merge they can name another wire.
+- The moments' paths start at the timeline's folder, also when the second file lies elsewhere.
 
 Left out: two chosen moments side by side, flows inside a timeline, and a new example.

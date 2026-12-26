@@ -17,7 +17,7 @@ const REFUSED = {
   groups: { parent: ['the nesting of boundaries comes from the CALM file', 'remove it, and change composed-of or deployed-in in the CALM file'] },
 };
 // Keys a second file writes for itself; every other key is presentation and is copied to the spec as written.
-const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title']);
+export const OWN = new Set(['calm', 'flows', 'parts', 'diagram', 'nodes', 'links', 'groups', 'kinds', 'edgeKinds', 'traffic', 'legend', 'stories', 'steps', 'title']);
 
 // The problem with a path a CALM document names (not blank, not an address or a drive, not absolute, no backslash): [problem, fix], or null.
 export function pathProblem(value, what = 'the path of a CALM architecture file', example = 'shop.architecture.json') {
@@ -50,10 +50,18 @@ export function readArch(calm, full, flowFiles, { at = '$.calm', report = fail, 
   const json = readFileAt(calm, full, at, 'CALM architecture file', report);
   const kind = calmKind(json);
   if (kind !== 'architecture') report(at, `"${calm}" is ${kind ? `${OTHER_DOCUMENTS[kind]}, not an architecture` : 'not a CALM architecture'}`,
-    kind === 'timeline' ? 'build the timeline file itself: it lists the architectures, and a second file cannot be laid over it'
+    kind === 'timeline' ? 'give the moment a CALM architecture: a timeline can only be the input itself or the calm of a second file'
       : 'name the CALM architecture file, the one with nodes and relationships');
   const { flows, ...rest } = json;
   return readCalm(withFlows ? json : rest, calm, flowFiles);
+}
+
+// The parsed CALM file a second file names, or null when its path is not valid, the file is missing or it is not JSON: the reader that
+// follows names each of those, so this never throws. read-spec.mjs picks the reader of a timeline with it (TASK-197.3).
+export function peekCalm(second, folder) {
+  if (pathProblem(second.calm)) return null;
+  const full = resolve(folder, second.calm);
+  try { return existsSync(full) && statSync(full).isFile() ? JSON.parse(readFileSync(full, 'utf8').replace(/^\uFEFF/, '')) : null; } catch { return null; }
 }
 
 // One flow file the second file lists: a CALM flow (not an architecture, which goes into calm), read at its place under flows.
@@ -84,7 +92,7 @@ function readFlowFiles(list, folder) {
 }
 
 // A list of entries, or none when the key is left out. Each entry is checked by its own reader.
-const listOf = (v, path) => {
+export const listOf = (v, path) => {
   if (v === undefined) return [];
   ok(Array.isArray(v), path, 'must be a list', 'write it as a JSON array');
   return v;
@@ -102,24 +110,27 @@ const kindsOf = (v, path) => {
   return Object.fromEntries(out);
 };
 
-// Entries of nodes, links and groups: each one is laid over the entry with its id. Structure is refused, and an unknown id names
-// the closest one. A wire answers to any of its relationships' ids (arch.aliases).
-function overlaysOf(second, arch) {
+// Entries of nodes, links and groups: each one is laid over the entry with its id, field by field. Structure is refused, and an unknown
+// id names the closest one. A wire answers to any name in arch.aliases (its merged id and the relationships that draw it, TASK-197.3).
+// words: where the architecture is named in a message, add and addIt say where a missing part goes, table is what the reader refuses.
+const ARCH_WORDS = { table: REFUSED, where: 'the CALM file', add: 'the CALM file', addIt: 'it' };
+export function overlaysOf(second, arch, words = ARCH_WORDS) {
+  const { table, where, add, addIt } = words;
   const cardIds = new Set(arch.cards.map((c) => c.id)), boundaryIds = new Set(arch.boundaries.map((b) => b.id));
   const seen = new Set();
-  const refuse = (e, p, table) => { for (const k of Object.keys(table)) if (Object.hasOwn(e, k)) fail(`${p}.${k}`, table[k][0], table[k][1]); };
+  const refuse = (e, p, fields) => { for (const k of Object.keys(fields)) if (Object.hasOwn(e, k)) fail(`${p}.${k}`, fields[k][0], fields[k][1]); };
   const nodes = listOf(second.nodes, '$.nodes').map((e, i) => {
     const p = `$.nodes[${i}]`;
     ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a part');
-    ok(text(e.id), `${p}.id`, 'must be the id of a part of the CALM file', 'name a part by its id');
-    refuse(e, p, REFUSED.nodes);
+    ok(text(e.id), `${p}.id`, `must be the id of a part of ${where}`, 'name a part by its id');
+    refuse(e, p, table.nodes);
     ok(!seen.has(`n:${e.id}`), `${p}.id`, `"${e.id}" is written twice`, 'keep one entry for each part');
     seen.add(`n:${e.id}`);
     if (!cardIds.has(e.id)) {
       ok(!boundaryIds.has(e.id), `${p}.id`, `"${e.id}" is a boundary, not a part`, 'write it under groups');
       const near = closest(e.id, [...cardIds]);
-      fail(`${p}.id`, `unknown part "${e.id}"; the CALM file has no part with this id`,
-        near ? `use "${near}", the closest id, or add the part to the CALM file` : 'use an id of a part from the CALM file, or add the part to it');
+      fail(`${p}.id`, `unknown part "${e.id}"; ${where} has no part with this id`,
+        near ? `use "${near}", the closest id, or add the part to ${add}` : `use an id of a part from ${where}, or add the part to ${addIt}`);
     }
     const { id, ...rest } = e;
     if (rest.kind !== undefined) rest.kind = typeof rest.kind === 'string' ? safeName(rest.kind) : rest.kind;
@@ -128,12 +139,12 @@ function overlaysOf(second, arch) {
   const links = listOf(second.links, '$.links').flatMap((e, i) => {
     const p = `$.links[${i}]`;
     ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a wire');
-    ok(text(e.id), `${p}.id`, 'must be the id of a wire or a relationship of the CALM file', 'name a wire by its id');
-    refuse(e, p, REFUSED.links);
+    ok(text(e.id), `${p}.id`, `must be the id of a wire or a relationship of ${where}`, 'name a wire by its id');
+    refuse(e, p, table.links);
     if (!arch.aliases.has(e.id)) {
       const near = closest(e.id, [...arch.aliases.keys()]);
-      fail(`${p}.id`, `unknown wire "${e.id}"; the CALM file has no wire or relationship with this id`,
-        near ? `use "${near}", the closest id, or add the relationship to the CALM file` : 'use the id of a wire or relationship of the CALM file');
+      fail(`${p}.id`, `unknown wire "${e.id}"; ${where} has no wire or relationship with this id`,
+        near ? `use "${near}", the closest id, or add the relationship to ${add}` : `use the id of a wire or relationship of ${where}`);
     }
     const { id, ...rest } = e;
     if (rest.kind !== undefined) rest.kind = typeof rest.kind === 'string' ? safeName(rest.kind) : rest.kind;
@@ -144,11 +155,11 @@ function overlaysOf(second, arch) {
   const groups = listOf(second.groups, '$.groups').map((e, i) => {
     const p = `$.groups[${i}]`;
     ok(obj(e), p, 'must be an object', 'write { "id": "...", ... } with the id of a boundary');
-    ok(text(e.id), `${p}.id`, 'must be the id of a boundary of the CALM file', 'name a boundary by its id');
-    refuse(e, p, REFUSED.groups);
+    ok(text(e.id), `${p}.id`, `must be the id of a boundary of ${where}`, 'name a boundary by its id');
+    refuse(e, p, table.groups);
     if (!boundaryIds.has(e.id)) {
       const near = closest(e.id, [...boundaryIds]);
-      fail(`${p}.id`, `unknown boundary "${e.id}"; the CALM file has no boundary with this id`,
+      fail(`${p}.id`, `unknown boundary "${e.id}"; ${where} has no boundary with this id`,
         near ? `use "${near}", the closest id of a boundary` : 'use the id of a part that holds other parts (composed-of or deployed-in)');
     }
     const { id, ...rest } = e;

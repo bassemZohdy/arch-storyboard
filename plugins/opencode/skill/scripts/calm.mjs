@@ -191,7 +191,8 @@ function idsOf(parts, relations) {
 }
 
 // Wires: all relationships between the same two parts are one wire, named by the first relationship's id, with arrows at both ends
-// when they point both ways. Each relationship gets the wires its ends use (r.wires, in the order of r.ends).
+// when they point both ways. Each relationship gets the wires its ends use (r.wires, in the order of r.ends). A wire keeps the raw ids of
+// every relationship that draws it (rels), so that a second file can name any of them (TASK-197.3).
 function wiresOf(relations, ids) {
   const byPair = new Map(), list = [], made = [], hasEnd = new Set(), named = new Set();
   for (const r of relations) {
@@ -203,17 +204,18 @@ function wiresOf(relations, ids) {
         const first = ids.rel.get(r.raw);
         const id = k === 0 && !named.has(first) ? first : ids.wire(`${first}-${ids.part.get(b)}`);
         named.add(id);
-        w = { id, from: a, to: b, both: false, rel: r.raw };
+        w = { id, from: a, to: b, both: false, rel: r.raw, rels: [] };
         byPair.set(key, w);
         list.push(w);
         made.push(w);
       }
       if (w.from !== a) w.both = true;
+      if (!w.rels.includes(r.raw)) w.rels.push(r.raw);
       return w;
     });
   }
   return { list: list.map((w) => ({ id: w.id, from: ids.part.get(w.from), to: ids.part.get(w.to), both: w.both })), hasEnd,
-    ends: made.map((w) => ({ id: w.id, from: w.from, to: w.to, both: w.both, rel: w.rel })) };
+    ends: made.map((w) => ({ id: w.id, from: w.from, to: w.to, both: w.both, rel: w.rel, rels: w.rels })) };
 }
 
 // The parts drawn as cards: every part but a container with no wire of its own, whose boundary stands for it.
@@ -326,7 +328,7 @@ export const TIMELINE_FIXES = [
   { from: 'split the diagram or drop minor links', to: 'use fewer moments, or build the architecture of one version alone' },
   { from: 'or split the story into two diagrams', to: 'shorten the descriptions in the architectures, or use fewer moments in the timeline file' },
   { from: 'merge steps or split the diagram', to: 'use fewer moments in the timeline file' },
-  { from: 'shorten it, or move detail into a later step', to: 'shorten the description of this moment in the timeline file' },
+  { from: 'shorten it, or move detail into a later step', to: 'shorten the description of this moment in the timeline file, or write a caption for this moment in a second file' },
   { from: 'two N ports (or two S ports)', to: 'change the relationship in the architecture of this moment, or accept the loop as drawn' },
   { from: 'sizes or group padding in the spec', to: 'use fewer moments, or build the architecture of one version alone' },
   { from: 'change group membership or spacing hints', to: 'use fewer moments, or build the architecture of one version alone' },
@@ -341,8 +343,11 @@ export function timelineFix(fix) {
 }
 
 // A path of the made spec with the author's ids: $.nodes[3].title is $.nodes["payments"].title.
+// A timeline's steps are one for each moment, so a step is named by the unique-id of its moment (mark.moments).
 export function namedPath(spec, path) {
-  return path.replace(/^\$\.(nodes|links|groups|stories)\[(\d+)\]/, (m, list, i) => {
+  const mark = spec?.[CALM];
+  return path.replace(/^\$\.(nodes|links|groups|stories|steps)\[(\d+)\]/, (m, list, i) => {
+    if (list === 'steps') { const moment = mark?.timeline ? mark.moments?.[Number(i)] : undefined; return typeof moment === 'string' ? `$.steps["${moment}"]` : m; }
     const id = spec[list]?.[Number(i)]?.id;
     return typeof id === 'string' ? `$.${list}["${id}"]` : m;
   });

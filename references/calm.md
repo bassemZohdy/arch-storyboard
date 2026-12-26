@@ -46,6 +46,7 @@ Each moment is one step. Every part of every moment is drawn in its place, so th
 - A moment's `details.detailed-architecture` is the path of a complete CALM architecture, from the timeline's folder. A web address is refused. A moment that names only a pattern is refused, since a pattern is not an architecture.
 - The step's title is the moment's name. Its caption is the description, after `Now, since 2026-11-10.`, `From 2025-09-30.`, `Planned.` or `Planned, from 2027-01-01.`, as `current-moment` and `valid-from` say. A date that does not exist is left out, with a warning. Without `current-moment` nothing is called now or planned.
 - A timeline needs no flow and no second file. Its steps have no legend, and each keeps five seconds of tail after its last event.
+- For your own titles, captions and colours, write a second file over the timeline (see below).
 - It is not `"diagram": "timeline"`, which draws task bars on a time axis.
 
 Limits:
@@ -92,6 +93,28 @@ Start from this one with `init calm my-shop.json`, which writes both files.
 - **`parts`**: `"all"` draws every part of a large architecture, `"used"` only those the stories use, also in a small one.
 - **Kinds** have the name of the `node-type`; other characters than letters, digits, `-` and `_` become `-`, so `ai:agent` is `ai-agent`. The same holds for ids.
 - Traffic is `request` and `answer`. Add kinds of your own under `traffic`.
+
+### Over a timeline
+
+`calm` may name a timeline too. The second file then gives the picture your own looks, and a moment its own title and caption:
+
+```json
+{
+  "version": 1,
+  "calm": "calm.timeline.json",
+  "title": "How the shop grew",
+  "kinds": { "service": { "color": "#22c55e" } },
+  "nodes": [ { "id": "payments", "title": "Card payments" } ],
+  "steps": [
+    { "moment": "v2", "title": "Payments move out", "caption": "Cards are now charged by a service of their own." }
+  ]
+}
+```
+
+- **`steps`** changes the text of the moments it names, by their `unique-id`, and accepts only `moment`, `title` and `caption`. The other moments keep theirs. It cannot leave a moment out or change the order: that belongs in the timeline file.
+- A caption you write replaces the whole caption, also its start, such as `Now, since 2026-11-10.`
+- `title`, `kinds`, `edgeKinds`, `nodes`, `links`, `groups`, `pacing` and page settings such as `features` work as over an architecture. Name a wire by the id of any relationship that draws it, in any moment.
+- **What comes, changes and goes stays in the CALM files.** Fields that show, hide or mark something in a step are refused here (`from`, `hidden`, `ghost`, `badges` and the like), and so are `stories`, `flows`, `parts`, `traffic` and `"diagram": "sequence"`.
 
 ## Flows kept in files of their own
 

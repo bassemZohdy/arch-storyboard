@@ -56,7 +56,7 @@ Its parts become cards, its containers boundaries and each of its flows a story;
 
 One flow can also be drawn as a sequence diagram, who calls whom and in what order: write `"diagram": "sequence"` in the second file.
 
-A [CALM timeline](references/calm.md) (a file with `moments`) builds the same way: each moment is one step, and the picture shows which parts arrive, change or go. It is not the Gantt-style timeline above.
+A [CALM timeline](references/calm.md) (a file with `moments`) builds the same way: each moment is one step, and the picture shows which parts arrive, change or go. A second file that names the timeline in `calm` gives it your own titles, captions and colours. It is not the Gantt-style timeline above.
 
 ## Examples
 
