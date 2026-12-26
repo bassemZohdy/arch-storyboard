@@ -31,6 +31,7 @@ Search, free zoom and pan, and perspectives; Dagre and force layouts; video expo
 
 ## Revisions
 
+- 2026-12-26 · Version 1.7.0 prepared: CALM timelines, sequence diagrams of a CALM flow and flows from files of their own, `hidden` steps for links and boundaries and the badge `gone`; no scope change.
 - 2026-12-25 · Version 1.6.0 prepared: several stories on one diagram, CALM files as a source, card details, the route in words, voice and the 3D view as optional features, and lighter pages; the scope changes are the decisions of 2026-12-24 and 2026-12-25 above.
 - 2026-12-23 · Version 1.5.0 prepared: a warning for unknown spec fields, `verify` in Firefox and WebKit, Node 22 as the minimum, the fixes of the second audit, and C4 levels in one picture (closed boundaries and zoom, TASK-177), which brings zooming between a boundary and what is inside it into scope.
 - 2026-12-13 · Version 1.3.0 prepared: journey routing, schema and diff fixes from pull request #1, with `diff --full` and `--json`; no scope change.

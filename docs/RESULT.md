@@ -1,70 +1,70 @@
 # RESULT — arch-storyboard skill
 
-This file has two parts: the source checkout, measured on 2026-12-25 for version 1.6.0, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
+This file has two parts: the source checkout, measured on 2026-12-26 for version 1.7.0, and the history behind it, including the original run of 2026-11-29 with its figures unchanged.
 
-## Current state (2026-12-25, version 1.6.0)
+## Current state (2026-12-26, version 1.7.0)
 
 Forty-five examples, each rebuilt and run through `scripts/verify.py` in headless Chrome on Windows at 1280 px, in the light and the dark theme. Every one passes every hard gate (`"ok": true`, `"failed": []` in its `verify.json`). Two examples tell several stories; there every story passes the gates by itself, and the table gives its shortest and its longest loop.
 
 | Example | Diagram | HTML | Loop at 1× | Opens | Smallest text | Page scroll | Pause diff |
 |---|---|---|---|---|---|---|---|
-| 01-monolith-to-services | Architecture | 79.4 KB | 45.1 s | fit | 12 px | 0 px | 0.0 |
-| 02-batch-to-streaming | Architecture | 78.2 KB | 47.4 s | fit | 12 px | 0 px | 0.0 |
-| 03-building-access-policy | Architecture | 80.0 KB | 56.5 s | fit | 12 px | 0 px | 0.0 |
-| 04-smart-city-agent | Architecture | 99.4 KB | 62.0 s | natural size | 12 px | 0 px | 0.0 |
-| 05-refund-process-flow | Process flow | 77.5 KB | 65.7 s | fit | 12 px | 0 px | 0.0 |
-| 06-order-state-machine | State machine | 75.1 KB | 47.8 s | fit | 12 px | 0 px | 0.0 |
-| 07-checkout-sequence | Sequence | 76.7 KB | 51.7 s | fit | 12 px | 0 px | 0.0 |
-| 08-release-pipeline | Architecture | 74.7 KB | 47.0 s | fit | 12 px | 0 px | 0.0 |
-| 09-retry-sequence | Sequence | 76.3 KB | 47.0 s | fit | 12 px | 0 px | 0.0 |
-| 10-project-timeline | Timeline | 76.3 KB | 48.0 s | fit | 12 px | 0 px | 0.0 |
-| 11-shop-data-model | Entity | 74.2 KB | 46.5 s | fit | 12 px | 0 px | 0.0 |
-| 12-payment-classes | Class | 75.4 KB | 54.2 s | fit | 12 px | 0 px | 0.0 |
-| 13-support-handoff | Swimlane | 74.7 KB | 75.5 s | fit | 12 px | 0 px | 0.0 |
-| 14-deployment-regions | Deployment | 79.3 KB | 84.0 s | fit | 12 px | 0 px | 0.0 |
-| 15-product-areas | Tree | 76.3 KB | 47.8 s | fit | 12 px | 0 px | 0.0 |
-| 16-mind-map | Mind map | 75.7 KB | 56.3 s | fit | 12 px | 0 px | 0.0 |
-| 17-circuit-breaker | State machine | 73.6 KB | 42.3 s | fit | 12 px | 0 px | 0.0 |
-| 18-oauth-login | Sequence | 76.5 KB | 55.8 s | fit | 12 px | 0 px | 0.0 |
-| 19-iot-telemetry | Architecture | 78.3 KB | 45.7 s | fit | 12 px | 0 px | 0.0 |
-| 20-hospital-triage | Swimlane | 75.7 KB | 70.5 s | fit | 12 px | 0 px | 0.0 |
-| 21-k8s-deployment | Deployment | 75.3 KB | 57.6 s | fit | 12 px | 0 px | 0.0 |
-| 22-library-model | Entity | 75.4 KB | 59.9 s | fit | 12 px | 0 px | 0.0 |
-| 23-observer-pattern | Class | 76.4 KB | 81.5 s | natural size | 12 px | 0 px | 0.0 |
-| 24-migration-timeline | Timeline | 78.2 KB | 55.2 s | fit | 12 px | 0 px | 0.0 |
-| 25-org-chart-tree | Tree | 75.9 KB | 54.0 s | fit | 12 px | 0 px | 0.0 |
-| 26-ticketing-model | Entity | 74.9 KB | 63.1 s | fit | 12 px | 0 px | 0.0 |
-| 27-command-undo | Class | 74.6 KB | 41.8 s | fit | 12 px | 0 px | 0.0 |
-| 28-saas-platform | Architecture | 78.0 KB | 72.1 s | fit | 12 px | 0 px | 0.0 |
-| 29-cache-aside | Sequence | 75.6 KB | 28.4 s | fit | 12 px | 0 px | 0.0 |
-| 30-learning-rust | Mind map | 79.0 KB | 75.8 s | fit | 12 px | 0 px | 0.0 |
-| 31-pull-request-review | Swimlane | 74.7 KB | 59.9 s | fit | 12 px | 0 px | 0.0 |
-| 32-password-reset | Sequence | 74.7 KB | 21.1 s | fit | 12 px | 0 px | 0.0 |
-| 33-conference-plan | Timeline | 78.8 KB | 53.4 s | fit | 12 px | 0 px | 0.0 |
-| 34-library-classes | Class | 75.6 KB | 71.4 s | fit | 12 px | 0 px | 0.0 |
-| 35-data-platform | Architecture | 78.7 KB | 46.4 s | natural size | 12 px | 0 px | 0.0 |
-| 36-request-lifecycle | Architecture | 75.0 KB | 38.1 s | fit | 12 px | 0 px | 0.0 |
-| 37-retail-schema | Entity | 77.7 KB | 53.1 s | fit | 12 px | 0 px | 0.0 |
-| 38-payment-saga | Sequence | 75.0 KB | 22.1 s | fit | 12 px | 0 px | 0.0 |
-| 39-download-states | State machine | 76.5 KB | 50.6 s | natural size | 12 px | 0 px | 0.0 |
-| 40-chat-agent | Architecture | 77.8 KB | 40.3 s | fit | 12 px | 0 px | 0.0 |
-| 41-agent-c4-levels | Architecture (C4) | 83.0 KB | 61.6 s | fit | 12 px | 0 px | 0.0 |
-| 42-agent-decision-loop | Process flow and state machine | 79.1 KB | 46.7 s | fit | 12 px | 0 px | 0.0 |
-| 43-agent-token-hops | Architecture | 78.3 KB | 53.5 s | fit | 12 px | 0 px | 0.0 |
-| 44-shop-stories | Architecture, 4 stories | 88.9 KB | 12.9–21.6 s a story | fit | 12 px | 0 px | 0.0 |
-| 45-calm-shop | Architecture from a CALM file, 3 stories | 84.0 KB | 3.9–17.2 s a story | fit | 12 px | 0 px | 0.0 |
-| change test (04 plus a sixth service and a seventh step) | Architecture | 102.4 KB | 78.3 s | natural size | 12 px | 0 px | 0.0 |
+| 01-monolith-to-services | Architecture | 80.0 KB | 45.1 s | fit | 12 px | 0 px | 0.0 |
+| 02-batch-to-streaming | Architecture | 78.9 KB | 47.4 s | fit | 12 px | 0 px | 0.0 |
+| 03-building-access-policy | Architecture | 80.6 KB | 56.5 s | fit | 12 px | 0 px | 0.0 |
+| 04-smart-city-agent | Architecture | 100.0 KB | 62.0 s | natural size | 12 px | 0 px | 0.0 |
+| 05-refund-process-flow | Process flow | 78.1 KB | 65.7 s | fit | 12 px | 0 px | 0.0 |
+| 06-order-state-machine | State machine | 75.7 KB | 47.8 s | fit | 12 px | 0 px | 0.0 |
+| 07-checkout-sequence | Sequence | 77.3 KB | 51.7 s | fit | 12 px | 0 px | 0.0 |
+| 08-release-pipeline | Architecture | 75.3 KB | 47.0 s | fit | 12 px | 0 px | 0.0 |
+| 09-retry-sequence | Sequence | 77.0 KB | 47.0 s | fit | 12 px | 0 px | 0.0 |
+| 10-project-timeline | Timeline | 76.9 KB | 48.0 s | fit | 12 px | 0 px | 0.0 |
+| 11-shop-data-model | Entity | 74.8 KB | 46.5 s | fit | 12 px | 0 px | 0.0 |
+| 12-payment-classes | Class | 76.1 KB | 54.2 s | fit | 12 px | 0 px | 0.0 |
+| 13-support-handoff | Swimlane | 75.3 KB | 75.5 s | fit | 12 px | 0 px | 0.0 |
+| 14-deployment-regions | Deployment | 80.0 KB | 84.0 s | fit | 12 px | 0 px | 0.0 |
+| 15-product-areas | Tree | 76.9 KB | 47.8 s | fit | 12 px | 0 px | 0.0 |
+| 16-mind-map | Mind map | 76.3 KB | 56.3 s | fit | 12 px | 0 px | 0.0 |
+| 17-circuit-breaker | State machine | 74.2 KB | 42.3 s | fit | 12 px | 0 px | 0.0 |
+| 18-oauth-login | Sequence | 77.1 KB | 55.8 s | fit | 12 px | 0 px | 0.0 |
+| 19-iot-telemetry | Architecture | 78.9 KB | 45.7 s | fit | 12 px | 0 px | 0.0 |
+| 20-hospital-triage | Swimlane | 76.3 KB | 70.5 s | fit | 12 px | 0 px | 0.0 |
+| 21-k8s-deployment | Deployment | 75.9 KB | 57.6 s | fit | 12 px | 0 px | 0.0 |
+| 22-library-model | Entity | 76.0 KB | 59.9 s | fit | 12 px | 0 px | 0.0 |
+| 23-observer-pattern | Class | 77.0 KB | 81.5 s | natural size | 12 px | 0 px | 0.0 |
+| 24-migration-timeline | Timeline | 78.8 KB | 55.2 s | fit | 12 px | 0 px | 0.0 |
+| 25-org-chart-tree | Tree | 76.5 KB | 54.0 s | fit | 12 px | 0 px | 0.0 |
+| 26-ticketing-model | Entity | 75.5 KB | 63.1 s | fit | 12 px | 0 px | 0.0 |
+| 27-command-undo | Class | 75.2 KB | 41.8 s | fit | 12 px | 0 px | 0.0 |
+| 28-saas-platform | Architecture | 78.7 KB | 72.1 s | fit | 12 px | 0 px | 0.0 |
+| 29-cache-aside | Sequence | 76.3 KB | 28.4 s | fit | 12 px | 0 px | 0.0 |
+| 30-learning-rust | Mind map | 79.6 KB | 75.8 s | fit | 12 px | 0 px | 0.0 |
+| 31-pull-request-review | Swimlane | 75.3 KB | 59.9 s | fit | 12 px | 0 px | 0.0 |
+| 32-password-reset | Sequence | 75.3 KB | 21.1 s | fit | 12 px | 0 px | 0.0 |
+| 33-conference-plan | Timeline | 79.4 KB | 53.4 s | fit | 12 px | 0 px | 0.0 |
+| 34-library-classes | Class | 76.3 KB | 71.4 s | fit | 12 px | 0 px | 0.0 |
+| 35-data-platform | Architecture | 79.3 KB | 46.4 s | natural size | 12 px | 0 px | 0.0 |
+| 36-request-lifecycle | Architecture | 75.6 KB | 38.1 s | fit | 12 px | 0 px | 0.0 |
+| 37-retail-schema | Entity | 78.3 KB | 53.1 s | fit | 12 px | 0 px | 0.0 |
+| 38-payment-saga | Sequence | 75.6 KB | 22.1 s | fit | 12 px | 0 px | 0.0 |
+| 39-download-states | State machine | 77.1 KB | 50.6 s | natural size | 12 px | 0 px | 0.0 |
+| 40-chat-agent | Architecture | 78.5 KB | 40.3 s | fit | 12 px | 0 px | 0.0 |
+| 41-agent-c4-levels | Architecture (C4) | 83.6 KB | 61.6 s | fit | 12 px | 0 px | 0.0 |
+| 42-agent-decision-loop | Process flow and state machine | 79.7 KB | 46.7 s | fit | 12 px | 0 px | 0.0 |
+| 43-agent-token-hops | Architecture | 78.9 KB | 53.5 s | fit | 12 px | 0 px | 0.0 |
+| 44-shop-stories | Architecture, 4 stories | 89.5 KB | 12.9–21.6 s a story | fit | 12 px | 0 px | 0.0 |
+| 45-calm-shop | Architecture from a CALM file, 3 stories | 84.6 KB | 3.9–17.2 s a story | fit | 12 px | 0 px | 0.0 |
+| change test (04 plus a sixth service and a seventh step) | Architecture | 103.0 KB | 78.3 s | natural size | 12 px | 0 px | 0.0 |
 
-On all forty-five: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL, the button switches and the header controls follow; the boundaries tried (up to three per page) fold and expand; no exported frame cuts text or a boundary. Text is 12 px at 1920 px as well. Four examples are a little larger than the stage and open at natural size; following the packet applies to one of them (`35-data-platform`) and is also verified on `tests/fixtures/large-diagram.json`, in CI on every push. The two examples with stories also passed in Firefox and in WebKit, on the same machine and day: every gate except the rebuild check, which does not depend on the browser, and in WebKit with a browser of its own for each page.
+On all forty-five: Back, Next and jumps work while playing; 0 console errors and 0 external requests from `file://`; two rebuilds hash the same as the delivered page; both themes apply from the URL, the button switches and the header controls follow; the boundaries tried (up to three per page) fold and expand; no exported frame cuts text or a boundary. Text is 12 px at 1920 px as well. Four examples are a little larger than the stage and open at natural size; following the packet applies to one of them (`35-data-platform`) and is also verified on `tests/fixtures/large-diagram.json`, in CI on every push. Five pages, one of them with stories, passed the same gates in Firefox and in WebKit in CI, on the code of this version (pull request 18): every gate except the rebuild check, which does not depend on the browser.
 
 | Limit | Target | Now |
 |---|---|---|
-| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1939 (1784 in 1.5.0; the 1835 given then also counted `closed-check.mjs`) |
-| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 5868 |
-| `SKILL.md` | ≤ 150 lines | 61 |
-| Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 83.0 KB (41); 88.9 KB with stories (44); 99.4 KB with the 3D view and voice (04) |
+| Build and runtime code (build, layout, runtime, CSS, template, theme, metrics, validator, closed boundaries and journey resolver) | ≤ 2000 lines | 1955 (1939 in 1.6.0) |
+| Every file in `scripts/` except `verify.py`, with the diagram-type modules and the tooling | not limited | 6768 |
+| `SKILL.md` | ≤ 150 lines | 62 |
+| Largest example page | ≤ 100 KB; 150 KB with stories; 250 KB with the 3D view | 83.6 KB (41); 89.5 KB with stories (44); 100.0 KB with the 3D view and voice (04) |
 | Loop at 1× | 45–90 s (a target, not a gate) | 21.1–84.0 s; seven short ones are under 45 s (17, 27, 29, 32, 36, 38, 40); the stories of 44 and 45 take 3.9–21.6 s each |
-| Node tests | all pass | 908 of 909, on a fresh copy with LF files and on one with CRLF files; the one skipped needs symlinks, which this Windows machine does not allow |
+| Node tests | all pass | 1047 of 1048, on a fresh copy with LF files and on one with CRLF files; the one skipped needs symlinks, which this Windows machine does not allow |
 
 The code limit was 700 lines at the original run (661 used). It was raised to 1000 for themes and to 2000 for shapes, flows and sequence diagrams; both raises are in the CHANGELOG. The page limit was 60 KB until the page gained boundary folding, packet following, the picture modes and the screen-reader outline; the pages grew from about 37 KB to about 51 KB, and the largest example passed 60 KB. In 1.6.0 every page grew by about 9 KB for the card panel, the links to a card and the route of a step in words; examples 04 and 14 grew more, because they also carry the 3D view.
 

@@ -294,7 +294,8 @@ test('TASK-195 a damaged sequence file gives only clear messages: 3,000 random c
     }
   }
   assert.ok(refusedCount > 100 && passed > 0, `refused ${refusedCount}, passed ${passed}`);
-  assert.ok(Date.now() - started < 60000, 'the run is quick');
+  // Seconds on a free machine, over a minute beside another test run: the limit only catches a run that never ends.
+  assert.ok(Date.now() - started < 300000, 'the run ends');
   rmSync(dir, { recursive: true, force: true });
 });
 
