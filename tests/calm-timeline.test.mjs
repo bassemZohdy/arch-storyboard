@@ -14,6 +14,7 @@ import { tooLargeFix } from '../scripts/stories.mjs';
 import { bakedData, renderStep } from '../scripts/export.mjs';
 import { isRealDate } from '../scripts/calm-timeline.mjs';
 import { launch, skip, url } from './helpers-browser.mjs';
+import { findPython } from './helpers-python.mjs';
 import { part, wire, holds, link, arch, V, timeline, load, refused, warningsOf, tmp } from './helpers-timeline.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -364,7 +365,11 @@ test('TASK-197.2 every fix text the timeline table maps is still written by vali
 
 test('TASK-197.2 the command line names timeline.json where it names architecture.json', () => {
   const bin = join(root, 'bin/arch-storyboard.mjs');
-  for (const name of ['validate', 'diff', 'build', 'export', 'verify']) {
+  // verify's own help comes from its Python script, which needs its libraries; the list of commands names its files without them.
+  const list = spawnSync(process.execPath, [bin, '--help'], { encoding: 'utf8' });
+  assert.match(list.stdout, /^\s*verify\b.*architecture\.json\|timeline\.json/m, 'verify in the list of commands');
+  const python = findPython(['PIL', 'numpy', 'playwright']);
+  for (const name of ['validate', 'diff', 'build', 'export', ...(python ? ['verify'] : [])]) {
     const r = spawnSync(process.execPath, [bin, name, '--help'], { encoding: 'utf8' });
     assert.equal(r.status, 0, `${name}: ${r.stderr}`);
     assert.match(r.stdout + r.stderr, /architecture\.json\|timeline\.json|timeline\.json/, name);
