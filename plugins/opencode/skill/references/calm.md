@@ -114,7 +114,7 @@ Start from this one with `init calm my-shop.json`, which writes both files.
 - **`steps`** changes the text of the moments it names, by their `unique-id`, and accepts only `moment`, `title` and `caption`. The other moments keep theirs. It cannot leave a moment out or change the order: that belongs in the timeline file.
 - A caption you write replaces the whole caption, also its start, such as `Now, since 2026-11-10.`
 - `title`, `kinds`, `edgeKinds`, `nodes`, `links`, `groups`, `pacing` and page settings such as `features` work as over an architecture. Name a wire by the id of any relationship that draws it, in any moment.
-- **What comes, changes and goes stays in the CALM files.** Fields that show, hide or mark something in a step are refused here (`from`, `hidden`, `ghost`, `badges` and the like), and so are `stories`, `flows`, `parts`, `traffic` and `"diagram": "sequence"`.
+- **What comes, changes and goes stays in the CALM files.** Fields that show, hide or mark something in a step are refused here (`from`, `hidden`, `closed`, `ghost`, `badges` and the like), and so are `stories`, `flows`, `parts`, `traffic` and `"diagram": "sequence"`.
 
 ## Flows kept in files of their own
 

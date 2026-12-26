@@ -349,7 +349,7 @@ test('TASK-197.2 a long caption gives the timeline fix for a moment', () => {
   const s = load([V('v1', arch([part('a'), part('b')], [link('a', 'b')]), { description: 'word '.repeat(60) }), V('v2', arch([part('a'), part('b')], [link('a', 'b')]))]);
   const w = warningsOf(s, /caption is \d+ characters/);
   assert.equal(w.length, 1);
-  assert.equal(w[0].fix, 'shorten the description of this moment in the timeline file, or write a caption for this moment in a second file');
+  assert.equal(w[0].fix, 'shorten the caption of this moment in the second file, or without one the description of the moment in the timeline file');
 });
 
 test('TASK-197.2 every fix text the timeline table maps is still written by validate.mjs or layout-checks.mjs', () => {
@@ -358,7 +358,7 @@ test('TASK-197.2 every fix text the timeline table maps is still written by vali
   for (const { from, to } of TIMELINE_FIXES) {
     assert.ok(sources.some((src) => src.includes(from)), `the source text "${from}" is no longer written; update TIMELINE_FIXES`);
     // The caption fix offers a caption in a second file (TASK-197.3); no other timeline fix names one.
-    assert.ok(to.length > 0 && !/stor(y|ies)|journey|"parts"|diagram/.test(to) && (!/second file/.test(to) || /caption for this moment/.test(to)), to);
+    assert.ok(to.length > 0 && !/stor(y|ies)|journey|"parts"|diagram/.test(to) && (!/second file/.test(to) || /caption of this moment/.test(to)), to);
   }
 });
 

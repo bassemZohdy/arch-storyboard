@@ -83,6 +83,15 @@ test('TASK-197.3 a full overlay keeps every step\'s cards, wires, boundaries and
   assert.equal(lay.links.find((l) => l.id === 'r-a-b').label, 'calls');
 });
 
+test('TASK-197.3 a label the second file writes is drawn only in the steps that draw its wire', () => {
+  const tl = timeline(THREE);
+  const file = second({ version: 1, calm: 'calm.timeline.json', links: [{ id: 'r-b-c', label: 'asks' }] }, { dir: dirname(tl) });
+  const out = tmp();
+  execFileSync(process.execPath, [build, file, out], { encoding: 'utf8' });
+  const data = bakedData(readFileSync(join(out, 'index.html'), 'utf8'));
+  assert.deepEqual([1, 2, 3].map((k) => renderStep(data, k).includes('>asks<')), [false, true, true]);
+});
+
 // ---- Steps keyed by moment ------------------------------------------------------------------------------------------------------------------
 test('TASK-197.3 steps land on their moments in any order; a moment not listed keeps its own title and caption', () => {
   const tl = timeline(THREE, { current: 'v2' });
@@ -141,7 +150,7 @@ test('TASK-197.3 nodes, links and groups of a timeline refuse the fields the CAL
   for (const k of ['from', 'to', 'from_step', 'ghost', 'hidden']) {
     refused(() => parseSpec(at({ links: [{ id: 'r-a-b', [k]: 1 }] })), new RegExp(`^Invalid spec at \\$\\.links\\[0\\]\\.${k}: `));
   }
-  for (const k of ['parent', 'from', 'hidden']) {
+  for (const k of ['parent', 'from', 'hidden', 'closed']) {
     refused(() => parseSpec(at({ groups: [{ id: 'sys', [k]: 1 }] })), new RegExp(`^Invalid spec at \\$\\.groups\\[0\\]\\.${k}: `));
   }
 });
@@ -283,6 +292,7 @@ test('TASK-197.3 validate names a step by its moment, in its warnings and in nam
   const w = warningsOf(spec, /caption is \d+ characters/);
   assert.equal(w.length, 1);
   assert.equal(w[0].path, '$.steps["v3"].caption');
+  assert.match(w[0].fix, /^shorten the caption of this moment in the second file/);
   assert.equal(namedPath(spec, '$.steps[1].title'), '$.steps["v2"].title');
   assert.equal(namedPath(parseSpec(tl), '$.steps[2].caption'), '$.steps["v3"].caption');
   const plain = { version: 1, title: 'Plain', steps: [{ title: 'S', caption: 'c' }] };

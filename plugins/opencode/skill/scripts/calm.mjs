@@ -328,7 +328,7 @@ export const TIMELINE_FIXES = [
   { from: 'split the diagram or drop minor links', to: 'use fewer moments, or build the architecture of one version alone' },
   { from: 'or split the story into two diagrams', to: 'shorten the descriptions in the architectures, or use fewer moments in the timeline file' },
   { from: 'merge steps or split the diagram', to: 'use fewer moments in the timeline file' },
-  { from: 'shorten it, or move detail into a later step', to: 'shorten the description of this moment in the timeline file, or write a caption for this moment in a second file' },
+  { from: 'shorten it, or move detail into a later step', to: 'shorten the caption of this moment in the second file, or without one the description of the moment in the timeline file' },
   { from: 'two N ports (or two S ports)', to: 'change the relationship in the architecture of this moment, or accept the loop as drawn' },
   { from: 'sizes or group padding in the spec', to: 'use fewer moments, or build the architecture of one version alone' },
   { from: 'change group membership or spacing hints', to: 'use fewer moments, or build the architecture of one version alone' },

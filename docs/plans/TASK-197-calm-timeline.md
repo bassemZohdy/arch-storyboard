@@ -86,8 +86,9 @@ A timeline with fewer than two moments; a moment without `detailed-architecture`
 Rules of stage 3:
 
 - `calm` names the timeline, and `steps` is laid over its moments by their `unique-id`, as `nodes` is laid over the parts. It never leaves out or reorders a moment.
-- A step takes only `moment`, `title` and `caption`. Whatever changes what a step shows is refused, so the contract above also holds with a second file. Checked on 126 timelines (8 real, 118 random): each of the 452 steps shows the same picture with a second file as without.
+- A step takes only `moment`, `title` and `caption`. Whatever changes what a step shows is refused, so the contract above also holds with a second file. Checked on 126 timelines (8 real, 118 random): in each of the 452 steps the cards, wires, boundaries and badges are the same with a second file as without.
 - A wire answers to the id of every relationship that draws it in any version. The ids given out per version are not used: after the merge they can name another wire.
+- `closed` on a boundary is refused too: it folds cards away in a step, and with them what is new or gone. A reader can still fold a boundary.
 - The moments' paths start at the timeline's folder, also when the second file lies elsewhere.
 
 Left out: two chosen moments side by side, flows inside a timeline, and a new example.

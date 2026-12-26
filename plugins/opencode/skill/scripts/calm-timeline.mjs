@@ -341,6 +341,7 @@ const MOMENT_REFUSED = {
     parent: ['the nesting of boundaries comes from the architectures', 'remove it, and change composed-of or deployed-in in the architecture of the moment'],
     from: ['the step a boundary appears in comes from its moments', 'remove it: a boundary is drawn in each moment that has it'],
     hidden: ['the steps a boundary is not shown in come from its moments', 'remove it: a boundary is drawn in each moment that has it'],
+    closed: ['a closed boundary would hide what is new, changed or gone inside it', 'remove it: a reader can still fold the boundary on the page'],
   },
 };
 const MOMENT_WORDS = { table: MOMENT_REFUSED, where: 'the timeline', add: 'an architecture of a moment', addIt: 'an architecture of a moment' };
