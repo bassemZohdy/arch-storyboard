@@ -2,6 +2,9 @@
 // closest field the schema knows. The schema in assets/spec.schema.json is the one list of names; this module only walks it.
 import { readFileSync } from 'node:fs';
 
+// The mark of a spec made from a CALM file (calm.mjs holds the same symbol; it is not imported, since calm.mjs imports this module).
+const CALM = Symbol.for('arch-storyboard.calm');
+
 const SCHEMA = JSON.parse(readFileSync(new URL('../assets/spec.schema.json', import.meta.url), 'utf8'));
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 // Case, underscores and dashes do not make a different field: fromStep, From and from_step are the same name here.
@@ -53,10 +56,26 @@ function walk(value, ref, path, out) {
 }
 const renameTo = (name) => `rename it to "${name}", or delete it`;
 
+// A step's moment is laid over by a second file over a CALM timeline (TASK-197.3); in any other spec it has no effect, so it is warned about.
+function momentWarnings(spec) {
+  if (spec[CALM]?.timeline) return [];
+  const steps = [...(Array.isArray(spec.steps) ? spec.steps.map((st, i) => [`$.steps[${i}]`, st]) : []),
+    ...(Array.isArray(spec.stories) ? spec.stories.flatMap((s, i) => (Array.isArray(s?.steps) ? s.steps.map((st, j) => [`$.stories[${i}].steps[${j}]`, st]) : [])) : [])];
+  return steps.filter(([, st]) => isObj(st) && Object.hasOwn(st, 'moment'))
+    .map(([p]) => ({ path: `${p}.moment`, problem: '"moment" has no effect without a CALM timeline', fix: 'name a CALM timeline in calm of a second file, or delete moment' }));
+}
+
 // Returns one warning per key the schema does not define, at the path of the spec that holds it. Run it on the spec as
 // the author wrote it, before any type adds generated fields.
 export function unknownFields(spec) {
   const out = [];
   walk(spec, SCHEMA, '$', out);
+  // flows and parts are fields of a second file beside its CALM file; in a spec without calm they do nothing (TASK-196).
+  if (isObj(spec) && !Object.hasOwn(spec, 'calm')) {
+    for (const key of ['flows', 'parts']) {
+      if (Object.hasOwn(spec, key)) out.push({ path: `$.${key}`, problem: `"${key}" has no effect without calm`, fix: `name the CALM architecture file in calm, or delete ${key}` });
+    }
+  }
+  if (isObj(spec)) out.push(...momentWarnings(spec));
   return out;
 }

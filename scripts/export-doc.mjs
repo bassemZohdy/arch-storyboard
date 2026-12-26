@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { bakeSpec, esc, read, renderStep, storyIndex, storyOf, symbols } from './export.mjs';
 import { textWidth } from './metrics.mjs';
 import { stepTimeline } from './timing.mjs';
-import { drawnPaths, hiddenIds } from './closed.mjs';
+import { drawnPaths, hiddenIds, shownFolds } from './closed.mjs';
 
 const rnd = (v) => Math.round(v * 100) / 100;
 const FONT = 'Arial,Helvetica,sans-serif';
@@ -116,7 +116,7 @@ export function renderAnimated(data, theme = 'light', icons = symbols(), [a0, a1
   let pk = 0, ck = 0;
   lines.forEach((tl, i) => {
     // A closed box hides its cards, chips and wires: a hidden packet is not drawn, and a cut wire carries its packet on the part drawn.
-    const closed = new Set((data.groups || []).filter((g) => (g.closed || []).includes(a0 + i + 1)).map((g) => g.id)), hid = hiddenIds(data.groups || [], closed), drawn = drawnPaths(data.groups || [], closed, data.edges);
+    const closed = shownFolds(data.groups || [], a0 + i + 1, new Set((data.groups || []).filter((g) => (g.closed || []).includes(a0 + i + 1)).map((g) => g.id))), hid = hiddenIds(data.groups || [], closed), drawn = drawnPaths(data.groups || [], closed, data.edges);
     for (const hop of tl.hops) {
       const base = drawn.get(hop.edge); if (!base) continue;
       const ed = edges.get(hop.edge), pts = hop.dir === 1 ? base : [...base].reverse(), traffic = data.traffic[hop.kind];

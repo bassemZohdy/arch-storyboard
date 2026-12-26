@@ -166,7 +166,7 @@ test('TASK-186.3 the second file lays over edge kinds and traffic too; declared 
 });
 
 test('TASK-186.3 diagram may only be left out or "layered"; parts may only be "all" or "used"', () => {
-  refused(() => load(SHOP(), withCalm({ diagram: 'sequence' })), /^Invalid spec at \$\.diagram: /);
+  refused(() => load(SHOP(), withCalm({ diagram: 'timeline' })), /^Invalid spec at \$\.diagram: must be "layered" or "sequence"/);
   assert.equal(load(SHOP(), withCalm({ diagram: 'layered', stories: [{ id: 'refund' }, { id: 'place-order' }] })).stories.length, 2);
   refused(() => load(SHOP(), withCalm({ parts: 'some' })), /^Invalid spec at \$\.parts: must be "all" or "used"/);
 });
@@ -261,7 +261,7 @@ test('TASK-186.3 transitions together with journeys in one step are an error', (
 test('TASK-186.3 transitions in a story of its own are an error, and in plain steps of a file with several flows too', () => {
   refused(() => load(SHOP(), withCalm({ stories: [{ id: 'mine', title: 'Mine', steps: [{ transitions: [1] }] }, { id: 'refund' }] })),
     /^Invalid spec at \$\.stories\[0\]\.steps\[0\]\.transitions: /);
-  refused(() => load(SHOP(), withCalm({ steps: [{ transitions: [1] }] })), /^Invalid spec at \$\.steps\[0\]\.transitions: .*has 2 flows/);
+  refused(() => load(SHOP(), withCalm({ steps: [{ transitions: [1] }] })), /^Invalid spec at \$\.steps\[0\]\.transitions: .*there are 2 flows/);
 });
 
 test('TASK-186.3 transitions in plain steps are allowed when the CALM file has exactly one flow', () => {

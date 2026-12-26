@@ -69,7 +69,7 @@ test('TASK-184 build --features: a missing value is a usage error (exit 2)', () 
   for (const args of [[file, tmp('u'), '--features'], [file, tmp('u'), '--features', '--json']]) {
     const r = build(args);
     assert.equal(r.status, 2, r.stdout + r.stderr);
-    assert.match(r.stderr + r.stdout, /Usage: arch-storyboard build <spec.json> <out-dir> \[--json\] \[--features 3d,voice\]/);
+    assert.match(r.stderr + r.stdout, /Usage: arch-storyboard build <spec\.json\|architecture\.json\|timeline\.json> <out-dir> \[--json\] \[--features 3d,voice\]/);
   }
 });
 

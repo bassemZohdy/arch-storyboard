@@ -52,7 +52,11 @@ An architecture that is already described in [CALM](https://calm.finos.org/) nee
 node scripts/build.mjs examples/45-calm-shop/shop.architecture.json out/
 ```
 
-Its parts become cards, its containers boundaries and each of its flows a story; the build places everything. A file without a flow is refused, because there is nothing to play. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. Hosts, ports, controls and metadata never reach the page. Details: [`references/calm.md`](references/calm.md).
+Its parts become cards, its containers boundaries and each of its flows a story; the build places everything. A file without a flow is refused, because there is nothing to play; flows that are kept in files of their own are listed under `flows` in a small second file. For better titles, a story about a failure or other colours, write a small second file that names the CALM file in `calm`, as [`examples/45-calm-shop/spec.json`](examples/45-calm-shop/spec.json) does; the architecture itself stays in CALM. Hosts, ports, controls and metadata never reach the page. Details: [`references/calm.md`](references/calm.md).
+
+One flow can also be drawn as a sequence diagram, who calls whom and in what order: write `"diagram": "sequence"` in the second file.
+
+A [CALM timeline](references/calm.md) (a file with `moments`) builds the same way: each moment is one step, and the picture shows which parts arrive, change or go. A second file that names the timeline in `calm` gives it your own titles, captions and colours. It is not the Gantt-style timeline above.
 
 ## Examples
 
@@ -294,7 +298,7 @@ CI (`.github/workflows/ci.yml`) tests every push and pull request on Node 22 and
 
 - Supported: architecture diagrams, process and activity flows, state machines, sequence, timeline, entity-relationship, class, swimlane, deployment and tree (mind map) diagrams, each as a stepped story; per-step SVG and PNG export, a document profile (still, flow summary, animated SVG) and an animated GIF of the whole loop (`scripts/gif.py`).
 - Several stories on one diagram work for layered and deployment diagrams.
-- From a CALM file come layered architecture diagrams. The rules of CALM itself are checked by `calm validate`, not here.
+- From a CALM file come layered architecture diagrams, and sequence diagrams of one flow each. The rules of CALM itself are checked by `calm validate`, not here.
 - Out of scope: static diagrams, user stories, editor UIs, and video export.
 - Sequence diagrams have messages, self-messages, alt/loop/opt frames and activation bars (`links[].activate`); no notes. About 12 messages fit on a page.
 - A top-to-bottom diagram fits about four rows at 1280×720; a larger picture opens at natural size and scrolls, with the Fit button for the overview.

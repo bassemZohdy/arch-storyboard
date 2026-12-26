@@ -5,7 +5,7 @@ import { isMain } from './main.mjs';
 import { readSpecText, stripBom } from './read-spec.mjs';
 import { isCalmText } from './calm.mjs';
 
-const ORDER = ['version', 'calm', 'parts', 'diagram', 'title', 'lang', 'features', 'direction', 'side', 'gap', 'unit', 'pacing', 'theme', 'lightTheme', 'kinds', 'edgeKinds', 'traffic', 'legend',
+const ORDER = ['version', 'calm', 'flows', 'parts', 'diagram', 'title', 'lang', 'features', 'direction', 'side', 'gap', 'unit', 'pacing', 'theme', 'lightTheme', 'kinds', 'edgeKinds', 'traffic', 'legend',
   'lanes', 'groups', 'nodes', 'links', 'frames', 'phases', 'stories', 'steps', 'checklist', 'badgeRules'];
 const STORY_FIRST = ['id', 'title', 'group', 'about', 'steps'];
 const FIRST = ['id', 'kind', 'title', 'from', 'to'];

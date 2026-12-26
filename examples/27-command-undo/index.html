@@ -104,6 +104,7 @@ text{font-family:inherit;fill:var(--ink)}
 .bdg.changed rect{fill:var(--chg)}.bdg.changed text{fill:var(--chgi)}.bdg.failed rect{fill:var(--fail)}.bdg.failed text{fill:var(--faili)}
 .bdg.unchanged rect{fill:var(--bg);stroke:var(--unc)}.bdg.unchanged text{fill:var(--sub)}
 .bdg.ghost rect{fill:var(--bg);stroke:var(--new);stroke-dasharray:3 2}.bdg.ghost text{fill:var(--ghi)}
+.bdg.gone rect{fill:var(--bg);stroke:var(--fail);stroke-dasharray:3 2}.bdg.gone text{fill:var(--fail)}
 .node[tabindex]{cursor:pointer}.node:focus{outline:none}
 .node:focus-visible .card,.node.sel .card{stroke:var(--acc);stroke-width:3}
 .node.sel.dim{filter:none}
@@ -193,7 +194,7 @@ button,select{white-space:nowrap}
   <section id="legend"><h3>Legend</h3><div id="legbody"></div></section>
 </footer>
 <script>
-const DATA={"title":"Command pattern with undo, drawn top to bottom","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-cls":"#a5b4fc","--e-rel":"#64748b","--e-rel_implements":"#64748b","--e-rel_association":"#64748b","--e-rel_aggregation":"#64748b","--t-call":"#38bdf8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-cls":"#8490ca","--e-rel":"#64748b","--e-rel_implements":"#64748b","--e-rel_association":"#64748b","--e-rel_aggregation":"#64748b","--t-call":"#2d97c6"}},"kinds":{"cls":{"color":"var(--k-cls)"}},"edgeKinds":{"rel":{"color":"var(--e-rel)","width":2},"rel~implements":{"color":"var(--e-rel_implements)","width":2,"start":"triangle","end":"none","dash":"6 4"},"rel~association":{"color":"var(--e-rel_association)","width":2,"start":"none","end":"arrow-open"},"rel~aggregation":{"color":"var(--e-rel_aggregation)","width":2,"start":"diamond","end":"none"}},"traffic":{"call":{"color":"var(--t-call)","shape":"circle","filled":true}},"legend":[{"kind":"call","label":"Call path"}],"badgeRules":[],"pacing":{"speed":40,"minHop":1.6,"dwell":3,"tail":9},"steps":[{"title":"Editor runs commands","caption":"The editor never edits text itself: it runs a Command and keeps the ones it has run, so undo can revert the last.","journeys":[{"id":"a","kind":"call","at":0.4,"route":["editor","cmd"],"hops":[["e_c",1]]}]},{"title":"Two concrete commands","caption":"Inserting and deleting both implement Command and change the Document; each remembers what it needs to revert.","journeys":[{"id":"a","kind":"call","at":0.4,"route":["ins","cmd"],"hops":[["i_c",-1]]},{"id":"b","kind":"call","at":"a.end","offset":0.3,"links":["i_d"],"hops":[["i_d",1]]}]},{"title":"A macro is a command too","caption":"A Macro implements Command and holds a list of other commands, so one undo reverts them all.","journeys":[{"id":"a","kind":"call","at":0.4,"route":["macro","cmd"],"hops":[["m_c",-1]]}]}],"checklist":[],"view":[2,2,536,583],"scale":1.0085763293310464,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED"},"groups":[],"nodes":[{"id":"editor","kind":"cls","title":"Editor","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Editor","cls":"t","h":16,"y":20,"x":14},{"text":"- done: Command[]","cls":"s","h":15,"y":44,"x":14},{"text":"+ run(c: Command)","cls":"s","h":15,"y":68,"x":14},{"text":"+ undo()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":245.5,"x":158,"y":10,"w":175,"h":95},{"id":"cmd","kind":"cls","title":"Command","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Command","cls":"t","h":16,"y":20,"x":14},{"text":"«interface»","cls":"s","h":15,"y":35,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":59,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":74,"x":14}],"rules":[42.5],"color":"var(--k-cls)","cx":246,"x":176,"y":165,"w":140,"h":86},{"id":"ins","kind":"cls","title":"InsertText","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"InsertText","cls":"t","h":16,"y":20,"x":14},{"text":"- at: int","cls":"s","h":15,"y":44,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":68,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":80,"x":10,"y":311,"w":140,"h":95},{"id":"del","kind":"cls","title":"DeleteRange","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"DeleteRange","cls":"t","h":16,"y":20,"x":14},{"text":"- from: int","cls":"s","h":15,"y":44,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":68,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":246,"x":176,"y":311,"w":140,"h":95},{"id":"doc","kind":"cls","title":"Document","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Document","cls":"t","h":16,"y":20,"x":14},{"text":"- text: string","cls":"s","h":15,"y":44,"x":14},{"text":"+ insert(at, s)","cls":"s","h":15,"y":68,"x":14},{"text":"+ remove(a, b)","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":104.5,"x":32,"y":466,"w":145,"h":95},{"id":"macro","kind":"cls","title":"Macro","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Macro","cls":"t","h":16,"y":20,"x":14},{"text":"- steps: Command[]","cls":"s","h":15,"y":44,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":68,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":432,"x":342,"y":311,"w":180,"h":95}],"edges":[{"id":"i_c","kind":"rel~implements","a":"cmd","b":"ins","from":1,"ghost":[],"pts":[[211,252],[211,276],[80,276],[80,310]]},{"id":"d_c","kind":"rel~implements","a":"cmd","b":"del","from":1,"ghost":[],"pts":[[246,252],[246,310]]},{"id":"i_d","kind":"rel~association","a":"ins","b":"doc","from":1,"ghost":[],"pts":[[80,407],[80,465]]},{"id":"d_d","kind":"rel~association","a":"del","b":"doc","from":1,"ghost":[],"pts":[[246,407],[246,417],[129,417],[129,465]]},{"id":"m_c","kind":"rel~implements","a":"cmd","b":"macro","from":3,"ghost":[2],"pts":[[281,252],[281,276],[432,276],[432,310]]},{"id":"e_c","kind":"rel~aggregation","a":"editor","b":"cmd","from":1,"ghost":[],"pts":[[246,106],[246,164]]}],"frames":[],"bars":[]};
+const DATA={"title":"Command pattern with undo, drawn top to bottom","vars":{"dark":{"--bg":"#0a0f1d","--panel":"#111827","--card":"#131c31","--ink":"#e5e9f2","--mute":"#9aa6bd","--line":"#1e293b","--ctl":"#1e293b","--ctlb":"#3b4a63","--hover":"#27364f","--dot":"#0f172a","--acc":"#38bdf8","--acci":"#04121c","--ok":"#4ade80","--oki":"#04140a","--sub":"#cbd5e1","--li":"#17233a","--box":"#64748b","--new":"#fb923c","--newi":"#1c0b00","--chg":"#facc15","--chgi":"#1c1500","--ghi":"#fdba74","--unc":"#94a3b8","--cok":"#052e1a","--cokt":"#bbf7d0","--cwn":"#3b2a05","--cwnt":"#fde68a","--cid":"#1e293b","--cdf":"#172554","--cdfs":"#60a5fa","--cdft":"#dbeafe","--k0":"#94a3b8","--fail":"#f87171","--faili":"#1c0505","--k-cls":"#a5b4fc","--e-rel":"#64748b","--e-rel_implements":"#64748b","--e-rel_association":"#64748b","--e-rel_aggregation":"#64748b","--t-call":"#38bdf8"},"light":{"--bg":"#f3f5f9","--panel":"#ffffff","--card":"#ffffff","--ink":"#0f172a","--mute":"#4b5a73","--line":"#d5dbe6","--ctl":"#eef1f6","--ctlb":"#b3bdcd","--hover":"#e1e7f0","--dot":"#ffffff","--acc":"#0369a1","--acci":"#ffffff","--ok":"#15803d","--oki":"#ffffff","--sub":"#334155","--li":"#eef1f6","--box":"#64748b","--new":"#c2410c","--newi":"#ffffff","--chg":"#a16207","--chgi":"#ffffff","--ghi":"#9a3412","--unc":"#64748b","--cok":"#dcfce7","--cokt":"#14532d","--cwn":"#fef9c3","--cwnt":"#713f12","--cid":"#eef1f6","--cdf":"#dbeafe","--cdfs":"#1d4ed8","--cdft":"#1e3a8a","--k0":"#64748b","--fail":"#b91c1c","--faili":"#ffffff","--k-cls":"#8490ca","--e-rel":"#64748b","--e-rel_implements":"#64748b","--e-rel_association":"#64748b","--e-rel_aggregation":"#64748b","--t-call":"#2d97c6"}},"kinds":{"cls":{"color":"var(--k-cls)"}},"edgeKinds":{"rel":{"color":"var(--e-rel)","width":2},"rel~implements":{"color":"var(--e-rel_implements)","width":2,"start":"triangle","end":"none","dash":"6 4"},"rel~association":{"color":"var(--e-rel_association)","width":2,"start":"none","end":"arrow-open"},"rel~aggregation":{"color":"var(--e-rel_aggregation)","width":2,"start":"diamond","end":"none"}},"traffic":{"call":{"color":"var(--t-call)","shape":"circle","filled":true}},"legend":[{"kind":"call","label":"Call path"}],"badgeRules":[],"pacing":{"speed":40,"minHop":1.6,"dwell":3,"tail":9},"steps":[{"title":"Editor runs commands","caption":"The editor never edits text itself: it runs a Command and keeps the ones it has run, so undo can revert the last.","journeys":[{"id":"a","kind":"call","at":0.4,"route":["editor","cmd"],"hops":[["e_c",1]]}]},{"title":"Two concrete commands","caption":"Inserting and deleting both implement Command and change the Document; each remembers what it needs to revert.","journeys":[{"id":"a","kind":"call","at":0.4,"route":["ins","cmd"],"hops":[["i_c",-1]]},{"id":"b","kind":"call","at":"a.end","offset":0.3,"links":["i_d"],"hops":[["i_d",1]]}]},{"title":"A macro is a command too","caption":"A Macro implements Command and holds a list of other commands, so one undo reverts them all.","journeys":[{"id":"a","kind":"call","at":0.4,"route":["macro","cmd"],"hops":[["m_c",-1]]}]}],"checklist":[],"view":[2,2,536,583],"scale":1.0085763293310464,"badgeW":{"new":44,"changed":77,"unchanged":94,"ghost":76,"failed":68,"gone":51},"chipW":{},"badgeLabels":{"new":"NEW","changed":"CHANGED","unchanged":"UNCHANGED","ghost":"NOT YET","failed":"FAILED","gone":"GONE"},"groups":[],"nodes":[{"id":"editor","kind":"cls","title":"Editor","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Editor","cls":"t","h":16,"y":20,"x":14},{"text":"- done: Command[]","cls":"s","h":15,"y":44,"x":14},{"text":"+ run(c: Command)","cls":"s","h":15,"y":68,"x":14},{"text":"+ undo()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":245.5,"x":158,"y":10,"w":175,"h":95},{"id":"cmd","kind":"cls","title":"Command","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Command","cls":"t","h":16,"y":20,"x":14},{"text":"«interface»","cls":"s","h":15,"y":35,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":59,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":74,"x":14}],"rules":[42.5],"color":"var(--k-cls)","cx":246,"x":176,"y":165,"w":140,"h":86},{"id":"ins","kind":"cls","title":"InsertText","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"InsertText","cls":"t","h":16,"y":20,"x":14},{"text":"- at: int","cls":"s","h":15,"y":44,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":68,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":80,"x":10,"y":311,"w":140,"h":95},{"id":"del","kind":"cls","title":"DeleteRange","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"DeleteRange","cls":"t","h":16,"y":20,"x":14},{"text":"- from: int","cls":"s","h":15,"y":44,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":68,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":246,"x":176,"y":311,"w":140,"h":95},{"id":"doc","kind":"cls","title":"Document","from":1,"ghost":[],"newAt":0,"badges":{},"lines":[{"text":"Document","cls":"t","h":16,"y":20,"x":14},{"text":"- text: string","cls":"s","h":15,"y":44,"x":14},{"text":"+ insert(at, s)","cls":"s","h":15,"y":68,"x":14},{"text":"+ remove(a, b)","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":104.5,"x":32,"y":466,"w":145,"h":95},{"id":"macro","kind":"cls","title":"Macro","from":3,"ghost":[2],"newAt":3,"badges":{},"lines":[{"text":"Macro","cls":"t","h":16,"y":20,"x":14},{"text":"- steps: Command[]","cls":"s","h":15,"y":44,"x":14},{"text":"+ apply()","cls":"s","h":15,"y":68,"x":14},{"text":"+ revert()","cls":"s","h":15,"y":83,"x":14}],"rules":[27.5,51.5],"color":"var(--k-cls)","cx":432,"x":342,"y":311,"w":180,"h":95}],"edges":[{"id":"i_c","kind":"rel~implements","a":"cmd","b":"ins","from":1,"ghost":[],"pts":[[211,252],[211,276],[80,276],[80,310]]},{"id":"d_c","kind":"rel~implements","a":"cmd","b":"del","from":1,"ghost":[],"pts":[[246,252],[246,310]]},{"id":"i_d","kind":"rel~association","a":"ins","b":"doc","from":1,"ghost":[],"pts":[[80,407],[80,465]]},{"id":"d_d","kind":"rel~association","a":"del","b":"doc","from":1,"ghost":[],"pts":[[246,407],[246,417],[129,417],[129,465]]},{"id":"m_c","kind":"rel~implements","a":"cmd","b":"macro","from":3,"ghost":[2],"pts":[[281,252],[281,276],[432,276],[432,310]]},{"id":"e_c","kind":"rel~aggregation","a":"editor","b":"cmd","from":1,"ghost":[],"pts":[[246,106],[246,164]]}],"frames":[],"bars":[]};
 const NODE_SHAPES = { database: { dy: 5 }, queue: { pad: 10 }, device: { dy: -5 }, document: { dy: -4 },
 cloud: { mid: 1, dy: 4, fit: .72 }, decision: { mid: 1, fit: .56 }, terminal: { mid: 1, fit: .86 } };
 const outline = (s, w, h) => { const r = 7, m = h / 2; return ({
@@ -269,6 +270,8 @@ const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
 if (!lb.beside) return mid;
 return Math.abs(p[1] - q[1]) < 1e-9 ? [mid[0], mid[1] - 2 - lb.h / 2] : [mid[0] + 4 + lb.w / 2, mid[1]];
 }
+const groupShown = (g, step) => step >= (g.from || 1) && !(g.hidden || []).includes(step);
+function shownFolds(groups, step, ids) { return new Set([...ids].filter((id) => { const g = groups.find((x) => x.id === id); return !!g && groupShown(g, step); })); }
 function hiddenIds(groups, collapsed) {
 const nodes = new Set(), kids = new Set();
 for (const g of groups) if (collapsed.has(g.id)) { g.members.forEach((m) => nodes.add(m)); g.kids.forEach((k) => kids.add(k)); }
@@ -324,11 +327,11 @@ return d + ' L' + pts[pts.length - 1].join(' ');
 };
 const nodeById = {}, edgeById = {}, groupById = {};
 const collapsed = new Set(), membersOf = {}, boxOf = {}, stripOf = {}, foldOf = {}, countOf = {}, labOf = {};
-let H = hiddenIds(DATA.groups, collapsed);
-const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, collapsed, ed.a, ed.b);
+let folded = new Set(), H = hiddenIds(DATA.groups, folded);
+const hiddenNode = (id) => H.nodes.has(id), hiddenEdgeOf = (ed) => hiddenEdge(DATA.groups, folded, ed.a, ed.b);
 const boxes = (id) => boxesOf(DATA.groups.find((g) => g.id === id));
 const closedGroup = (id) => !!DATA.groups.find((g) => g.id === id).closed;
-const who = (id) => { const f = foldedIn(DATA.groups, collapsed, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; };
+const who = (id) => { const f = foldedIn(DATA.groups, folded, id); return f ? (DATA.groups.find((g) => g.id === f).title || f) : nodeById[id].title; };
 DATA.groups.forEach((g) => {
 const e = el('g', { class: 'group', 'data-group': g.id, 'data-closed': 'false' }, layer('groups'));
 boxOf[g.id] = el('rect', { class: 'box', x: g.x, y: g.y, width: g.w, height: g.h, rx: 13 }, e);
@@ -372,7 +375,7 @@ drawOutline();
 }
 function reroute(ed) {
 const x = edgeById[ed.id]; x.orig ??= { d: x.d, len: x.len, pts: ed.pts };
-const fa = foldedIn(DATA.groups, collapsed, ed.a), fb = foldedIn(DATA.groups, collapsed, ed.b);
+const fa = foldedIn(DATA.groups, folded, ed.a), fb = foldedIn(DATA.groups, folded, ed.b);
 const moved = !!(fa || fb) && !hiddenEdgeOf(ed);
 const pts = moved ? foldWire(x.orig.pts, fa, fb, boxes) : x.orig.pts;
 if (moved && !pts) { x.e.style.display = 'none'; return; }
@@ -387,11 +390,12 @@ const tx = x.e.querySelector('.lb'); tx.setAttribute('x', mx); tx.setAttribute('
 }
 }
 function applyCollapse() {
-H = hiddenIds(DATA.groups, collapsed);
+folded = shownFolds(DATA.groups, cur + 1, collapsed);
+H = hiddenIds(DATA.groups, folded);
 DATA.nodes.forEach((n) => { const h = hiddenNode(n.id); nodeById[n.id].e.style.display = h ? 'none' : ''; nodeById[n.id].b.style.display = h ? 'none' : ''; });
 DATA.edges.forEach((ed) => { edgeById[ed.id].e.style.display = hiddenEdgeOf(ed) ? 'none' : ''; reroute(ed); });
 DATA.groups.forEach((g) => {
-const e = groupById[g.id], on = collapsed.has(g.id), closed = closedGroup(g.id), shut = on && closed;
+const e = groupById[g.id], on = folded.has(g.id), closed = closedGroup(g.id), shut = on && closed;
 if (stripOf[g.id]) {
 const { strip } = boxes(g.id), fold = on && !closed;
 boxOf[g.id].setAttribute('y', fold ? strip.y0 : g.y);
@@ -449,7 +453,7 @@ el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }, g);
 barById[b.id] = g;
 });
 
-const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
+const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
 const nodeState = (n, step) => { const st = DATA.steps[step - 1];
 return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
 const badgeOf = (n, step) => { const st = DATA.steps[step - 1], s = nodeState(n, step);
@@ -492,7 +496,7 @@ DATA.nodes.forEach((n) => {
 const o = nodeById[n.id], [s, b] = now.nodes[n.id], p = shown?.nodes[n.id];
 o.e.dataset.state = s; o.e.classList.toggle('changed', b === 'changed'); o.e.classList.toggle('failed', b === 'failed');
 if (s !== 'off' && (!p || p[0] === 'off')) { tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .42 : 1 }], delay: 0, dur: 700 }); if (s === 'on' && step > 0 && nodeState(n, step) === 'off') fresh.push(o.e); }
-if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
+if (b && (!p || p[1] !== b) && b !== 'unchanged') tasks.push({ el: o.glow, kf: [0, 1, .2, 1, 0].map((v) => ({ opacity: v, stroke: b === 'new' ? 'var(--new)' : b === 'failed' || b === 'gone' ? 'var(--fail)' : 'var(--chg)' })), delay: 200, dur: 1800 });
 o.b.setAttribute('class', 'bdg ' + b); o.b.setAttribute('opacity', b && s !== 'off' ? 1 : 0);
 if (b) {
 const w = DATA.badgeW[b], tx = o.b.lastChild;
@@ -508,7 +512,7 @@ o.e.dataset.state = s;
 if (s !== 'off' && (!p || p === 'off')) tasks.push({ el: o.e, kf: [{ opacity: 0 }, { opacity: s === 'ghost' ? .35 : 1 }], delay: 0, dur: 700 });
 });
 DATA.groups.forEach((g) => {
-const e = groupById[g.id], s = step + 1 >= (g.from || 1) ? 'on' : 'off';
+const e = groupById[g.id], s = groupShown(g, step + 1) ? 'on' : 'off';
 if (s === 'on' && e.dataset.state === 'off') tasks.push({ el: e, kf: [{ opacity: 0 }, { opacity: 1 }], delay: 0, dur: 700 });
 e.dataset.state = s;
 const hit = e.querySelector('.hit');
@@ -667,7 +671,7 @@ applyCollapse();
 reopened = [
 ...DATA.nodes.filter((n) => wasN.has(n.id) && !hiddenNode(n.id) && nodeState(n, step + 1) !== 'off').map((n) => nodeById[n.id].e),
 ...DATA.edges.filter((ed) => wasE.has(ed.id) && !hiddenEdgeOf(ed) && edgeState(ed, step + 1) !== 'off').map((ed) => edgeById[ed.id].e),
-...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && step + 1 >= (g.from || 1)).map((g) => groupById[g.id]),
+...DATA.groups.filter((g) => wasG.has(g.id) && !H.groups.has(g.id) && groupShown(g, step + 1)).map((g) => groupById[g.id]),
 ];
 }
 function go(i) {
@@ -708,7 +712,7 @@ function drawOutline() {
 const nodes = DATA.nodes.filter((n) => shown.nodes[n.id][0] !== 'off' && !hiddenNode(n.id));
 const links = DATA.edges.filter((e) => shown.edges[e.id] !== 'off' && !hiddenEdgeOf(e));
 const dim = (state) => state === 'ghost' ? ' (dimmed)' : '';
-const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : ''));
+const parts = nodes.map((n) => n.title + dim(shown.nodes[n.id][0]) + (shown.nodes[n.id][1] === 'failed' ? ' (failed)' : shown.nodes[n.id][1] === 'gone' ? ' (gone)' : ''));
 for (const g of DATA.groups) if (collapsed.has(g.id) && groupById[g.id].dataset.state === 'on' && !groupById[g.id].style.display)
 parts.push((g.title || g.id) + ' (collapsed)');
 const wires = [...new Set(links.map((e) => `${who(e.a)} to ${who(e.b)}${e.label ? ` (${e.label.text})` : ''}${dim(shown.edges[e.id])}`))];
@@ -766,6 +770,7 @@ else if (e.key === ' ' && !(tabbed && e.target.matches('button,[role=button]')))
 let tabbed = false;
 addEventListener('keydown', (e) => { if (e.key === 'Tab') tabbed = true; }, true);
 addEventListener('pointerdown', () => { tabbed = false; }, true);
+$('#legend').hidden = !DATA.legend.length;
 DATA.legend.forEach((item) => {
 const k = typeof item === 'string' ? item : item.kind, label = typeof item === 'string' ? cap(k) : item.label;
 const d = html('div', {}, $('#legbody'));
@@ -835,7 +840,7 @@ c[ed.a === id ? 'to' : 'from'] = 1; if (ed.label) c.labels.push(ed.label.text); 
 return [...by].filter(([o]) => live(o)).map(([o, c]) => ({ id: o, text: `${c.to && c.from ? 'to and from' : c.to ? 'to' : 'from'} ${nodeById[o].title}${c.labels.length ? ` (${c.labels.join(', ')})` : ''}` }));
 }
 function renderPanel() {
-const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
+const n = nodeById[openId], g = DATA.groups.filter((x) => x.members.includes(openId) && groupShown(x, cur + 1)), b = g.find((x) => !x.kids.some((k) => g.some((y) => y.id === k)));
 ph.textContent = n.title;
 part('pbox', b && `In ${b.title || b.id}`); part('pabout', n.about); part('pwatch', n.watch);
 const items = linksOf(openId), key = JSON.stringify(items), list = $('#plinklist');
@@ -935,7 +940,7 @@ const sec = html('section', { id: 'proute', hidden: true }, panel), meta = html(
 const none = html('p', { id: 'prnone', hidden: true }, sec, 'Nothing moves in this step.');
 const words = (ts) => ts.map((x) => x.t).join('');
 const stop = (id) => ({ t: who(id), id: live(id) ? id : null });
-const fold = (id) => foldedIn(DATA.groups, collapsed, id);
+const fold = (id) => foldedIn(DATA.groups, folded, id);
 const same = (a, b) => a === b || (!!fold(a) && fold(a) === fold(b));
 function journeyTokens(j) {
 const hops = j.hops.filter(([id]) => !hiddenEdgeOf(edgeById[id]));
@@ -997,7 +1002,7 @@ if (resume) setPlaying(true);
 btn.focus({ preventScroll: true });
 }
 const drawn = (i, id) => nodeState(DATA.nodes.find((n) => n.id === id), i + 1) !== 'off'
-&& !hiddenIds(DATA.groups, new Set(DATA.groups.filter((g) => g.closed?.includes(i + 1)).map((g) => g.id))).nodes.has(id);
+&& !hiddenIds(DATA.groups, shownFolds(DATA.groups, i + 1, new Set(DATA.groups.filter((g) => g.closed?.includes(i + 1)).map((g) => g.id)))).nodes.has(id);
 function cardStep(id) {
 const [a, b] = q.has('story') ? range(cur) : [0, N - 1];
 let first = -1;

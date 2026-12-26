@@ -7,7 +7,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { outline } from './shapes.mjs';
 import { markerMarkup, endsOf } from './markers.mjs';
-import { boxesOf, foldedIn, foldWire, hiddenEdge, hiddenIds, labelCentre } from './closed.mjs';
+import { boxesOf, foldedIn, foldWire, hiddenEdge, hiddenIds, labelCentre, groupShown, shownFolds } from './closed.mjs';
 import { badgeAt } from './badges.mjs';
 
 const dir = dirname(fileURLToPath(import.meta.url));
@@ -33,7 +33,7 @@ export const bakedData = (html) => {
 
 // Same state rules as scripts/runtime.js: a step is 1-based here. A step's own appear/ghost lists
 // override the node's from/ghost for that step only; a step-level ghost is dimmed without NOT YET.
-const stateOf = (o, step) => (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off';
+const stateOf = (o, step) => (o.hidden || []).includes(step) ? 'off' : (o.ghost || []).includes(step) ? 'ghost' : step >= (o.from || 1) ? 'on' : 'off'; // hidden wins over ghost and from
 const nodeState = (data, n, step) => { const st = data.steps[step - 1];
   return (st?.appear || []).includes(n.id) ? 'on' : (st?.ghost || []).includes(n.id) ? 'ghost' : stateOf(n, step); };
 export const rounded = (pts, r = 8) => {
@@ -48,7 +48,8 @@ export const rounded = (pts, r = 8) => {
 
 export const symbols = () => Object.fromEntries([...read('../assets/icons.txt').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]]));
 // The page's own rules for what a step shows; motion-only rules (trail, packets, chips) are left out.
-const pageCss = () => read('style.css').split('\n').filter((l) => /^(text\{|\.group|\.frame|\.abar|\.node|\.edge)|\.bdg/.test(l)).join('\n');
+// A step's SVG carries the GONE rule only when it draws a GONE badge, so every other export stays byte for byte (TASK-197).
+const pageCss = (gone = true) => read('style.css').split('\n').filter((l) => (/^(text\{|\.group|\.frame|\.abar|\.node|\.edge)|\.bdg/.test(l)) && (gone || !l.startsWith('.bdg.gone'))).join('\n');
 
 // Text must not depend on the page's CSS (slides and document tools often ignore <style>), so each
 // <text> carries its own presentation attributes. Badge text colours are read from the page's rules.
@@ -96,10 +97,10 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
   const sty = storyOf(data, step - 1), storyIdx = sty ? data.stories.indexOf(sty) : null, away = (item) => storyIdx !== null && !(item.in || []).includes(storyIdx);
   const dimE = (id) => stp.focus && !usedE.has(id) ? ' opacity="0.38"' : '', dimN = (n, b) => (stp.focus && !usedN.has(n.id) && b !== 'failed') || away(n) ? ' opacity="0.38"' : '';
   // Boundaries the step closes are drawn as one box, and their members and wires into them are left out (TASK-177).
-  const closedNow = new Set(data.groups.filter((g) => (g.closed || []).includes(step)).map((g) => g.id));
+  const closedNow = shownFolds(data.groups, step, new Set(data.groups.filter((g) => (g.closed || []).includes(step)).map((g) => g.id)));
   const hid = hiddenIds(data.groups, closedNow), folded = (id) => foldedIn(data.groups, closedNow, id);
   const boxes = (id) => boxesOf(data.groups.find((g) => g.id === id));
-  const groups = data.groups.filter((g) => step >= (g.from || 1) && !hid.groups.has(g.id)).map((g) => {
+  const groups = data.groups.filter((g) => groupShown(g, step) && !hid.groups.has(g.id)).map((g) => {
     if (closedNow.has(g.id)) {
       const L = g.label, rect = cssAttrs(['.group rect', '.group.closed .box'], themeVars);
       const iconUse = useIcon(g.icon, `x="${rnd(L.x - L.icon / 2)}" y="${L.iconY}" width="${L.icon}" height="${L.icon}"${asAttrs(cssAttrs(['.group use'], themeVars))}`);
@@ -156,7 +157,7 @@ export function renderStep(data, step, icons = symbols(), theme = 'dark') {
     return ['end', 'start'].filter((w) => e[w] !== 'none').map((w) => markerMarkup(`m-${esc(k)}-${w}`, e[w], col(v.color), themeVars['--bg'], w)); }).join('');
   const st = data.steps[step - 1] || {};
   const title = [data.title, sty?.title, st.title].filter(Boolean).join(' - ');
-  const css = `:root{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss()}`;
+  const css = `:root{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}\nsvg text{font-family:Arial,Helvetica,sans-serif}\n${pageCss(shown.some((n) => badgeAt(data, n, step) === 'gone'))}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img">`
     + `<title>${esc(title)}</title>${st.caption ? `<desc>${esc(st.caption)}</desc>` : ''}`
@@ -260,7 +261,7 @@ export function parseOptions(rest) {
 if (isMain(import.meta.url)) {
   const [spec, out, ...rest] = process.argv.slice(2);
   const usage = (e) => { process.stderr.write(`${e.message}\n`); process.exit(2); };
-  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) usage(new Error('Usage: node scripts/export.mjs <spec.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>]'));
+  if (!spec || !out || spec.startsWith('--') || out.startsWith('--')) usage(new Error('Usage: node scripts/export.mjs <spec.json|architecture.json|timeline.json> <out-dir> [--theme light|dark] [--profile document [--animated]] [--story <id>]'));
   let o;
   try { o = parseOptions(rest); } catch (e) { usage(e); }
   if (o.profile) {

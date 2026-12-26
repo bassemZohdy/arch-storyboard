@@ -14,7 +14,7 @@ const none = html('p', { id: 'prnone', hidden: true }, sec, 'Nothing moves in th
 const words = (ts) => ts.map((x) => x.t).join('');
 // A card is named by its boundary when a fold hides it; it is a button only while it is drawn.
 const stop = (id) => ({ t: who(id), id: live(id) ? id : null });
-const fold = (id) => foldedIn(DATA.groups, collapsed, id);
+const fold = (id) => foldedIn(DATA.groups, folded, id);
 const same = (a, b) => a === b || (!!fold(a) && fold(a) === fold(b));
 // Only the hops whose wire is drawn are named. A link that does not start where the last one ended begins a new piece after "; then";
 // one hop's label is a colon, more hops' labels are brackets; "itself" is a self link.
@@ -88,7 +88,7 @@ function close() {
 // The step a link opens (TASK-188): the first step of the range (the story's with ?story, else all) that uses the card and draws it,
 // else the first that draws it; -1 when none does. Drawn as at load, before any reader's fold.
 const drawn = (i, id) => nodeState(DATA.nodes.find((n) => n.id === id), i + 1) !== 'off'
-  && !hiddenIds(DATA.groups, new Set(DATA.groups.filter((g) => g.closed?.includes(i + 1)).map((g) => g.id))).nodes.has(id);
+  && !hiddenIds(DATA.groups, shownFolds(DATA.groups, i + 1, new Set(DATA.groups.filter((g) => g.closed?.includes(i + 1)).map((g) => g.id)))).nodes.has(id);
 function cardStep(id) {
   const [a, b] = q.has('story') ? range(cur) : [0, N - 1];
   let first = -1;

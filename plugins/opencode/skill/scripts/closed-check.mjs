@@ -15,6 +15,8 @@ export function checkClosed(s, ok, warn) {
       ok(Array.isArray(g.closed), `${p}.closed`, 'must be an array of step numbers', 'list the steps where the box is closed, such as [1, 2], or omit it');
       g.closed.forEach((n, k) => ok(Number.isInteger(n) && n >= 1 && n <= steps.length, `${p}.closed[${k}]`,
         `${JSON.stringify(n)} is not a step of this story`, `use a whole step number from 1 to ${steps.length}`));
+      g.closed.forEach((n, k) => ok(!(g.hidden || []).includes(n), `${p}.closed[${k}]`, `group "${g.id}" is hidden in step ${n}`,
+        `close it in a step where it is shown, or take step ${n} out of its hidden list`));
     }
     if (g.sub !== undefined) { ok(Array.isArray(g.sub), `${p}.sub`, 'must be an array of strings', 'use one short string per line, such as ["[Software system]"], or omit it');
       g.sub.forEach((x, k) => ok(typeof x === 'string', `${p}.sub[${k}]`, 'must be a string', 'use one short string per line, or delete it')); }
@@ -26,6 +28,7 @@ export function checkClosed(s, ok, warn) {
       ok(typeof st.zoom === 'string' && byId.has(st.zoom), `${p}.zoom`, `zoom names no group "${st.zoom}"`, 'name a boundary from groups[], or delete zoom');
       const z = byId.get(st.zoom);
       ok((z.from || 1) <= step, `${p}.zoom`, `group "${z.id}" is not shown until step ${z.from}`, `zoom to a boundary shown in this step, or start "${z.id}" at step ${step}`);
+      ok(!(z.hidden || []).includes(step), `${p}.zoom`, `group "${z.id}" is hidden in step ${step}`, `zoom to a boundary shown in this step, or take step ${step} out of its hidden list`);
       const outer = chain(z.id).slice(1).find((c) => closed.has(c));
       ok(!outer, `${p}.zoom`, `group "${z.id}" is inside closed boundary "${outer}" in step ${step}`, 'zoom to the closed boundary instead, or open it in this step');
     }

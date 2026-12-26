@@ -21,7 +21,11 @@ export const LARGE = 24;
 // Parts no step plays stand side by side in one row: up to 8 always fit, refusals start at about 10 (measured on 330 random files, TASK-186.3).
 export const IDLE_MAX = 8;
 
-const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export const text = (v) => typeof v === 'string' && v.trim().length > 0;
+// The checks every CALM reader makes: a failure names the path, the problem and the fix.
+export const fail = (path, problem, fix) => { throw new Error(`Invalid spec at ${path}: ${problem}. Fix: ${fix}`); };
+export const ok = (c, path, problem, fix) => { if (!c) fail(path, problem, fix); };
 const arr = (v) => (Array.isArray(v) ? v : []);
 // Built-in tables are read as own keys only: a name such as constructor is an ordinary kind name.
 const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined);
@@ -38,7 +42,7 @@ const endOf = (ref) => (typeof ref === 'string' ? ref.split('.')[0] : ref);
 // The file as a spec, or the error for a CALM document that is not an architecture.
 export function specFromCalm(json, file) {
   const kind = calmKind(json);
-  if (kind !== 'architecture') throw new Error(`Invalid CALM file ${file} at $: this is ${OTHER_DOCUMENTS[kind]}, not an architecture. Fix: pass the architecture file, the one with nodes and relationships`);
+  if (kind !== 'architecture') throw new Error(`Invalid CALM file ${file} at $: this is ${OTHER_DOCUMENTS[kind]}, not an architecture. Fix: pass the architecture file, the one with nodes and relationships${kind === 'flow' ? '; to play this flow, list its file under flows in a second file next to the architecture' : ''}`);
   return specOf(readCalm(json, file));
 }
 
@@ -83,6 +87,31 @@ export function runsOf(transitions) {
     if (run && run[0].n === t.n) run.push(t); else runs.push([t]);
   }
   return runs;
+}
+
+// The message ids of one run (equal sequence numbers): the first move of number n is t<n>, the next ones t<n>-2, t<n>-3 and so on,
+// counted across the run. A sequence diagram's messages and its journeys both take their ids here, so they always match.
+export function messageIdsOf(run) {
+  let k = 0;
+  return run.flatMap((t) => t.moves.map((m) => {
+    const id = k === 0 ? `t${t.n}` : `t${t.n}-${k + 1}`;
+    k++;
+    return { id, t, m };
+  }));
+}
+
+// The journeys of a sequence diagram's step: one journey for each message, with its id. A run starts when the one before has ended,
+// plus a short pause (the first at 0.4); its moves start together. An answer is a message and a journey of its own (no round trip).
+export function messageJourneysOf(runs) {
+  const out = [];
+  let wait = null;
+  for (const run of runs) {
+    const start = wait === null ? { at: 0.4 } : { at: `${wait}.end`, offset: 0.2 };
+    const ids = messageIdsOf(run);
+    for (const { id, t } of ids) out.push({ id, kind: t.back ? 'answer' : 'request', links: [id], ...start });
+    if (ids.length) wait = ids[ids.length - 1].id;
+  }
+  return out;
 }
 
 // The journeys of one step from its runs. A run starts when the one before has ended, plus a short pause; the first starts at
@@ -134,18 +163,18 @@ export function captionOf(ts, title) {
 }
 
 // One step of a flow's own steps: its runs (the default, one step per run, or two runs that are a round trip).
-export function stepOf(runs, names) {
+export function stepOf(runs, names, journeys = journeysOf) {
   const moves = runs[0].flatMap((t) => t.moves.map((m) => ({ ...m, back: t.back })));
   const title = titleOf2(moves, runs[0], names);
-  return { title, caption: captionOf(runs.flat(), title), journeys: journeysOf(runs) };
+  return { title, caption: captionOf(runs.flat(), title), journeys: journeys(runs) };
 }
 
 // The steps a flow plays by default: one step for each sequence number, and a round trip joined into one step.
-export function stepsOfFlow(flow, names) {
+export function stepsOfFlow(flow, names, journeys = journeysOf) {
   const runs = runsOf(flow.transitions), out = [];
   for (let i = 0; i < runs.length; i++) {
     const run = runs[i], next = runs[i + 1];
-    if (run.length === 1 && next && next.length === 1 && joins(run[0], next[0])) { out.push(stepOf([run, next], names)); i++; } else out.push(stepOf([run], names));
+    if (run.length === 1 && next && next.length === 1 && joins(run[0], next[0])) { out.push(stepOf([run, next], names, journeys)); i++; } else out.push(stepOf([run], names, journeys));
   }
   return out;
 }
@@ -182,6 +211,25 @@ export function usedCards(steps, links) {
   }
   return used;
 }
+
+// The sizes of nodes, each from its texts and look, unless the second file gives a size (authoredSize). kinds: the kinds of the spec.
+export function sizedNodes(nodes, authoredSize, kinds) {
+  const look = (n) => { const k = own(kinds, n.kind) ?? {}; return { shape: n.shape || k.shape, icon: n.icon || k.icon }; };
+  return nodes.map((n) => (authoredSize.has(n.id) ? n : { ...n, size: sizeOf(n, look(n)) }));
+}
+
+// The traffic of a spec: the built-in kinds the steps use, with the overlay laid over them; and the legend, unless the second file
+// writes one. A kind the steps use that has no built-in look is declared by the author only.
+export function trafficFor(steps, overlay = {}, legend) {
+  const used = trafficOf(steps);
+  const defaults = Object.fromEntries(used.filter((k) => own(TRAFFIC, k)).map((k) => [k, { ...TRAFFIC[k] }]));
+  const traffic = laidMap(defaults, Object.fromEntries(Object.entries(overlay).map(([k, v]) => [k, { ...(own(TRAFFIC, k) ?? {}), ...v }])));
+  const declared = Object.keys(traffic);
+  const shown = legend !== undefined ? legend : used.filter((k) => declared.includes(k)).map((k) => ({ kind: k, label: own(LABELS, k) ?? k.charAt(0).toUpperCase() + k.slice(1) }));
+  return { traffic, legend: shown };
+}
+
+export { laidMap };
 
 // The parts drawn: all of them, or with more than LARGE cards or more than IDLE_MAX parts no step plays (or parts "used") only the
 // ones in use, with the boundaries that hold one of them and the wires whose ends are both drawn. Returns the lists and the note
@@ -226,16 +274,10 @@ export function assemble(arch, layer = null) {
       : flowBody(arch);
   const steps = body.steps ?? body.stories.flatMap((st) => st.steps);
   const fit = fitParts({ nodes, links: links, groups, steps }, L.parts, L.fromSecond === true);
-  const used = trafficOf(steps);
-  const defaults = Object.fromEntries(used.filter((k) => own(TRAFFIC, k)).map((k) => [k, { ...TRAFFIC[k] }]));
-  const traffic = laidMap(defaults, Object.fromEntries(Object.entries(L.traffic ?? {}).map(([k, v]) => [k, { ...(own(TRAFFIC, k) ?? {}), ...v }])));
-  const declared = Object.keys(traffic);
-  const legend = L.legend !== undefined ? L.legend : used.filter((k) => declared.includes(k)).map((k) => ({ kind: k, label: own(LABELS, k) ?? k.charAt(0).toUpperCase() + k.slice(1) }));
+  const { traffic, legend } = trafficFor(steps, L.traffic, L.legend);
   const authored = (names) => new Set(Object.keys(names));
   const pick = (all, keep, ownKeys) => Object.fromEntries(Object.entries(all).filter(([k]) => keep.has(k) || ownKeys.has(k)));
-  const kindLook = (name) => (Object.hasOwn(kinds, name) ? kinds[name] : {});
-  const drawnNodes = fit.nodes.map((n) => (authoredSize.has(n.id) ? n
-    : { ...n, size: sizeOf(n, { shape: n.shape || kindLook(n.kind).shape, icon: n.icon || kindLook(n.kind).icon }) }));
+  const drawnNodes = sizedNodes(fit.nodes, authoredSize, kinds);
   const out = {
     version: 1, direction: 'DOWN', ...(L.presentation ?? {}),
     title: L.title !== undefined ? L.title : draft.title,
@@ -247,7 +289,8 @@ export function assemble(arch, layer = null) {
     ...(body.steps ? { steps: body.steps } : { stories: body.stories }),
   };
   const notes = [...arch.notes, ...(L.notes ?? []), ...fit.notes];
-  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn }, enumerable: true });
+  // A timeline (TASK-197) draws every part of its moments, and its steps are not a second file's: no unused-parts note applies to it.
+  Object.defineProperty(out, CALM, { value: { file: arch.file, notes, unusedDrawn: fit.unusedDrawn && !L.timeline, timeline: L.timeline === true }, enumerable: true });
   return out;
 }
 
@@ -260,7 +303,7 @@ function flowBody(arch) {
 
 // The spec of the CALM file alone (TASK-186.2). Without a flow there is nothing to play; without a wire there is nothing to draw.
 export function specOf(arch) {
-  if (!arch.flows.length) throw new Error(`Invalid CALM file ${arch.file} at $.flows: the architecture has no flow, so there is nothing to play. Fix: add a flow to the CALM file, or write steps in a second file that names this one in its calm field (references/calm.md)`);
+  if (!arch.flows.length) throw new Error(`Invalid CALM file ${arch.file} at $.flows: the architecture has no flow, so there is nothing to play. Fix: add a flow to the CALM file, or write steps in a second file that names this one in its calm field (references/calm.md), or list a flow file under flows in that second file`);
   if (!arch.wires.length) throw new Error(`Invalid CALM file ${arch.file} at $.relationships: no relationship connects parts, so there is no wire to draw. Fix: add a connects or interacts relationship between two parts`);
   return assemble(arch, null);
 }

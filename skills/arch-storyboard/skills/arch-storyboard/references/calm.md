@@ -21,10 +21,42 @@ arch-storyboard build shop.architecture.json out/
 
 The build places the cards. Nothing else is needed.
 
-- **A file without a flow is refused.** It has nothing to play. Add a flow to the CALM file, or write steps in a second file.
+- **A file without a flow is refused.** It has nothing to play. List its flow files in a second file, add a flow to the CALM file, or write steps in a second file.
 - Parts the flows do not use are drawn and dimmed. Wires that no flow uses are not drawn when there are several flows.
 - With more than 24 cards, or more than 8 that no flow uses, only the used parts are drawn, and a warning says how many are left out.
-- Schema versions 1.0 to 1.4 work. Patterns, timelines and flow documents are refused by name: pass the architecture. A flow that is kept in a document of its own is not read; copy it into `flows` of the architecture.
+- Schema versions 1.0 to 1.4 work. Patterns and flow files are refused by name when they are passed alone: pass the architecture. For a history of versions, pass the timeline file (see below).
+
+## A timeline: how a system changes
+
+A CALM timeline lists versions of one architecture, its moments, in order. Pass the timeline file itself, as the architecture:
+
+```bash
+arch-storyboard build calm.timeline.json out/
+```
+
+Each moment is one step. Every part of every moment is drawn in its place, so the eye finds what changed:
+
+| In this moment | On the picture |
+|---|---|
+| A part that was not in the moment before | Appears, with the badge NEW (not in the first step) |
+| A part whose name, type, description or boundary changed | Badge CHANGED |
+| A part that is no longer there | Dimmed, with the badge GONE, in its step only |
+| A wire or boundary that comes or goes | Fades in, or is not shown |
+
+- A moment's `details.detailed-architecture` is the path of a complete CALM architecture, from the timeline's folder. A web address is refused. A moment that names only a pattern is refused, since a pattern is not an architecture.
+- The step's title is the moment's name. Its caption is the description, after `Now, since 2026-11-10.`, `From 2025-09-30.`, `Planned.` or `Planned, from 2027-01-01.`, as `current-moment` and `valid-from` say. A date that does not exist is left out, with a warning. Without `current-moment` nothing is called now or planned.
+- A timeline needs no flow and no second file. Its steps have no legend, and each keeps five seconds of tail after its last event.
+- For your own titles, captions and colours, write a second file over the timeline (see below).
+- It is not `"diagram": "timeline"`, which draws task bars on a time axis.
+
+Limits:
+
+- A card has one name, one type and one place on the page. The latest moment's name, type and description are shown in every step, and a part that moved stands in its latest boundary. Each kind of change gets one warning that names every part: those that were renamed, retyped or moved (a boundary that moved counts too).
+- A boundary whose parts all stand in another boundary in the latest moment is not drawn. A warning says so.
+- A changed interface, control or detail gets no badge. A wire has no badge, and a new wire between old parts only fades in.
+- A wire drawn in two directions is drawn in its latest direction, with a warning.
+- The flows of the moments are not played. To play a flow, build the architecture of one moment.
+- Every part is drawn. A picture that is too large needs fewer moments.
 
 ## A second file for the presentation
 
@@ -61,6 +93,67 @@ Start from this one with `init calm my-shop.json`, which writes both files.
 - **`parts`**: `"all"` draws every part of a large architecture, `"used"` only those the stories use, also in a small one.
 - **Kinds** have the name of the `node-type`; other characters than letters, digits, `-` and `_` become `-`, so `ai:agent` is `ai-agent`. The same holds for ids.
 - Traffic is `request` and `answer`. Add kinds of your own under `traffic`.
+
+### Over a timeline
+
+`calm` may name a timeline too. The second file then gives the picture your own looks, and a moment its own title and caption:
+
+```json
+{
+  "version": 1,
+  "calm": "calm.timeline.json",
+  "title": "How the shop grew",
+  "kinds": { "service": { "color": "#22c55e" } },
+  "nodes": [ { "id": "payments", "title": "Card payments" } ],
+  "steps": [
+    { "moment": "v2", "title": "Payments move out", "caption": "Cards are now charged by a service of their own." }
+  ]
+}
+```
+
+- **`steps`** changes the text of the moments it names, by their `unique-id`, and accepts only `moment`, `title` and `caption`. The other moments keep theirs. It cannot leave a moment out or change the order: that belongs in the timeline file.
+- A caption you write replaces the whole caption, also its start, such as `Now, since 2026-11-10.`
+- `title`, `kinds`, `edgeKinds`, `nodes`, `links`, `groups`, `pacing` and page settings such as `features` work as over an architecture. Name a wire by the id of any relationship that draws it, in any moment.
+- **What comes, changes and goes stays in the CALM files.** Fields that show, hide or mark something in a step are refused here (`from`, `hidden`, `closed`, `ghost`, `badges` and the like), and so are `stories`, `flows`, `parts`, `traffic` and `"diagram": "sequence"`.
+
+## Flows kept in files of their own
+
+Some projects keep each flow in its own file, a document with `transitions` at the top. List them in the second file, by their path from its folder; nothing is copied:
+
+```json
+{
+  "version": 1,
+  "calm": "shop.architecture.json",
+  "flows": ["place-an-order.flow.json", "refund.flow.json"]
+}
+```
+
+- They play after the flows of the architecture, in this order, and work like any other flow: in `stories`, in `transitions` and as a sequence diagram.
+- A flow file does not say which architecture it belongs to. The relationship ids in its transitions tell: an `unknown relationship` error often means that the flow was listed beside the wrong architecture.
+- A flow that is also written inside the architecture is refused as a duplicate. Keep it in one place.
+
+## One flow as a sequence diagram
+
+When the question is who calls whom and in what order, set `diagram` in the second file. The parts of one flow stand side by side, and each transition is a message:
+
+```json
+{
+  "version": 1,
+  "calm": "shop.architecture.json",
+  "diagram": "sequence",
+  "stories": [ { "id": "place-an-order", "steps": [
+    { "transitions": [1, 2, 3], "title": "The order comes in" },
+    { "transitions": [4, 5], "title": "The goods are kept" } ] } ],
+  "links": [ { "id": "t4", "label": "keep the goods" }, { "id": "t5", "label": "kept" } ]
+}
+```
+
+- **One picture, one flow.** Name it as the only entry of `stories`; leave `stories` out when the CALM file has one flow. Without `steps` it plays the flow's own steps. For two flows build two pages.
+- **`links`** here name messages, not wires: `t4` is transition 4, and a second message with the same number is `t4-2`. An answer is a message of its own, so `t4.end` is the moment the request has arrived.
+- **Write short labels.** A description that is too long for its arrow is replaced by the number of the transition, and `validate` lists those messages. Two to four words are enough; the caption keeps the full text.
+- Only messages that a step uses are drawn, so leave transitions out to shorten a long flow. `order` under `nodes` moves a participant.
+- `frames`, `phases` and `activate` work as in any sequence diagram (`references/spec-schema.md`) and take the same ids.
+- Boundaries are not drawn; `parts` and `groups` are refused, and so is an entry, chip or badge for a part that no message reaches.
 
 ## What to check with whom
 

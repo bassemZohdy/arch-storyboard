@@ -15,12 +15,12 @@ const NODE_FIX = { from: 'remove it; a card is drawn in every story from step 1,
   newAt: 'put {"<card id>": "new"} in the badges of the step instead', ghost: 'put the card in a step\'s ghost list instead',
   badges: 'put the badge in the badges of the step instead' };
 const LINK_FIX = 'remove it; a link is drawn in the steps whose journeys travel it';
-const GROUP_FIX = { from: 'remove it; a boundary is drawn in every story', closed: 'remove it, or use steps for this diagram (closed boundaries count steps)' };
+const GROUP_FIX = { from: 'remove it; a boundary is drawn in every story', hidden: 'remove it; a boundary is drawn in every story', closed: 'remove it, or use steps for this diagram (closed boundaries count steps)' };
 const TOP_FIX = { badgeRules: 'remove it, and set the badges in the steps', checklist: 'remove it; the step titles of a story are its list' };
 // Values that say "from the start" or "nothing": an author writes them on every card, so they are accepted; any other value is refused.
 const HARMLESS = {
   from: (v) => v === 1, from_step: (v) => v === 1,
-  ghost: (v) => Array.isArray(v) && v.length === 0, closed: (v) => Array.isArray(v) && v.length === 0,
+  ghost: (v) => Array.isArray(v) && v.length === 0, hidden: (v) => Array.isArray(v) && v.length === 0, closed: (v) => Array.isArray(v) && v.length === 0,
   badges: (v) => obj(v) && Object.keys(v).length === 0, badgeRules: (v) => Array.isArray(v) && v.length === 0, checklist: (v) => Array.isArray(v) && v.length === 0,
 };
 const refusedValue = (k, v) => v !== undefined && !HARMLESS[k]?.(v);
@@ -52,7 +52,7 @@ export function checkStories(s, ok) {
   });
   const refused = [
     ...(s.nodes || []).flatMap((n, i) => Object.keys(NODE_FIX).filter((k) => refusedValue(k, n?.[k])).map((k) => [`$.nodes[${i}].${k}`, k, NODE_FIX[k]])),
-    ...(s.links || []).flatMap((l, i) => ['from_step', 'ghost'].filter((k) => refusedValue(k, l?.[k])).map((k) => [`$.links[${i}].${k}`, k, LINK_FIX])),
+    ...(s.links || []).flatMap((l, i) => ['from_step', 'ghost', 'hidden'].filter((k) => refusedValue(k, l?.[k])).map((k) => [`$.links[${i}].${k}`, k, LINK_FIX])),
     ...(s.groups || []).flatMap((g, i) => Object.keys(GROUP_FIX).filter((k) => refusedValue(k, g?.[k])).map((k) => [`$.groups[${i}].${k}`, k, GROUP_FIX[k]])),
     ...Object.keys(TOP_FIX).filter((k) => refusedValue(k, s[k])).map((k) => [`$.${k}`, k, TOP_FIX[k]]),
   ];
@@ -221,6 +221,7 @@ export function storyAlone(s) {
 export function tooLargeFix(s) {
   // A picture from a CALM file (TASK-186.3): the second file decides which parts are drawn, or it holds fewer stories or transitions.
   const mark = s[Symbol.for('arch-storyboard.calm')];
+  if (mark?.timeline) return 'use fewer moments in the timeline file, or build the architecture of one version alone (references/calm.md)';
   if (mark?.unusedDrawn) return 'set "parts": "used" in a second file (references/calm.md), so that the parts no step plays are left out';
   if (mark) return 'use fewer stories, or fewer transitions in a second file';
   if (!Array.isArray(s.stories)) return 'split the story into two diagrams, or group nodes into boundaries; never lower font size';

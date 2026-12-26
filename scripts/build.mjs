@@ -16,6 +16,7 @@ import { layoutQuality } from './quality.mjs';
 import { chainOf } from './deployment.mjs';
 import { verdict, failure, expected } from './verdict.mjs';
 import { parseSpec } from './read-spec.mjs';
+import { CALM, timelineFix } from './calm.mjs';
 import { esc, read as text } from './export.mjs';
 import { expandStories, tooLargeFix, usedBy, storyFooterHeight } from './stories.mjs';
 
@@ -29,7 +30,7 @@ const flags = fi >= 0 && !badFlag ? argv[fi + 1].split(',') : [];
 // With --json the verdict is printed instead.
 process.on('uncaughtException', (e) => { if (json) console.log(JSON.stringify(failure(e), null, 2)); else console.error(expected(e) ? e.message : e.stack); process.exit(1); });
 if (badFlag || pos.length !== 2 || pos.some((v) => v.startsWith('--'))) {
-  const usage = 'Usage: arch-storyboard build <spec.json> <out-dir> [--json] [--features 3d,voice]';
+  const usage = 'Usage: arch-storyboard build <spec.json|architecture.json|timeline.json> <out-dir> [--json] [--features 3d,voice]';
   if (json) console.log(JSON.stringify(failure(new Error(usage))));
   else console.error(usage);
   process.exit(2);
@@ -100,7 +101,7 @@ for (const e of spec.links) if (!geo.edges[e.id]) die(`no ELK geometry for link 
 const use = spec.stories ? usedBy(spec) : null;
 const storiesOf = (map, id) => (use ? { in: map[id] || [] } : {});
 const edges = spec.links.map((e) => ({ id: e.id, kind: e.kind, a: nodeOf(e.from), b: nodeOf(e.to), ...storiesOf(use?.links, e.id),
-  from: e.from_step || 1, ghost: e.ghost || [], pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
+  from: e.from_step || 1, ghost: e.ghost || [], ...(e.hidden !== undefined ? { hidden: e.hidden } : {}), pts: geo.edges[e.id].map(([x, y]) => [rnd(x), rnd(y)]),
   ...(e.label ? { label: { text: e.label, ...Object.fromEntries(Object.entries(geo.labels[e.id]).map(([k, v]) => [k, typeof v === 'number' ? rnd(v) : v])) } } : {}) }));
 const chipTexts = new Set(spec.steps.flatMap((s) => (s.chips || []).map((c) => c.text)));
 const chipW = Object.fromEntries([...chipTexts].map((t) => [t, textWidth(t, 12) + 18]));
@@ -148,7 +149,7 @@ const data = {
     const box = { ...r, h: Math.max(r.h, titleY + 5 - r.y) };
     // A boundary the spec closes carries its steps and its box text (label); the page reads nothing else of it.
     const closed = g.closed || [];
-    return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, spanLayers: !!g.spanLayers, titleY: rnd(titleY), ...movedTitle(g, titleY, r, geo.edges), members, kids,
+    return { id: g.id, title: g.title ?? '', icon: g.icon, from: g.from || 1, ...(g.hidden !== undefined ? { hidden: g.hidden } : {}), spanLayers: !!g.spanLayers, titleY: rnd(titleY), ...movedTitle(g, titleY, r, geo.edges), members, kids,
       ...(closed.length ? { closed, label: closedLabel(g, box) } : {}), ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, rnd(v)])) };
   }),
   nodes: spec.nodes.map((n) => {
@@ -196,8 +197,9 @@ const html = text('template.html').replace('<html lang="en">', () => `<html lang
   // that itself contains one (`/*JS*/`) is never filled in. The title is escaped, so markup in it stays text.
   .replace('/*DATA*/', () => 'const DATA=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';')
   .replace('/*TITLE*/', () => esc(spec.title));
+const TOO_HEAVY = 'shorten the long texts (captions, card details) or split the story into two diagrams';
 const kb = +(Buffer.byteLength(html) / 1024).toFixed(1), limit = limitOf(features, spec.stories);
-if (kb > limit) warnings.push({ path: '$', problem: `the page is ${kb} KB, over its ${limit} KB limit`, fix: 'shorten the long texts (captions, card details) or split the story into two diagrams' });
+if (kb > limit) warnings.push({ path: '$', problem: `the page is ${kb} KB, over its ${limit} KB limit`, fix: spec[CALM]?.timeline ? timelineFix(TOO_HEAVY) : TOO_HEAVY });
 mkdirSync(outDir, { recursive: true });
 const page = join(outDir, 'index.html');
 const changed = !existsSync(page) || readFileSync(page, 'utf8').replace(/\r\n/g, '\n') !== html; // a CRLF checkout holds the same page

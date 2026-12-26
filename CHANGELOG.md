@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **TASK-197.3** — A second file over a CALM timeline: `calm` may name the timeline, and the file gives it a title, colours, card and link texts, and own titles and captions for the steps, each named by its moment (`"steps": [{ "moment": "v2", "title": "…" }]`). What comes, changes and goes stays in the CALM files: fields that would change it are refused.
+- **TASK-197.2** — A CALM timeline file is the input to `validate`, `build`, `export`, `verify` and `diff`: each moment is one step, every part of every moment is drawn in its place, and a part that arrives is NEW, one that changes is CHANGED and one that goes is GONE. The architectures are read from the paths of the moments and merged by their unique-ids and wire ends; flows are not played. Refusals name the timeline's own path.
+- **TASK-197** — A link or a boundary that is not shown in some steps: `hidden: [steps]`. It wins over `ghost`, `from_step` and `from`, and a journey may not travel a hidden link in its step. The badge `gone` (GONE, a dashed red outline, the card dimmed) for a card that is removed; it is put in the step's `ghost` list. A folded boundary that a step hides or has not reached shows its cards, and folds again when it returns.
+- **TASK-195** — A flow of a CALM file as a sequence diagram: `"diagram": "sequence"` in the second file. The parts of the flow become participants and each transition a message, answers included. A description that is too long for its arrow is replaced by the number of the transition; short labels are written under `links` by message id (`t4`).
+- **TASK-196** — CALM flows that are kept in files of their own: `"flows": ["refund.flow.json"]` in the second file, next to `calm`. They play after the flows of the architecture and work like them in stories, steps and sequence diagrams. A problem in a flow file is reported with that file's name. `flows` or `parts` in a spec without `calm` gets a warning.
+
 ## [1.6.0] - 2026-12-25
 
 ### Added

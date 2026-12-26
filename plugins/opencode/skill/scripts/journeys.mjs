@@ -11,8 +11,8 @@ export function journeyResolver(links, nodeOf, reversed, ok, warn) {
     pairs.get(pair).push(edge);
   }
   return (j, path, step, present) => {
-    const visible = ({ link }) => (link.from_step ?? 1) <= step || link.ghost?.includes(step);
-    const fix = `use a visible link, move the journey later, or show the link at step ${step} using from_step or ghost`;
+    const visible = ({ link }) => !(link.hidden || []).includes(step) && ((link.from_step ?? 1) <= step || link.ghost?.includes(step));
+    const fix = `use a visible link, move the journey later, or show the link at step ${step} using from_step or ghost, and not hidden`;
     if (j.links !== undefined) {
       ok(Array.isArray(j.links) && j.links.length, `${path}.links`, 'needs at least one link id', 'list ordered link ids');
       return j.links.map((id, i) => {

@@ -11,7 +11,13 @@
     "calm": {
       "type": "string",
       "minLength": 1,
-      "description": "TASK-186.3: the path, from this file's folder, of a CALM architecture file. This file then lays its presentation over that architecture: nodes, links and groups need only their id, and title and nodes are not required."
+      "description": "TASK-186.3: the path, from this file's folder, of a CALM architecture file. This file then lays its presentation over that architecture: nodes, links and groups need only their id, and title and nodes are not required. TASK-197.3: or the path of a CALM timeline file; then the steps are keyed by moment, and nodes, links and groups use the ids of the timeline's picture."
+    },
+    "flows": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "TASK-196: with calm, the paths, from this file's folder, of CALM flow files (one flow each). The flows come after the flows of the architecture, in the order listed, and play like any flow of it. Without calm it has no effect."
     },
     "parts": {
       "enum": ["all", "used"],
@@ -299,6 +305,14 @@
             },
             "description": "Steps in which the boundary is drawn closed."
           },
+          "hidden": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Steps in which the boundary is not drawn at all. It wins over from and closed."
+          },
           "sub": {
             "type": "array",
             "items": {
@@ -522,6 +536,14 @@
               "minimum": 1
             }
           },
+          "hidden": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Steps in which the link is not drawn at all. It wins over ghost and from_step."
+          },
           "activate": {
             "oneOf": [
               {
@@ -612,7 +634,6 @@
     },
     "stories": {
       "type": "array",
-      "minItems": 2,
       "description": "Several stories on one diagram, each with its own steps (layered and deployment diagrams only). Use stories instead of steps, never both. The page gets a story menu; a link opens one story (?story=id). Cards with no layer are placed by the build.",
       "items": {
         "type": "object",
@@ -633,6 +654,11 @@
         "type": "object",
         "required": [],
         "properties": {
+          "moment": {
+            "type": "string",
+            "minLength": 1,
+            "description": "TASK-197.3: with calm naming a CALM timeline, the unique-id of the moment this step lays its title and caption over. Only a second file over a timeline reads it; in any other spec it has no effect."
+          },
           "transitions": {
             "type": "array",
             "minItems": 1,
@@ -879,6 +905,10 @@
     }
   },
   "allOf": [
+    {
+      "if": { "not": { "required": ["calm"] } },
+      "then": { "properties": { "stories": { "minItems": 2 } } }
+    },
     {
       "if": {
         "required": [
