@@ -37,11 +37,11 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00965
+        "resume_diff": 0.00963
       },
       "loop": {
         "sum_1x_s": 21.6,
-        "measured_8x_to_1x_s": 22.5,
+        "measured_8x_to_1x_s": 22.3,
         "in_45_90": false,
         "per_step_s": [
           4.3,
@@ -89,11 +89,11 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.00539
+        "resume_diff": 0.0054
       },
       "loop": {
         "sum_1x_s": 16.3,
-        "measured_8x_to_1x_s": 17.4,
+        "measured_8x_to_1x_s": 17.2,
         "in_45_90": false,
         "per_step_s": [
           3.1,
@@ -140,11 +140,11 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.0058
+        "resume_diff": 0.00579
       },
       "loop": {
         "sum_1x_s": 12.9,
-        "measured_8x_to_1x_s": 13.5,
+        "measured_8x_to_1x_s": 13.7,
         "in_45_90": false,
         "per_step_s": [
           3.4,
@@ -192,11 +192,11 @@
         "frozen": true,
         "paused_diff": 0.0,
         "running_while_paused": 0,
-        "resume_diff": 0.0062
+        "resume_diff": 0.00616
       },
       "loop": {
         "sum_1x_s": 18.8,
-        "measured_8x_to_1x_s": 20.7,
+        "measured_8x_to_1x_s": 20.5,
         "in_45_90": false,
         "per_step_s": [
           5.1,

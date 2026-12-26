@@ -36,7 +36,7 @@
   ],
   "loop": {
     "sum_1x_s": 62.0,
-    "measured_8x_to_1x_s": 63.9,
+    "measured_8x_to_1x_s": 63.1,
     "in_45_90": true,
     "per_step_s": [
       12.6,
@@ -112,11 +112,11 @@
     "initial": "natural",
     "baked_scale": 0.98,
     "readable_natural": {
-      "chars": 3284,
+      "chars": 3272,
       "small": 0,
       "min_px": 12,
       "pct_under_12": 0,
-      "elements": 90
+      "elements": 89
     },
     "readable_fit": {
       "chars": 3281,
