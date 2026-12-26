@@ -10,6 +10,9 @@ import { pathToFileURL } from 'node:url';
 import { bakedData } from '../scripts/export.mjs';
 import { renderAnimated } from '../scripts/export-doc.mjs';
 import { launch, root, skip } from './helpers-browser.mjs';
+import { findPython } from './helpers-python.mjs';
+
+const python = findPython(['PIL', 'playwright']);
 
 const spec = join(root, 'examples/40-chat-agent/spec.json');
 const out = mkdtempSync(join(tmpdir(), 'asb-doc-'));
@@ -66,10 +69,10 @@ test('as a Markdown image the animated SVG moves, and under reduced motion it re
   assert.ok(r1.equals(r2), 'reduced motion holds still');
 });
 
-test('gif.py respects its size budget', { skip }, () => {
+test('gif.py respects its size budget', { skip: skip || (!python && 'python deps missing') }, () => {
   const g = join(out, 'a.gif');
   const html = join(root, 'examples/05-refund-process-flow/index.html');
-  execFileSync('python3', [join(root, 'scripts/gif.py'), html, g, '--max-kb', '500'], { env: process.env });
+  execFileSync(python, [join(root, 'scripts/gif.py'), html, g, '--max-kb', '500'], { env: process.env });
   assert.ok(statSync(g).size <= 520 * 1024);
 });
 

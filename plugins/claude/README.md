@@ -8,4 +8,4 @@ Invoke it as `/arch-storyboard:arch-storyboard` when installed as a plugin, or `
 /plugin install arch-storyboard --marketplace bassemZohdy/arch-storyboard
 ```
 
-Development uses symlinks to the repository root; `node scripts/package-plugins.mjs` regenerates the Markdown-only marketplace plugin at `skills/arch-storyboard` (its `SKILL.md` runs `npx arch-storyboard@1.6.0`, Node 22 or later) and a local validation copy at `dist/claude-plugin`.
+Development uses symlinks to the repository root; `node scripts/package-plugins.mjs` regenerates the Markdown-only marketplace plugin at `skills/arch-storyboard` (its `SKILL.md` runs `npx arch-storyboard@1.7.0`, Node 22 or later) and a local validation copy at `dist/claude-plugin`.

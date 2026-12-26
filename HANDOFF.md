@@ -2,11 +2,11 @@
 
 Where the project stands and what you need to know to pick it up. Finished work is recorded in `CHANGELOG.md`, by release and task id; open tasks are in `TODO.md`; this file holds the current state and the working rules.
 
-## State (2026-12-25)
+## State (2026-12-26)
 
-- What 1.6.0 brings: card details (TASK-181), several stories (TASK-182), voice and the 3D view as optional features (TASK-184, TASK-185), the route of a step in words (TASK-187), links to a card (TASK-188), lighter pages (TASK-190) and CALM files as a source (TASK-186).
+- What 1.7.0 brings: a CALM flow as a sequence diagram (TASK-195, `scripts/calm-sequence.mjs`), CALM flows from files of their own (TASK-196, `flows` in the second file) and a CALM timeline as the input (TASK-197, `scripts/calm-timeline.mjs`: one step for each version, with NEW, CHANGED and GONE; a second file may name the timeline in `calm` and give its steps titles and captions by `moment`). Also `hidden: [steps]` for links and boundaries and the badge `gone`, in every spec.
 - Last published: 1.6.0 on 2026-12-25 (tag `v1.6.0`, commit `ece388e`, `arch-storyboard@1.6.0` and `opencode-arch-storyboard@1.6.0` on npm, GitHub release with notes from the changelog). npm can take a few minutes to show a new version after the release run is green.
-- Built since, on `claude/after-1.6.0` and not released: a CALM flow as a sequence diagram (TASK-195, `scripts/calm-sequence.mjs`), CALM flows from files of their own (TASK-196, `flows` in the second file) and a CALM timeline as the input (TASK-197, `scripts/calm-timeline.mjs`: one step for each version, with NEW, CHANGED and GONE; a second file may name the timeline in `calm` and give its steps titles and captions by `moment`). TASK-197 also added `hidden: [steps]` for links and boundaries and the badge `gone` to every spec, so all example pages were built again; their pictures are the same. The three change `references/calm.md`, and with it the folder the plugin directory reads. The pinned `npx arch-storyboard@1.6.0` refuses `"diagram": "sequence"` in a CALM second file does not read `flows` and refuses a timeline, so merge them together with the next release.
+- Prepared and not published: 1.7.0, on `claude/release-1.7.0`. The features are on `main` since `94da2b1` (2026-12-26). Until the tag `v1.7.0` is pushed, the pinned `npx arch-storyboard@1.7.0` does not exist, so merge the release and push its tag close together.
 - There is no local install of the skill on the maintainer's Windows machine (checked 2026-12-24).
 
 ## Claude plugin directory
